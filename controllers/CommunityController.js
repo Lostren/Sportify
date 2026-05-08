@@ -5,11 +5,18 @@
 const CommunityController = (() => {
   let allGroups = [];
   let currentFilter = 'all';
+  let memberCountsCache = {};
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
 
   const mockGroups = [
     {
       name: "Iniciantes Unidos",
-      members: 243,
       level: "Iniciante",
       activity: "Ativo agora",
       emoji: "🌱",
@@ -17,7 +24,6 @@ const CommunityController = (() => {
     },
     {
       name: "Treino da Manhã",
-      members: 178,
       level: "Todos os níveis",
       activity: "Ontem às 07h",
       emoji: "🌅",
@@ -25,7 +31,6 @@ const CommunityController = (() => {
     },
     {
       name: "Desafio 30 Dias",
-      members: 512,
       level: "Intermediário",
       activity: "Há 2 horas",
       emoji: "🔥",
@@ -33,7 +38,6 @@ const CommunityController = (() => {
     },
     {
       name: "Fim de Semana Ativo",
-      members: 89,
       level: "Todos os níveis",
       activity: "Há 3 dias",
       emoji: "🎯",
@@ -41,13 +45,29 @@ const CommunityController = (() => {
     },
     {
       name: "Elite Training",
-      members: 67,
       level: "Avançado",
       activity: "Ativo agora",
       emoji: "⚡",
       location: "Crossfit Box Central",
     },
   ];
+
+  async function loadGroupMemberCounts() {
+    const { data, error } = await supabaseApp
+      .from('group_members')
+      .select('group_name');
+
+    if (error || !data) {
+      console.warn('Erro ao contar membros:', error);
+      return {};
+    }
+
+    const counts = {};
+    data.forEach(row => {
+      counts[row.group_name] = (counts[row.group_name] || 0) + 1;
+    });
+    return counts;
+  }
 
   async function loadUserGroups() {
     const session = await supabaseApp.auth.getSession();
@@ -66,16 +86,18 @@ const CommunityController = (() => {
     const sport = state.selectedSport;
     if (!sport) { window.location.href = "../views/index.html"; return; }
 
+    memberCountsCache = await loadGroupMemberCounts();
     const userGroups = await loadUserGroups();
     
     const groups = sport.groups
       ? sport.groups.map((g, i) => {
           const levelIndex = i % 3;
           const levels = ["Iniciante", "Intermediário", "Avançado"];
+          const groupName = g.split("—")[0].trim();
           return {
-            name: g.split("—")[0].trim(),
+            name: groupName,
             desc: g.split("—")[1]?.trim() || "",
-            members: Math.floor(Math.random() * 400) + 50,
+            members: memberCountsCache[groupName] || 0,
             level: levels[levelIndex],
             activity: "Ativo",
             emoji: sport.emoji,
@@ -84,7 +106,12 @@ const CommunityController = (() => {
         })
       : [];
 
-    allGroups = [...groups, ...mockGroups];
+    const mergedMockGroups = mockGroups.map(g => ({
+      ...g,
+      members: memberCountsCache[g.name] || 0,
+    }));
+
+    allGroups = [...groups, ...mergedMockGroups];
     currentFilter = 'all';
 
     const container = document.getElementById("community-container");
@@ -147,21 +174,31 @@ const CommunityController = (() => {
       .map(
         (g, i) => {
           const isJoined = userGroups.includes(g.name);
+          const memberText = g.members === 0
+            ? '👥 Seja o primeiro!'
+            : `👥 ${g.members} membro${g.members > 1 ? 's' : ''}`;
+          const safeName = escapeHtml(g.name);
+          const safeDesc = escapeHtml(g.desc || g.level);
+          const safeLocation = g.location ? ` • ${escapeHtml(g.location)}` : '';
+          const encodedName = encodeURIComponent(g.name);
           return `
-      <div class="group-card" data-level="${g.level}" style="animation-delay: ${i * 0.07}s">
+      <div class="group-card" data-level="${escapeHtml(g.level)}" style="animation-delay: ${i * 0.07}s">
         <div class="group-card-top">
           <span class="group-emoji">${g.emoji}</span>
           <div class="group-info">
-            <strong class="group-name">${g.name}</strong>
-            <span class="group-desc">${g.desc || g.level}${g.location ? ` • ${g.location}` : ''}</span>
+            <strong class="group-name">${safeName}</strong>
+            <span class="group-desc">${safeDesc}${safeLocation}</span>
           </div>
         </div>
         <div class="group-card-bottom">
-          <span class="group-members">👥 ${g.members} membros</span>
-          <span class="group-activity">${g.activity}</span>
-          <span class="group-level-badge level-${g.level.toLowerCase().replace(' ', '-')}">${g.level}</span>
+          <span class="group-members">${memberText}</span>
+          <span class="group-activity">${escapeHtml(g.activity)}</span>
+          <span class="group-level-badge level-${g.level.toLowerCase().replace(' ', '-')}">${escapeHtml(g.level)}</span>
         </div>
-        <button class="group-join-btn ${isJoined ? 'joined' : ''}" ${isJoined ? 'disabled' : ''} onclick="CommunityController.joinGroup(this, '${g.name}')">${isJoined ? '✓ Participando!' : 'Entrar no grupo'}</button>
+        <div class="group-card-actions">
+          <button class="group-chat-btn" ${!isJoined ? 'disabled' : ''} onclick="window.location.href='../views/group-chat.html?group=${encodedName}'">💬 Abrir Chat</button>
+          <button class="group-join-btn ${isJoined ? 'joined' : ''}" ${isJoined ? 'disabled' : ''} onclick="CommunityController.joinGroup(this, '${safeName.replace(/'/g, "\\'")}')">${isJoined ? '✓ Participando!' : 'Entrar no grupo'}</button>
+        </div>
       </div>
     `;
         }
@@ -196,27 +233,58 @@ const CommunityController = (() => {
   }
 
   async function joinGroup(btn, name) {
-    const card = btn.closest('.group-card');
-    const loc = card?.querySelector('.group-desc')?.textContent?.split('•')?.[1]?.trim() || 'A definir';
+    const success = await saveJoinedGroup(name);
     
+    if (!success) {
+      ToastController.show('Erro ao entrar no grupo. Tente novamente.');
+      return;
+    }
+    
+    const card = btn.closest('.group-card');
     btn.textContent = "✓ Participando!";
     btn.classList.add("joined");
     btn.disabled = true;
     ToastController.show(`Você entrou no grupo "${name}"! 🎉`);
     
-    await saveJoinedGroup(name, loc);
+    memberCountsCache[name] = (memberCountsCache[name] || 0) + 1;
+    
+    const membersEl = card?.querySelector('.group-members');
+    if (membersEl) {
+      membersEl.textContent = `👥 ${memberCountsCache[name]} membro${memberCountsCache[name] > 1 ? 's' : ''}`;
+    }
+    
+    const chatBtn = card?.querySelector('.group-chat-btn');
+    if (chatBtn) {
+      chatBtn.disabled = false;
+    }
   }
 
-  async function saveJoinedGroup(name, location) {
+  async function saveJoinedGroup(name) {
     const session = await supabaseApp.auth.getSession();
-    if (session?.data?.session?.user) {
-      await supabaseApp.from('group_members').insert({
-        user_id: session.data.session.user.id,
-        group_name: name,
-        location: location || "A definir",
-        joined_at: new Date().toISOString()
-      });
+    if (!session?.data?.session?.user) {
+      console.error('Sem sessão autenticada');
+      return false;
     }
+    
+    const { error: insertError } = await supabaseApp.from('group_members').insert({
+      user_id: session.data.session.user.id,
+      group_name: name
+    });
+
+    if (insertError) {
+      console.error('Erro no insert, tentando update:', insertError);
+      const { error: updateError } = await supabaseApp
+        .from('group_members')
+        .update({})
+        .match({ user_id: session.data.session.user.id, group_name: name });
+
+      if (updateError) {
+        console.error('Erro no update:', updateError);
+        return false;
+      }
+    }
+    
+    return true;
   }
 
   function showCreateForm() {
@@ -263,7 +331,7 @@ const CommunityController = (() => {
     if (formEl) formEl.classList.add("hidden");
   }
 
-  function createGroup() {
+  async function createGroup() {
     const name = document.getElementById("new-group-name")?.value?.trim();
     const sport = document.getElementById("new-group-sport")?.value?.trim();
     const level = document.getElementById("new-group-level")?.value?.trim();
@@ -287,15 +355,17 @@ const CommunityController = (() => {
       desc: sport || state.selectedSport?.name || "Grupo novo",
     };
     
+    memberCountsCache[name] = 1;
     allGroups.unshift(newGroup);
     
+    const userGroups = await loadUserGroups();
     const grid = document.getElementById('groups-grid');
     if (grid) {
       let filtered = allGroups;
       if (currentFilter !== 'all') {
         filtered = allGroups.filter(g => g.level === currentFilter || g.level === 'Todos os níveis');
       }
-      grid.innerHTML = renderGroups(filtered);
+      grid.innerHTML = renderGroups(filtered, userGroups);
     }
     
     hideCreateForm();

@@ -65,5 +65,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!await AuthController.requireAuth()) return;
       ProfileController.loadProfile();
       break;
+      
+    case "group-chat":
+      // Chat is initialized inline in group-chat.html
+      break;
   }
 });
