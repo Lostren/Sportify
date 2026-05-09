@@ -185,8 +185,8 @@ const SPORTS = {
     intensity: 4,
   },
 
-  jiujitsu: {
-    id: "jiujitsu",
+  jiu_jitsu: {
+    id: "jiu_jitsu",
     name: "Jiu-Jitsu",
     emoji: "🥋",
     icon: "martial",
@@ -391,8 +391,8 @@ const SPORTS = {
     intensity: 5,
   },
 
-  beachTennis: {
-    id: "beachTennis",
+  beach_tennis: {
+    id: "beach_tennis",
     name: "Beach Tennis",
     emoji: "🏖️",
     icon: "beach-tennis",
@@ -439,8 +439,8 @@ const SPORTS = {
     intensity: 4,
   },
 
-  standUpPaddle: {
-    id: "standUpPaddle",
+  stand_up_paddle: {
+    id: "stand_up_paddle",
     name: "Stand Up Paddle",
     emoji: "🛶",
     icon: "stand-up-paddle",
@@ -525,15 +525,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Ficar mais na minha, no meu ritmo",
-        scores: { corrida: 2, crossfit: 3, futebol: 2, basquete: 2, jiujitsu: 1, judo: 2, skate: 3, kitesurf: 2 },
+        scores: { corrida: 2, crossfit: 3, futebol: 2, basquete: 2, jiu_jitsu: 1, judo: 2, skate: 3, kitesurf: 2 },
       },
       {
         text: "Com poucas pessoas, algo mais próximo",
-        scores: { ciclismo: 2, tenis: 2, natacao: 2, volei: 2, escalada: 1, skate: 2, standUpPaddle: 2, beachTennis: 2 },
+        scores: { ciclismo: 2, tenis: 2, natacao: 2, volei: 2, escalada: 1, skate: 2, stand_up_paddle: 2, beach_tennis: 2 },
       },
       {
         text: "Com bastante gente — gosto da energia do grupo",
-        scores: { yoga: 3, natacao: 2, danca: 1, surf: 2, musculacao: 1, standUpPaddle: 3, beachTennis: 1, skimboard: 2 },
+        scores: { yoga: 3, natacao: 2, danca: 1, surf: 2, musculacao: 1, stand_up_paddle: 3, beach_tennis: 1, skimboard: 2 },
       },
     ],
   },
@@ -545,15 +545,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Cheio de energia, gosto de estar em movimento",
-        scores: { corrida: 2, crossfit: 3, futebol: 2, basquete: 2, jiujitsu: 1, judo: 2, skate: 3, kitesurf: 2 },
+        scores: { corrida: 2, crossfit: 3, futebol: 2, basquete: 2, jiu_jitsu: 1, judo: 2, skate: 3, kitesurf: 2 },
       },
       {
         text: "Equilibrado — ativo, mas sem exagerar",
-        scores: { ciclismo: 2, tenis: 2, natacao: 2, volei: 2, escalada: 1, skate: 2, standUpPaddle: 2, beachTennis: 2 },
+        scores: { ciclismo: 2, tenis: 2, natacao: 2, volei: 2, escalada: 1, skate: 2, stand_up_paddle: 2, beach_tennis: 2 },
       },
       {
         text: "Mais tranquilo, prefiro ir com calma",
-        scores: { yoga: 3, natacao: 2, danca: 1, surf: 2, musculacao: 1, standUpPaddle: 3, beachTennis: 1, skimboard: 2 },
+        scores: { yoga: 3, natacao: 2, danca: 1, surf: 2, musculacao: 1, stand_up_paddle: 3, beach_tennis: 1, skimboard: 2 },
       },
     ],
   },
@@ -565,15 +565,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Ao ar livre — natureza, rua, praia",
-        scores: { surf: 3, ciclismo: 3, corrida: 3, futebol: 2, volei: 2, escalada: 2, beachTennis: 3, skimboard: 3, standUpPaddle: 3, kitesurf: 3 },
+        scores: { surf: 3, ciclismo: 3, corrida: 3, futebol: 2, volei: 2, escalada: 2, beach_tennis: 3, skimboard: 3, stand_up_paddle: 3, kitesurf: 3 },
       },
       {
         text: "Em lugares estruturados — academia, quadra, estúdio",
-        scores: { musculacao: 3, crossfit: 3, natacao: 2, yoga: 2, jiujitsu: 2, danca: 2, judo: 3, skate: 2 },
+        scores: { musculacao: 3, crossfit: 3, natacao: 2, yoga: 2, jiu_jitsu: 2, danca: 2, judo: 3, skate: 2 },
       },
       {
         text: "Tanto faz — me adapto fácil",
-        scores: { corrida: 1, basquete: 2, volei: 2, tenis: 2, escalada: 1, beachTennis: 2, skate: 2 },
+        scores: { corrida: 1, basquete: 2, volei: 2, tenis: 2, escalada: 1, beach_tennis: 2, skate: 2 },
       },
     ],
   },
@@ -585,15 +585,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Cansado, mas com aquela sensação de 'valeu a pena'",
-        scores: { crossfit: 3, jiujitsu: 3, escalada: 3, surf: 2, musculacao: 2, judo: 3, kitesurf: 3, skate: 2 },
+        scores: { crossfit: 3, jiu_jitsu: 3, escalada: 3, surf: 2, musculacao: 2, judo: 3, kitesurf: 3, skate: 2 },
       },
       {
         text: "Bem, ativo, mas ainda com energia no corpo",
-        scores: { musculacao: 3, natacao: 2, corrida: 2, yoga: 2, tenis: 2, beachTennis: 2, standUpPaddle: 2, skimboard: 2 },
+        scores: { musculacao: 3, natacao: 2, corrida: 2, yoga: 2, tenis: 2, beach_tennis: 2, stand_up_paddle: 2, skimboard: 2 },
       },
       {
         text: "Leve, relaxado e com a mente tranquila",
-        scores: { yoga: 3, danca: 3, volei: 2, ciclismo: 2, surf: 2, standUpPaddle: 3, beachTennis: 3, skate: 1 },
+        scores: { yoga: 3, danca: 3, volei: 2, ciclismo: 2, surf: 2, stand_up_paddle: 3, beach_tennis: 3, skate: 1 },
       },
     ],
   },
@@ -605,15 +605,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Perceber que estou evoluindo ou me superando",
-        scores: { crossfit: 3, surf: 3, jiujitsu: 3, escalada: 3, basquete: 2, kitesurf: 3, skate: 3, skimboard: 3 },
+        scores: { crossfit: 3, surf: 3, jiu_jitsu: 3, escalada: 3, basquete: 2, kitesurf: 3, skate: 3, skimboard: 3 },
       },
       {
         text: "Me sentir bem, mais leve e equilibrado",
-        scores: { yoga: 3, natacao: 3, corrida: 2, danca: 2, musculacao: 2, standUpPaddle: 3, beachTennis: 2 },
+        scores: { yoga: 3, natacao: 3, corrida: 2, danca: 2, musculacao: 2, stand_up_paddle: 3, beach_tennis: 2 },
       },
       {
         text: "A diversão e as pessoas envolvidas",
-        scores: { futebol: 3, volei: 3, basquete: 3, danca: 3, crossfit: 2, beachTennis: 3, judo: 2, skate: 2 },
+        scores: { futebol: 3, volei: 3, basquete: 3, danca: 3, crossfit: 2, beach_tennis: 3, judo: 2, skate: 2 },
       },
     ],
   },
@@ -625,15 +625,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Gosto de ter um plano e acompanhar minha evolução",
-        scores: { musculacao: 3, natacao: 3, jiujitsu: 3, tenis: 2, crossfit: 2, judo: 3, skate: 2, kitesurf: 2 },
+        scores: { musculacao: 3, natacao: 3, jiu_jitsu: 3, tenis: 2, crossfit: 2, judo: 3, skate: 2, kitesurf: 2 },
       },
       {
         text: "Vou no meu ritmo, sem pressa",
-        scores: { surf: 3, escalada: 3, corrida: 2, futebol: 2, basquete: 2, skimboard: 3, skate: 3, standUpPaddle: 2 },
+        scores: { surf: 3, escalada: 3, corrida: 2, futebol: 2, basquete: 2, skimboard: 3, skate: 3, stand_up_paddle: 2 },
       },
       {
         text: "Prefiro experimenting e ir descobrindo no caminho",
-        scores: { danca: 3, yoga: 2, volei: 2, crossfit: 2, futebol: 2, beachTennis: 3, judo: 2 },
+        scores: { danca: 3, yoga: 2, volei: 2, crossfit: 2, futebol: 2, beach_tennis: 3, judo: 2 },
       },
     ],
   },
@@ -645,15 +645,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Rápido e direto (30-40 min)",
-        scores: { crossfit: 3, musculacao: 2, corrida: 2, yoga: 2, jiujitsu: 1, judo: 2, skate: 3, standUpPaddle: 2 },
+        scores: { crossfit: 3, musculacao: 2, corrida: 2, yoga: 2, jiu_jitsu: 1, judo: 2, skate: 3, stand_up_paddle: 2 },
       },
       {
         text: "Equilibrado (até 1 hora)",
-        scores: { futebol: 2, natacao: 2, basquete: 2, danca: 2, volei: 2, tenis: 2, beachTennis: 2, kitesurf: 2 },
+        scores: { futebol: 2, natacao: 2, basquete: 2, danca: 2, volei: 2, tenis: 2, beach_tennis: 2, kitesurf: 2 },
       },
       {
         text: "Mais longo, sem pressa",
-        scores: { surf: 3, ciclismo: 3, escalada: 3, futebol: 2, jiujitsu: 2, skimboard: 2, kitesurf: 3, standUpPaddle: 2 },
+        scores: { surf: 3, ciclismo: 3, escalada: 3, futebol: 2, jiu_jitsu: 2, skimboard: 2, kitesurf: 3, stand_up_paddle: 2 },
       },
     ],
   },
@@ -665,15 +665,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Estar perto da natureza ou da praia",
-        scores: { surf: 3, ciclismo: 3, corrida: 3, futebol: 2, volei: 2, escalada: 2, beachTennis: 3, skimboard: 3, standUpPaddle: 3, kitesurf: 3 },
+        scores: { surf: 3, ciclismo: 3, corrida: 3, futebol: 2, volei: 2, escalada: 2, beach_tennis: 3, skimboard: 3, stand_up_paddle: 3, kitesurf: 3 },
       },
       {
         text: "Fazer algo perto de casa ou no bairro",
-        scores: { musculacao: 3, crossfit: 3, natacao: 2, yoga: 2, jiujitsu: 2, danca: 2, judo: 3, skate: 2 },
+        scores: { musculacao: 3, crossfit: 3, natacao: 2, yoga: 2, jiu_jitsu: 2, danca: 2, judo: 3, skate: 2 },
       },
       {
         text: "Me organizar dependiendo da atividade",
-        scores: { corrida: 1, basquete: 2, volei: 2, tenis: 2, escalada: 1, beachTennis: 2, skate: 2 },
+        scores: { corrida: 1, basquete: 2, volei: 2, tenis: 2, escalada: 1, beach_tennis: 2, skate: 2 },
       },
     ],
   },
@@ -685,15 +685,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Já tive boas experiências — gosto de me movimentar",
-        scores: { crossfit: 3, jiujitsu: 3, natacao: 2, corrida: 2, musculacao: 2, judo: 3, kitesurf: 2, skate: 2 },
+        scores: { crossfit: 3, jiu_jitsu: 3, natacao: 2, corrida: 2, musculacao: 2, judo: 3, kitesurf: 2, skate: 2 },
       },
       {
         text: "Já tentei algumas coisas, mas nada me prendeu de verdade",
-        scores: { yoga: 3, surf: 3, danca: 2, natacao: 2, ciclismo: 2, standUpPaddle: 3, beachTennis: 2, skimboard: 2 },
+        scores: { yoga: 3, surf: 3, danca: 2, natacao: 2, ciclismo: 2, stand_up_paddle: 3, beach_tennis: 2, skimboard: 2 },
       },
       {
         text: "Faz tempo que não faço nada — estou querendo voltar",
-        scores: { futebol: 3, basquete: 3, volei: 3, danca: 2, crossfit: 2, beachTennis: 3, skate: 2 },
+        scores: { futebol: 3, basquete: 3, volei: 3, danca: 2, crossfit: 2, beach_tennis: 3, skate: 2 },
       },
     ],
   },
@@ -705,15 +705,15 @@ const QUIZ_QUESTIONS = [
     options: [
       {
         text: "Com evolução física visível e melhor desempenho",
-        scores: { musculacao: 3, crossfit: 3, natacao: 3, corrida: 2, jiujitsu: 2, judo: 2, skate: 2, kitesurf: 2 },
+        scores: { musculacao: 3, crossfit: 3, natacao: 3, corrida: 2, jiu_jitsu: 2, judo: 2, skate: 2, kitesurf: 2 },
       },
       {
         text: "Fazendo parte de um grupo ou comunidade",
-        scores: { futebol: 3, basquete: 3, volei: 3, crossfit: 3, danca: 2, beachTennis: 3, judo: 2 },
+        scores: { futebol: 3, basquete: 3, volei: 3, crossfit: 3, danca: 2, beach_tennis: 3, judo: 2 },
       },
       {
         text: "Com um estilo de vida mais leve e conectado comigo",
-        scores: { surf: 3, yoga: 3, escalada: 3, ciclismo: 2, corrida: 2, standUpPaddle: 3, skimboard: 2 },
+        scores: { surf: 3, yoga: 3, escalada: 3, ciclismo: 2, corrida: 2, stand_up_paddle: 3, skimboard: 2 },
       },
     ],
   },
