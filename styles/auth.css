@@ -365,6 +365,50 @@
   75% { transform: translateX(6px); }
 }
 
+/* Address fields row */
+.auth-field-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.auth-field-row .auth-field {
+  margin-bottom: 0;
+}
+
+/* Zipcode feedback */
+.zipcode-feedback {
+  display: block;
+  font-size: 0.75rem;
+  margin-top: 6px;
+  color: var(--text-3);
+  min-height: 16px;
+}
+
+.zipcode-feedback.success {
+  color: #10B981;
+}
+
+.zipcode-feedback.error {
+  color: #EF4444;
+}
+
+.zipcode-feedback.loading {
+  color: var(--accent);
+}
+
+/* Readonly inputs */
+.auth-input[readonly] {
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: default;
+}
+
+.auth-input[readonly]:focus {
+  outline: none;
+  border-color: var(--border);
+}
+
 /* Responsive */
 @media (max-width: 400px) {
   .auth-wrapper { padding: 0 16px; }

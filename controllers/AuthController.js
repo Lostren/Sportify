@@ -9,6 +9,8 @@ const AUTH_KEY = 'sportify_auth';
 
 const AuthController = (() => {
 
+  let resolvedAddress = null;
+
   // ── HELPERS DE SESSÃO ──────────────────────────────────────
 
   async function getSession() {
@@ -133,6 +135,118 @@ const AuthController = (() => {
     label.textContent = password.length === 0 ? 'Digite uma senha' : (labels[score] || 'Senha forte');
   }
 
+  // ── CEP: FORMATAÇÃO ────────────────────────────────────────
+
+  function formatZipcode(input) {
+    let value = input.value.replace(/\D/g, '');
+    if (value.length > 5) {
+      value = value.slice(0, 5) + '-' + value.slice(5, 8);
+    }
+    input.value = value;
+  }
+
+  // ── CEP: DETECTAR MUDANÇA ───────────────────────────────────
+
+  async function onZipcodeChange() {
+    resolvedAddress = null;
+    const feedback = document.getElementById('zipcode-feedback');
+    const fields = ['reg-street', 'reg-neighborhood', 'reg-city', 'reg-state'];
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    if (feedback) {
+      feedback.textContent = '';
+      feedback.className = 'zipcode-feedback';
+    }
+
+    const zipcodeInput = document.getElementById('reg-zipcode');
+    const cep = zipcodeInput?.value || '';
+    console.log('CEP input:', cep, '| Length (digits only):', cep.replace(/\D/g, '').length);
+
+    if (cep.replace(/\D/g, '').length === 8) {
+      console.log('Calling fetchAddress...');
+      await fetchAddress(cep);
+    }
+  }
+
+  // ── CEP: BUSCAR ENDEREÇO ────────────────────────────────────
+
+  async function fetchAddress(cep) {
+    const cleanCep = cep.replace(/\D/g, '');
+    console.log('fetchAddress called with:', cleanCep);
+    if (cleanCep.length !== 8) {
+      console.log('CEP length not 8, returning null');
+      return null;
+    }
+
+    const feedback = document.getElementById('zipcode-feedback');
+    if (feedback) {
+      feedback.textContent = 'Buscando CEP...';
+      feedback.className = 'zipcode-feedback loading';
+    }
+
+    try {
+      console.log('Calling AwesomeAPI...');
+      const response = await fetch(`https://cep.awesomeapi.com.br/json/${cleanCep}`);
+      console.log('Response status:', response.status);
+      const data = await response.json();
+      console.log('Response data:', data);
+
+      if (data.status === 404 || data.status === 400) {
+        if (feedback) {
+          feedback.textContent = 'CEP não encontrado';
+          feedback.className = 'zipcode-feedback error';
+        }
+        return null;
+      }
+
+      const supportedCities = ['Vitória', 'Vila Velha', 'Cariacica', 'Serra'];
+      const cityMatch = supportedCities.find(c => data.city.toLowerCase().includes(c.toLowerCase()));
+
+      if (!cityMatch) {
+        if (feedback) {
+          feedback.textContent = `Cidade não suportada. App disponível para: ${supportedCities.join(', ')}`;
+          feedback.className = 'zipcode-feedback error';
+        }
+        return null;
+      }
+
+      const streetEl = document.getElementById('reg-street');
+      const neighborhoodEl = document.getElementById('reg-neighborhood');
+      const cityEl = document.getElementById('reg-city');
+      const stateEl = document.getElementById('reg-state');
+
+      if (streetEl) streetEl.value = data.address || '';
+      if (neighborhoodEl) neighborhoodEl.value = data.district || '';
+      if (cityEl) cityEl.value = data.city || '';
+      if (stateEl) stateEl.value = data.state || '';
+
+      resolvedAddress = {
+        zipcode: data.cep,
+        street: data.address || '',
+        neighborhood: data.district || '',
+        city: data.city,
+        state: data.state,
+        latitude: data.lat ? parseFloat(data.lat) : null,
+        longitude: data.lng ? parseFloat(data.lng) : null,
+      };
+
+      if (feedback) {
+        feedback.textContent = 'CEP encontrado';
+        feedback.className = 'zipcode-feedback success';
+      }
+
+      return resolvedAddress;
+    } catch (err) {
+      if (feedback) {
+        feedback.textContent = 'Erro ao buscar CEP';
+        feedback.className = 'zipcode-feedback error';
+      }
+      return null;
+    }
+  }
+
   // ── AÇÕES ─────────────────────────────────────────────────
 
   async function login() {
@@ -161,20 +275,60 @@ const AuthController = (() => {
     if (!age || parseInt(age) < 10 || parseInt(age) > 120) { showError('register', 'Digite uma idade válida (10-120).'); shakeInput('reg-age'); return; }
     if (!isValidEmail(email)) { showError('register', 'Digite um e-mail válido.'); shakeInput('reg-email'); return; }
     if (password.length < 8) { showError('register', 'A senha deve ter pelo menos 8 caracteres.'); shakeInput('reg-password'); return; }
+    if (!resolvedAddress) { showError('register', 'Informe um CEP válido de Vitória, Vila Velha, Cariacica ou Serra.'); shakeInput('reg-zipcode'); return; }
 
-    const { data, error } = await supabaseApp.auth.signUp({
+    const { data: cityData, error: cityError } = await supabaseApp
+      .from('cities')
+      .select('id')
+      .ilike('name', resolvedAddress.city)
+      .single();
+
+    if (cityError || !cityData) { showError('register', 'Cidade não cadastrada. Entre em contato com o suporte.'); return; }
+
+    const number = (document.getElementById('reg-number')?.value || '').trim();
+    const complement = (document.getElementById('reg-complement')?.value || '').trim();
+
+    const { data: signUpData, error: signUpError } = await supabaseApp.auth.signUp({
       email, password,
       options: { data: { name, age: parseInt(age) } }
     });
 
-    if (error) { showError('register', error.message); shakeInput('reg-email'); return; }
-    if (data.user) {
-      saveSessionToLocal(data.user);
-      const { error: profileError } = await supabaseApp.from('profiles').insert({
-        id: data.user.id, name, age: parseInt(age), matched_sports: [], quiz_done: false
-      });
-      if (profileError) console.warn('Erro ao criar perfil:', profileError);
+    if (signUpError) { showError('register', signUpError.message); shakeInput('reg-email'); return; }
+    if (!signUpData.user) { showError('register', 'Erro ao criar conta. Tente novamente.'); return; }
+
+    const { data: addressData, error: addressError } = await supabaseApp
+      .from('addresses')
+      .insert({
+        city_id: cityData.id,
+        zipcode: resolvedAddress.zipcode,
+        street: resolvedAddress.street,
+        number: number,
+        complement: complement || null,
+        neighborhood: resolvedAddress.neighborhood,
+        latitude: resolvedAddress.latitude,
+        longitude: resolvedAddress.longitude,
+      })
+      .select('id')
+      .single();
+
+    if (addressError) {
+      console.error('Erro ao criar endereço:', addressError);
+      showError('register', 'Erro ao salvar endereço. Tente novamente.');
+      return;
     }
+
+    const { error: profileError } = await supabaseApp.from('profiles').insert({
+      id: signUpData.user.id,
+      name,
+      age: parseInt(age),
+      matched_sports: [],
+      quiz_done: false,
+      address_id: addressData.id,
+    });
+
+    if (profileError) console.warn('Erro ao criar perfil:', profileError);
+
+    saveSessionToLocal(signUpData.user);
 
     window.location.href = '../views/quiz.html';
   }
@@ -225,7 +379,8 @@ const AuthController = (() => {
   return {
     showTab, togglePassword, checkPasswordStrength, login, register,
     showForgot, sendReset, loginSocial, logout, requireAuth, isLoggedIn, getSession, init,
-    saveSession: saveSessionToLocal
+    saveSession: saveSessionToLocal,
+    formatZipcode, onZipcodeChange, fetchAddress
   };
 })();
 

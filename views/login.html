@@ -165,6 +165,86 @@
             </div>
           </div>
 
+          <div class="auth-field">
+            <label class="auth-label" for="reg-zipcode">CEP</label>
+            <input
+              type="text"
+              id="reg-zipcode"
+              class="auth-input"
+              placeholder="00000-000"
+              autocomplete="postal-code"
+              maxlength="9"
+              oninput="AuthController.formatZipcode(this); AuthController.onZipcodeChange()"
+            />
+            <small id="zipcode-feedback" class="zipcode-feedback"></small>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="reg-street">Rua</label>
+            <input
+              type="text"
+              id="reg-street"
+              class="auth-input"
+              placeholder="Rua/Avenida"
+              readonly
+            />
+          </div>
+
+          <div class="auth-field-row">
+            <div class="auth-field" style="flex: 1;">
+              <label class="auth-label" for="reg-number">Número</label>
+              <input
+                type="text"
+                id="reg-number"
+                class="auth-input"
+                placeholder="Nº"
+                autocomplete="address-line2"
+              />
+            </div>
+            <div class="auth-field" style="flex: 2;">
+              <label class="auth-label" for="reg-complement">Complemento</label>
+              <input
+                type="text"
+                id="reg-complement"
+                class="auth-input"
+                placeholder="Apto, bloco, etc"
+                autocomplete="address-line3"
+              />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="reg-neighborhood">Bairro</label>
+            <input
+              type="text"
+              id="reg-neighborhood"
+              class="auth-input"
+              placeholder="Bairro"
+              readonly
+            />
+          </div>
+
+          <div class="auth-field-row">
+            <div class="auth-field" style="flex: 1;">
+              <label class="auth-label" for="reg-city">Cidade</label>
+              <input
+                type="text"
+                id="reg-city"
+                class="auth-input"
+                readonly
+              />
+            </div>
+            <div class="auth-field" style="flex: 1;">
+              <label class="auth-label" for="reg-state">Estado</label>
+              <input
+                type="text"
+                id="reg-state"
+                class="auth-input"
+                readonly
+              />
+            </div>
+          </div>
+
           <div id="register-error" class="auth-error" style="display:none"></div>
 
           <button class="btn-start auth-btn" onclick="AuthController.register()">
