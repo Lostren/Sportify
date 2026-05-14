@@ -296,6 +296,23 @@ const AuthController = (() => {
     if (signUpError) { showError('register', signUpError.message); shakeInput('reg-email'); return; }
     if (!signUpData.user) { showError('register', 'Erro ao criar conta. Tente novamente.'); return; }
 
+    console.log('SIGNUP DATA:', signUpData);
+    console.log('HAS SESSION:', !!signUpData.session);
+
+    if (signUpData.session) {
+      console.log('SETTING SESSION...');
+      await supabaseApp.auth.setSession({
+        access_token: signUpData.session.access_token,
+        refresh_token: signUpData.session.refresh_token,
+      });
+      console.log('Session set successfully');
+    } else {
+      console.log('NO SESSION IN SIGNUP RESPONSE');
+    }
+
+    const { data: userData, userError } = await supabaseApp.auth.getUser();
+    console.log('GET USER RESULT:', userData?.user, 'ERROR:', userError);
+
     const { data: addressData, error: addressError } = await supabaseApp
       .from('addresses')
       .insert({
