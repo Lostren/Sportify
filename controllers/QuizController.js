@@ -14,12 +14,24 @@ const QuizController = (() => {
     render();
   }
 
-  function render() {
+  async function render() {
     const container = document.getElementById("quiz-container");
     if (!container) return;
 
-    const state = AppController.getState();
-    userName = state.userName;
+    const { data: { user } } = await supabaseApp.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabaseApp
+        .from('profiles')
+        .select('name')
+        .eq('id', user.id)
+        .single();
+      if (profile?.name) {
+        userName = profile.name;
+      }
+    } else {
+      const state = AppController.getState();
+      userName = state.userName;
+    }
 
     const q = QUIZ_QUESTIONS[currentQ];
     const progress = ((currentQ / QUIZ_QUESTIONS.length) * 100).toFixed(0);
