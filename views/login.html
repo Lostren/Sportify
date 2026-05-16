@@ -167,16 +167,31 @@
 
           <div class="auth-field">
             <label class="auth-label" for="reg-zipcode">CEP</label>
-            <input
-              type="text"
-              id="reg-zipcode"
-              class="auth-input"
-              placeholder="00000-000"
-              autocomplete="postal-code"
-              maxlength="9"
-              oninput="AuthController.formatZipcode(this); AuthController.onZipcodeChange()"
-            />
+            <div class="zipcode-row">
+              <input
+                type="text"
+                id="reg-zipcode"
+                class="auth-input"
+                placeholder="00000-000"
+                autocomplete="postal-code"
+                maxlength="9"
+                oninput="AuthController.formatZipcode(this); AuthController.onZipcodeChange()"
+              />
+              <button type="button" class="btn-link-cep" onclick="AuthController.toggleAddressMode('manual')">
+                Não sei meu CEP
+              </button>
+            </div>
             <small id="zipcode-feedback" class="zipcode-feedback"></small>
+          </div>
+
+          <div id="address-mode-row" style="display: none;">
+            <div id="address-mode-badge" class="address-mode-badge auto">
+              <span class="badge-icon">✓</span>
+              <span class="badge-text">Preenchimento automático</span>
+            </div>
+            <button type="button" id="btn-use-cep" class="btn-use-cep" onclick="AuthController.toggleAddressMode('auto')">
+              ← Usar CEP
+            </button>
           </div>
 
           <div class="auth-field">
@@ -184,7 +199,7 @@
             <input
               type="text"
               id="reg-street"
-              class="auth-input"
+              class="auth-input address-field"
               placeholder="Rua/Avenida"
               readonly
             />
@@ -218,7 +233,7 @@
             <input
               type="text"
               id="reg-neighborhood"
-              class="auth-input"
+              class="auth-input address-field"
               placeholder="Bairro"
               readonly
             />
@@ -227,12 +242,13 @@
           <div class="auth-field-row">
             <div class="auth-field" style="flex: 1;">
               <label class="auth-label" for="reg-city">Cidade</label>
-              <input
-                type="text"
-                id="reg-city"
-                class="auth-input"
-                readonly
-              />
+              <select id="reg-city" class="auth-input" disabled>
+                <option value="">Selecione...</option>
+                <option value="Vitória">Vitória</option>
+                <option value="Vila Velha">Vila Velha</option>
+                <option value="Cariacica">Cariacica</option>
+                <option value="Serra">Serra</option>
+              </select>
             </div>
             <div class="auth-field" style="flex: 1;">
               <label class="auth-label" for="reg-state">Estado</label>
@@ -240,6 +256,7 @@
                 type="text"
                 id="reg-state"
                 class="auth-input"
+                value="ES"
                 readonly
               />
             </div>

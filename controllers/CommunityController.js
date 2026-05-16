@@ -5,6 +5,7 @@
 const CommunityController = (() => {
   let allGroups = [];
   let currentFilter = 'all';
+  let currentCityFilter = '';
   let memberCountsCache = {};
 
   function escapeHtml(text) {
@@ -81,6 +82,30 @@ const CommunityController = (() => {
     return [];
   }
 
+  async function loadGroupsFromDatabase(sportId) {
+    const { data: dbGroups, error } = await supabaseApp
+      .from('groups')
+      .select('id, name, sport, level, city_id, cities(name)')
+      .order('created_at', { ascending: false });
+
+    if (error || !dbGroups) {
+      console.warn('Erro ao carregar grupos do banco:', error);
+      return [];
+    }
+
+    return dbGroups.map(g => ({
+      id: g.id,
+      name: g.name,
+      city: g.cities?.name || '',
+      level: g.level || 'Todos os níveis',
+      desc: g.sport || '',
+      members: 0,
+      activity: "Ativo",
+      emoji: '',
+      location: "A definir",
+    }));
+  }
+
   async function render() {
     const state = AppController.getState();
     const sport = state.selectedSport;
@@ -88,7 +113,9 @@ const CommunityController = (() => {
 
     memberCountsCache = await loadGroupMemberCounts();
     const userGroups = await loadUserGroups();
-    
+
+    const dbGroups = await loadGroupsFromDatabase(sport.id);
+
     const groups = sport.groups
       ? sport.groups.map((g, i) => {
           const levelIndex = i % 3;
@@ -96,6 +123,7 @@ const CommunityController = (() => {
           const groupName = g.split("—")[0].trim();
           return {
             name: groupName,
+            city: '',
             desc: g.split("—")[1]?.trim() || "",
             members: memberCountsCache[groupName] || 0,
             level: levels[levelIndex],
@@ -108,11 +136,13 @@ const CommunityController = (() => {
 
     const mergedMockGroups = mockGroups.map(g => ({
       ...g,
+      city: '',
       members: memberCountsCache[g.name] || 0,
     }));
 
-    allGroups = [...groups, ...mergedMockGroups];
+    allGroups = [...dbGroups, ...groups, ...mergedMockGroups];
     currentFilter = 'all';
+    currentCityFilter = '';
 
     const container = document.getElementById("community-container");
     if (!container) return;
@@ -139,15 +169,37 @@ const CommunityController = (() => {
         <input type="text" placeholder="Buscar grupos ou locais..." class="search-input" oninput="CommunityController.filter(this.value)" />
       </div>
 
-      <div class="community-filters">
-        <button class="filter-btn ${currentFilter === 'all' ? 'active' : ''}" onclick="CommunityController.filterByLevel(event, 'all')">Todos</button>
-        <button class="filter-btn ${currentFilter === 'Iniciante' ? 'active' : ''}" onclick="CommunityController.filterByLevel(event, 'Iniciante')">🌱 Iniciante</button>
-        <button class="filter-btn ${currentFilter === 'Intermediário' ? 'active' : ''}" onclick="CommunityController.filterByLevel(event, 'Intermediário')">🔥 Intermediário</button>
-        <button class="filter-btn ${currentFilter === 'Avançado' ? 'active' : ''}" onclick="CommunityController.filterByLevel(event, 'Avançado')">⚡ Avançado</button>
+      <div class="filters-row">
+        <div class="filter-dropdown">
+          <button class="filter-dropdown-btn" onclick="CommunityController.toggleCityDropdown(event)">
+            <span>Cidade: <span id="city-filter-label">${currentCityFilter || 'Todas'}</span></span>
+            <span class="dropdown-arrow">▼</span>
+          </button>
+          <div class="filter-dropdown-content" id="city-dropdown">
+            <button class="${currentCityFilter === '' ? 'active' : ''}" onclick="CommunityController.setCityFilter('')">Todas</button>
+            <button class="${currentCityFilter === 'Vitória' ? 'active' : ''}" onclick="CommunityController.setCityFilter('Vitória')">Vitória</button>
+            <button class="${currentCityFilter === 'Vila Velha' ? 'active' : ''}" onclick="CommunityController.setCityFilter('Vila Velha')">Vila Velha</button>
+            <button class="${currentCityFilter === 'Cariacica' ? 'active' : ''}" onclick="CommunityController.setCityFilter('Cariacica')">Cariacica</button>
+            <button class="${currentCityFilter === 'Serra' ? 'active' : ''}" onclick="CommunityController.setCityFilter('Serra')">Serra</button>
+          </div>
+        </div>
+
+        <div class="filter-dropdown">
+          <button class="filter-dropdown-btn" onclick="CommunityController.toggleLevelDropdown(event)">
+            <span>Nível: <span id="level-filter-label">${currentFilter === 'all' ? 'Todos' : currentFilter}</span></span>
+            <span class="dropdown-arrow">▼</span>
+          </button>
+          <div class="filter-dropdown-content" id="level-dropdown">
+            <button class="${currentFilter === 'all' ? 'active' : ''}" onclick="CommunityController.setLevelFilter('all')">Todos</button>
+            <button class="${currentFilter === 'Iniciante' ? 'active' : ''}" onclick="CommunityController.setLevelFilter('Iniciante')">🌱 Iniciante</button>
+            <button class="${currentFilter === 'Intermediário' ? 'active' : ''}" onclick="CommunityController.setLevelFilter('Intermediário')">🔥 Intermediário</button>
+            <button class="${currentFilter === 'Avançado' ? 'active' : ''}" onclick="CommunityController.setLevelFilter('Avançado')">⚡ Avançado</button>
+          </div>
+        </div>
       </div>
 
       <div class="groups-grid" id="groups-grid">
-        ${renderGroups(allGroups, userGroups)}
+        ${renderGroups(applyFilters(allGroups), userGroups)}
       </div>
 
       <div class="community-map-hint">
@@ -215,22 +267,80 @@ const CommunityController = (() => {
     });
   }
 
-  async function filterByLevel(event, level) {
-    currentFilter = level;
-    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
-    
+  function toggleCityDropdown(event) {
+    if (event) event.stopPropagation();
+    const dropdown = document.getElementById('city-dropdown');
+    const levelDropdown = document.getElementById('level-dropdown');
+
+    dropdown.classList.toggle('show');
+    levelDropdown.classList.remove('show');
+  }
+
+  function toggleLevelDropdown(event) {
+    if (event) event.stopPropagation();
+    const dropdown = document.getElementById('level-dropdown');
+    const cityDropdown = document.getElementById('city-dropdown');
+
+    dropdown.classList.toggle('show');
+    cityDropdown.classList.remove('show');
+  }
+
+  async function setCityFilter(city) {
+    currentCityFilter = city;
+    document.getElementById('city-dropdown').classList.remove('show');
+
+    const label = document.getElementById('city-filter-label');
+    if (label) label.textContent = city || 'Todas';
+
+    const cityButtons = document.querySelectorAll('#city-dropdown button');
+    cityButtons.forEach(btn => {
+      const btnText = btn.textContent;
+      const isActive = (btnText === 'Todas' && (city === '' || city === null || !city)) || (btnText === city);
+      btn.classList.toggle('active', isActive);
+    });
+
     const userGroups = await loadUserGroups();
-    let filtered = allGroups;
-    if (level !== 'all') {
-      filtered = allGroups.filter(g => g.level === level || g.level === 'Todos os níveis');
-    }
-    
     const grid = document.getElementById('groups-grid');
     if (grid) {
+      const filtered = applyFilters(allGroups);
       grid.innerHTML = renderGroups(filtered, userGroups);
     }
   }
+
+  async function setLevelFilter(level) {
+    currentFilter = level;
+    document.getElementById('level-dropdown').classList.remove('show');
+
+    const label = document.getElementById('level-filter-label');
+    if (label) label.textContent = level === 'all' ? 'Todos' : level;
+
+    const levelButtons = document.querySelectorAll('#level-dropdown button');
+    const levelMap = { 'Todos': 'all', '🌱 Iniciante': 'Iniciante', '🔥 Intermediário': 'Intermediário', '⚡ Avançado': 'Avançado' };
+    levelButtons.forEach(btn => {
+      const btnText = btn.textContent;
+      const btnLevel = levelMap[btnText];
+      const isActive = btnLevel === level;
+      btn.classList.toggle('active', isActive);
+    });
+
+    const userGroups = await loadUserGroups();
+    const grid = document.getElementById('groups-grid');
+    if (grid) {
+      const filtered = applyFilters(allGroups);
+      grid.innerHTML = renderGroups(filtered, userGroups);
+    }
+  }
+
+  function closeAllDropdowns() {
+    document.getElementById('city-dropdown')?.classList.remove('show');
+    document.getElementById('level-dropdown')?.classList.remove('show');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.filter-dropdown')) {
+      closeAllDropdowns();
+    }
+  });
 
   async function joinGroup(btn, name) {
     const success = await saveJoinedGroup(name);
@@ -298,6 +408,16 @@ const CommunityController = (() => {
         <input type="text" placeholder="Ex: Treino Manhã Segunda" class="form-input" id="new-group-name" />
       </div>
       <div class="create-field">
+        <label>Cidade</label>
+        <select class="form-input" id="new-group-city">
+          <option value="">Selecione a cidade...</option>
+          <option value="Vitória">Vitória</option>
+          <option value="Vila Velha">Vila Velha</option>
+          <option value="Cariacica">Cariacica</option>
+          <option value="Serra">Serra</option>
+        </select>
+      </div>
+      <div class="create-field">
         <label>Atividade / Esporte</label>
         <input type="text" placeholder="Ex: Corrida, Yoga..." class="form-input" id="new-group-sport" />
       </div>
@@ -333,44 +453,100 @@ const CommunityController = (() => {
 
   async function createGroup() {
     const name = document.getElementById("new-group-name")?.value?.trim();
+    const city = document.getElementById("new-group-city")?.value?.trim();
     const sport = document.getElementById("new-group-sport")?.value?.trim();
     const level = document.getElementById("new-group-level")?.value?.trim();
     const location = document.getElementById("new-group-location")?.value?.trim();
-    
+
     if (!name) {
       ToastController.show('Digite um nome para o grupo.');
       return;
     }
-    
+
+    if (!city) {
+      ToastController.show('Selecione uma cidade.');
+      return;
+    }
+
     const state = AppController.getState();
     const sportEmoji = state.selectedSport ? state.selectedSport.emoji : '🏆';
-    
-    const newGroup = {
-      name: name,
-      members: 1,
-      level: level,
-      location: location || "A definir",
-      activity: "Agora mesmo",
-      emoji: sportEmoji,
-      desc: sport || state.selectedSport?.name || "Grupo novo",
-    };
-    
-    memberCountsCache[name] = 1;
-    allGroups.unshift(newGroup);
-    
-    const userGroups = await loadUserGroups();
-    const grid = document.getElementById('groups-grid');
-    if (grid) {
-      let filtered = allGroups;
-      if (currentFilter !== 'all') {
-        filtered = allGroups.filter(g => g.level === currentFilter || g.level === 'Todos os níveis');
+
+    try {
+      const { data: { session } } = await supabaseApp.auth.getSession();
+      const userId = session?.user?.id || null;
+
+      const { data: cityData, error: cityError } = await supabaseApp
+        .from('cities')
+        .select('id')
+        .ilike('name', city)
+        .single();
+
+      if (cityError || !cityData) {
+        ToastController.show('Erro ao buscar cidade. Tente novamente.');
+        return;
       }
-      grid.innerHTML = renderGroups(filtered, userGroups);
+
+      const { data: groupData, error: groupError } = await supabaseApp
+        .from('groups')
+        .insert({
+          name: name,
+          sport: sport || state.selectedSport?.name || null,
+          level: level,
+          city_id: cityData.id,
+          creator_id: userId,
+        })
+        .select()
+        .single();
+
+      if (groupError) {
+        console.error('Erro ao criar grupo:', groupError);
+        ToastController.show('Erro ao criar grupo. Tente novamente.');
+        return;
+      }
+
+      const newGroup = {
+        id: groupData.id,
+        name: name,
+        city: city,
+        members: 1,
+        level: level,
+        location: location || "A definir",
+        activity: "Agora mesmo",
+        emoji: sportEmoji,
+        desc: sport || state.selectedSport?.name || "Grupo novo",
+      };
+
+      memberCountsCache[name] = 1;
+      allGroups.unshift(newGroup);
+
+      const userGroups = await loadUserGroups();
+      const grid = document.getElementById('groups-grid');
+      if (grid) {
+        let filtered = applyFilters(allGroups);
+        grid.innerHTML = renderGroups(filtered, userGroups);
+      }
+
+      hideCreateForm();
+      ToastController.show(`Grupo "${name}" criado com sucesso! 🚀`);
+    } catch (err) {
+      console.error('Erro ao criar grupo:', err);
+      ToastController.show('Erro ao criar grupo. Tente novamente.');
     }
-    
-    hideCreateForm();
-    ToastController.show(`Grupo "${name}" criado com sucesso! 🚀`);
   }
 
-  return { render, filter, filterByLevel, joinGroup, showCreateForm, hideCreateForm, createGroup, loadUserGroups };
+  function applyFilters(groups) {
+    let filtered = groups;
+
+    if (currentCityFilter) {
+      filtered = filtered.filter(g => g.city === currentCityFilter);
+    }
+
+    if (currentFilter !== 'all') {
+      filtered = filtered.filter(g => g.level === currentFilter || g.level === 'Todos os níveis');
+    }
+
+    return filtered;
+  }
+
+  return { render, filter, toggleCityDropdown, toggleLevelDropdown, setCityFilter, setLevelFilter, joinGroup, showCreateForm, hideCreateForm, createGroup, loadUserGroups };
 })();
