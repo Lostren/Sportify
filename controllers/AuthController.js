@@ -10,6 +10,8 @@ const AUTH_KEY = 'sportify_auth';
 const AuthController = (() => {
 
   let resolvedAddress = null;
+  let addressMode = 'auto'; // 'auto' or 'manual'
+  const supportedCities = ['Vitória', 'Vila Velha', 'Cariacica', 'Serra'];
 
   // ── HELPERS DE SESSÃO ──────────────────────────────────────
 
@@ -145,19 +147,184 @@ const AuthController = (() => {
     input.value = value;
   }
 
+  // ── MODO DE ENDEREÇO: TOGGLE AUTO ↔ MANUAL ─────────────────────
+
+  function toggleAddressMode(mode) {
+    addressMode = mode;
+    const addressRow = document.getElementById('address-mode-row');
+    const badge = document.getElementById('address-mode-badge');
+    const btnUseCep = document.getElementById('btn-use-cep');
+    const btnLinkCep = document.querySelector('.btn-link-cep');
+    const streetEl = document.getElementById('reg-street');
+    const neighborhoodEl = document.getElementById('reg-neighborhood');
+    const cityEl = document.getElementById('reg-city');
+    const stateEl = document.getElementById('reg-state');
+
+    if (mode === 'manual') {
+      // Show row container
+      if (addressRow) addressRow.style.display = 'flex';
+      // Update badge
+      if (badge) {
+        badge.className = 'address-mode-badge manual';
+        badge.querySelector('.badge-icon').textContent = '✎';
+        badge.querySelector('.badge-text').textContent = 'Preenchimento manual';
+      }
+      // Show "Usar CEP" button, hide "Não sei meu CEP"
+      if (btnUseCep) btnUseCep.style.display = 'inline-block';
+      if (btnLinkCep) btnLinkCep.style.display = 'none';
+
+      // Enable city select
+      if (cityEl) {
+        cityEl.disabled = false;
+        cityEl.removeAttribute('readonly');
+      }
+
+      // Enable street and neighborhood
+      if (streetEl) {
+        streetEl.removeAttribute('readonly');
+        streetEl.classList.remove('address-field');
+      }
+      if (neighborhoodEl) {
+        neighborhoodEl.removeAttribute('readonly');
+        neighborhoodEl.classList.remove('address-field');
+      }
+
+      // Clear resolvedAddress
+      resolvedAddress = null;
+
+      // Set state to ES
+      if (stateEl) stateEl.value = 'ES';
+
+    } else {
+      // Mode: auto (CEP)
+
+      // Show row container
+      if (addressRow) addressRow.style.display = 'flex';
+      // Update badge
+      if (badge) {
+        badge.className = 'address-mode-badge auto';
+        badge.querySelector('.badge-icon').textContent = '✓';
+        badge.querySelector('.badge-text').textContent = 'Preenchimento automático';
+      }
+      // Hide "Usar CEP" button, show "Não sei meu CEP"
+      if (btnUseCep) btnUseCep.style.display = 'none';
+      if (btnLinkCep) btnLinkCep.style.display = 'inline-block';
+
+      // Enable CEP input (keep the value user typed)
+      const cepInput = document.getElementById('reg-zipcode');
+      if (cepInput) {
+        cepInput.disabled = false;
+      }
+
+      // Disable city dropdown
+      if (cityEl) {
+        cityEl.disabled = true;
+        cityEl.value = '';
+      }
+
+      // Make street and neighborhood readonly again
+      if (streetEl) {
+        streetEl.setAttribute('readonly', true);
+        streetEl.classList.add('address-field');
+        streetEl.value = '';
+      }
+      if (neighborhoodEl) {
+        neighborhoodEl.setAttribute('readonly', true);
+        neighborhoodEl.classList.add('address-field');
+        neighborhoodEl.value = '';
+      }
+
+      // Clear resolvedAddress
+      resolvedAddress = null;
+
+      // Clear state
+      if (stateEl) stateEl.value = '';
+
+      // Clear feedback
+      const feedback = document.getElementById('zipcode-feedback');
+      if (feedback) {
+        feedback.textContent = '';
+        feedback.className = 'zipcode-feedback';
+      }
+    }
+  }
+
+  // ── NORMALIZAR TEXTO PARA COMPARAÇÃO ───────────────────────────
+
+  function normalizeText(text) {
+    if (!text) return '';
+    return text.toLowerCase().trim()
+      .replace(/av\./gi, 'avenida')
+      .replace(/rua/gi, 'rua')
+      .replace(/\s+/g, ' ');
+  }
+
+  // ── COMPARAR DADOS ENDEREÇO ─────────────────────────────────────
+
+  function hasAddressConflict(cepData) {
+    const streetEl = document.getElementById('reg-street');
+    const neighborhoodEl = document.getElementById('reg-neighborhood');
+    const cityEl = document.getElementById('reg-city');
+
+    const currentStreet = normalizeText(streetEl?.value);
+    const currentNeighborhood = normalizeText(neighborhoodEl?.value);
+    const currentCity = normalizeText(cityEl?.value);
+
+    const cepStreet = normalizeText(cepData.address);
+    const cepNeighborhood = normalizeText(cepData.district);
+    const cepCity = normalizeText(cepData.city);
+
+    console.log('=== hasAddressConflict DEBUG ===');
+    console.log('Current street:', currentStreet, '| CEP street:', cepStreet);
+    console.log('Current neighborhood:', currentNeighborhood, '| CEP neighborhood:', cepNeighborhood);
+    console.log('Current city:', currentCity, '| CEP city:', cepCity);
+
+    // Check if any field is different
+    if (currentStreet && currentStreet !== cepStreet) {
+      console.log('>>> CONFLICT: street different');
+      return true;
+    }
+    if (currentNeighborhood && currentNeighborhood !== cepNeighborhood) {
+      console.log('>>> CONFLICT: neighborhood different');
+      return true;
+    }
+    if (currentCity && currentCity !== cepCity) {
+      console.log('>>> CONFLICT: city different');
+      return true;
+    }
+
+    console.log('>>> NO CONFLICT');
+    return false;
+  }
+
   // ── CEP: DETECTAR MUDANÇA ───────────────────────────────────
 
   async function onZipcodeChange() {
     resolvedAddress = null;
     const feedback = document.getElementById('zipcode-feedback');
-    const fields = ['reg-street', 'reg-neighborhood', 'reg-city', 'reg-state'];
-    fields.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
-    });
+
+    // Only clear fields in auto mode - in manual mode we need them for conflict check
+    if (addressMode === 'auto') {
+      const fields = ['reg-street', 'reg-neighborhood', 'reg-city', 'reg-state'];
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
     if (feedback) {
       feedback.textContent = '';
       feedback.className = 'zipcode-feedback';
+    }
+
+    // Show badge row in auto mode when user starts typing CEP
+    const addressRow = document.getElementById('address-mode-row');
+    const badge = document.getElementById('address-mode-badge');
+    if (addressMode === 'auto' && addressRow) {
+      addressRow.style.display = 'flex';
+      badge.className = 'address-mode-badge auto';
+      badge.querySelector('.badge-icon').textContent = '✓';
+      badge.querySelector('.badge-text').textContent = 'Preenchimento automático';
     }
 
     const zipcodeInput = document.getElementById('reg-zipcode');
@@ -201,7 +368,6 @@ const AuthController = (() => {
         return null;
       }
 
-      const supportedCities = ['Vitória', 'Vila Velha', 'Cariacica', 'Serra'];
       const cityMatch = supportedCities.find(c => data.city.toLowerCase().includes(c.toLowerCase()));
 
       if (!cityMatch) {
@@ -212,6 +378,29 @@ const AuthController = (() => {
         return null;
       }
 
+      // Check for conflict in manual mode
+      console.log('AddressMode:', addressMode);
+      if (addressMode === 'manual') {
+        const hasConflict = hasAddressConflict(data);
+        console.log('Has conflict:', hasConflict);
+        if (hasConflict) {
+          const useCep = confirm('Encontramos um endereço diferente para este CEP. Deseja usar os dados encontrados?');
+          console.log('User choice:', useCep);
+          if (!useCep) {
+            if (feedback) {
+              feedback.textContent = 'CEP encontrado - mantendo seus dados';
+              feedback.className = 'zipcode-feedback success';
+            }
+            return null;
+          }
+        }
+      }
+
+      // In manual mode with no conflict, automatically switch to auto mode
+      if (addressMode === 'manual') {
+        toggleAddressMode('auto');
+      }
+
       const streetEl = document.getElementById('reg-street');
       const neighborhoodEl = document.getElementById('reg-neighborhood');
       const cityEl = document.getElementById('reg-city');
@@ -219,8 +408,8 @@ const AuthController = (() => {
 
       if (streetEl) streetEl.value = data.address || '';
       if (neighborhoodEl) neighborhoodEl.value = data.district || '';
-      if (cityEl) cityEl.value = data.city || '';
-      if (stateEl) stateEl.value = data.state || '';
+      if (cityEl) cityEl.value = data.city;
+      if (stateEl) stateEl.value = data.state;
 
       resolvedAddress = {
         zipcode: data.cep,
@@ -275,12 +464,40 @@ const AuthController = (() => {
     if (!age || parseInt(age) < 10 || parseInt(age) > 120) { showError('register', 'Digite uma idade válida (10-120).'); shakeInput('reg-age'); return; }
     if (!isValidEmail(email)) { showError('register', 'Digite um e-mail válido.'); shakeInput('reg-email'); return; }
     if (password.length < 8) { showError('register', 'A senha deve ter pelo menos 8 caracteres.'); shakeInput('reg-password'); return; }
-    if (!resolvedAddress) { showError('register', 'Informe um CEP válido de Vitória, Vila Velha, Cariacica ou Serra.'); shakeInput('reg-zipcode'); return; }
+
+    // Handle address based on mode
+    let cityName;
+    if (addressMode === 'auto') {
+      // Auto mode: use resolvedAddress from CEP
+      if (!resolvedAddress) { showError('register', 'Informe um CEP válido de Vitória, Vila Velha, Cariacica ou Serra.'); shakeInput('reg-zipcode'); return; }
+      cityName = resolvedAddress.city;
+    } else {
+      // Manual mode: get city from select dropdown
+      const citySelect = document.getElementById('reg-city');
+      cityName = citySelect?.value || '';
+      if (!cityName) { showError('register', 'Selecione uma cidade.'); shakeInput('reg-city'); return; }
+      if (!supportedCities.includes(cityName)) { showError('register', 'Cidade não suportada. Escolha: Vitória, Vila Velha, Cariacica ou Serra.'); shakeInput('reg-city'); return; }
+
+      // Build resolvedAddress from manual fields
+      const streetEl = document.getElementById('reg-street');
+      const neighborhoodEl = document.getElementById('reg-neighborhood');
+      const zipcodeInput = document.getElementById('reg-zipcode');
+
+      resolvedAddress = {
+        zipcode: zipcodeInput?.value || '',
+        street: streetEl?.value || '',
+        neighborhood: neighborhoodEl?.value || '',
+        city: cityName,
+        state: 'ES',
+        latitude: null,
+        longitude: null,
+      };
+    }
 
     const { data: cityData, error: cityError } = await supabaseApp
       .from('cities')
       .select('id')
-      .ilike('name', resolvedAddress.city)
+      .ilike('name', cityName)
       .single();
 
     if (cityError || !cityData) { showError('register', 'Cidade não cadastrada. Entre em contato com o suporte.'); return; }
@@ -397,7 +614,7 @@ const AuthController = (() => {
     showTab, togglePassword, checkPasswordStrength, login, register,
     showForgot, sendReset, loginSocial, logout, requireAuth, isLoggedIn, getSession, init,
     saveSession: saveSessionToLocal,
-    formatZipcode, onZipcodeChange, fetchAddress
+    formatZipcode, onZipcodeChange, fetchAddress, toggleAddressMode
   };
 })();
 
