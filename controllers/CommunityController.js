@@ -202,11 +202,6 @@ const CommunityController = (() => {
         ${renderGroups(applyFilters(allGroups), userGroups)}
       </div>
 
-      <div class="community-map-hint">
-        <span>📍</span>
-        <p>Em breve: mapa com locais de prática próximos a você.</p>
-      </div>
-
       <div class="create-group-section">
         <h3>Não encontrou seu grupo?</h3>
         <p>Crie um e reúna pessoas na mesma jornada que você.</p>

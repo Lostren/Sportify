@@ -1,0 +1,19 @@
+<!-- MAP MODAL - Full screen modal with Leaflet map -->
+<div id="map-modal" class="map-modal hidden">
+  <div class="map-modal-header">
+    <button class="map-modal-close" onclick="MapModalController.close()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <h2 id="map-modal-title">Mapa</h2>
+    <span id="map-modal-subtitle" class="map-modal-subtitle"></span>
+  </div>
+  <div id="full-map" class="map-modal-content"></div>
+  <div class="map-modal-footer">
+    <div class="map-legend">
+      <span class="legend-item"><span class="legend-dot legend-user"></span> Você</span>
+      <span class="legend-item"><span class="legend-dot legend-location"></span> Locais</span>
+    </div>
+  </div>
+</div>

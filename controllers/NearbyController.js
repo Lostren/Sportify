@@ -6,6 +6,7 @@ const NearbyController = (() => {
   let currentSportKey = null;
   let currentRadius = 5000;
   let userLocation = null;
+  let allLocations = [];
 
   const RADIUS_OPTIONS = [
     { value: 1000, label: '1km' },
@@ -92,6 +93,7 @@ const NearbyController = (() => {
       currentRadius
     );
 
+    allLocations = locations;
     return locations;
   }
 
@@ -162,16 +164,23 @@ const NearbyController = (() => {
         ` : locations.map(loc => renderCard(loc)).join('')}
       </div>
     `;
+
+    setTimeout(() => renderMiniMaps(), 100);
   }
 
-  function renderCard(loc) {
+function renderCard(loc) {
     const distance = formatDistance(loc.distance_meters);
     const addressLine = formatAddress(loc.address, loc.city_name);
     
     return `
       <div class="explore-card">
-        <div class="explore-card-image">
-          <span class="explore-card-placeholder">📷</span>
+        <div class="explore-card-map" onclick="NearbyController.openMapModal('${loc.id}')">
+          <div id="mini-map-${loc.id}" class="mini-map-container" data-lat="${loc.latitude}" data-lng="${loc.longitude}"></div>
+          <div class="map-preview-overlay">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#B7EC02"/>
+            </svg>
+          </div>
         </div>
         <div class="explore-card-body">
           <div class="explore-card-text-col">
@@ -199,6 +208,32 @@ const NearbyController = (() => {
         </div>
       </div>
     `;
+  }
+
+  function openMapModal(selectedLocId) {
+    const selectedLocation = selectedLocId ? allLocations.find(l => l.id === selectedLocId) : null;
+    if (typeof MapModalController !== 'undefined') {
+      MapModalController.open(allLocations, userLocation, currentSportKey, currentRadius, selectedLocation);
+    }
+  }
+
+  function renderMiniMaps() {
+    setTimeout(() => {
+      document.querySelectorAll('.mini-map-container').forEach(container => {
+        const lat = parseFloat(container.dataset.lat);
+        const lng = parseFloat(container.dataset.lng);
+        
+        if (!isNaN(lat) && !isNaN(lng)) {
+          try {
+            const miniMap = LeafletSetup.createStaticMap(container.id, [lat, lng], 15);
+            const marker = LeafletSetup.createLocationMarker(lat, lng);
+            L.marker([lat, lng], { icon: marker }).addTo(miniMap);
+          } catch (e) {
+            console.error('Error creating mini map:', e);
+          }
+        }
+      });
+    }, 100);
   }
 
   function formatAddress(address, cityName) {
@@ -240,6 +275,8 @@ const NearbyController = (() => {
     } else {
       listContainer.innerHTML = locations.map(loc => renderCard(loc)).join('');
     }
+
+    setTimeout(() => renderMiniMaps(), 100);
   }
 
   function escapeHtml(text) {
@@ -256,5 +293,9 @@ const NearbyController = (() => {
     return `${(meters / 1000).toFixed(1)}km`;
   }
 
-  return { render, onSportChange, onRadiusChange };
+  return { render, onSportChange, onRadiusChange, openMapModal, renderMiniMaps };
 })();
+
+if (typeof window !== 'undefined') {
+  window.NearbyController = NearbyController;
+}
