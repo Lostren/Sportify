@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sportify — Locais Próximos</title>
+  <link rel="stylesheet" href="../styles/style.css" />
+  <link rel="stylesheet" href="../styles/auth.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN: NEARBY LOCATIONS
+  ══════════════════════════════════════════ -->
+  <section id="screen-nearby" class="screen screen-active">
+    <div id="nearby-container">
+      <div style="padding:48px;text-align:center;color:var(--text-3)">Carregando locais...</div>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../config/supabase-client.js"></script>
+  <script src="../models/sports-data.js"></script>
+  <script src="../controllers/AppController.js"></script>
+  <script src="../controllers/AuthController.js"></script>
+  <script src="../controllers/NearbyController.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>
