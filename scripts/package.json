@@ -1,0 +1,14 @@
+{
+  "name": "sportify-import",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Scripts para importação de locais esportivos do OSM",
+  "scripts": {
+    "test": "node test-overpass.js",
+    "import": "node import-osm.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "dotenv": "^17.4.2"
+  }
+}
