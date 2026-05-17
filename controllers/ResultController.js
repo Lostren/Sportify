@@ -3,7 +3,69 @@
 // ============================================================
 
 const ResultController = (() => {
-  function render() {
+  async function getUserLocation() {
+    try {
+      const session = await supabaseApp.auth.getSession();
+      if (!session?.data?.session?.user) {
+        return getDefaultLocation();
+      }
+
+      const userId = session.data.session.user.id;
+
+      const { data: profile } = await supabaseApp
+        .from('profiles')
+        .select('address_id')
+        .eq('id', userId)
+        .single();
+
+      if (profile?.address_id) {
+        const { data: address } = await supabaseApp
+          .from('addresses')
+          .select('latitude, longitude, city_id')
+          .eq('id', profile.address_id)
+          .single();
+
+        if (address?.latitude && address?.longitude) {
+          return { lat: address.latitude, lng: address.longitude, cityId: address.city_id };
+        }
+      }
+
+      return getDefaultLocation();
+    } catch (err) {
+      console.error('Erro ao buscar localização:', err);
+      return getDefaultLocation();
+    }
+  }
+
+  function getDefaultLocation() {
+    return { lat: -20.3155, lng: -40.3128, cityId: null }; // Vitória
+  }
+
+  async function fetchNearbyLocations(sportKey, lat, lng) {
+    try {
+      // TEMP DEMO FALLBACK: CrossFit uses musculacao results. Remove after real CrossFit import/classification.
+      const effectiveSportKey = sportKey === 'crossfit' ? 'musculacao' : sportKey;
+
+      const { data, error } = await supabaseApp.rpc('get_nearby_locations', {
+        p_sport_key: effectiveSportKey,
+        p_lat: lat,
+        p_lng: lng,
+        p_radius_meters: 5000
+      });
+
+      if (error) {
+        console.error('Erro ao buscar locais:', error);
+        return [];
+      }
+
+      return data || [];
+    } catch (err) {
+      console.error('Erro RPC:', err);
+      return [];
+    }
+  }
+
+  async function render() {
     const state = AppController.getState();
     const ranked = state.matchResults;
     
@@ -16,6 +78,13 @@ const ResultController = (() => {
     const second = ranked[1];
     const third = ranked[2];
     const sport = top.sport;
+
+    // Buscar locais próximos
+    const userLoc = await getUserLocation();
+    const nearbyLocations = await fetchNearbyLocations(sport.id, userLoc.lat, userLoc.lng);
+    const previewLocations = nearbyLocations.slice(0, 2);
+    const totalNearby = nearbyLocations.length;
+    const cityName = previewLocations[0]?.city_name || 'sua região';
 
     const container = document.getElementById("result-container");
     if (!container) return;
@@ -77,6 +146,21 @@ const ResultController = (() => {
         </button>
       </div>
 
+      ${totalNearby > 0 ? `
+      <div class="nearby-preview">
+        <h3>📍 ${totalNearby} locais próximos em ${cityName}</h3>
+        ${previewLocations.map(loc => `
+          <div class="nearby-item">
+            <span class="nearby-name">${escapeHtml(loc.name)}</span>
+            <span class="nearby-dist">${formatDistance(loc.distance_meters)}</span>
+          </div>
+        `).join('')}
+        <button class="btn-nearby" onclick="window.location.href='../views/nearby.html?sport=${sport.id}'">
+          Ver todos os ${totalNearby} locais
+        </button>
+      </div>
+      ` : ''}
+
       <div class="result-others">
         <h3>Também combinam com você</h3>
         <div class="result-others-grid">
@@ -96,6 +180,20 @@ const ResultController = (() => {
 
       <button class="btn-refazer" onclick="AppController.restart()">↺ Refazer o quiz</button>
     `;
+  }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function formatDistance(meters) {
+    if (meters < 1000) {
+      return `${Math.round(meters)}m`;
+    }
+    return `${(meters / 1000).toFixed(1)}km`;
   }
 
   return { render };

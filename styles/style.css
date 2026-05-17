@@ -1104,6 +1104,7 @@ body::before {
   position: absolute;
   top: 20px;
   left: 20px;
+  z-index: 10;
 }
 
 .detail-hero-emoji {
@@ -2167,4 +2168,674 @@ select.form-input {
   background: var(--accent-dim);
   color: var(--accent);
   font-weight: 600;
+}
+
+/* ============================================================
+   NEARBY LOCATIONS
+   ============================================================ */
+
+.nearby-preview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.nearby-preview h3 {
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.nearby-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.nearby-item:last-of-type {
+  border-bottom: none;
+}
+
+.nearby-name {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.nearby-dist {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.btn-nearby {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 32px;
+  margin-top: 16px;
+  background: var(--accent);
+  color: #080B0E;
+  border: none;
+  border-radius: 16px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition);
+  letter-spacing: 0.02em;
+}
+
+.btn-nearby:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px var(--accent-glow);
+  filter: brightness(1.08);
+}
+
+/* Nearby Page */
+
+.nearby-header {
+  padding: 20px;
+  text-align: center;
+}
+
+.nearby-header .btn-back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.nearby-header h1 {
+  font-size: 1.5rem;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.nearby-header p {
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.nearby-list {
+  padding: 0 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nearby-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.nearby-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.nearby-card-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.nearby-card-dist {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.nearby-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.nearby-card-info a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.nearby-card-info a:hover {
+  text-decoration: underline;
+}
+
+.nearby-empty {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.nearby-empty p {
+  color: var(--text-2);
+  margin-bottom: 12px;
+}
+
+/* ============================================================
+   EXPLORE - Novo Layout Nearby
+   ============================================================ */
+
+#nearby-container {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+.explore-header {
+  padding: 16px 0;
+  position: relative;
+}
+
+.explore-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.explore-nav .btn-back {
+  color: var(--text-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: none;
+  cursor: pointer;
+  padding: 10px 20px;
+  border-radius: 99px;
+  transition: var(--transition);
+}
+
+.explore-nav .btn-back:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.explore-nav .btn-profile-nav {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 99px;
+  transition: var(--transition);
+  z-index: 2;
+}
+
+.explore-nav .btn-profile-nav:hover {
+  color: var(--accent);
+  background: var(--surface-3);
+}
+
+.explore-title {
+  margin-bottom: 6px;
+}
+
+.explore-title h1 {
+  font-family: var(--font-display);
+  font-size: 48px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.explore-title p {
+  font-size: 0.95rem;
+  color: var(--text-2);
+}
+
+.explore-filters {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+  margin-bottom: 40px;
+}
+
+.filter-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-group label {
+  font-size: 0.8rem;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.filter-group select {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.explore-count {
+  font-size: 14px;
+  color: var(--text-2);
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.explore-list {
+  padding: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.explore-card {
+  background: transparent;
+  border: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.explore-card-image {
+  width: 100%;
+  aspect-ratio: 392 / 216;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+}
+
+.explore-card-placeholder {
+  font-size: 2.5rem;
+  opacity: 0.3;
+}
+
+.explore-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.explore-card-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.explore-card-text-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.explore-card-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.explore-card-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.explore-card-dist {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.explore-card-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid rgba(183, 236, 2, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding-left: 0.5px;
+}
+
+.explore-card-arrow svg {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.explore-card-address-row {
+  display: flex;
+  align-items: center;
+}
+
+.explore-card-address {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.explore-card-address-row .separator {
+  margin: 0 12px;
+  color: var(--text-2);
+  font-size: 8px;
+}
+
+.explore-card-dist-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.explore-card-address-row .explore-card-dist {
+  flex-shrink: 0;
+}
+
+.explore-empty {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.explore-empty p {
+  color: var(--text-2);
+  margin-bottom: 12px;
+}
+
+/* ============================================================
+   MAP PREVIEW IN CARD
+   ============================================================ */
+
+.explore-card-map {
+  width: 100%;
+  aspect-ratio: 392 / 216;
+  background: var(--surface-2);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+}
+
+.mini-map-container {
+  width: 100%;
+  height: 100%;
+}
+
+.map-preview-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.explore-card-map:hover .map-preview-overlay {
+  opacity: 1;
+}
+
+/* ============================================================
+   MAP MODAL - Full Screen
+   ============================================================ */
+
+.map-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-modal.hidden {
+  display: none;
+}
+
+.map-modal-header {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.map-modal-close {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.map-modal-close:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.map-modal-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  margin-right: 50px;
+}
+
+.map-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.map-modal-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.map-modal-content {
+  flex: 1;
+  width: 100%;
+}
+
+.map-modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.map-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.legend-user {
+  background: #B7EC02;
+}
+
+.legend-location {
+  background: rgba(183, 236, 2, 0.5);
+  border: 2px solid rgba(183, 236, 2, 0.8);
+}
+
+/* ============================================================
+   LEAFLET CUSTOM MARKERS
+   ============================================================ */
+
+.user-marker {
+  background: transparent;
+}
+
+.marker-user {
+  width: 20px;
+  height: 20px;
+  background: #B7EC02;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.location-marker {
+  background: transparent;
+}
+
+.marker-location {
+  width: 14px;
+  height: 14px;
+  background: rgba(183, 236, 2, 0.6);
+  border-radius: 50%;
+  border: 2px solid rgba(183, 236, 2, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.highlighted-marker {
+  background: transparent;
+}
+
+.marker-highlighted {
+  width: 28px;
+  height: 28px;
+  background: #B7EC02;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 12px rgba(183, 236, 2, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  animation: marker-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes marker-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 4px 12px rgba(183, 236, 2, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(183, 236, 2, 0.7), 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 4px 12px rgba(183, 236, 2, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Leaflet popup styling - Dark Glass Premium */
+.leaflet-popup {
+  background: rgba(10, 14, 20, 0.70) !important;
+  border-radius: 12px;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(10, 14, 20, 0.70) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+  color: #FFFFFF !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(10, 14, 20, 0.70) !important;
+}
+
+/* Textos */
+.leaflet-popup-content {
+  background: transparent !important;
+  margin: 14px 18px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #FFFFFF !important;
+}
+
+/* Container interno do Leaflet */
+.leaflet-popup-pane .leaflet-popup-content-wrapper {
+  background: transparent !important;
+}
+
+/* Todas as camadas internas do popup */
+.leaflet-popup-wrapper,
+.leaflet-popup-content-wrapper,
+.leaflet-popup-content-wrapper > * {
+  background: transparent !important;
+}
+
+.leaflet-popup-content strong {
+  color: #FFFFFF !important;
+  font-weight: 600;
+  font-size: 1rem;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.leaflet-popup-content p {
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-size: 0.85rem;
+}
+
+.leaflet-popup-close-button {
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-size: 18px !important;
+  width: 24px !important;
+  height: 24px !important;
+  transition: color 0.2s ease;
+}
+
+.leaflet-popup-close-button:hover {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
 }

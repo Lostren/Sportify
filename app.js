@@ -69,5 +69,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     case "group-chat":
       // Chat is initialized inline in group-chat.html
       break;
+      
+    case "nearby":
+      if (!await AuthController.requireAuth()) return;
+      NearbyController.render();
+      break;
   }
 });

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sportify — Locais Próximos</title>
+  <link rel="stylesheet" href="../styles/style.css" />
+  <link rel="stylesheet" href="../styles/auth.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN: NEARBY LOCATIONS
+  ══════════════════════════════════════════ -->
+  <section id="screen-nearby" class="screen screen-active">
+    <div id="nearby-container">
+      <div style="padding:48px;text-align:center;color:var(--text-3)">Carregando locais...</div>
+    </div>
+  </section>
+
+  <!-- MAP MODAL -->
+  <div id="map-modal" class="map-modal hidden">
+    <div class="map-modal-header">
+      <button class="map-modal-close" onclick="MapModalController.close()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="map-modal-title-group">
+        <h2 id="map-modal-title" class="map-modal-title">Mapa</h2>
+        <span id="map-modal-subtitle" class="map-modal-subtitle"></span>
+      </div>
+    </div>
+    <div id="full-map" class="map-modal-content"></div>
+    <div class="map-modal-footer">
+      <div class="map-legend">
+        <span class="legend-item"><span class="legend-dot legend-user"></span> Você</span>
+        <span class="legend-item"><span class="legend-dot legend-location"></span> Locais</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../config/supabase-client.js"></script>
+  <script src="../models/sports-data.js"></script>
+  <script src="../utils/leaflet-setup.js"></script>
+  <script src="../controllers/AppController.js"></script>
+  <script src="../controllers/AuthController.js"></script>
+  <script src="../controllers/MapModalController.js"></script>
+  <script src="../controllers/NearbyController.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>
