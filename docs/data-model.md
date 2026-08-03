@@ -7,7 +7,7 @@ guardado, onde, e quem pode ler**.
 > **Status por fase**
 > — v1 (`profiles`, `quiz_submissions`, `cities`): fechado, pronto para implementar.
 > — v2 (locais): estrutura definida, detalhes de importação em aberto.
-> — v3/v4 (grupos, chat): estrutura definida, dependente das três decisões da §8.
+> — v3/v4 (grupos, chat): estrutura e políticas definidas (§8).
 
 ---
 
@@ -207,6 +207,75 @@ construção, sem depender de o app se comportar.
 **`group_id`, nunca `group_name`.** O protótipo relacionava tudo por texto. Dois grupos
 homônimos de esportes diferentes compartilhavam membros e o mesmo chat.
 
+**`location_id` é nullable de propósito** (decisão B, §8): o grupo pode se ancorar numa
+quadra específica onde a importação do OSM cobriu, ou ficar só na cidade quando não.
+
+### RLS — grupo aberto
+
+```sql
+alter table groups enable row level security;
+
+create policy "groups: qualquer autenticado descobre" on groups for select
+  using (auth.uid() is not null);
+create policy "groups: qualquer autenticado cria"     on groups for insert
+  with check (auth.uid() = created_by);
+create policy "groups: só admin edita"                on groups for update
+  using (is_admin(id)) with check (is_admin(id));
+
+alter table group_members enable row level security;
+
+-- A lista de quem está no grupo só aparece para quem já entrou.
+create policy "group_members: vejo os meus grupos" on group_members for select
+  using (is_member(group_id));
+-- Entrar é livre, mas só em nome próprio E só como membro comum.
+create policy "group_members: entro sozinho"       on group_members for insert
+  with check (auth.uid() = user_id and role = 'membro');
+create policy "group_members: saio sozinho"        on group_members for delete
+  using (auth.uid() = user_id);
+-- Promover a admin é privilégio de admin, nunca do próprio interessado.
+create policy "group_members: admin gerencia papéis" on group_members for update
+  using (is_admin(group_id)) with check (is_admin(group_id));
+```
+
+⚠️ **O `role = 'membro'` no `with check` não é detalhe.** Sem ele, "entrar em nome
+próprio" permitiria entrar em qualquer grupo já como admin — escalada de privilégio em
+uma linha. O criador vira admin por trigger, não por insert do cliente:
+
+```sql
+create function add_creator_as_admin()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into group_members (group_id, user_id, role)
+  values (new.id, new.created_by, 'admin');
+  return new;
+end;
+$$;
+
+create trigger groups_creator_admin
+  after insert on groups
+  for each row execute function add_creator_as_admin();
+```
+
+A contagem de membros aparece na listagem **antes** de entrar, mas a lista de nomes não.
+Isso exige uma superfície que exponha só o agregado:
+
+```sql
+create view group_stats with (security_invoker = off) as
+  select g.id as group_id, count(m.user_id) as member_count
+  from groups g
+  left join group_members m on m.group_id = g.id
+  group by g.id;
+```
+
+`security_invoker = off` faz a view rodar com o dono, contornando o RLS de
+`group_members` — correto aqui justamente porque ela só devolve contagem, nunca
+identidade. É a exceção que confirma a regra, e por isso está escrita em vez de
+implícita.
+
 ## 6. v4 — Chat e eventos
 
 ```sql
@@ -297,6 +366,19 @@ as $$
     where group_id = target_group and user_id = auth.uid()
   );
 $$;
+
+create function is_admin(target_group uuid)
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from group_members
+    where group_id = target_group and user_id = auth.uid() and role = 'admin'
+  );
+$$;
 ```
 
 Com isso as políticas ficam diretas:
@@ -316,58 +398,102 @@ A regra de arquitetura do plano continua valendo: **RLS é a última linha, não
 Toda escrita passa por Server Action, que valida a entrada com Zod e confere a
 autorização antes de chegar no banco. Defesa em profundidade.
 
+### Visibilidade de perfil
+
+A tabela `profiles` continua fechada: cada pessoa lê e edita apenas a própria linha
+(§3). A exposição para terceiros acontece por uma **view com colunas recortadas**, não
+por afrouxamento da tabela — assim `birth_year`, `city_id` e `neighborhood` permanecem
+privados mesmo quando nome e foto ficam visíveis (decisão C, §8).
+
+```sql
+create function shares_group_with(target uuid)
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1
+    from group_members meus
+    join group_members deles on deles.group_id = meus.group_id
+    where meus.user_id = auth.uid() and deles.user_id = target
+  );
+$$;
+
+create view public_profiles with (security_invoker = off) as
+  select id, display_name, avatar_path
+  from profiles
+  where id = auth.uid() or shares_group_with(id);
+```
+
+O filtro mora **dentro** da view. Uma view com `security_invoker = off` sem `where`
+devolveria o nome de todos os usuários da base para qualquer conta autenticada — é o
+erro fácil de cometer aqui.
+
+Todo join de chat, lista de membros e menção usa `public_profiles`, nunca `profiles`.
+
 ### Storage
 
 Dois buckets, ambos **privados**, com URL assinada na leitura:
 
 | Bucket | Conteúdo | Quem lê |
 | --- | --- | --- |
-| `avatars` | foto de perfil | conforme decisão C (§8) |
-| `group-uploads` | mídia de chat | membros do grupo |
+| `avatars` | foto de perfil | o dono e quem compartilha grupo (`shares_group_with`) |
+| `group-uploads` | mídia de chat | membros do grupo (`is_member`) |
 
 O protótipo usava um único bucket público chamado `chat-uploads`, que também guardava
 avatares — qualquer pessoa com o link acessava qualquer arquivo, para sempre. O caminho
 dos arquivos inclui o `group_id`, permitindo policy de storage por participação.
 
-## 8. Decisões em aberto
+## 8. Decisões registradas
 
-As três travam a v3. Nenhuma bloqueia as Fases 2 a 5, então dá para seguir sem elas —
-mas precisam de resposta antes de qualquer linha de código de comunidade.
+As três eram o que travava a v3. Ficam aqui com a alternativa que foi descartada, porque
+daqui a alguns meses a pergunta "por que não é assim?" vai reaparecer.
 
-### A. Grupo é aberto ou tem aprovação?
+### A. Grupo é aberto — sem aprovação
 
-| Opção | Consequência |
-| --- | --- |
-| **Aberto** — qualquer usuário entra sozinho | Policy simples (`insert` livre em `group_members` para si mesmo). Menos atrito, mais crescimento. Risco de grupo virar terra de ninguém. |
-| **Com aprovação** — o criador aceita | Precisa de `group_join_requests` e de papel `admin` operante. Mais controle, mais atrito, e alguém tem que administrar. |
+Qualquer usuário autenticado descobre e entra sozinho. Não existe `group_join_requests`.
 
-Inclinação: **aberto na v3**. Aprovação é complexidade que só se paga quando há abuso
-real, e não haverá com dezenas de usuários.
+**Descartado:** entrada com aprovação do criador. Exigiria fila de solicitações, papel de
+admin operante e alguém disposto a administrar diariamente. É complexidade que só se paga
+quando há abuso real — e não haverá com dezenas de usuários.
 
-### B. Grupo se atrela a um local ou só à cidade?
+**Quando reabrir:** se aparecer spam de entrada ou um grupo pedir para se fechar. O
+caminho de volta é aditivo (uma tabela de solicitações e uma coluna `groups.visibility`),
+então adiar não cria dívida.
 
-`groups.location_id` está no schema como nullable justamente por causa desta pergunta.
+**Implicação:** `insert` livre em `group_members`, restrito a `auth.uid() = user_id` — a
+pessoa entra sozinha, mas nunca inscreve terceiros. Ver §5.
 
-| Opção | Consequência |
-| --- | --- |
-| **Só cidade** | Simples, funciona sem base de locais madura. Perde a ligação entre as fases 2 e 3. |
-| **Local opcional** | Permite "quem treina nesta quadra", que é o encontro das duas metades do produto — mas só funciona bem onde a importação do OSM cobriu. |
+### B. Grupo se atrela a um local, opcionalmente
 
-Inclinação: **local opcional**, exatamente como está. O custo é uma coluna nullable; o
-ganho é a funcionalidade mais distintiva do produto inteiro.
+`groups.location_id` é nullable e referencia `sport_locations`.
 
-### C. Perfil é visível para quem?
+**Descartado:** vincular só à cidade. Seria mais simples e não dependeria da maturidade
+da base de locais, mas jogaria fora a ligação entre as duas metades do produto.
 
-| Opção | Consequência |
-| --- | --- |
-| **Só para mim** | Máxima privacidade, mas o chat fica com nomes indisponíveis — inviável. |
-| **Para membros dos meus grupos** | Equilíbrio. Exige policy com `exists` sobre grupos em comum. |
-| **Para qualquer autenticado** | Simples, mas expõe nome e foto de todo mundo a qualquer conta criada. |
+**Por quê:** "quem treina nesta quadra" é a funcionalidade mais distintiva que o Sportify
+pode ter — nasce do cruzamento da v2 com a v3 e nenhum concorrente genérico consegue
+copiar sem uma base local curada. O custo é uma coluna nullable.
 
-Inclinação: **membros dos meus grupos**, com um recorte importante — expor apenas
-`display_name` e `avatar_path`. `birth_year`, `city_id` e `neighborhood` continuam
-privados. Isso provavelmente pede uma view `public_profiles` em vez de abrir a tabela
-inteira.
+**Implicação:** onde a importação do OSM não cobriu, o grupo simplesmente fica sem local
+e a interface cai para o nível cidade. Degrada bem.
+
+### C. Perfil é visível para quem compartilha grupo — só nome e foto
+
+Terceiros enxergam `display_name` e `avatar_path`, e nada além disso.
+
+**Descartado:** perfil visível para qualquer conta autenticada (expõe a base inteira a
+quem criar uma conta) e perfil totalmente privado (deixaria o chat sem nomes, inviável).
+
+**Implicação de projeto:** a tabela `profiles` **não** é afrouxada. A exposição acontece
+por uma view com colunas recortadas, `public_profiles`, filtrada por
+`shares_group_with()`. `birth_year`, `city_id` e `neighborhood` seguem privados mesmo
+para quem divide grupo. Ver §7.
+
+**Regra derivada:** nenhum join de UI toca `profiles` de outra pessoa — sempre
+`public_profiles`. Vale checar isso em revisão de código.
 
 ## 9. Ordem das migrations
 
@@ -379,10 +505,11 @@ inteira.
 | `004` | `sports` + seed do catálogo, verificação no CI | v2 |
 | `005` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade | v2 |
 | `006` | `location_reports` | v2 |
-| `007` | `groups`, `group_members`, `is_member()`, RLS | v3 |
-| `008` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
-| `009` | `events`, `event_rsvps` | v4 |
-| `010` | buckets de storage e policies | v4 |
+| `007` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
+| `008` | `shares_group_with()`, view `public_profiles` | v3 |
+| `009` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
+| `010` | `events`, `event_rsvps` | v4 |
+| `011` | buckets de storage e policies | v4 |
 
 Toda migration cria a tabela **e** habilita RLS com suas políticas, no mesmo arquivo.
 Nunca como passo manual no painel — foi assim que as políticas de `profiles` e
