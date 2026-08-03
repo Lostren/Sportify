@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+/**
+ * Tokens do design system.
+ *
+ * A identidade do protótipo (fundo escuro, verde-limão, tipografia pesada) era boa —
+ * o que faltava era sistema. Aqui as cores são declaradas uma vez e consumidas por
+ * utilitários do Tailwind, em vez de repetidas ao longo de 2.840 linhas de CSS.
+ */
+@theme {
+  --color-surface: #080b0e;
+  --color-surface-raised: #11161b;
+  --color-border: #1e262e;
+
+  --color-accent: #b7ec02;
+  --color-accent-ink: #080b0e;
+
+  --color-text-1: #f2f5f7;
+  --color-text-2: #a8b3bd;
+  --color-text-3: #6b7883;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-text-1);
+  -webkit-font-smoothing: antialiased;
+}

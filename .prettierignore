@@ -1,0 +1,7 @@
+.next
+node_modules
+legacy
+package-lock.json
+
+# Documentos de prosa são formatados à mão — tabelas e quebras são intencionais.
+*.md
