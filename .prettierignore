@@ -3,5 +3,13 @@ node_modules
 legacy
 package-lock.json
 
+# Artefatos de runtime do `supabase start`.
+supabase/.temp
+supabase/.branches
+
 # Documentos de prosa são formatados à mão — tabelas e quebras são intencionais.
 *.md
+
+# Gerado por `npm run db:types` a partir do schema. Formatar aqui só criaria
+# diferença a cada regeneração.
+src/lib/database.types.ts

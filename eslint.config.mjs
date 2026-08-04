@@ -5,7 +5,20 @@ import { FlatCompat } from '@eslint/eslintrc'
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) })
 
 const config = [
-  { ignores: ['.next/**', 'node_modules/**', 'legacy/**', 'next-env.d.ts'] },
+  {
+    ignores: [
+      '.next/**',
+      'node_modules/**',
+      'legacy/**',
+      'next-env.d.ts',
+      // Artefatos de runtime do `supabase start`. O Git já os ignora via
+      // supabase/.gitignore, mas o ESLint 9 não lê .gitignore aninhado.
+      'supabase/.temp/**',
+      'supabase/.branches/**',
+      // Gerado por `npm run db:types`.
+      'src/lib/database.types.ts',
+    ],
+  },
 
   ...compat.extends('next/core-web-vitals', 'next/typescript', 'prettier'),
 
