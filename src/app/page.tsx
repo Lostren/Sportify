@@ -7,7 +7,7 @@ import { QUIZ_QUESTIONS } from '@/features/quiz/domain/questions'
 import { SPORTS_COUNT } from '@/features/sports/catalog'
 
 /**
- * Landing provisória.
+ * Landing.
  *
  * Os números vêm do catálogo e do quiz, nunca escritos à mão — o protótipo anunciava
  * "14 esportes mapeados" com 20 no banco e 18 na lista rolante da mesma tela.
@@ -43,13 +43,18 @@ export default async function Home() {
         </h1>
         <p className="text-text-2 text-lg">
           {usuario
-            ? `Olá, ${usuario.displayName}. O quiz chega na próxima fase.`
-            : 'O motor de match já está de pé e coberto por testes. O quiz vem na próxima fase.'}
+            ? `Olá, ${usuario.displayName}. Dez perguntas, e você vê o que combina com você.`
+            : 'Dez perguntas honestas e um match que você consegue conferir — a porcentagem mede afinidade de verdade, não entusiasmo.'}
         </p>
       </div>
 
       {usuario ? (
-        <BotaoDeSair />
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/quiz" className={classesDeBotao()}>
+            Fazer o quiz
+          </Link>
+          <BotaoDeSair />
+        </div>
       ) : (
         <div className="flex flex-wrap gap-3">
           <Link href="/cadastro" className={classesDeBotao()}>
