@@ -28,6 +28,14 @@ create policy "cities: leitura pública"
   for select
   using (true);
 
+-- RLS decide *quais linhas*; o GRANT decide *se a role alcança a tabela*. Sem ele o
+-- PostgREST responde "permission denied for table cities" antes de a política ser
+-- avaliada — e nenhum teste feito como `postgres` enxerga isso, porque o dono da
+-- tabela escapa das duas checagens.
+--
+-- Só `select`: escrita em tabela de referência é por migration.
+grant select on public.cities to anon, authenticated;
+
 -- Seed: a Grande Vitória/ES, escopo declarado do produto (product-brief.md §2).
 -- Coordenadas são o centroide de cada município.
 insert into public.cities (name, state, latitude, longitude) values

@@ -126,3 +126,11 @@ create policy "profiles: edito o meu"
   for update
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
+
+-- O GRANT acompanha as políticas acima, verbo a verbo: sem `insert` (o perfil só nasce
+-- pelo trigger) e sem `delete` (some por cascade com a conta).
+--
+-- `anon` fica de fora de propósito: as duas políticas comparam com `auth.uid()`, que é
+-- nulo para quem não tem sessão — dar select a anon só produziria zero linhas com uma
+-- superfície a mais.
+grant select, update on public.profiles to authenticated;
