@@ -26,7 +26,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
 
           <div className="flex items-center gap-4">
-            {usuario ? <span className="text-text-3 text-sm">{usuario.displayName}</span> : null}
+            {/* O nome é o caminho para o perfil: dá o destino sem gastar um item de menu
+                num cabeçalho que ainda não tem menu. */}
+            {usuario ? (
+              <Link
+                href="/perfil"
+                className="text-text-3 hover:text-text-1 text-sm underline-offset-4 hover:underline"
+              >
+                {usuario.displayName}
+              </Link>
+            ) : null}
             <BotaoDeSair />
           </div>
         </div>

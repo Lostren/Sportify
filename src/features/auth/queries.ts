@@ -38,3 +38,45 @@ export async function usuarioAtual(): Promise<UsuarioAtual | null> {
   // falha por rede, para o cabeçalho não sumir por causa disso.
   return { id: user.id, displayName: data?.display_name ?? 'Atleta' }
 }
+
+export type PerfilCompleto = UsuarioAtual & {
+  birthYear: number | null
+  cidade: string | null
+  criadoEm: string
+}
+
+/**
+ * O perfil inteiro, para a página `/perfil`.
+ *
+ * Separado de `usuarioAtual()` de propósito: aquele roda no cabeçalho de toda tela com
+ * sessão e só precisa do nome. Fazer o join com `cities` ali cobraria uma tabela a mais
+ * em cada render por causa de um dado que quase nenhuma tela usa.
+ */
+export async function perfilCompleto(): Promise<PerfilCompleto | null> {
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return null
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('display_name, birth_year, created_at, cities (name, state)')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  if (error || !data) {
+    console.error('[auth] falha ao ler o perfil completo', { message: error?.message })
+    return null
+  }
+
+  return {
+    id: user.id,
+    displayName: data.display_name,
+    birthYear: data.birth_year,
+    cidade: data.cities ? `${data.cities.name}/${data.cities.state}` : null,
+    criadoEm: data.created_at,
+  }
+}

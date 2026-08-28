@@ -6,13 +6,8 @@ import { classesDeBotao } from '@/components/ui/button'
 import { Avaliacao } from '@/features/quiz/components/avaliacao'
 import type { MatchResult } from '@/features/quiz/domain/match'
 import { ultimaSubmissao } from '@/features/quiz/queries'
-import {
-  AXES,
-  AXIS_META,
-  AXIS_RANGE,
-  REQUIREMENT_META,
-  type Axis,
-} from '@/features/sports/domain/axes'
+import { Eixos } from '@/features/sports/components/eixos'
+import { AXIS_META, REQUIREMENT_META, type Axis } from '@/features/sports/domain/axes'
 
 export const metadata: Metadata = {
   title: 'Seu resultado',
@@ -20,11 +15,6 @@ export const metadata: Metadata = {
 }
 
 const DESTAQUES = 3
-
-/** 1 a 5 vira 0% a 100% — a barra do perfil mostra posição no eixo, não pontuação. */
-function posicaoNoEixo(valor: number) {
-  return ((valor - AXIS_RANGE.min) / (AXIS_RANGE.max - AXIS_RANGE.min)) * 100
-}
 
 function porQue(reasons: readonly Axis[]) {
   if (reasons.length === 0) return null
@@ -71,12 +61,19 @@ export default async function ResultadoPage() {
           <h2 className="text-lg font-bold tracking-tight">Também combinam</h2>
           <ul className="divide-border border-border divide-y rounded-2xl border">
             {demais.map((match) => (
-              <li key={match.sport.slug} className="flex items-center gap-4 px-5 py-4">
-                <span className="text-2xl" aria-hidden="true">
-                  {match.sport.emoji}
-                </span>
-                <span className="flex-1 font-semibold">{match.sport.name}</span>
-                <span className="text-text-3 text-sm font-bold">{match.score}%</span>
+              <li key={match.sport.slug}>
+                <Link
+                  href={`/esporte/${match.sport.slug}`}
+                  className="focus-visible:outline-accent flex items-center gap-4 px-5 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2"
+                >
+                  <span className="text-2xl" aria-hidden="true">
+                    {match.sport.emoji}
+                  </span>
+                  <span className="flex-1 font-semibold underline-offset-4 hover:underline">
+                    {match.sport.name}
+                  </span>
+                  <span className="text-text-3 text-sm font-bold">{match.score}%</span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -89,26 +86,7 @@ export default async function ResultadoPage() {
           Foi isto que as suas dez respostas descreveram. É o vetor que entrou na conta.
         </p>
 
-        <dl className="space-y-4">
-          {AXES.map((axis) => (
-            <div key={axis} className="space-y-1.5">
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-sm font-semibold">{AXIS_META[axis].label}</dt>
-                <dd className="text-text-3 text-right text-xs">
-                  {posicaoNoEixo(submissao.perfil.axes[axis]) >= 50
-                    ? AXIS_META[axis].high
-                    : AXIS_META[axis].low}
-                </dd>
-              </div>
-              <div className="bg-surface-raised border-border h-1.5 overflow-hidden rounded-full border">
-                <div
-                  className="bg-accent/70 h-full"
-                  style={{ width: `${posicaoNoEixo(submissao.perfil.axes[axis])}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </dl>
+        <Eixos vetor={submissao.perfil.axes} />
       </section>
 
       {excluded.length > 0 ? (
@@ -122,8 +100,13 @@ export default async function ResultadoPage() {
             {excluded.map(({ sport, missing }) => (
               <li key={sport.slug}>
                 <span aria-hidden="true">{sport.emoji}</span>{' '}
-                <span className="text-text-1 font-semibold">{sport.name}</span> —{' '}
-                {missing.map((requisito) => REQUIREMENT_META[requisito].missing).join(' ')}
+                <Link
+                  href={`/esporte/${sport.slug}`}
+                  className="text-text-1 font-semibold underline-offset-4 hover:underline"
+                >
+                  {sport.name}
+                </Link>{' '}
+                — {missing.map((requisito) => REQUIREMENT_META[requisito].missing).join(' ')}
               </li>
             ))}
           </ul>
@@ -137,7 +120,11 @@ export default async function ResultadoPage() {
           Refazer o quiz
         </Link>
         <p className="text-text-3 text-sm">
-          Refazer não apaga este resultado — cada tentativa vira uma linha do seu histórico.
+          Refazer não apaga este resultado — cada tentativa vira uma linha do{' '}
+          <Link href="/perfil" className="text-accent underline underline-offset-4">
+            seu histórico
+          </Link>
+          .
         </p>
       </div>
     </div>
@@ -161,7 +148,13 @@ function CartaoDeDestaque({ match, posicao }: { match: MatchResult; posicao: num
 
         <div className="flex-1 space-y-1">
           <h3 className="text-xl font-black tracking-tight">
-            <span className="text-text-3">{posicao}.</span> {match.sport.name}
+            <span className="text-text-3">{posicao}.</span>{' '}
+            <Link
+              href={`/esporte/${match.sport.slug}`}
+              className="underline-offset-4 hover:underline"
+            >
+              {match.sport.name}
+            </Link>
           </h3>
           <p className="text-text-2 text-sm">{match.sport.tag}</p>
         </div>

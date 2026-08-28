@@ -16,8 +16,8 @@ Atualizado em 28 de agosto de 2026.
 | 1 — Domínio do quiz | Eixos, perguntas, catálogo, match, invariantes | Concluída |
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
-| 4 — Detalhe e perfil | Página do esporte, histórico | **Próxima** |
-| 5 — Polimento | A11y, responsivo, metadados, deploy | Não iniciada |
+| 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
+| 5 — Polimento | A11y, responsivo, metadados, deploy | **Próxima** |
 
 ## 2. O que existe hoje
 
@@ -123,6 +123,30 @@ Quatro decisões que o código materializa:
   valor do botão clicado, e a resposta atual vem do banco — não há estado de cliente
   para guardar. `/resultado` sai do build com 164 B de JS próprio.
 
+**Detalhe e perfil (Fase 4).** As duas telas que faltavam para o produto fechar:
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/app/(publico)/layout.tsx` | Moldura sem sessão, para a rota poder ser estática |
+| `src/app/(publico)/esporte/[slug]/` | As 20 páginas, geradas no build |
+| `src/app/(app)/perfil/page.tsx` | Perfil e histórico de tentativas |
+| `src/features/sports/components/eixos.tsx` | Os seis eixos em barras, usado pela pessoa e pelo esporte |
+| `historicoDeSubmissoes()` em `features/quiz/queries.ts` | A leitura para a qual o índice da migration 003 existe |
+| `perfilCompleto()` em `features/auth/queries.ts` | Nome, cidade e ano — o join que o cabeçalho não paga |
+
+Três decisões deste par de telas:
+
+- **A página do esporte não fica sob `(app)`.** Aquela moldura lê a sessão, e ler a
+  sessão torna a página dinâmica. Como é a única superfície de busca do produto e o
+  conteúdo é igual para todo mundo, ela sai pronta do build — as 20 aparecem como SSG.
+  O preço é o cabeçalho não cumprimentar quem já entrou.
+- **O mesmo componente desenha os eixos da pessoa e os do esporte.** Não é economia de
+  código: os dois são descritos no mesmo vocabulário, e ver os dois desenhados igual é
+  o que torna a porcentagem conferível a olho.
+- **O histórico mostra o pódio de cada tentativa, e só a mais recente linka para
+  `/resultado`.** Não existe permalink por submissão ainda, e um link que mostrasse o
+  resultado errado seria pior que nenhum.
+
 Três coisas que o código faz de propósito e não são óbvias na leitura:
 
 - **`cadastrar` não insere em `profiles`.** Manda `display_name`, `birth_year` e
@@ -213,6 +237,15 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | O widget de feedback grava e a tela confirma | POST `feedback=good` → 200 e "Anotado" no recarregamento |
 | Refazer o quiz não apaga o anterior | Segunda submissão vira linha nova; a primeira mantém o `feedback` que já tinha |
 | Quem nunca respondeu não recebe erro | `/resultado` sem submissão nenhuma → 307 para `/quiz` |
+| As 20 páginas de esporte existem e são públicas | `next start`: as 20 respondem 200 sem cookie nenhum, e saem do build como SSG |
+| Slug inventado é 404, não página vazia | `/esporte/quadribol` → 404 |
+| A página traz título, canonical e o requisito rígido | `<title>Surf · Sportify</title>`, `rel="canonical"`, e o aviso de acesso ao mar — que não aparece em yoga |
+| Nenhum link do resultado cai em 404 | Os 12 slugs linkados na tela de resultado respondem 200 |
+| O perfil exige sessão | `/perfil` sem cookie → 307 para `/entrar?proximo=%2Fperfil` |
+| O perfil mostra quem é, com cidade | Nome, `Vitória/ES` e ano de nascimento na tela |
+| Quem nunca respondeu vê convite, não lista vazia | "ainda não respondeu o quiz", e o botão diz "Fazer", não "Refazer" |
+| O histórico lista cada tentativa, da mais nova para a mais velha | Duas tentativas → dois pódios, só a primeira marcada "resultado atual" e só ela linkando para `/resultado` |
+| A avaliação dada aparece no histórico | 🤔 gravado no resultado → "Mais ou menos" na linha correspondente |
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
 O item do metadado inválido é o que mais importa no trigger. Qualquer exceção dentro dele aborta o
@@ -221,17 +254,19 @@ metadados em vez de confiar neles.
 
 ## 5. Próximo passo
 
-A Fase 3 fechou: dá para criar conta, responder o quiz, ver o resultado e avaliá-lo.
-Começa a Fase 4 — detalhe e perfil:
+O escopo da v1 está de pé: criar conta, responder o quiz, ver o resultado, avaliá-lo,
+ler sobre o esporte e voltar ao histórico. Falta a Fase 5 — polimento e deploy:
 
-1. `(app)/esporte/[slug]`, renderizada no servidor e **pública** — é a única superfície
-   de busca do produto, e por isso já está fora de `ROTAS_PRIVADAS`. O conteúdo inteiro
-   vem do catálogo, sem query.
-2. `(app)/perfil`, com o histórico de submissões. O índice
-   `(user_id, created_at desc)` da migration 003 existe exatamente para essa leitura.
-3. Os cards do resultado passam a linkar para a página do esporte. Hoje não linkam de
-   propósito: `/esporte/[slug]` responde 404, e um card que leva a lugar nenhum é pior
-   que um card sem link.
+1. **Playwright e o E2E** de cadastro → quiz → resultado. É o que fecha, de uma vez, as
+   pendências de "verificado à mão" da §4 e de Server Action sem teste.
+2. **Acessibilidade e responsivo** de verdade: as telas foram escritas com foco visível,
+   `<form>` nativo e semântica, mas nada disso foi medido com leitor de tela nem em
+   viewport pequena.
+3. **Projeto na nuvem**, aplicando estas mesmas três migrations versionadas — e antes do
+   `config push`, tirar as origens de `localhost` de `additional_redirect_urls` e ligar
+   `enable_confirmations`. As duas divergências estão na §6.
+4. **Deploy na Vercel**, com as chaves da nuvem (as do Supabase local são fixas e iguais
+   em qualquer instalação, portanto não são segredo; as de lá serão).
 
 ## 6. Pendências registradas
 
@@ -245,8 +280,9 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | `tsconfig.tsbuildinfo` está versionado e suja todo commit | Artefato de build; o normal é ir para o `.gitignore` |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
 | Migration `004` (`sports` + seed do catálogo) traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito |
+| Não existe permalink por submissão | O histórico mostra o pódio de cada tentativa, mas só a mais recente abre em `/resultado`. Um `/resultado/[id]` resolveria, e não era escopo da Fase 4 |
+| O perfil não é editável | `/perfil/editar` está protegido pelo middleware desde a Fase 2 e não existe. Trocar cidade hoje exige mexer no banco |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
-| Os cards do resultado não linkam para o esporte | `/esporte/[slug]` só existe na Fase 4 |
 | Nenhum teste automatizado cobre as Server Actions, de auth ou do quiz | O que existe hoje é a verificação manual da §4; o E2E do Playwright é o lugar dela |
 | `additional_redirect_urls` em `config.toml` lista origens de `localhost` | Necessário para o link do e-mail funcionar em dev quando a porta 3000 está ocupada. **Precisa sair antes do `config push` da Fase 5** |
 | `enable_confirmations = false` no local, `true` esperado em produção | Divergência de ambiente do tipo que esconde bug. O ramo com confirmação foi exercitado à mão (§4); ligar de vez é uma linha, ao custo de o cadastro em dev virar dois passos |
