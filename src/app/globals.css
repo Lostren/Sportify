@@ -18,6 +18,11 @@
   --color-text-1: #f2f5f7;
   --color-text-2: #a8b3bd;
   --color-text-3: #6b7883;
+
+  /* Estado de erro. Existe como token porque mensagem de formulário, borda de campo
+     inválido e alerta de topo precisam ser a mesma cor — no protótipo o erro nem
+     chegava à tela, ia para o `console.error`. */
+  --color-danger: #ff6b6b;
 }
 
 html {

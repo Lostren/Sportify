@@ -1,0 +1,111 @@
+import type { ComponentProps, ReactNode } from 'react'
+
+import { cn } from '@/lib/cn'
+
+/**
+ * Os ids saem do `name`, não de `useId`: dentro de um `<form>` o nome já é único, e
+ * assim os campos funcionam também em Server Component, sem virar cliente só para
+ * gerar um id.
+ */
+type Base = {
+  label: string
+  name: string
+  /** Formato do `flatten().fieldErrors` do Zod — a action devolve exatamente isso. */
+  erro?: string[] | undefined
+  dica?: string
+}
+
+const CONTROLE = [
+  'w-full rounded-xl border px-4 py-3 text-base',
+  'bg-surface-raised text-text-1 placeholder:text-text-3',
+  'focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2',
+  // Variante arbitrária de propósito: `aria-invalid` não está no conjunto padrão do
+  // Tailwind, e `aria-[invalid=true]` funciona sem depender de configuração extra.
+  'border-border aria-[invalid=true]:border-danger',
+].join(' ')
+
+function Envelope({ label, name, erro, dica, children }: Base & { children: ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={name} className="text-text-2 block text-sm font-semibold">
+        {label}
+      </label>
+      {children}
+      {dica ? (
+        <p id={`${name}-dica`} className="text-text-3 text-xs">
+          {dica}
+        </p>
+      ) : null}
+      {erro ? (
+        <p id={`${name}-erro`} className="text-danger text-sm">
+          {erro.join(' ')}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/** `aria-describedby` só existe quando há o que descrever — apontar para um id ausente é pior que omitir. */
+function descritoPor(name: string, erro: string[] | undefined, dica: string | undefined) {
+  const ids = [erro ? `${name}-erro` : null, dica ? `${name}-dica` : null].filter(Boolean)
+  return ids.length > 0 ? ids.join(' ') : undefined
+}
+
+export function TextField({
+  label,
+  name,
+  erro,
+  dica,
+  className,
+  ...props
+}: Base & Omit<ComponentProps<'input'>, 'name' | 'id'>) {
+  return (
+    <Envelope label={label} name={name} erro={erro} dica={dica}>
+      <input
+        id={name}
+        name={name}
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={descritoPor(name, erro, dica)}
+        className={cn(CONTROLE, className)}
+        {...props}
+      />
+    </Envelope>
+  )
+}
+
+export type Opcao = { value: string; label: string }
+
+export function SelectField({
+  label,
+  name,
+  erro,
+  dica,
+  className,
+  opcoes,
+  placeholder,
+  ...props
+}: Base &
+  Omit<ComponentProps<'select'>, 'name' | 'id' | 'children'> & {
+    opcoes: readonly Opcao[]
+    placeholder?: string
+  }) {
+  return (
+    <Envelope label={label} name={name} erro={erro} dica={dica}>
+      <select
+        id={name}
+        name={name}
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={descritoPor(name, erro, dica)}
+        className={cn(CONTROLE, className)}
+        {...props}
+      >
+        {placeholder ? <option value="">{placeholder}</option> : null}
+        {opcoes.map((opcao) => (
+          <option key={opcao.value} value={opcao.value}>
+            {opcao.label}
+          </option>
+        ))}
+      </select>
+    </Envelope>
+  )
+}

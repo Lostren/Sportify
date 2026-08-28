@@ -1,13 +1,25 @@
+import Link from 'next/link'
+
+import { classesDeBotao } from '@/components/ui/button'
+import { BotaoDeSair } from '@/features/auth/components/botao-sair'
+import { usuarioAtual } from '@/features/auth/queries'
 import { QUIZ_QUESTIONS } from '@/features/quiz/domain/questions'
 import { SPORTS_COUNT } from '@/features/sports/catalog'
 
 /**
- * Landing provisória da Fase 0.
+ * Landing provisória.
  *
  * Os números vêm do catálogo e do quiz, nunca escritos à mão — o protótipo anunciava
  * "14 esportes mapeados" com 20 no banco e 18 na lista rolante da mesma tela.
+ *
+ * Ler a sessão aqui torna a página dinâmica, e essa é uma escolha consciente: enquanto
+ * não existe cabeçalho do app, é a única superfície onde quem está logado se reconhece
+ * e consegue sair. Quando a indexação da landing importar (Fase 5), o trecho de sessão
+ * sai para um cabeçalho próprio.
  */
-export default function Home() {
+export default async function Home() {
+  const usuario = await usuarioAtual()
+
   const stats = [
     { value: SPORTS_COUNT, label: 'esportes mapeados' },
     { value: QUIZ_QUESTIONS.length, label: 'perguntas' },
@@ -16,7 +28,7 @@ export default function Home() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-10 px-6 py-16">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="text-2xl font-black tracking-tight">
           SPORT<span className="text-accent">FY</span>
         </span>
@@ -30,9 +42,24 @@ export default function Home() {
           Descubra seu <em className="text-accent not-italic">esporte</em> ideal.
         </h1>
         <p className="text-text-2 text-lg">
-          O motor de match já está de pé e coberto por testes. As telas vêm nas próximas fases.
+          {usuario
+            ? `Olá, ${usuario.displayName}. O quiz chega na próxima fase.`
+            : 'O motor de match já está de pé e coberto por testes. O quiz vem na próxima fase.'}
         </p>
       </div>
+
+      {usuario ? (
+        <BotaoDeSair />
+      ) : (
+        <div className="flex flex-wrap gap-3">
+          <Link href="/cadastro" className={classesDeBotao()}>
+            Criar conta
+          </Link>
+          <Link href="/entrar" className={classesDeBotao('secundaria')}>
+            Entrar
+          </Link>
+        </div>
+      )}
 
       <dl className="border-border grid grid-cols-3 gap-4 border-t pt-6">
         {stats.map((stat) => (

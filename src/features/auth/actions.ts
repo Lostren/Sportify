@@ -1,0 +1,313 @@
+'use server'
+
+import type { AuthError } from '@supabase/supabase-js'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
+
+import { origemDaRequisicao } from '@/lib/origem'
+import { createClient } from '@/lib/supabase/server'
+
+import type {
+  EstadoDaEntrada,
+  EstadoDaNovaSenha,
+  EstadoDaRecuperacao,
+  EstadoDoCadastro,
+} from './estado'
+import { caminhoSeguro, DESTINO_PADRAO, ROTA_DA_NOVA_SENHA } from './proximo'
+import {
+  esquemaDeCadastro,
+  esquemaDeEntrada,
+  esquemaDeNovaSenha,
+  esquemaDePedidoDeRecuperacao,
+} from './schemas'
+
+/**
+ * Cria a conta.
+ *
+ * A regra 2 do rebuild-plan manda toda escrita passar por Server Action, com Zod na
+ * entrada — o protótipo chamava o Supabase direto do navegador, com a chave e a
+ * validação inteiras do lado do cliente.
+ *
+ * O perfil **não** é inserido aqui. Ele nasce do trigger `on_auth_user_created`
+ * (migration 002), na mesma transação do insert em `auth.users`. É o que elimina o
+ * cadastro em dois passos que deixava conta sem perfil quando o segundo falhava;
+ * daí os dados do perfil viajarem como metadado do signup.
+ */
+export async function cadastrar(
+  _estadoAnterior: EstadoDoCadastro,
+  formData: FormData,
+): Promise<EstadoDoCadastro> {
+  const bruto = {
+    displayName: texto(formData, 'displayName'),
+    email: texto(formData, 'email'),
+    password: texto(formData, 'password'),
+    birthYear: texto(formData, 'birthYear'),
+    cityId: texto(formData, 'cityId'),
+  }
+
+  // Devolvido em qualquer saída de erro, para o usuário não redigitar tudo. Sem a senha.
+  const valores = {
+    displayName: bruto.displayName,
+    email: bruto.email,
+    birthYear: bruto.birthYear,
+    cityId: bruto.cityId,
+  }
+
+  const destino = caminhoSeguro(texto(formData, 'proximo'))
+
+  const resultado = esquemaDeCadastro.safeParse(bruto)
+
+  if (!resultado.success) {
+    return {
+      status: 'erro',
+      mensagem: 'Confira os campos destacados.',
+      erros: resultado.error.flatten().fieldErrors,
+      valores,
+    }
+  }
+
+  const supabase = await createClient()
+
+  const { data, error } = await supabase.auth.signUp({
+    email: resultado.data.email,
+    password: resultado.data.password,
+    options: {
+      // Lidos pelo trigger em `raw_user_meta_data`. Os nomes são os das colunas de
+      // `profiles`, não os do formulário — é o contrato com o SQL.
+      data: {
+        display_name: resultado.data.displayName,
+        birth_year: resultado.data.birthYear,
+        city_id: resultado.data.cityId,
+      },
+      emailRedirectTo: `${origemDaRequisicao(await headers())}/auth/callback?proximo=${encodeURIComponent(destino)}`,
+    },
+  })
+
+  if (error) {
+    // O detalhe fica no log do servidor; o usuário recebe uma frase que dá para agir.
+    console.error('[auth] falha no cadastro', { code: error.code, status: error.status })
+    return { status: 'erro', mensagem: mensagemDoErro(error), valores }
+  }
+
+  // Confirmação de e-mail desligada (`enable_confirmations = false` no config.toml
+  // local): o signup já devolve sessão e não há para onde confirmar.
+  if (data.session) {
+    // A landing e o layout são renderizados no servidor e ainda trazem o estado de
+    // visitante em cache. Sem isto, o usuário logado veria a versão anônima.
+    revalidatePath('/', 'layout')
+    redirect(destino)
+  }
+
+  // Com confirmação ligada, o Supabase responde a e-mail já cadastrado exatamente como
+  // a um cadastro novo (usuário sem `identities`, sem sessão, sem erro), de propósito:
+  // é o que impede descobrir quem tem conta aqui testando e-mails. Cair nesta mesma
+  // mensagem preserva esse comportamento.
+  return {
+    status: 'confirmar-email',
+    mensagem: `Enviamos um link de confirmação para ${resultado.data.email}. Abra o link para ativar a conta.`,
+  }
+}
+
+function texto(formData: FormData, campo: string): string {
+  const valor = formData.get(campo)
+  return typeof valor === 'string' ? valor : ''
+}
+
+function mensagemDoErro(error: AuthError): string {
+  switch (error.code) {
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'Esse e-mail já tem conta. Entre em vez de criar outra.'
+    case 'weak_password':
+      return 'Escolha uma senha mais forte.'
+    case 'email_address_invalid':
+      return 'Esse e-mail não parece válido.'
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.'
+    case 'signup_disabled':
+      return 'O cadastro está temporariamente fechado.'
+    default:
+      return 'Não foi possível criar a conta agora. Tente de novo em instantes.'
+  }
+}
+
+/**
+ * Entra com e-mail e senha.
+ *
+ * A mensagem de erro é deliberadamente única para senha errada e e-mail inexistente:
+ * separar as duas transforma a tela de login em um oráculo que responde "esse e-mail
+ * tem conta aqui?" para quem quiser perguntar em lote.
+ */
+export async function entrar(
+  _estadoAnterior: EstadoDaEntrada,
+  formData: FormData,
+): Promise<EstadoDaEntrada> {
+  const bruto = {
+    email: texto(formData, 'email'),
+    password: texto(formData, 'password'),
+  }
+
+  const valores = { email: bruto.email }
+  const destino = caminhoSeguro(texto(formData, 'proximo'))
+
+  const resultado = esquemaDeEntrada.safeParse(bruto)
+
+  if (!resultado.success) {
+    return {
+      status: 'erro',
+      mensagem: 'Confira os campos destacados.',
+      erros: resultado.error.flatten().fieldErrors,
+      valores,
+    }
+  }
+
+  const supabase = await createClient()
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email: resultado.data.email,
+    password: resultado.data.password,
+  })
+
+  if (error) {
+    console.error('[auth] falha na entrada', { code: error.code, status: error.status })
+
+    // A exceção à mensagem única. Quem não confirmou o e-mail nunca conseguiria entrar,
+    // e "e-mail ou senha incorretos" o deixaria preso tentando a senha certa para
+    // sempre. Vaza a existência da conta, e é o preço de a tela não mentir.
+    const mensagem =
+      error.code === 'email_not_confirmed'
+        ? 'Confirme seu e-mail antes de entrar. O link está na sua caixa de entrada.'
+        : 'E-mail ou senha incorretos.'
+
+    return { status: 'erro', mensagem, valores }
+  }
+
+  revalidatePath('/', 'layout')
+  redirect(destino)
+}
+
+/**
+ * Pede o e-mail de recuperação.
+ *
+ * Responde igual para e-mail cadastrado e não cadastrado — mesma razão da mensagem
+ * única no login, e por isso o erro do Supabase é engolido em vez de exibido.
+ */
+export async function pedirRecuperacaoDeSenha(
+  _estadoAnterior: EstadoDaRecuperacao,
+  formData: FormData,
+): Promise<EstadoDaRecuperacao> {
+  const bruto = { email: texto(formData, 'email') }
+
+  const resultado = esquemaDePedidoDeRecuperacao.safeParse(bruto)
+
+  if (!resultado.success) {
+    return {
+      status: 'erro',
+      mensagem: 'Confira os campos destacados.',
+      erros: resultado.error.flatten().fieldErrors,
+      valores: bruto,
+    }
+  }
+
+  const supabase = await createClient()
+
+  const { error } = await supabase.auth.resetPasswordForEmail(resultado.data.email, {
+    redirectTo: `${origemDaRequisicao(await headers())}/auth/callback?proximo=${encodeURIComponent(ROTA_DA_NOVA_SENHA)}`,
+  })
+
+  if (error) {
+    console.error('[auth] falha ao pedir recuperação', { code: error.code, status: error.status })
+  }
+
+  return {
+    status: 'enviado',
+    mensagem: `Se existir conta para ${resultado.data.email}, o link de redefinição já está a caminho.`,
+  }
+}
+
+/**
+ * Define a nova senha, já dentro da sessão que o link de recuperação criou.
+ *
+ * `getUser` antes de escrever, e não só a política do banco: é a regra 3 do
+ * rebuild-plan — RLS é a última linha, não a única. Sem sessão não há o que atualizar,
+ * e o middleware já teria barrado antes do render.
+ */
+export async function definirNovaSenha(
+  _estadoAnterior: EstadoDaNovaSenha,
+  formData: FormData,
+): Promise<EstadoDaNovaSenha> {
+  const bruto = {
+    password: texto(formData, 'password'),
+    confirmacao: texto(formData, 'confirmacao'),
+  }
+
+  const resultado = esquemaDeNovaSenha.safeParse(bruto)
+
+  if (!resultado.success) {
+    return {
+      status: 'erro',
+      mensagem: 'Confira os campos destacados.',
+      erros: resultado.error.flatten().fieldErrors,
+    }
+  }
+
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return {
+      status: 'erro',
+      mensagem: 'Sua sessão de recuperação expirou. Peça um link novo.',
+    }
+  }
+
+  const { error } = await supabase.auth.updateUser({ password: resultado.data.password })
+
+  if (error) {
+    console.error('[auth] falha ao definir nova senha', { code: error.code, status: error.status })
+
+    const mensagem =
+      error.code === 'same_password'
+        ? 'Essa já é a sua senha atual. Escolha outra.'
+        : 'Não foi possível trocar a senha agora. Tente de novo em instantes.'
+
+    return { status: 'erro', mensagem }
+  }
+
+  revalidatePath('/', 'layout')
+  redirect(DESTINO_PADRAO)
+}
+
+/**
+ * Sai da conta.
+ *
+ * Só por POST, nunca por link: um logout alcançável por GET é disparado por qualquer
+ * `<img src="…/sair">` em página de terceiro, e também pelo prefetch do navegador e por
+ * crawler — o usuário seria deslogado sem ter pedido nada.
+ *
+ * `signOut` sem escopo revoga os refresh tokens de **todas** as sessões da conta, e não
+ * só a deste navegador. É o padrão certo para um botão chamado "Sair": quem clica nele
+ * num computador emprestado espera que a sessão morra ali.
+ */
+export async function sair(): Promise<void> {
+  const supabase = await createClient()
+
+  const { error } = await supabase.auth.signOut()
+
+  if (error) {
+    // Não vira erro na tela: os cookies locais já foram limpos pelo client, então
+    // continuar para a home é o que corresponde ao que o usuário vê.
+    console.error('[auth] falha ao encerrar a sessão no servidor', {
+      code: error.code,
+      status: error.status,
+    })
+  }
+
+  revalidatePath('/', 'layout')
+  redirect('/')
+}

@@ -160,7 +160,18 @@ site_url = "http://127.0.0.1:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://127.0.0.1:3000"]
+# Origens de desenvolvimento local. `redirect_to` fora desta lista é silenciosamente
+# trocado pelo `site_url`, e o link do e-mail aterrissa na porta errada — o `next dev`
+# sobe na 3001 sempre que a 3000 está ocupada. Estas entradas saem antes do `config
+# push` da Fase 5: allowlist de produção não hospeda localhost.
+additional_redirect_urls = [
+  "http://127.0.0.1:3000",
+  "http://127.0.0.1:3000/**",
+  "http://127.0.0.1:3001",
+  "http://127.0.0.1:3001/**",
+  "http://localhost:3000/**",
+  "http://localhost:3001/**",
+]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.

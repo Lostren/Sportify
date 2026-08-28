@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { ROTA_DA_NOVA_SENHA } from '@/features/auth/proximo'
 import type { Database } from '@/lib/database.types'
 
 import { supabaseEnv } from './env'
@@ -11,10 +12,16 @@ import { supabaseEnv } from './env'
  * `/esporte/[slug]` fica de fora de propósito — a página de detalhe é pública e
  * indexável (Fase 4), e é ela que dá ao produto alguma superfície de busca.
  */
-const ROTAS_PRIVADAS = ['/quiz', '/resultado', '/perfil'] as const
+const ROTAS_PRIVADAS = ['/quiz', '/resultado', '/perfil', ROTA_DA_NOVA_SENHA] as const
 
-/** Telas de entrada: quem já tem sessão não deveria vê-las. */
-const ROTAS_DE_ENTRADA = ['/entrar', '/cadastro'] as const
+/**
+ * Telas de entrada: quem já tem sessão não deveria vê-las.
+ *
+ * `/nova-senha` fica de fora de propósito — ela *exige* sessão, a que o link de
+ * recuperação acabou de criar. Incluí-la aqui mandaria o usuário para `/quiz` no meio
+ * da troca de senha.
+ */
+const ROTAS_DE_ENTRADA = ['/entrar', '/cadastro', '/recuperar-senha'] as const
 
 function combina(caminho: string, rotas: readonly string[]) {
   return rotas.some((rota) => caminho === rota || caminho.startsWith(`${rota}/`))
