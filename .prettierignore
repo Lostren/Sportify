@@ -3,6 +3,9 @@ node_modules
 legacy
 package-lock.json
 
+# Preferências locais do Claude Code, geradas por máquina e fora do Git.
+.claude/settings.local.json
+
 # Artefatos de runtime do `supabase start`.
 supabase/.temp
 supabase/.branches

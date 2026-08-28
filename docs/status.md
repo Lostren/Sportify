@@ -4,7 +4,7 @@ Registro corrente da reconstrução. O [product-brief.md](./product-brief.md) de
 *porquê*, o [rebuild-plan.md](./rebuild-plan.md) o *como* e o
 [data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**.
 
-Atualizado em 4 de agosto de 2026.
+Atualizado em 28 de agosto de 2026.
 
 ---
 
@@ -14,8 +14,8 @@ Atualizado em 4 de agosto de 2026.
 | --- | --- | --- |
 | 0 — Fundação | Next.js, TS strict, Tailwind, ESLint/Prettier, Vitest, CI | Concluída, menos Playwright |
 | 1 — Domínio do quiz | Eixos, perguntas, catálogo, match, invariantes | Concluída |
-| 2 — Auth | Banco, clients, middleware, telas de entrada | **Em andamento** — banco e middleware prontos, telas pendentes |
-| 3 — Quiz e resultado | Telas, persistência, feedback | Não iniciada |
+| 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
+| 3 — Quiz e resultado | Telas, persistência, feedback | **Próxima** |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Não iniciada |
 | 5 — Polimento | A11y, responsivo, metadados, deploy | Não iniciada |
 
@@ -36,6 +36,14 @@ A fronteira do domínio é imposta por lint (`no-restricted-imports` em
 | `20260804000001_extensions_and_cities.sql` | PostGIS, `cities` com RLS de leitura pública, seed das 4 cidades da Grande Vitória |
 | `20260804000002_profiles.sql` | `profiles`, trigger `handle_new_user`, trigger de `updated_at`, RLS do próprio perfil |
 
+As duas migrations ganharam o `grant` que faltava. RLS decide *quais linhas* uma role
+enxerga; o `grant` decide *se ela alcança a tabela*. Sem ele o PostgREST recusava com
+`permission denied for table cities` antes mesmo de avaliar a política — e a verificação
+original não pegou porque foi feita como `postgres`, dono da tabela, que escapa das duas
+checagens. O `grant` é mínimo e acompanha as políticas verbo a verbo: `select` em
+`cities` para `anon` e `authenticated`; `select` e `update` em `profiles` só para
+`authenticated`.
+
 Tipos gerados do schema real em `src/lib/database.types.ts` — arquivo gerado, ignorado
 pelo ESLint e pelo Prettier, nunca editado à mão.
 
@@ -52,6 +60,43 @@ Mais `src/middleware.ts`, que é a entrada do Next e define o `matcher`.
 
 Rotas privadas: `/quiz`, `/resultado`, `/perfil`. `/esporte/[slug]` fica pública de
 propósito — é a superfície de busca do produto.
+
+**Interface (Fase 2).** Os primeiros primitivos e a primeira tela real:
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/components/ui/button.tsx` | `primaria` e `secundaria`, com `focus-visible` explícito |
+| `src/components/ui/field.tsx` | `TextField` e `SelectField`; ids saem do `name`, e `aria-invalid`/`aria-describedby` se ligam sozinhos |
+| `src/features/auth/schemas.ts` | Zod do cadastro, espelhando as constraints da migration 002 |
+| `src/features/auth/proximo.ts` | Sanea o parâmetro `proximo` — **9 testes** |
+| `src/features/auth/mensagens.ts` | Traduz o código de erro que o callback põe na URL — **3 testes** |
+| `src/lib/origem.ts` | A origem por onde o usuário chegou — **5 testes** |
+| `src/features/auth/actions.ts` | `cadastrar`, `entrar`, `pedirRecuperacaoDeSenha`, `definirNovaSenha` |
+| `src/features/auth/components/` | Os quatro formulários e o `BotaoDeSair` |
+| `src/features/auth/queries.ts` | `usuarioAtual()` — sessão validada mais o nome do perfil |
+| `src/features/cities/queries.ts` | `listarCidades()`, leitura pública |
+| `src/app/auth/callback/route.ts` | Troca o código do e-mail pela sessão |
+| `src/app/(auth)/` | Moldura e as quatro telas: cadastro, entrada, recuperação, nova senha |
+| `src/app/page.tsx` | Landing, agora com estado de sessão — é onde o "Sair" mora até existir cabeçalho |
+
+A action não insere em `profiles`: manda `display_name`, `birth_year` e `city_id` como
+metadado do `signUp` e deixa o trigger criar o perfil na mesma transação da conta.
+
+Três coisas que o código faz de propósito e não são óbvias na leitura:
+
+- **`cadastrar` não insere em `profiles`.** Manda `display_name`, `birth_year` e
+  `city_id` como metadado do `signUp` e deixa o trigger criar o perfil na mesma
+  transação da conta.
+- **Senha errada e e-mail inexistente dão a mesma mensagem.** Separar as duas
+  transformaria a tela de login em um oráculo de "esse e-mail tem conta aqui?".
+  A única exceção é `email_not_confirmed`, que sem mensagem própria prenderia o usuário
+  para sempre tentando a senha certa.
+- **Sair é POST, nunca link.** Um logout alcançável por GET é disparado por qualquer
+  `<img>` em página de terceiro, e também por prefetch e crawler. E `signOut` roda em
+  escopo global: quem clica em "Sair" num computador emprestado espera que a sessão
+  morra ali, não só naquele navegador.
+- **O callback recebe um código, nunca a frase.** `avisoDeLink` só traduz códigos
+  conhecidos, então `/entrar?erro=…` não vira cartaz editável por quem mandar o link.
 
 ## 3. Como rodar localmente
 
@@ -91,31 +136,57 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | Metadado inválido **não derruba o cadastro** | Signup com nome de 1 caractere, ano 1850 e `city_id` não-uuid → perfil `Atleta / null / null`, conta criada |
 | Rota privada barra antes do render | Dev server: `/quiz`, `/resultado` e `/perfil/editar` respondem 307 para `/entrar?proximo=…` |
 | Rota pública não é barrada | `/esporte/surf` não redireciona |
+| Cadastro válido pela tela cria conta e perfil | POST sem JavaScript em `/cadastro` → 303 para `/quiz`, cookie `sb-…-auth-token` gravado, perfil `Ana Souza / 1998 / Vitória` |
+| Entrada inválida não cria nada | Nome de 1 caractere, e-mail torto, senha curta, ano 1850 e cidade não-uuid → 200 com as cinco mensagens, `auth.users` intocado |
+| `proximo` hostil não vira redirect aberto | `?proximo=//evil.com` → 303 para `/quiz`; `?proximo=/perfil` → 303 para `/perfil` |
+| Rota privada libera para quem tem sessão | Com o cookie do cadastro, `/perfil` responde 404 (página da Fase 4) em vez de 307 |
+| `authenticated` lê só o próprio perfil | PostgREST com o token da Ana devolve 1 das 4 linhas; como `anon`, `permission denied` |
+| Login funciona e honra o `proximo` | 303 para `/quiz`; com `?proximo=/perfil`, para `/perfil`; com `?proximo=//evil.com`, de volta para `/quiz` |
+| Login não vira oráculo de e-mail | Senha errada e e-mail inexistente devolvem a mesma frase |
+| Quem tem sessão não vê a tela de entrada | `/entrar` com cookie responde 307 para `/quiz` |
+| `/nova-senha` exige sessão | Sem cookie, 307 para `/entrar?proximo=%2Fnova-senha` |
+| Callback recusa link sem código, com código inválido e com erro do provedor | 307 para `/entrar?erro=link-invalido` nos dois primeiros, `link-expirado` no terceiro |
+| Texto forjado na query não vira mensagem | `/entrar?erro=Sua+conta+foi+bloqueada…` renderiza sem aviso nenhum |
+| Recuperação completa, com e-mail de verdade | Pedido → Mailpit → link → callback → `/nova-senha` com sessão → nova senha → 303 `/quiz`; a senha antiga passa a ser recusada |
+| Link de recuperação é de uso único e preso ao navegador | Aberto em outro navegador (sem o code-verifier do PKCE), vira `link-invalido`; reaberto no mesmo, `link-expirado` |
+| Confirmação de cadastro fecha o ciclo | Com `enable_confirmations = true`: tela "confira seu e-mail", login recusado até confirmar, link → callback → sessão em `/quiz` |
+| Sair encerra a sessão no servidor, não só no navegador | Cadastro → sair → login de novo deixa **1** linha em `auth.sessions`; sem revogação seriam 2 |
+| A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
-O quinto item é o que mais importa no trigger. Qualquer exceção dentro dele aborta o
+O item do metadado inválido é o que mais importa no trigger. Qualquer exceção dentro dele aborta o
 `insert` em `auth.users` e derruba o cadastro inteiro — por isso a função saneia os
 metadados em vez de confiar neles.
 
 ## 5. Próximo passo
 
-Fechar a Fase 2 pela interface:
+A Fase 2 fechou. Começa a Fase 3 — quiz e resultado:
 
-1. `(auth)/cadastro` e `(auth)/entrar` como `<form>` de verdade, com Server Action e
-   validação Zod na entrada — nome, e-mail, senha, ano de nascimento e cidade, só isso.
-2. `auth/callback/route.ts`, que troca o código do e-mail de confirmação pela sessão.
-3. Honrar o parâmetro `proximo` no login, validando que começa com `/` e não com `//`.
-4. Os primitivos de UI que as telas exigem: `Button`, `Field`, e o estado de erro que no
-   protótipo era `console.error`.
+1. Migration `003`, com `quiz_submissions` (`data-model.md` §3): `answers` cru,
+   `axis_profile`, `results`, `algo_version` e `feedback`, com RLS **e** `grant` na
+   mesma migration.
+2. `(app)/quiz`, consumindo `QUIZ_QUESTIONS` — o domínio já está pronto e testado desde
+   a Fase 1.
+3. Server Action de persistência e `(app)/resultado`, com o `%` honesto, o top-3 e o
+   widget de feedback 👍/🤔/👎.
+
+As duas rotas já estão em `ROTAS_PRIVADAS`; hoje respondem 404 justamente por não
+existirem ainda.
 
 ## 6. Pendências registradas
 
-Nada aqui bloqueia a Fase 2; são dívidas conhecidas, anotadas para não virarem surpresa.
+Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virarem surpresa.
 
 | Pendência | Origem |
 | --- | --- |
-| Caminho autenticado do middleware não testado — redirect de `/entrar` para quem já tem sessão, e renovação do token | Depende de uma tela de login para produzir sessão real; forjar o cookie testaria a forja, não o app |
+| Renovação do token no middleware ainda não exercitada | Exige uma sessão passando da validade (`jwt_expiry = 3600`); o resto do caminho autenticado já foi coberto pelo cadastro |
+| `rebuild-plan.md` §1 promete sessão em cookie **httpOnly**; o `@supabase/ssr` não faz isso | Por desenho: `createBrowserClient` precisa ler o cookie. Ou o plano corrige a frase, ou o client de navegador sai do projeto |
 | Playwright não instalado, apesar de previsto na Fase 0 | O E2E de cadastro → quiz → resultado é o que fecha o item acima |
 | `profile.ts` é o único módulo do domínio sem teste | Ficou de fora na Fase 1 |
 | `tsconfig.tsbuildinfo` está versionado e suja todo commit | Artefato de build; o normal é ir para o `.gitignore` |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
 | Migration `004` (`sports` + seed do catálogo) traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito |
+| Nenhum teste automatizado cobre as Server Actions de auth | O que existe hoje é a verificação manual da §4; o E2E do Playwright é o lugar dela |
+| `additional_redirect_urls` em `config.toml` lista origens de `localhost` | Necessário para o link do e-mail funcionar em dev quando a porta 3000 está ocupada. **Precisa sair antes do `config push` da Fase 5** |
+| `enable_confirmations = false` no local, `true` esperado em produção | Divergência de ambiente do tipo que esconde bug. O ramo com confirmação foi exercitado à mão (§4); ligar de vez é uma linha, ao custo de o cadastro em dev virar dois passos |
+| Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
+| A landing virou dinâmica ao ler a sessão | Enquanto não há cabeçalho do app, é a única superfície onde dá para sair. Quando a indexação importar (Fase 5), o trecho de sessão sai para um cabeçalho próprio |
