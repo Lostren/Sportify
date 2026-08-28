@@ -99,6 +99,47 @@ export type Database = {
           },
         ]
       }
+      quiz_submissions: {
+        Row: {
+          algo_version: string
+          answers: Json
+          axis_profile: Json
+          created_at: string
+          feedback: string | null
+          id: string
+          results: Json
+          user_id: string
+        }
+        Insert: {
+          algo_version: string
+          answers: Json
+          axis_profile: Json
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          results: Json
+          user_id: string
+        }
+        Update: {
+          algo_version?: string
+          answers?: Json
+          axis_profile?: Json
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          results?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_submissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

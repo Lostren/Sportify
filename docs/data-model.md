@@ -113,11 +113,23 @@ create policy "profiles: edito o meu"   on profiles for update using (auth.uid()
                                                         with check (auth.uid() = id);
 
 alter table quiz_submissions enable row level security;
-create policy "submissions: só as minhas" on quiz_submissions for all
+create policy "submissions: leio as minhas"  on quiz_submissions for select
+  using (auth.uid() = user_id);
+create policy "submissions: gravo as minhas" on quiz_submissions for insert
+  with check (auth.uid() = user_id);
+create policy "submissions: avalio as minhas" on quiz_submissions for update
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 ```
 
 Na v3 a política de `profiles` se amplia para incluir membros dos mesmos grupos (§6).
+
+`quiz_submissions` foi escrita verbo a verbo, e não como uma política `for all`, porque
+`for all` cobre update e delete da linha inteira — o que contradiz a frase "histórico
+imutável" da tabela. A política de update existe apenas para o widget de feedback; quem
+garante que ela não vire reescrita do resultado são duas camadas abaixo dela: o grant é
+por coluna (`grant update (feedback)`), e um trigger `before update` recusa qualquer
+mudança fora de `feedback`, inclusive vinda de quem escapa da RLS. Não há política de
+delete: a linha some por cascade junto com a conta.
 
 ## 4. v2 — Explore (locais)
 

@@ -15,7 +15,7 @@ Atualizado em 28 de agosto de 2026.
 | 0 — Fundação | Next.js, TS strict, Tailwind, ESLint/Prettier, Vitest, CI | Concluída, menos Playwright |
 | 1 — Domínio do quiz | Eixos, perguntas, catálogo, match, invariantes | Concluída |
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
-| 3 — Quiz e resultado | Telas, persistência, feedback | **Próxima** |
+| 3 — Quiz e resultado | Telas, persistência, feedback | **Em andamento** — migration `003` aplicada |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Não iniciada |
 | 5 — Polimento | A11y, responsivo, metadados, deploy | Não iniciada |
 
@@ -35,14 +35,26 @@ A fronteira do domínio é imposta por lint (`no-restricted-imports` em
 | --- | --- |
 | `20260804000001_extensions_and_cities.sql` | PostGIS, `cities` com RLS de leitura pública, seed das 4 cidades da Grande Vitória |
 | `20260804000002_profiles.sql` | `profiles`, trigger `handle_new_user`, trigger de `updated_at`, RLS do próprio perfil |
+| `20260828000003_quiz_submissions.sql` | `quiz_submissions`, trigger de imutabilidade, RLS verbo a verbo (Fase 3) |
 
-As duas migrations ganharam o `grant` que faltava. RLS decide *quais linhas* uma role
+Duas notas sobre as migrations. A primeira: as de Fase 2 ganharam o `grant` que faltava. RLS decide *quais linhas* uma role
 enxerga; o `grant` decide *se ela alcança a tabela*. Sem ele o PostgREST recusava com
 `permission denied for table cities` antes mesmo de avaliar a política — e a verificação
 original não pegou porque foi feita como `postgres`, dono da tabela, que escapa das duas
 checagens. O `grant` é mínimo e acompanha as políticas verbo a verbo: `select` em
 `cities` para `anon` e `authenticated`; `select` e `update` em `profiles` só para
 `authenticated`.
+
+A segunda: **`quiz_submissions` não usa a política `for all`** que o `data-model.md`
+prescrevia. `for all` cobre update e delete da linha inteira, o que contradiz a própria
+frase "histórico imutável" da tabela — e `answers` cru só vale como registro de auditoria
+enquanto for confiável. As políticas foram escritas verbo a verbo, sem delete (a linha
+some por cascade com a conta), e a de update existe só para o widget 👍/🤔/👎. Duas
+camadas abaixo dela impedem que vire reescrita do resultado: o grant é por coluna
+(`grant update (feedback)`), então o Postgres recusa por falta de privilégio antes de
+avaliar qualquer política; e um trigger `before update` compara a linha inteira em jsonb
+menos `feedback` e recusa o resto, inclusive vindo de quem escapa da RLS — `service_role`
+ou função `security definer`. O `data-model.md` §3 foi corrigido para refletir isso.
 
 Tipos gerados do schema real em `src/lib/database.types.ts` — arquivo gerado, ignorado
 pelo ESLint e pelo Prettier, nunca editado à mão.
@@ -129,7 +141,7 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 
 | Afirmação | Como foi checada |
 | --- | --- |
-| As migrations aplicam do zero, em sequência | `db:reset` recria o banco e reaplica as duas |
+| As migrations aplicam do zero, em sequência | `db:reset` recria o banco e reaplica as três |
 | RLS está ligado em `cities` e `profiles` | `pg_tables.rowsecurity` |
 | O seed tem as 4 cidades | Consulta direta |
 | Cadastro válido gera o perfil certo | Signup pela API de auth → perfil `Ana Souza / 1998 / Vitória` |
@@ -151,6 +163,18 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | Link de recuperação é de uso único e preso ao navegador | Aberto em outro navegador (sem o code-verifier do PKCE), vira `link-invalido`; reaberto no mesmo, `link-expirado` |
 | Confirmação de cadastro fecha o ciclo | Com `enable_confirmations = true`: tela "confira seu e-mail", login recusado até confirmar, link → callback → sessão em `/quiz` |
 | Sair encerra a sessão no servidor, não só no navegador | Cadastro → sair → login de novo deixa **1** linha em `auth.sessions`; sem revogação seriam 2 |
+| RLS está ligada em `quiz_submissions` | `pg_class.relrowsecurity` |
+| O grant de update é só de `feedback` | `information_schema.column_privileges`: `authenticated` tem `select`/`insert` em tudo e `update` só em `feedback`; `anon` não tem DML nenhum |
+| Dá para gravar e ler a própria submissão | PostgREST com o token da Ana: POST 201, GET devolve a linha |
+| Não dá para gravar submissão no nome de outro | POST com o `user_id` do Bruno → 403, `new row violates row-level security policy` |
+| `anon` não alcança a tabela | GET sem token → 401, `permission denied for table quiz_submissions` |
+| O widget de feedback funciona | `PATCH {"feedback":"good"}` → 204 |
+| Valor de feedback fora do domínio é recusado | `PATCH {"feedback":"otimo"}` → 400, viola o check |
+| Reescrever o resultado é recusado pelo privilégio | `PATCH {"answers":[…]}` → 403, `permission denied` — nem chega ao trigger |
+| Apagar submissão é recusado | `DELETE` → 403; não existe política nem grant de delete |
+| O trigger barra quem escapa da RLS | `update … set answers` como `postgres`, dono da tabela → exceção `quiz_submissions é histórico imutável`; `update … set feedback` na mesma sessão passa |
+| `answers` fora do formato é recusado | Insert com `answers` string → viola `quiz_submissions_answers_check` |
+| Apagar a conta apaga o histórico | `delete from auth.users` → a submissão some por cascade |
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
 O item do metadado inválido é o que mais importa no trigger. Qualquer exceção dentro dele aborta o
@@ -159,15 +183,17 @@ metadados em vez de confiar neles.
 
 ## 5. Próximo passo
 
-A Fase 2 fechou. Começa a Fase 3 — quiz e resultado:
+A migration `003` fechou o banco da Fase 3. Falta a interface:
 
-1. Migration `003`, com `quiz_submissions` (`data-model.md` §3): `answers` cru,
-   `axis_profile`, `results`, `algo_version` e `feedback`, com RLS **e** `grant` na
-   mesma migration.
-2. `(app)/quiz`, consumindo `QUIZ_QUESTIONS` — o domínio já está pronto e testado desde
-   a Fase 1.
-3. Server Action de persistência e `(app)/resultado`, com o `%` honesto, o top-3 e o
+1. `(app)/quiz`, consumindo `QUIZ_QUESTIONS` — o domínio já está pronto e testado desde
+   a Fase 1, então a tela é só coleta e apresentação.
+2. Server Action de persistência e `(app)/resultado`, com o `%` honesto, o top-3 e o
    widget de feedback 👍/🤔/👎.
+
+Duas formas que o schema já decidiu e a action precisa respeitar: `results` guarda o
+`slug` do esporte, não o objeto inteiro — o catálogo vive no repositório —, e
+`algo_version` sai de `ALGO_VERSION`, em `features/quiz/domain/match.ts`, nunca de uma
+string escrita à mão na action.
 
 As duas rotas já estão em `ROTAS_PRIVADAS`; hoje respondem 404 justamente por não
 existirem ainda.
