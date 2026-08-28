@@ -1,0 +1,38 @@
+import Link from 'next/link'
+
+import { BotaoDeSair } from '@/features/auth/components/botao-sair'
+import { usuarioAtual } from '@/features/auth/queries'
+
+/**
+ * Moldura das telas com sessão. O grupo `(app)` não vira segmento de URL — `/quiz` e
+ * `/resultado` só dividem esta casca.
+ *
+ * É o cabeçalho que o `status.md` anotava como faltando: até agora a landing era a
+ * única superfície onde dava para sair, porque não havia onde mais pôr o botão.
+ *
+ * `usuarioAtual()` pode devolver `null` em teoria, mas na prática não: o middleware
+ * barra quem não tem sessão antes do render. O `?.` existe para o cabeçalho degradar
+ * em vez de estourar caso essa garantia mude.
+ */
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const usuario = await usuarioAtual()
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-border border-b">
+        <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+          <Link href="/" className="text-xl font-black tracking-tight">
+            SPORT<span className="text-accent">FY</span>
+          </Link>
+
+          <div className="flex items-center gap-4">
+            {usuario ? <span className="text-text-3 text-sm">{usuario.displayName}</span> : null}
+            <BotaoDeSair />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">{children}</main>
+    </div>
+  )
+}

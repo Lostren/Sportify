@@ -15,8 +15,8 @@ Atualizado em 28 de agosto de 2026.
 | 0 — Fundação | Next.js, TS strict, Tailwind, ESLint/Prettier, Vitest, CI | Concluída, menos Playwright |
 | 1 — Domínio do quiz | Eixos, perguntas, catálogo, match, invariantes | Concluída |
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
-| 3 — Quiz e resultado | Telas, persistência, feedback | **Em andamento** — migration `003` aplicada |
-| 4 — Detalhe e perfil | Página do esporte, histórico | Não iniciada |
+| 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
+| 4 — Detalhe e perfil | Página do esporte, histórico | **Próxima** |
 | 5 — Polimento | A11y, responsivo, metadados, deploy | Não iniciada |
 
 ## 2. O que existe hoje
@@ -93,6 +93,35 @@ propósito — é a superfície de busca do produto.
 
 A action não insere em `profiles`: manda `display_name`, `birth_year` e `city_id` como
 metadado do `signUp` e deixa o trigger criar o perfil na mesma transação da conta.
+
+**Quiz e resultado (Fase 3).** O primeiro fluxo completo do produto:
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/features/quiz/domain/submissao.ts` | A forma do ranking dentro do banco e a volta dela — **6 testes** |
+| `src/features/quiz/domain/profile.test.ts` | Fecha a última lacuna de teste do domínio — **9 testes** |
+| `src/features/quiz/schemas.ts` | Zod das respostas e dos dois `jsonb` na leitura |
+| `src/features/quiz/actions.ts` | `responderQuiz` e `avaliarResultado` |
+| `src/features/quiz/queries.ts` | `ultimaSubmissao()` — lê, valida e reidrata |
+| `src/features/quiz/components/quiz.tsx` | O passo a passo, uma pergunta por vez |
+| `src/features/quiz/components/avaliacao.tsx` | O widget 👍/🤔/👎, Server Component |
+| `src/app/(app)/layout.tsx` | Cabeçalho do app, com nome e "Sair" |
+| `src/app/(app)/quiz/` e `(app)/resultado/` | As duas telas |
+
+Quatro decisões que o código materializa:
+
+- **O match é calculado no servidor.** No protótipo o algoritmo rodava no navegador:
+  qualquer pessoa mudava o próprio resultado pelo console, e corrigir o modelo
+  invalidava em silêncio tudo que já tinha sido mostrado.
+- **`results` guarda o slug, nunca o esporte inteiro.** Copiar nome, texto e eixos para
+  dentro da submissão congelaria uma cópia que nunca mais acompanha o repositório. O
+  preço é reidratar na leitura — e slug que saiu do catálogo é descartado em silêncio,
+  para o histórico antigo não quebrar quando o catálogo mudar.
+- **O quiz funciona sem JavaScript.** Um `<noscript>` revela as dez perguntas de uma
+  vez e some com os controles de navegação: a página fica mais feia e continua inteira.
+- **A avaliação é Server Component.** Três botões de submit num `<form>` já mandam o
+  valor do botão clicado, e a resposta atual vem do banco — não há estado de cliente
+  para guardar. `/resultado` sai do build com 164 B de JS próprio.
 
 Três coisas que o código faz de propósito e não são óbvias na leitura:
 
@@ -175,6 +204,15 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | O trigger barra quem escapa da RLS | `update … set answers` como `postgres`, dono da tabela → exceção `quiz_submissions é histórico imutável`; `update … set feedback` na mesma sessão passa |
 | `answers` fora do formato é recusado | Insert com `answers` string → viola `quiz_submissions_answers_check` |
 | Apagar a conta apaga o histórico | `delete from auth.users` → a submissão some por cascade |
+| O quiz sai inteiro no HTML, sem JavaScript | POST direto na Server Action: as 10 perguntas estão no HTML e o `<noscript>` que as revela também |
+| Envio incompleto é recusado | POST com 1 resposta de 10 → volta a tela com "Responda todas as perguntas" |
+| Índice inexistente é recusado | POST com opção 9 numa pergunta de 3 opções → mesma recusa |
+| Envio válido grava e leva ao resultado | 303 para `/resultado`; a linha tem `answers` cru, `algo_version` e 20 matches |
+| O resultado é o de quem está logado | Ana, que respondeu ter mar por perto, vê 20 matches; Bruno, que não, vê 16 e 4 excluídos — cada tela leu a própria linha |
+| O filtro rígido aparece como recusa, nunca como recomendação | Sem acesso ao mar, kitesurf, skimboard, stand up paddle e surf saem para "Ficaram de fora" com o motivo |
+| O widget de feedback grava e a tela confirma | POST `feedback=good` → 200 e "Anotado" no recarregamento |
+| Refazer o quiz não apaga o anterior | Segunda submissão vira linha nova; a primeira mantém o `feedback` que já tinha |
+| Quem nunca respondeu não recebe erro | `/resultado` sem submissão nenhuma → 307 para `/quiz` |
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
 O item do metadado inválido é o que mais importa no trigger. Qualquer exceção dentro dele aborta o
@@ -183,20 +221,17 @@ metadados em vez de confiar neles.
 
 ## 5. Próximo passo
 
-A migration `003` fechou o banco da Fase 3. Falta a interface:
+A Fase 3 fechou: dá para criar conta, responder o quiz, ver o resultado e avaliá-lo.
+Começa a Fase 4 — detalhe e perfil:
 
-1. `(app)/quiz`, consumindo `QUIZ_QUESTIONS` — o domínio já está pronto e testado desde
-   a Fase 1, então a tela é só coleta e apresentação.
-2. Server Action de persistência e `(app)/resultado`, com o `%` honesto, o top-3 e o
-   widget de feedback 👍/🤔/👎.
-
-Duas formas que o schema já decidiu e a action precisa respeitar: `results` guarda o
-`slug` do esporte, não o objeto inteiro — o catálogo vive no repositório —, e
-`algo_version` sai de `ALGO_VERSION`, em `features/quiz/domain/match.ts`, nunca de uma
-string escrita à mão na action.
-
-As duas rotas já estão em `ROTAS_PRIVADAS`; hoje respondem 404 justamente por não
-existirem ainda.
+1. `(app)/esporte/[slug]`, renderizada no servidor e **pública** — é a única superfície
+   de busca do produto, e por isso já está fora de `ROTAS_PRIVADAS`. O conteúdo inteiro
+   vem do catálogo, sem query.
+2. `(app)/perfil`, com o histórico de submissões. O índice
+   `(user_id, created_at desc)` da migration 003 existe exatamente para essa leitura.
+3. Os cards do resultado passam a linkar para a página do esporte. Hoje não linkam de
+   propósito: `/esporte/[slug]` responde 404, e um card que leva a lugar nenhum é pior
+   que um card sem link.
 
 ## 6. Pendências registradas
 
@@ -207,11 +242,12 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | Renovação do token no middleware ainda não exercitada | Exige uma sessão passando da validade (`jwt_expiry = 3600`); o resto do caminho autenticado já foi coberto pelo cadastro |
 | `rebuild-plan.md` §1 promete sessão em cookie **httpOnly**; o `@supabase/ssr` não faz isso | Por desenho: `createBrowserClient` precisa ler o cookie. Ou o plano corrige a frase, ou o client de navegador sai do projeto |
 | Playwright não instalado, apesar de previsto na Fase 0 | O E2E de cadastro → quiz → resultado é o que fecha o item acima |
-| `profile.ts` é o único módulo do domínio sem teste | Ficou de fora na Fase 1 |
 | `tsconfig.tsbuildinfo` está versionado e suja todo commit | Artefato de build; o normal é ir para o `.gitignore` |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
 | Migration `004` (`sports` + seed do catálogo) traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito |
-| Nenhum teste automatizado cobre as Server Actions de auth | O que existe hoje é a verificação manual da §4; o E2E do Playwright é o lugar dela |
+| O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
+| Os cards do resultado não linkam para o esporte | `/esporte/[slug]` só existe na Fase 4 |
+| Nenhum teste automatizado cobre as Server Actions, de auth ou do quiz | O que existe hoje é a verificação manual da §4; o E2E do Playwright é o lugar dela |
 | `additional_redirect_urls` em `config.toml` lista origens de `localhost` | Necessário para o link do e-mail funcionar em dev quando a porta 3000 está ocupada. **Precisa sair antes do `config push` da Fase 5** |
 | `enable_confirmations = false` no local, `true` esperado em produção | Divergência de ambiente do tipo que esconde bug. O ramo com confirmação foi exercitado à mão (§4); ligar de vez é uma linha, ao custo de o cadastro em dev virar dois passos |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
