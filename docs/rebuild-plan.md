@@ -21,11 +21,27 @@ Não é preferência de moda — cada escolha mata um defeito identificado na au
 | Defeito atual | Como a stack resolve |
 |---|---|
 | Chave e lógica de negócio 100% no cliente | Server Components e Route Handlers rodam no servidor; o cliente recebe HTML, não regra |
-| Sessão em `localStorage` com expiração caseira e ignorada | `@supabase/ssr` guarda sessão em cookie httpOnly e renova no middleware |
+| Sessão em `localStorage` com expiração caseira e ignorada | `@supabase/ssr` guarda a sessão em cookie e a renova no middleware, com expiração imposta pelo servidor de auth (ver a nota abaixo sobre `httpOnly`) |
 | Rota protegida por redirect dentro de `DOMContentLoaded` (a tela pisca antes) | `middleware.ts` barra antes do render |
 | XSS por interpolação de string em HTML | JSX escapa por padrão; injetar exige `dangerouslySetInnerHTML` explícito |
 | Schema e código divergindo em silêncio | Tipos gerados do Supabase quebram o build quando a coluna muda |
 | Bug do algoritmo invisível por não haver teste | Domínio puro, sem DOM nem rede, testável em milissegundos |
+
+**O cookie não é `httpOnly`, e esta linha já afirmou que era.** Não pode ser: o
+`createBrowserClient` do `@supabase/ssr` lê a sessão no navegador, e cookie `httpOnly`
+é justamente o que o JavaScript não alcança. Vale escrever o que a troca de fato compra,
+sem arredondar para cima:
+
+- o que melhora é a **expiração**, que passa a ser do servidor de auth e não de uma
+  conta de tempo escrita à mão no cliente, e a **renovação**, que acontece no middleware
+  antes do render em vez de depender de a página lembrar de checar;
+- o que **não** melhora é a exposição a XSS. Um script injetado lê o cookie como lia o
+  `localStorage`. A defesa contra isso continua sendo o JSX escapar por padrão e não
+  existir `dangerouslySetInnerHTML` no projeto — não o transporte da sessão.
+
+Um documento que atribui à stack uma propriedade de segurança que ela não tem é pior
+que um documento omisso: alguém decide em cima dela. Se um dia o cliente de navegador
+sair do projeto, a sessão pode virar `httpOnly` de verdade — e aí esta nota sai.
 
 ## 2. Estrutura de pastas
 

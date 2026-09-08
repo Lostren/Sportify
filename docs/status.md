@@ -404,6 +404,29 @@ projeto — não pela tela do painel, que diz o que pretende e não o que vale:
 | A migration `005` aplicou, e o privilégio na nuvem é o do arquivo | `migration list`: as cinco casando. `db dump --linked`: `profiles` com `select` e `update` só em `display_name`, `birth_year` e `city_id`; `quiz_submissions` com `update` só em `feedback`; o único grant de `anon` em qualquer das três é o `select` em `cities`. Lido do catálogo do banco remoto, não do painel — e cobre todo papel e todo verbo de uma vez, em vez de sondar coluna a coluna |
 | O ciclo de e-mail fecha em produção | Cadastro real em `/cadastro` → tela "Confira seu e-mail" → link recebido numa caixa de verdade → aterrissagem em `/quiz`, logado. É o que prova a allowlist: fora dela, o Supabase teria trocado o destino pelo `site_url` em silêncio |
 
+Depois de a Fase 5 subir — as duas telas novas e a migration `005` —, o ambiente de
+produção passou por um check delimitado. Não são os 50 testes rodando contra a nuvem:
+isso sujaria o banco e dependeria de rede. É o conjunto mínimo que sustenta a frase "o
+produto no ar funciona", que o E2E local **não** sustenta sozinho — foi exatamente
+assim que o problema dos grants atravessou a suíte inteira.
+
+| Afirmação | Como foi checada |
+| --- | --- |
+| RLS está ligada nas três tabelas, lá | `db dump --linked`: `enable row level security` nas três |
+| As seis políticas existem, verbo a verbo | O dump traz 6 `create policy`, nenhuma `for all` e nenhuma de `delete` — a linha só some por cascade |
+| Os três triggers de defesa estão lá | `handle_new_user`, `set_updated_at` e `quiz_submissions_immutable` no dump |
+| Os default privileges continuam fechados | 9 `alter default privileges` no dump: tabela nova não nasce alcançável |
+| `anon` lê `cities` e não escreve em lugar nenhum | GET devolve as 4 cidades; `delete` em `profiles`, `quiz_submissions` e `cities` → 401 nos três |
+| A confirmação de e-mail continua exigida, e o cadastro aberto | `/auth/v1/settings`: `mailer_autoconfirm: false`, `disable_signup: false` |
+| As guardas de rota valem no domínio, inclusive nas telas novas | Sem cookie: `/quiz`, `/resultado`, `/resultado/[id]`, `/perfil`, `/perfil/editar` e `/nova-senha` → 307 com o `proximo` certo; `/` e `/esporte/surf` → 200; slug inventado → 404 |
+| O permalink não vira oráculo nem para quem está de fora | `/resultado/quadribol` sem sessão responde 307 para `/entrar`, não 404: o middleware decide antes, então quem não entrou não descobre se o id existe |
+
+O que este check **não** cobre, e é honesto dizer: nenhuma jornada autenticada foi
+percorrida na nuvem — cadastro real, confirmação, quiz, resultado, edição de perfil e
+permalink, com uma conta de verdade. Isso exige uma caixa de entrada real, e esbarra no
+limite de 2 e-mails por hora que a §6 registra como bloqueador. É o mesmo item: quando
+o SMTP próprio entrar, esta jornada é a primeira coisa a rodar.
+
 E um vermelho que a suíte não causou, mas expôs: o job `verify` do CI estava quebrado
 desde a Fase 2. O `env.ts` valida as variáveis do Supabase na carga do módulo, e sem elas
 o `npm run build` morre em "Collecting page data" — nas duas últimas execuções antes
@@ -462,23 +485,35 @@ nulo. Um E2E escrito sobre o comportamento antigo passaria verde sobre um fluxo 
 
 ## 6. Pendências registradas
 
-Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virarem surpresa.
+A frase que abria esta seção dizia "nada aqui bloqueia a Fase 3" — e ficou parada
+desde lá, enquanto a lista crescia. Com a v1 inteira de pé, tratar dezesseis itens como
+uma categoria só esconde os poucos que **não** são dívida tranquila. Então eles vêm
+primeiro, separados.
+
+**Bloqueiam declarar a v1 pronta:**
+
+| Bloqueador | Por quê |
+| --- | --- |
+| O e-mail de produção é 2 por hora | Confirmação é obrigatória (`mailer_autoconfirm: false`), então a capacidade de cadastro do produto **é** 2 contas por hora, para o projeto inteiro — e a recuperação de senha divide o mesmo orçamento. A terceira pessoa da mesma hora vê "Confira seu e-mail" e não recebe nada: o produto reporta sucesso onde houve falha, e nem ela nem quem mantém fica sabendo. Subir o número no config não compra capacidade que não existe; o caminho é SMTP próprio |
+| A recuperação de senha e a renovação de sessão nunca foram exercitadas de ponta a ponta | A recuperação usa exatamente a infraestrutura do bloqueador acima, e precisa ser reconferida **depois** da troca de SMTP. A renovação de token está no caminho normal de quem passa uma hora usando o produto (`jwt_expiry = 3600`), não num caso de borda |
+
+O restante são dívidas conhecidas, anotadas para não virarem surpresa.
 
 | Pendência | Origem |
 | --- | --- |
 | Renovação do token no middleware ainda não exercitada | Exige uma sessão passando da validade (`jwt_expiry = 3600`); o resto do caminho autenticado já foi coberto pelo cadastro |
-| `rebuild-plan.md` §1 promete sessão em cookie **httpOnly**; o `@supabase/ssr` não faz isso | Por desenho: `createBrowserClient` precisa ler o cookie. Ou o plano corrige a frase, ou o client de navegador sai do projeto |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
 | A migration do `sports` + seed do catálogo traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito. Virou `006`: as duas migrations de correção da Fase 5 tomaram os números `004` e `005` |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
 | Baixar o navegador do Playwright falhou nesta rede | `cdn.playwright.dev` deu timeout em 5 tentativas, inclusive com 300s de folga, e o `npx playwright install` **sai com codigo 0 mesmo assim** — o erro so aparece na hora de rodar. A versao 1.62.0 foi escolhida por casar com um build ja presente na maquina. Ao subir a versao, conte com esse download; no CI ele vem do cache ou da rede do runner, que nao tem esse problema |
 | Existem dois projetos Supabase chamados "Sportify" | O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e intocado. Dois projetos homônimos na mesma conta é convite a aplicar migration no lugar errado |
-| O limite de e-mail em produção é 2 por hora | Herdado do serviço embutido do Supabase, que é feito para teste. Subir o número no config não compra capacidade que não existe: o caminho é SMTP próprio |
 | O E2E nunca roda contra a nuvem, só contra o Supabase local | É a escolha certa — testar contra produção suja o banco e depende de rede —, mas significa que divergências de ambiente continuam invisíveis até alguém olhar. Foi assim que o problema dos grants passou pela suíte inteira e só apareceu no `db push` |
-| A renovação de sessão e a recuperação de senha ainda não estão no E2E | A primeira exige uma sessão passando de `jwt_expiry`; a segunda é o próximo caso natural, já que o Mailpit ali é o mesmo |
 | Nada foi ouvido num leitor de tela | O axe cobre o que é verificável no DOM; não cobre se o anúncio é útil nem se a ordem de leitura conta a história certa. Uma passagem com NVDA ou VoiceOver em `/quiz` e `/resultado` é o próximo degrau, e é trabalho de gente |
 | `role="meter"` tem suporte irregular | É o papel certo para a barra dos eixos, e o `aria-valuetext` cobre o caso de o leitor não anunciar o valor sozinho. Se a leitura em campo mostrar que não serve, o caminho é texto visível em vez de mais ARIA |
 | Não dá para trocar de e-mail | A tela de perfil edita nome, ano e cidade. Trocar e-mail exige confirmar o novo endereço antes de ele valer, e isso é fluxo próprio — não campo num formulário que salva tudo de uma vez |
-| O rate limit de e-mail é 2 por hora (`[auth.rate_limit]`) | Em dev o Mailpit não se importa, mas em produção, com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
+| Não existe caminho para apagar a conta | O banco faz cascade quando a linha some de `auth.users`, mas nenhuma tela chega lá — `deleteUser` só aparece nos helpers de teste. O `product-brief.md` §4 tem "coletar o mínimo" como princípio, e o produto guarda ano de nascimento e cidade: um princípio escrito sem porta de saída se lê mal |
+| Nada avisa se a entrega de e-mail parar | SMTP próprio muda o teto, não elimina falha de entrega. Não há monitoramento, e a tela não distingue "aceito", "recusado por limite" e "falhou" |
+| O cadastro não tem CAPTCHA nem defesa contra abuso | Um laço de requisições esgota qualquer cota de e-mail, própria ou embutida, e transforma o formulário em disparador de mensagem para endereço alheio |
+| Não há plano de rollback para as migrations | São cinco aplicadas em produção, e não está escrito como o schema e os dados voltariam de uma migration ruim |
 | A landing virou dinâmica ao ler a sessão | Enquanto não há cabeçalho do app, é a única superfície onde dá para sair. Quando a indexação importar (Fase 5), o trecho de sessão sai para um cabeçalho próprio |
