@@ -131,6 +131,14 @@ por coluna (`grant update (feedback)`), e um trigger `before update` recusa qual
 mudança fora de `feedback`, inclusive vinda de quem escapa da RLS. Não há política de
 delete: a linha some por cascade junto com a conta.
 
+`profiles` recebeu o mesmo tratamento quando a edição de perfil passou a existir
+(migration `005`): o `update` é concedido coluna a coluna — `display_name`, `birth_year`
+e `city_id` —, e não na tabela. A política sozinha diz *quais linhas* a pessoa edita, e
+não *quais colunas*: com o grant de tabela, um token de sessão válido reescreveria
+`created_at` e `avatar_path` pelo PostgREST sem violar política nenhuma. `updated_at`
+fica de fora porque quem a escreve é o trigger, e concedê-la sugeriria que o cliente
+escolhe esse valor.
+
 ## 4. v2 — Explore (locais)
 
 ```sql
@@ -514,14 +522,20 @@ para quem divide grupo. Ver §7.
 | `001` | extensões (`postgis`), `cities` + seed das 4 cidades | 2 |
 | `002` | `profiles`, trigger de criação, RLS | 2 |
 | `003` | `quiz_submissions`, RLS | 3 |
-| `004` | `sports` + seed do catálogo, verificação no CI | v2 |
-| `005` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade | v2 |
-| `006` | `location_reports` | v2 |
-| `007` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
-| `008` | `shares_group_with()`, view `public_profiles` | v3 |
-| `009` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
-| `010` | `events`, `event_rsvps` | v4 |
-| `011` | buckets de storage e policies | v4 |
+| `004` | revoga e reconcede os grants das três tabelas; `alter default privileges` | 5 |
+| `005` | `update` de `profiles` estreitado às três colunas que a edição mexe | 5 |
+| `006` | `sports` + seed do catálogo, verificação no CI | v2 |
+| `007` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade | v2 |
+| `008` | `location_reports` | v2 |
+| `009` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
+| `010` | `shares_group_with()`, view `public_profiles` | v3 |
+| `011` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
+| `012` | `events`, `event_rsvps` | v4 |
+| `013` | buckets de storage e policies | v4 |
+
+As duas migrations de correção não estavam neste plano, e empurraram tudo abaixo delas
+em dois números. Ficam registradas em vez de renumeradas: migration aplicada não muda de
+nome, e a numeração do plano nunca foi promessa — é ordem.
 
 Toda migration cria a tabela **e** habilita RLS com suas políticas, no mesmo arquivo.
 Nunca como passo manual no painel — foi assim que as políticas de `profiles` e

@@ -4,7 +4,7 @@ Registro corrente da reconstrução. O [product-brief.md](./product-brief.md) de
 *porquê*, o [rebuild-plan.md](./rebuild-plan.md) o *como* e o
 [data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**.
 
-Atualizado em 28 de agosto de 2026.
+Atualizado em 8 de setembro de 2026.
 
 ---
 
@@ -17,7 +17,7 @@ Atualizado em 28 de agosto de 2026.
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
-| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — deploy e E2E prontos; faltam telas e a11y (§5) |
+| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — deploy, E2E e as duas telas que faltavam prontos; falta a11y (§5) |
 
 ## 2. O que existe hoje
 
@@ -36,8 +36,10 @@ A fronteira do domínio é imposta por lint (`no-restricted-imports` em
 | `20260804000001_extensions_and_cities.sql` | PostGIS, `cities` com RLS de leitura pública, seed das 4 cidades da Grande Vitória |
 | `20260804000002_profiles.sql` | `profiles`, trigger `handle_new_user`, trigger de `updated_at`, RLS do próprio perfil |
 | `20260828000003_quiz_submissions.sql` | `quiz_submissions`, trigger de imutabilidade, RLS verbo a verbo (Fase 3) |
+| `20260908000004_grants_explicitos.sql` | Revoga antes de conceder nas três tabelas, e fecha os default privileges (Fase 5) |
+| `20260908000005_perfil_editavel.sql` | `update` de `profiles` estreitado a `display_name`, `birth_year` e `city_id` (Fase 5) |
 
-Duas notas sobre as migrations. A primeira: as de Fase 2 ganharam o `grant` que faltava. RLS decide *quais linhas* uma role
+Três notas sobre as migrations. A primeira: as de Fase 2 ganharam o `grant` que faltava. RLS decide *quais linhas* uma role
 enxerga; o `grant` decide *se ela alcança a tabela*. Sem ele o PostgREST recusava com
 `permission denied for table cities` antes mesmo de avaliar a política — e a verificação
 original não pegou porque foi feita como `postgres`, dono da tabela, que escapa das duas
@@ -55,6 +57,16 @@ camadas abaixo dela impedem que vire reescrita do resultado: o grant é por colu
 avaliar qualquer política; e um trigger `before update` compara a linha inteira em jsonb
 menos `feedback` e recusa o resto, inclusive vindo de quem escapa da RLS — `service_role`
 ou função `security definer`. O `data-model.md` §3 foi corrigido para refletir isso.
+
+A terceira: **`profiles` ganhou o mesmo tratamento** na migration `005`, quando a
+edição de perfil passou a existir. Até ali o `update` era da tabela inteira, o que
+bastava enquanto não havia tela que escrevesse. Com a tela, a diferença passou a
+importar: a política diz *quais linhas* a pessoa edita, nunca *quais colunas*, então
+um token de sessão válido reescreveria `created_at` — que o perfil mostra como "por
+aqui desde" — e `avatar_path`, que aponta para o storage, sem violar política
+nenhuma. O grant agora nomeia as três colunas que a tela mexe. `updated_at` ficou de
+fora de propósito: quem a escreve é o trigger, que roda depois e sobrescreve o que
+viesse do cliente.
 
 Tipos gerados do schema real em `src/lib/database.types.ts` — arquivo gerado, ignorado
 pelo ESLint e pelo Prettier, nunca editado à mão.
@@ -143,11 +155,42 @@ Três decisões deste par de telas:
 - **O mesmo componente desenha os eixos da pessoa e os do esporte.** Não é economia de
   código: os dois são descritos no mesmo vocabulário, e ver os dois desenhados igual é
   o que torna a porcentagem conferível a olho.
-- **O histórico mostra o pódio de cada tentativa, e só a mais recente linka para
-  `/resultado`.** Não existe permalink por submissão ainda, e um link que mostrasse o
-  resultado errado seria pior que nenhum.
+- **O histórico mostra o pódio de cada tentativa.** Na Fase 4 só a mais recente abria,
+  porque não havia URL para as outras. A Fase 5 criou essa URL.
 
-Três coisas que o código faz de propósito e não são óbvias na leitura:
+**Permalink e edição (Fase 5).** As duas telas que o histórico e o perfil pediam:
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/features/quiz/components/resultado.tsx` | O resultado inteiro, para as duas rotas que o mostram |
+| `src/app/(app)/resultado/[id]/` | O permalink de uma tentativa |
+| `submissaoPorId()` e `idDaUltimaSubmissao()` em `features/quiz/queries.ts` | A leitura por id e a comparação com a mais recente |
+| `esquemaDeIdDeSubmissao` em `features/quiz/schemas.ts` | Barra o segmento que não tem forma de uuid antes do banco |
+| `src/app/(app)/perfil/editar/` | Nome, ano e cidade |
+| `esquemaDePerfil` em `features/auth/schemas.ts` | Os mesmos três campos do cadastro, sem e-mail e senha |
+| `atualizarPerfil` em `features/auth/actions.ts` | A escrita, restrita às três colunas pelo privilégio |
+| `src/features/auth/components/formulario-perfil.tsx` | O formulário |
+
+Quatro decisões deste par:
+
+- **404 é a única recusa do permalink.** Id malformado, id inexistente e id de outra
+  pessoa saem exatamente iguais. Distinguir "não existe" de "existe, mas não é sua"
+  entregaria a quem tivesse uma lista de uuids a informação de quais tentativas existem
+  no banco — é a mesma razão da mensagem única no login.
+- **O id malformado é recusado pelo Zod, antes da consulta.** O Postgres não responde
+  "nenhuma linha" a `id = 'quadribol'`: ele estoura com `invalid input syntax for type
+  uuid`, e o 404 sairia como 500.
+- **`/resultado` continua existindo, e não virou redirect para o permalink da última.**
+  É o destino do POST do quiz, e uma URL estável para "o meu resultado de agora" é o que
+  dá para guardar sem que ela envelheça sozinha. As duas rotas renderizam o mesmo
+  componente; a diferença é que o permalink diz quando está mostrando uma tentativa
+  antiga.
+- **Os três campos do perfil são o mesmo objeto Zod do cadastro.** As faixas espelham as
+  constraints de `profiles`, e duas cópias delas acabariam discordando entre si — e do
+  banco. E-mail e senha ficam fora do formulário: trocar e-mail exige confirmar o novo
+  endereço antes de ele valer, e a senha tem fluxo próprio.
+
+Quatro coisas que o código faz de propósito e não são óbvias na leitura:
 
 - **`cadastrar` não insere em `profiles`.** Manda `display_name`, `birth_year` e
   `city_id` como metadado do `signUp` e deixa o trigger criar o perfil na mesma
@@ -257,20 +300,27 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | Quem nunca respondeu vê convite, não lista vazia | "ainda não respondeu o quiz", e o botão diz "Fazer", não "Refazer" |
 | O histórico lista cada tentativa, da mais nova para a mais velha | Duas tentativas → dois pódios, só a primeira marcada "resultado atual" e só ela linkando para `/resultado` |
 | A avaliação dada aparece no histórico | 🤔 gravado no resultado → "Mais ou menos" na linha correspondente |
+| O permalink recusa tudo que não é seu, do mesmo jeito | `/resultado/<id de outro>`, `/resultado/<uuid inexistente>` e `/resultado/quadribol` respondem **404** os três; o do outro usuário não vaza nem o nome dele |
+| `authenticated` só atualiza três colunas de `profiles` | `column_privileges`: `update` em `display_name`, `birth_year` e `city_id`, e mais nada. PATCH em `created_at`, `avatar_path` e `neighborhood` pelo PostgREST, com o token da própria pessoa → **403** `42501` |
+| A edição salva e o cabeçalho acompanha | Nome, ano e cidade novos aparecem em `/perfil` e no link do cabeçalho — que é Server Component e ficaria com o nome antigo sem o `revalidatePath` do layout |
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
 A partir da Fase 5 boa parte desta tabela deixou de depender de alguém repetir os passos:
-os 19 testes de `e2e/` cobrem cadastro com confirmação, quiz, resultado, avaliação,
-histórico, as cinco rotas privadas, as páginas públicas, o `proximo` hostil, o oráculo de
+os **32** testes de `e2e/` cobrem cadastro com confirmação, quiz, resultado, avaliação,
+histórico, permalink de tentativa (com os quatro negativos de autorização), edição de
+perfil, as cinco rotas privadas, as páginas públicas, o `proximo` hostil, o oráculo de
 e-mail e a saída — num Chromium de verdade, contra o build de produção, a cada PR.
 
-Três coisas que a suíte só conseguiu afirmar depois de errar, e que valem ficar escritas:
+Cinco coisas que a suíte só conseguiu afirmar depois de errar, e que valem ficar
+escritas:
 
 | Achado | O que era |
 | --- | --- |
 | O `service_role` não abre as tabelas deste projeto | As migrations revogaram os grants padrão do Supabase: `role_table_grants` mostra `service_role` sem select, insert, update ou delete em `cities`, `profiles` e `quiz_submissions`. Os helpers de teste leem com a sessão do próprio usuário, pela mesma RLS do app — o que é uma asserção melhor, e não um contorno |
 | O anunciador de rota do Next é um `<div role="alert">` vazio | `getByRole('alert')` sem escopo acha duas coisas na página e lê a errada. As asserções de mensagem são presas ao `<form>` |
 | O `redirect_to` do e-mail viaja duplamente codificado | `decodeURIComponent` uma vez acerta por acaso; o teste lê o parâmetro pelo parser de URL |
+| Sem privilégio o PostgREST responde 403, não 401 | O 401 da tabela acima é o que `anon` recebe: sem token, a recusa é de autenticação. Com um token válido e privilégio faltando, a resposta é 403 — e é essa que a edição de perfil produz |
+| O `minLength` do campo impedia o teste de chegar ao servidor | Um nome de 1 caractere nunca era enviado: o navegador recusava o submit, e o teste media a validação do Chromium. `'  M  '` atravessa — cinco caracteres para o atributo, um depois do `trim()` do Zod — e é o único caso que prova que a recusa é nossa |
 
 E o achado maior, que só a nuvem podia revelar — as migrations 001 a 003 **só concedem
 privilégio, nunca revogam**, na suposição de que o não concedido não existe. É verdade no
@@ -344,14 +394,17 @@ implementação.
 3. ~~**Playwright no CI**, com `db reset` e fixtures determinísticas~~ — **feito**:
    19 testes cobrindo cadastro com confirmação, quiz, resultado, avaliação, histórico e
    as guardas de rota, mais um job próprio no CI que sobe o Supabase em containers.
-4. **`/perfil/editar` e `/resultado/[id]`**, em lockstep com os testes — incluindo os
-   casos negativos de autorização do permalink: id de outro usuário, sem sessão, id
-   malformado e id inexistente.
+4. ~~**`/perfil/editar` e `/resultado/[id]`**, em lockstep com os testes~~ — **feito**.
+   Os quatro negativos do permalink entraram junto (id de outro usuário, sem sessão, id
+   malformado e id inexistente), e a suíte foi de 19 para 32 testes. A edição trouxe
+   também a migration `005`: com tela que escreve em `profiles`, o grant de tabela
+   deixou de ser suficiente.
 5. **Acessibilidade e responsivo** de verdade, com asserções automáticas de a11y e mais
    de uma viewport. As telas foram escritas com foco visível, `<form>` nativo e
    semântica, mas nada disso foi medido com leitor de tela.
-6. **Release em produção** — o domínio já serve o `main`; falta a decisão de chamar de
-   pronto, que só faz sentido depois de 4 e 5.
+6. **Release em produção** — o domínio já serve o `main`; falta aplicar a migration
+   `005` na nuvem (`db push`) e a decisão de chamar de pronto, que só faz sentido
+   depois de 5.
 
 A divergência de ambiente que mais pesava já saiu do caminho: `enable_confirmations`
 passou a `true` também no local. O caminho feliz do cadastro em dev — `signUp` devolve
@@ -367,15 +420,15 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | Renovação do token no middleware ainda não exercitada | Exige uma sessão passando da validade (`jwt_expiry = 3600`); o resto do caminho autenticado já foi coberto pelo cadastro |
 | `rebuild-plan.md` §1 promete sessão em cookie **httpOnly**; o `@supabase/ssr` não faz isso | Por desenho: `createBrowserClient` precisa ler o cookie. Ou o plano corrige a frase, ou o client de navegador sai do projeto |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
-| Migration `004` (`sports` + seed do catálogo) traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito |
-| Não existe permalink por submissão | O histórico mostra o pódio de cada tentativa, mas só a mais recente abre em `/resultado`. Um `/resultado/[id]` resolveria, e não era escopo da Fase 4 |
-| O perfil não é editável | `/perfil/editar` está protegido pelo middleware desde a Fase 2 e não existe. Trocar cidade hoje exige mexer no banco |
+| A migration do `sports` + seed do catálogo traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito. Virou `006`: as duas migrations de correção da Fase 5 tomaram os números `004` e `005` |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
 | Baixar o navegador do Playwright falhou nesta rede | `cdn.playwright.dev` deu timeout em 5 tentativas, inclusive com 300s de folga, e o `npx playwright install` **sai com codigo 0 mesmo assim** — o erro so aparece na hora de rodar. A versao 1.62.0 foi escolhida por casar com um build ja presente na maquina. Ao subir a versao, conte com esse download; no CI ele vem do cache ou da rede do runner, que nao tem esse problema |
 | Existem dois projetos Supabase chamados "Sportify" | O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e intocado. Dois projetos homônimos na mesma conta é convite a aplicar migration no lugar errado |
 | O limite de e-mail em produção é 2 por hora | Herdado do serviço embutido do Supabase, que é feito para teste. Subir o número no config não compra capacidade que não existe: o caminho é SMTP próprio |
 | O E2E nunca roda contra a nuvem, só contra o Supabase local | É a escolha certa — testar contra produção suja o banco e depende de rede —, mas significa que divergências de ambiente continuam invisíveis até alguém olhar. Foi assim que o problema dos grants passou pela suíte inteira e só apareceu no `db push` |
 | A renovação de sessão e a recuperação de senha ainda não estão no E2E | A primeira exige uma sessão passando de `jwt_expiry`; a segunda é o próximo caso natural, já que o Mailpit ali é o mesmo |
+| A migration `005` ainda não foi aplicada na nuvem | O `db push` é o passo que falta; até lá o projeto de produção continua com o `update` de tabela em `profiles`, que é o que a `004` deixou |
+| Não dá para trocar de e-mail | A tela de perfil edita nome, ano e cidade. Trocar e-mail exige confirmar o novo endereço antes de ele valer, e isso é fluxo próprio — não campo num formulário que salva tudo de uma vez |
 | O rate limit de e-mail é 2 por hora (`[auth.rate_limit]`) | Em dev o Mailpit não se importa, mas em produção, com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
 | A landing virou dinâmica ao ler a sessão | Enquanto não há cabeçalho do app, é a única superfície onde dá para sair. Quando a indexação importar (Fase 5), o trecho de sessão sai para um cabeçalho próprio |
