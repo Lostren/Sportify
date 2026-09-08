@@ -469,4 +469,27 @@ enable_confirmations = true
 # tem limite próprio e é feito para teste, não para produção — subir o número aqui não
 # compraria capacidade que não existe. Quando o produto tiver gente de verdade, o
 # caminho é SMTP próprio, e aí este valor passa a significar alguma coisa.
+#
+# ⚠️  Enquanto esta linha valer 2, a capacidade de cadastro do produto é **duas contas
+# por hora**, para o projeto inteiro, e a recuperação de senha divide o mesmo orçamento.
+# A terceira pessoa da mesma hora vê "Confira seu e-mail" e não recebe nada. Está
+# registrado como bloqueador de release em docs/status.md §6; o runbook para sair disso
+# é docs/deploy.md §7.
 email_sent = 2
+
+# ── SMTP próprio ────────────────────────────────────────────────────────────────
+# Descomente as sete linhas abaixo, suba `email_sent` acima para 30, exporte
+# `SMTP_PASS` no shell e rode `supabase config push`. O passo a passo, a escolha de
+# provedor e a verificação depois estão em docs/deploy.md §7 — leia antes, porque a
+# decisão de provedor depende de o projeto ter ou não domínio próprio.
+#
+# `pass` fica como `env(...)` e nunca como literal: este arquivo é versionado.
+#
+# [remotes.producao.auth.email.smtp]
+# enabled = true
+# host = "smtp-relay.brevo.com"
+# port = 587
+# user = "env(SMTP_USER)"
+# pass = "env(SMTP_PASS)"
+# admin_email = "PREENCHA@exemplo.com"   # remetente verificado no provedor
+# sender_name = "Sportify"

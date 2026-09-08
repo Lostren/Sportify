@@ -494,8 +494,8 @@ primeiro, separados.
 
 | Bloqueador | Por quê |
 | --- | --- |
-| O e-mail de produção é 2 por hora | Confirmação é obrigatória (`mailer_autoconfirm: false`), então a capacidade de cadastro do produto **é** 2 contas por hora, para o projeto inteiro — e a recuperação de senha divide o mesmo orçamento. A terceira pessoa da mesma hora vê "Confira seu e-mail" e não recebe nada: o produto reporta sucesso onde houve falha, e nem ela nem quem mantém fica sabendo. Subir o número no config não compra capacidade que não existe; o caminho é SMTP próprio |
-| A recuperação de senha e a renovação de sessão nunca foram exercitadas de ponta a ponta | A recuperação usa exatamente a infraestrutura do bloqueador acima, e precisa ser reconferida **depois** da troca de SMTP. A renovação de token está no caminho normal de quem passa uma hora usando o produto (`jwt_expiry = 3600`), não num caso de borda |
+| O e-mail de produção é 2 por hora | Confirmação é obrigatória (`mailer_autoconfirm: false`), então a capacidade de cadastro do produto **é** 2 contas por hora, para o projeto inteiro — e a recuperação de senha divide o mesmo orçamento. A terceira pessoa da mesma hora vê "Confira seu e-mail" e não recebe nada: o produto reporta sucesso onde houve falha, e nem ela nem quem mantém fica sabendo. Subir o número no config não compra capacidade que não existe; o caminho é SMTP próprio, e o runbook está em [deploy.md §7](./deploy.md) — inclusive a escolha de provedor, que depende de o projeto ter ou não domínio próprio |
+| A recuperação de senha e a renovação de sessão nunca foram exercitadas de ponta a ponta | A recuperação usa exatamente a infraestrutura do bloqueador acima, e precisa ser reconferida **depois** da troca de SMTP. A renovação de token está no caminho normal de quem passa uma hora usando o produto (`jwt_expiry = 3600`), não num caso de borda. A verificação da recuperação está no roteiro do [deploy.md §7](./deploy.md) |
 
 O restante são dívidas conhecidas, anotadas para não virarem surpresa.
 

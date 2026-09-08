@@ -162,7 +162,93 @@ aberto. Depois de todo `db push`, rode a linha de `anon` da tabela da §4.
 - Renovação de token no middleware continua sem exercício: exige uma sessão passando de
   `jwt_expiry = 3600`.
 - O rate limit de e-mail é `email_sent = 2` por hora, herdado do serviço embutido do
-  Supabase, que é feito para teste e tem limite próprio. Subir o número no config não
-  compra capacidade que não existe: o caminho é SMTP próprio.
+  Supabase. Deixou de ser pendência e virou **bloqueador de release**: o §7 abaixo é o
+  runbook para sair dele.
 - A recuperação de senha em produção não foi exercitada de ponta a ponta — o cadastro
-  foi, e os dois caminhos passam pelo mesmo callback e pela mesma allowlist.
+  foi, e os dois caminhos passam pelo mesmo callback e pela mesma allowlist. Ela entra
+  na verificação do §7, e não antes: usa a mesma infraestrutura que o SMTP muda.
+
+## 7. SMTP próprio — o bloqueador de release
+
+Este passo não é otimização. Enquanto ele não acontecer, a **capacidade de cadastro do
+produto é duas contas por hora**, para o projeto inteiro, e a recuperação de senha
+divide o mesmo orçamento. A terceira pessoa da mesma hora vê "Confira seu e-mail" e não
+recebe nada — o produto reporta sucesso onde houve falha, e nem ela nem quem mantém
+fica sabendo. Uma turma abrindo o link ao mesmo tempo é o cenário mais provável de um
+trabalho de faculdade, e é exatamente o que quebra.
+
+### A decisão que vem antes: o projeto tem domínio próprio?
+
+É o que escolhe o provedor, e a diferença é prática, não de gosto.
+
+| | Sem domínio próprio (hoje: `sportify-cyan.vercel.app`) | Com domínio próprio |
+| --- | --- | --- |
+| **Brevo** | **Funciona.** Verifica um endereço único de remetente — um Gmail seu serve. 300 e-mails/dia no plano gratuito | Funciona, e melhora com DKIM no seu domínio |
+| **Resend** | **Não serve.** Sem domínio verificado, só envia para o e-mail da própria conta. O segundo cadastro de outra pessoa não chega | Melhor opção: 3.000/mês, DNS simples |
+
+A Vercel não dá domínio próprio no `.vercel.app` — ele é da Vercel, e nenhum provedor
+deixa você assinar e-mail em nome dele. Então: **sem comprar domínio, é Brevo.** Um
+domínio barato muda a recomendação para Resend e melhora a entregabilidade, porque a
+mensagem passa a ser assinada pelo seu domínio em vez do domínio compartilhado do
+provedor — o que importa para não cair no spam.
+
+O `config.toml` já está preparado com o host do Brevo. Trocar para Resend é mudar
+`host` para `smtp.resend.com` e `user` para `resend`.
+
+### Os passos
+
+1. **Crie a conta e o remetente.** No Brevo: *Senders, Domains & Dedicated IPs* →
+   *Senders* → adicione o endereço e confirme pelo link que chega nele. Sem essa
+   confirmação o relay aceita a conexão e recusa a mensagem.
+2. **Gere a credencial de SMTP** — no Brevo é *SMTP & API* → *SMTP*, e são dois valores:
+   o login (o e-mail da conta) e a chave. **Não** é a senha do painel.
+3. **Descomente o bloco** `[remotes.producao.auth.email.smtp]` no `config.toml`, preencha
+   `admin_email` com o remetente verificado, e suba `email_sent` de 2 para 30.
+4. **Exporte as credenciais no shell** e empurre. Elas ficam fora do repositório — o
+   `config.toml` referencia `env(...)` de propósito:
+
+   ```bash
+   export SMTP_USER='o-login-do-relay'
+   export SMTP_PASS='a-chave-gerada'
+   npx supabase config push
+   ```
+
+5. **Confira pela API, não pelo painel** — a mesma regra da §4:
+
+   ```bash
+   curl -s "https://fwveqgtatklrgfaeamfx.supabase.co/auth/v1/settings" -H "apikey: $ANON"
+   ```
+
+   `external_email` continua `true` e `mailer_autoconfirm` continua `false`. O painel
+   não diz se o relay aceita a mensagem; só o envio real diz.
+
+### A verificação que fecha o assunto
+
+Cota configurada não é entrega. O que prova é mandar de verdade — e este roteiro é
+também a jornada autenticada que a §4 do `status.md` registra como **não coberta** na
+nuvem, porque dependia justamente disto:
+
+1. Cadastro real em `/cadastro`, com um endereço de verdade que **não** seja o da conta
+   do provedor. Se cair no spam, conte como falha e resolva antes de seguir.
+2. Siga o link: tem que aterrissar em `/quiz`, logado.
+3. Responda o quiz, veja `/resultado`, avalie com 👍.
+4. Vá em `/perfil`: a tentativa está no histórico com a avaliação. Abra o permalink dela.
+5. Edite o perfil em `/perfil/editar` — mude nome e cidade, e confira que o cabeçalho
+   acompanha. É o caminho que exercita a migration `005` com uma sessão de verdade.
+6. Saia, e peça recuperação de senha em `/recuperar-senha`. O e-mail tem que chegar, o
+   link tem que abrir `/nova-senha` com sessão, e a senha antiga tem que passar a ser
+   recusada. **Este passo é obrigatório:** a recuperação usa a mesma infraestrutura que
+   acabou de mudar, e é o único caminho de volta de quem esquece a senha.
+7. **Repita o passo 1 mais três vezes seguidas, na mesma hora.** É o teste do próprio
+   bloqueador: com o serviço embutido, a terceira falharia em silêncio.
+
+Feito isso, os dois bloqueadores da §6 do `status.md` caem — o do e-mail e o da
+recuperação nunca exercitada — e a v1 pode ser chamada de pronta.
+
+### O que continua sem cobertura depois disto
+
+Cota maior move o teto; não elimina falha de entrega. Nada no produto avisa se o relay
+começar a recusar, e a tela não distingue "aceito", "recusado por limite" e "falhou" —
+está registrado na §6. E o cadastro segue sem CAPTCHA: um laço de requisições esgota
+qualquer cota, própria ou embutida, e transforma o formulário em disparador de mensagem
+para endereço alheio.
