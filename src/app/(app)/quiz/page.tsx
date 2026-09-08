@@ -9,5 +9,14 @@ export const metadata: Metadata = {
 }
 
 export default function QuizPage() {
-  return <Quiz />
+  return (
+    <>
+      {/* Invisível de propósito. A tela é uma tarefa, não um documento: o título
+          visível competiria com a pergunta, que é o que precisa carregar a atenção.
+          Mas sem `h1` nenhum, quem navega por cabeçalhos aterrissa aqui sem saber
+          onde está — e a pergunta mora num `<legend>`, que não é cabeçalho. */}
+      <h1 className="sr-only">Quiz do Sportify</h1>
+      <Quiz />
+    </>
+  )
 }

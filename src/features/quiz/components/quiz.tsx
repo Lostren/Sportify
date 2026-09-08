@@ -62,6 +62,9 @@ export function Quiz() {
         </div>
         <div
           role="progressbar"
+          // Sem nome, o leitor de tela anuncia "barra de progresso, 30%" e não diz de
+          // quê: `aria-valuetext` descreve o valor, nunca o elemento.
+          aria-label="Progresso do quiz"
           aria-valuemin={1}
           aria-valuemax={TOTAL}
           aria-valuenow={passo + 1}

@@ -32,7 +32,26 @@ export default defineConfig({
     timezoneId: 'America/Sao_Paulo',
   },
 
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // A suíte funcional roda uma vez só, num viewport de desktop: o que ela mede —
+    // Server Action, RLS, redirect — não muda com a largura da tela, e repeti-la em
+    // duas larguras dobraria o tempo por nenhuma asserção nova.
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /a11y\.spec\.ts/ },
+
+    // O que muda com a largura é a acessibilidade e o layout, e aí sim vale rodar
+    // duas vezes. O celular vem primeiro porque é onde os problemas aparecem: 360 px
+    // é a largura em que o texto quebra, o alvo de toque encolhe e a tabela vaza.
+    {
+      name: 'a11y-mobile',
+      testMatch: /a11y\.spec\.ts/,
+      use: { ...devices['Pixel 5'], viewport: { width: 360, height: 740 } },
+    },
+    {
+      name: 'a11y-desktop',
+      testMatch: /a11y\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
 
   webServer: {
     // Build de produção por padrão, não `next dev`: as 20 páginas de esporte só saem

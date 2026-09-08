@@ -17,7 +17,7 @@ Atualizado em 8 de setembro de 2026.
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
-| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — deploy, E2E e as duas telas que faltavam prontos; falta a11y (§5) |
+| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — falta só a decisão de release (§5) |
 
 ## 2. O que existe hoje
 
@@ -190,6 +190,34 @@ Quatro decisões deste par:
   banco. E-mail e senha ficam fora do formulário: trocar e-mail exige confirmar o novo
   endereço antes de ele valer, e a senha tem fluxo próprio.
 
+**Acessibilidade e responsivo (Fase 5).** O que era intenção virou medida:
+
+| Arquivo | Papel |
+| --- | --- |
+| `e2e/a11y.spec.ts` | axe-core em 10 telas, em dois viewports, mais teclado e foco |
+| `playwright.config.ts` | Os projetos `a11y-mobile` (360 px) e `a11y-desktop` |
+| `src/features/sports/components/eixos.tsx` | `dl` válido, e a barra virou `meter` com valor em texto |
+
+Quatro decisões e um achado:
+
+- **A suíte funcional roda num viewport só; a de a11y, em dois.** O que a primeira mede
+  — Server Action, RLS, redirect — não muda com a largura da tela. O que muda com a
+  largura é contraste, quebra de layout e alvo de toque, e é ali que os dois passes se
+  pagam.
+- **As regras `best-practice` do axe ficaram ligadas.** Entraram por sondagem: acusaram
+  exatamente um problema real (`/quiz` sem `h1`) e nenhum falso positivo. Regra que só
+  encontra coisa de verdade é rede, não ruído.
+- **A barra dos eixos virou `meter`.** A posição no eixo era informação que só existia
+  para quem enxerga: o rótulo diz "mais em grupo", a largura da barra dizia *quanto*, e
+  só para os olhos. Agora `aria-valuetext` diz o mesmo em texto.
+- **O `h1` de `/quiz` é invisível.** A tela é uma tarefa, não um documento, e um título
+  visível competiria com a pergunta. Mas a pergunta mora num `<legend>`, que não é
+  cabeçalho — sem `h1` nenhum, quem navega por cabeçalhos aterrissa sem saber onde está.
+- **O achado maior foi o contraste.** `--color-text-3` era `#6b7883`: 4.36:1 sobre o
+  fundo e 4.02:1 sobre o elevado, contra os 4.5:1 que o AA exige. E é justamente o token
+  que veste todo o texto pequeno do produto — legenda, dica de campo, rótulo de eixo.
+  Passou por quatro fases sem ninguém notar, porque parece cinza de propósito.
+
 Quatro coisas que o código faz de propósito e não são óbvias na leitura:
 
 - **`cadastrar` não insere em `profiles`.** Manda `display_name`, `birth_year` e
@@ -223,7 +251,7 @@ npm run dev
 | `npm run db:reset` | Recria o banco do zero e reaplica as migrations |
 | `npm run db:types` | Regenera `src/lib/database.types.ts` a partir do schema |
 | `npm run verify` | typecheck + lint + format + testes — o que o job `verify` do CI roda |
-| `npm run e2e` | os 19 testes de ponta a ponta, num Chromium de verdade |
+| `npm run e2e` | os 50 testes de ponta a ponta, num Chromium de verdade |
 
 O painel local fica em `http://127.0.0.1:54323` e os e-mails enviados caem no Mailpit,
 em `http://127.0.0.1:54324`. Nenhum e-mail sai da máquina em desenvolvimento.
@@ -306,12 +334,22 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
 A partir da Fase 5 boa parte desta tabela deixou de depender de alguém repetir os passos:
-os **32** testes de `e2e/` cobrem cadastro com confirmação, quiz, resultado, avaliação,
+os **50** testes de `e2e/` cobrem cadastro com confirmação, quiz, resultado, avaliação,
 histórico, permalink de tentativa (com os quatro negativos de autorização), edição de
 perfil, as cinco rotas privadas, as páginas públicas, o `proximo` hostil, o oráculo de
 e-mail e a saída — num Chromium de verdade, contra o build de produção, a cada PR.
 
-Cinco coisas que a suíte só conseguiu afirmar depois de errar, e que valem ficar
+Dezoito deles são de acessibilidade: o axe-core contra WCAG 2.1 A e AA em dez telas,
+mais as regras de boa prática, rodando em 360 px e no desktop; a ausência de rolagem
+horizontal em cada uma; e duas coisas que o axe não alcança — a ordem do Tab com
+indicador de foco visível, e o Tab não vazar para as perguntas escondidas do quiz.
+
+O que isso **não** é: leitor de tela. O axe lê o DOM parado e encontra contraste, nome
+acessível e markup inválido. Se o anúncio resultante é útil, se a ordem de leitura conta
+a história certa, se o texto alternativo descreve a coisa certa — nada disso foi ouvido
+por ninguém ainda.
+
+Sete coisas que a suíte só conseguiu afirmar depois de errar, e que valem ficar
 escritas:
 
 | Achado | O que era |
@@ -320,6 +358,7 @@ escritas:
 | O anunciador de rota do Next é um `<div role="alert">` vazio | `getByRole('alert')` sem escopo acha duas coisas na página e lê a errada. As asserções de mensagem são presas ao `<form>` |
 | O `redirect_to` do e-mail viaja duplamente codificado | `decodeURIComponent` uma vez acerta por acaso; o teste lê o parâmetro pelo parser de URL |
 | Sem privilégio o PostgREST responde 403, não 401 | O 401 da tabela acima é o que `anon` recebe: sem token, a recusa é de autenticação. Com um token válido e privilégio faltando, a resposta é 403 — e é essa que a edição de perfil produz |
+| O grupo de rádio põe **um** botão na ordem do Tab, não todos | O teste do quiz contava rádios alcançados e esperava três. As setas é que andam dentro do grupo; o Tab entra e sai dele uma vez. A asserção estava errada sobre o navegador, não sobre o app — virou "nada dentro de um passo escondido recebe foco", que é o risco de verdade |
 | O `minLength` do campo impedia o teste de chegar ao servidor | Um nome de 1 caractere nunca era enviado: o navegador recusava o submit, e o teste media a validação do Chromium. `'  M  '` atravessa — cinco caracteres para o atributo, um depois do `trim()` do Zod — e é o único caso que prova que a recusa é nossa |
 
 E o achado maior, que só a nuvem podia revelar — as migrations 001 a 003 **só concedem
@@ -400,11 +439,12 @@ implementação.
    malformado e id inexistente), e a suíte foi de 19 para 32 testes. A edição trouxe
    também a migration `005`: com tela que escreve em `profiles`, o grant de tabela
    deixou de ser suficiente.
-5. **Acessibilidade e responsivo** de verdade, com asserções automáticas de a11y e mais
-   de uma viewport. As telas foram escritas com foco visível, `<form>` nativo e
-   semântica, mas nada disso foi medido com leitor de tela.
+5. ~~**Acessibilidade e responsivo** de verdade, com asserções automáticas de a11y e
+   mais de uma viewport~~ — **feito**. 18 testes novos: axe-core em dez telas, dois
+   viewports, teclado e foco. Quatro problemas reais saíram daí, e o maior era um token
+   de cor que reprovava o AA desde a Fase 0.
 6. **Release em produção** — o domínio já serve o `main` e a migration `005` já está
-   na nuvem; falta a decisão de chamar de pronto, que só faz sentido depois de 5.
+   na nuvem. É o único item aberto: falta a decisão de chamar de pronto.
 
 A divergência de ambiente que mais pesava já saiu do caminho: `enable_confirmations`
 passou a `true` também no local. O caminho feliz do cadastro em dev — `signUp` devolve
@@ -427,6 +467,8 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | O limite de e-mail em produção é 2 por hora | Herdado do serviço embutido do Supabase, que é feito para teste. Subir o número no config não compra capacidade que não existe: o caminho é SMTP próprio |
 | O E2E nunca roda contra a nuvem, só contra o Supabase local | É a escolha certa — testar contra produção suja o banco e depende de rede —, mas significa que divergências de ambiente continuam invisíveis até alguém olhar. Foi assim que o problema dos grants passou pela suíte inteira e só apareceu no `db push` |
 | A renovação de sessão e a recuperação de senha ainda não estão no E2E | A primeira exige uma sessão passando de `jwt_expiry`; a segunda é o próximo caso natural, já que o Mailpit ali é o mesmo |
+| Nada foi ouvido num leitor de tela | O axe cobre o que é verificável no DOM; não cobre se o anúncio é útil nem se a ordem de leitura conta a história certa. Uma passagem com NVDA ou VoiceOver em `/quiz` e `/resultado` é o próximo degrau, e é trabalho de gente |
+| `role="meter"` tem suporte irregular | É o papel certo para a barra dos eixos, e o `aria-valuetext` cobre o caso de o leitor não anunciar o valor sozinho. Se a leitura em campo mostrar que não serve, o caminho é texto visível em vez de mais ARIA |
 | Não dá para trocar de e-mail | A tela de perfil edita nome, ano e cidade. Trocar e-mail exige confirmar o novo endereço antes de ele valer, e isso é fluxo próprio — não campo num formulário que salva tudo de uma vez |
 | O rate limit de e-mail é 2 por hora (`[auth.rate_limit]`) | Em dev o Mailpit não se importa, mas em produção, com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |

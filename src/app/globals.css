@@ -17,7 +17,11 @@
 
   --color-text-1: #f2f5f7;
   --color-text-2: #a8b3bd;
-  --color-text-3: #6b7883;
+  /* 5.43:1 sobre `surface` e 5.01:1 sobre `surface-raised`. Era #6b7883, que dava
+     4.36 e 4.02 — reprovava o AA do WCAG (4.5:1) nos dois fundos, e este token veste
+     justamente o texto pequeno: legenda, dica de campo e rótulo de eixo. O axe do
+     `e2e/a11y.spec.ts` é quem passou a cobrar. */
+  --color-text-3: #7b8892;
 
   /* Estado de erro. Existe como token porque mensagem de formulário, borda de campo
      inválido e alerta de topo precisam ser a mesma cor — no protótipo o erro nem
