@@ -19,3 +19,6 @@ coverage/
 # system
 .DS_Store
 Thumbs.db
+
+# typescript
+*.tsbuildinfo
