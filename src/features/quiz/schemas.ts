@@ -62,3 +62,12 @@ export const esquemaDosResultadosGravados = z.object({
     }),
   ),
 })
+
+/**
+ * O id que vem da URL em `/resultado/[id]`.
+ *
+ * Existe para o segmento nunca chegar ao banco sem forma de uuid: o Postgres não
+ * devolve "nenhuma linha" para `id = 'quadribol'`, ele estoura com `invalid input
+ * syntax for type uuid`, e o erro sairia como 500 no lugar do 404 que a rota deve.
+ */
+export const esquemaDeIdDeSubmissao = z.string().uuid()

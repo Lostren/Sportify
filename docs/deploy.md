@@ -6,6 +6,11 @@ ambiente faltando, callback de auth, allowlist de redirect, confirmação de e-m
 cookie em domínio real são coisas que só falham lá — e falhar lá enquanto o projeto ainda
 é barato de mexer custa menos do que descobrir tudo junto na véspera da entrega.
 
+**Executado em 8 de setembro de 2026.** Projeto `fwveqgtatklrgfaeamfx` em `sa-east-1`,
+servindo `https://sportify-cyan.vercel.app`. O que segue continua valendo como runbook —
+para refazer o ambiente, para criar um segundo, ou para entender por que cada peça está
+como está —, e traz anotado o que só se descobriu executando.
+
 ## 0. O que muda de local para nuvem
 
 Três divergências, e o que se faz com cada uma:
@@ -31,8 +36,15 @@ npx supabase db push                    # aplica as 3 migrations versionadas
 `db:reset` local aplica. Se as duas pontas divergirem, o `push` recusa em vez de
 adivinhar — é para isso que as migrations são versionadas.
 
-Guarde a senha do banco que o painel pede na criação. Ela não é recuperável, só
-redefinível.
+Guarde a senha do banco que o painel pede na criação: ela não é recuperável, só
+redefinível. Mas **nem o `link` nem o `db push` a pedem** — os dois autenticam pelo token
+da conta, guardado pelo `supabase login`. A senha serve para conexão direta ao Postgres,
+num cliente SQL por exemplo.
+
+O `login` precisa de um terminal de verdade: o fluxo abre o navegador e espera, então
+falha com `LegacyLoginMissingTokenError` em ambiente sem TTY. Quem estiver preso nisso
+gera um Personal Access Token em `supabase.com/dashboard/account/tokens` e usa
+`supabase login --token`.
 
 ## 2. O bloco de produção no `config.toml`
 
@@ -68,6 +80,11 @@ additional_redirect_urls = [
 
 [remotes.producao.auth.email]
 enable_confirmations = true
+
+[remotes.producao.auth.rate_limit]
+# O padrão da CLI. Sem esta linha, o limite alto que o config local usa para a suíte de
+# e2e poder rodar duas vezes na mesma hora subiria para produção junto.
+email_sent = 2
 ```
 
 Depois:
@@ -75,6 +92,11 @@ Depois:
 ```bash
 npx supabase config push    # confira o diff que ele imprime antes de confirmar
 ```
+
+Ele pergunta `Do you want to push auth config to remote` — só a seção de auth, não o
+config inteiro. E o `db push` imprime `Loading config override: [remotes.producao]`
+quando o bloco está sendo aplicado; se essa linha não aparecer, o `project_id` não casou
+com o projeto linkado e o que vai subir é o config local.
 
 ## 3. Vercel
 
@@ -96,13 +118,21 @@ A `anon key` é pública por desenho: ela vai no bundle do navegador de qualquer
 que protege os dados é a RLS, não o segredo da chave. A `service_role`, essa sim secreta,
 **não** entra na Vercel — o app não usa nenhuma.
 
-## 4. Smoke test no preview
+## 4. Smoke test em produção
 
-Não é o E2E — é o mínimo para provar que o ambiente está de pé. O E2E automatizado é a
-etapa seguinte da Fase 5, e vai cobrir isto sozinho.
+Não é o E2E, e o E2E não substitui isto: a suíte roda contra o Supabase local, então nada
+do que está nesta tabela é exercitado por ela. É justamente a diferença entre os dois
+ambientes que esta lista existe para pegar.
+
+Prefira perguntar à API do projeto em vez de ler o painel: a tela mostra o que a
+configuração pretende, a API responde o que ela faz. Foi essa distinção que revelou o
+problema de privilégios da §5.
 
 | Checar | Como |
 | --- | --- |
+| Só as migrations esperadas aplicaram | `supabase migration list`: `local` e `remote` casando linha a linha |
+| `anon` lê `cities` e **não escreve em nada** | `GET /rest/v1/cities` devolve as 4 cidades; `DELETE` em `cities`, `profiles` e `quiz_submissions` devolve 401 `42501`. Um `204` aqui significa que o privilégio existe e só a RLS está segurando — leia a §5 |
+| A confirmação de e-mail está exigida | `GET /auth/v1/settings` → `mailer_autoconfirm: false` |
 | A landing responde e as páginas de esporte saíram do build | Abrir `/` e `/esporte/surf` sem sessão |
 | Cadastro manda o e-mail de verdade | Criar conta → deve aparecer "confira seu e-mail", **não** ir direto para `/quiz` |
 | O link do e-mail volta para o domínio certo | Abrir o link → `/auth/callback` → sessão em `/quiz`. Se aterrissar em `localhost`, a allowlist da §2 está errada |
@@ -111,9 +141,28 @@ etapa seguinte da Fase 5, e vai cobrir isto sozinho.
 | A RLS está valendo lá também | O resultado mostra a submissão de quem está logado, e só |
 | Recuperação de senha fecha o ciclo | Pedir link → abrir → `/nova-senha` → entrar com a senha nova |
 
-## 5. Pendências que este passo não resolve
+## 5. O que a execução ensinou
+
+**Os default privileges da nuvem são mais generosos que os do Postgres local.** As
+migrations 001 a 003 só concediam privilégio, nunca revogavam, na suposição de que o não
+concedido não existe — verdade no container do `supabase start`, falsa no projeto da
+nuvem, que entregava a `anon` e a `service_role` os verbos de escrita em toda tabela nova
+de `public`. Logo depois do `db push`, `DELETE` como `anon` respondia 401 no local e
+**204** lá. Nada vazou, porque a RLS estava ligada e sem política permissiva, mas
+produção tinha uma barreira onde o local tem duas. A migration `004` revoga antes de
+conceder e fecha isso — inclusive para as próximas tabelas, via `alter default
+privileges`.
+
+A lição que sobrevive ao caso: **uma suíte verde contra o banco local não diz nada sobre
+os privilégios da nuvem.** Os 19 testes de e2e passaram o tempo todo com esse buraco
+aberto. Depois de todo `db push`, rode a linha de `anon` da tabela da §4.
+
+## 6. Pendências que este passo não resolve
 
 - Renovação de token no middleware continua sem exercício: exige uma sessão passando de
   `jwt_expiry = 3600`.
-- O rate limit de e-mail em `[auth.rate_limit]` é `email_sent = 2` por hora. Em produção,
-  com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro.
+- O rate limit de e-mail é `email_sent = 2` por hora, herdado do serviço embutido do
+  Supabase, que é feito para teste e tem limite próprio. Subir o número no config não
+  compra capacidade que não existe: o caminho é SMTP próprio.
+- A recuperação de senha em produção não foi exercitada de ponta a ponta — o cadastro
+  foi, e os dois caminhos passam pelo mesmo callback e pela mesma allowlist.
