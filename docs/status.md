@@ -303,6 +303,7 @@ projeto — não pela tela do painel, que diz o que pretende e não o que vale:
 | A confirmação de e-mail está exigida lá | `/auth/v1/settings`: `mailer_autoconfirm: false` |
 | O cadastro está aberto | mesma resposta: `disable_signup: false` |
 | O domínio serve o build | `/` e `/esporte/surf` em 200 sem cookie, `/quiz` em 307 |
+| O ciclo de e-mail fecha em produção | Cadastro real em `/cadastro` → tela "Confira seu e-mail" → link recebido numa caixa de verdade → aterrissagem em `/quiz`, logado. É o que prova a allowlist: fora dela, o Supabase teria trocado o destino pelo `site_url` em silêncio |
 
 E um vermelho que a suíte não causou, mas expôs: o job `verify` do CI estava quebrado
 desde a Fase 2. O `env.ts` valida as variáveis do Supabase na carga do módulo, e sem elas
@@ -338,8 +339,8 @@ implementação.
 1. ~~`tsconfig.tsbuildinfo` fora do controle de versão~~ — **feito**.
 2. ~~**Nuvem e preview**~~ — **feito**. Projeto `fwveqgtatklrgfaeamfx` em `sa-east-1`,
    deploy em `https://sportify-cyan.vercel.app`, as quatro migrations aplicadas, config
-   de auth empurrado a partir do `[remotes.producao]`. Falta só um item do smoke test,
-   registrado na §6: o ciclo real de e-mail, que vai para uma caixa de verdade.
+   de auth empurrado a partir do `[remotes.producao]`. Smoke test completo, inclusive o
+   ciclo real de e-mail — o link chega numa caixa de verdade e aterrissa em `/quiz`.
 3. ~~**Playwright no CI**, com `db reset` e fixtures determinísticas~~ — **feito**:
    19 testes cobrindo cadastro com confirmação, quiz, resultado, avaliação, histórico e
    as guardas de rota, mais um job próprio no CI que sobe o Supabase em containers.
@@ -371,9 +372,9 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | O perfil não é editável | `/perfil/editar` está protegido pelo middleware desde a Fase 2 e não existe. Trocar cidade hoje exige mexer no banco |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
 | Baixar o navegador do Playwright falhou nesta rede | `cdn.playwright.dev` deu timeout em 5 tentativas, inclusive com 300s de folga, e o `npx playwright install` **sai com codigo 0 mesmo assim** — o erro so aparece na hora de rodar. A versao 1.62.0 foi escolhida por casar com um build ja presente na maquina. Ao subir a versao, conte com esse download; no CI ele vem do cache ou da rede do runner, que nao tem esse problema |
-| O ciclo real de e-mail em produção não foi exercitado | O e-mail vai para uma caixa de verdade, e o Mailpit não existe lá. O que ele provaria — que o link do e-mail volta para `sportify-cyan.vercel.app` em vez de ser trocado pelo `site_url` — é o último item do smoke test do [deploy.md](deploy.md) |
 | Existem dois projetos Supabase chamados "Sportify" | O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e intocado. Dois projetos homônimos na mesma conta é convite a aplicar migration no lugar errado |
 | O limite de e-mail em produção é 2 por hora | Herdado do serviço embutido do Supabase, que é feito para teste. Subir o número no config não compra capacidade que não existe: o caminho é SMTP próprio |
+| O E2E nunca roda contra a nuvem, só contra o Supabase local | É a escolha certa — testar contra produção suja o banco e depende de rede —, mas significa que divergências de ambiente continuam invisíveis até alguém olhar. Foi assim que o problema dos grants passou pela suíte inteira e só apareceu no `db push` |
 | A renovação de sessão e a recuperação de senha ainda não estão no E2E | A primeira exige uma sessão passando de `jwt_expiry`; a segunda é o próximo caso natural, já que o Mailpit ali é o mesmo |
 | O rate limit de e-mail é 2 por hora (`[auth.rate_limit]`) | Em dev o Mailpit não se importa, mas em produção, com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
