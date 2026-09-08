@@ -107,11 +107,15 @@ function Tentativa({ item, atual }: { item: ItemDoHistorico; atual: boolean }) {
         ))}
       </ol>
 
-      {atual ? (
-        <Link href="/resultado" className="text-accent text-sm underline underline-offset-4">
-          Ver o resultado completo
-        </Link>
-      ) : null}
+      {/* A tentativa atual aponta para `/resultado`, e não para o próprio permalink:
+          as duas URLs mostram a mesma coisa hoje, mas só a primeira continua sendo
+          "o meu resultado" depois da próxima vez que a pessoa refizer o quiz. */}
+      <Link
+        href={atual ? '/resultado' : `/resultado/${item.id}`}
+        className="text-accent inline-block text-sm underline underline-offset-4"
+      >
+        {atual ? 'Ver o resultado completo' : 'Ver esta tentativa'}
+      </Link>
     </li>
   )
 }

@@ -132,3 +132,26 @@ export async function contarSubmissoes(usuario: UsuarioDeTeste): Promise<number>
   if (error) throw new Error(`[e2e] não consegui contar as submissões: ${error.message}`)
   return count ?? 0
 }
+
+/**
+ * O id da submissão mais recente da conta.
+ *
+ * O permalink não aparece na tela para a tentativa atual — ali o histórico aponta para
+ * `/resultado`, que é a URL estável de "o meu resultado". Então o teste que precisa de
+ * um id de verdade o lê pelo mesmo caminho do app: a sessão do próprio usuário, pela
+ * mesma RLS. Se ela parasse de deixar o dono ler as próprias linhas, isto viria vazio e
+ * o teste falharia — que é o certo.
+ */
+export async function ultimaSubmissaoId(usuario: UsuarioDeTeste): Promise<string> {
+  const { data, error } = await (
+    await clienteDoUsuario(usuario)
+  )
+    .from('quiz_submissions')
+    .select('id')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .single()
+
+  if (error) throw new Error(`[e2e] não achei submissão de ${usuario.email}: ${error.message}`)
+  return (data as { id: string }).id
+}

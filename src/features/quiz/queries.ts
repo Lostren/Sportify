@@ -193,3 +193,36 @@ export async function historicoDeSubmissoes(limite = 20): Promise<ItemDoHistoric
     ]
   })
 }
+
+/**
+ * O id da tentativa mais recente.
+ *
+ * Existe para `/resultado/[id]` saber se está mostrando a atual ou uma antiga.
+ * Leitura própria em vez de reaproveitar `ultimaSubmissao()`: ali só o id importaria, e
+ * trazer os dois `jsonb` de uma submissão inteira para comparar uma string seria pagar
+ * a leitura duas vezes na mesma página.
+ */
+export async function idDaUltimaSubmissao(): Promise<string | null> {
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return null
+
+  const { data, error } = await supabase
+    .from('quiz_submissions')
+    .select('id')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) {
+    console.error('[quiz] falha ao ler o id da última submissão', { message: error.message })
+    return null
+  }
+
+  return data?.id ?? null
+}

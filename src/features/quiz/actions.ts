@@ -127,7 +127,13 @@ export async function avaliarResultado(formData: FormData): Promise<void> {
     console.error('[quiz] falha ao gravar a avaliação', { message: error.message })
   }
 
+  // As duas rotas que mostram esta submissão, mais o histórico, que exibe a avaliação
+  // ao lado do pódio. O widget é o mesmo componente nas três telas; sem revalidar as
+  // três, avaliar pelo permalink deixaria `/resultado` e `/perfil` mostrando o estado
+  // anterior até a próxima navegação que os recalculasse.
   revalidatePath(ROTA_DO_RESULTADO)
+  revalidatePath(`${ROTA_DO_RESULTADO}/${id}`)
+  revalidatePath('/perfil')
 }
 
 /**
