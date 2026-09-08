@@ -198,7 +198,21 @@ Quatro decisões deste par:
 | `playwright.config.ts` | Os projetos `a11y-mobile` (360 px) e `a11y-desktop` |
 | `src/features/sports/components/eixos.tsx` | `dl` válido, e a barra virou `meter` com valor em texto |
 
-Quatro decisões e um achado:
+Quatro problemas saíram da varredura, e nenhum era visível olhando a tela:
+
+| Achado | O que era | O que custava |
+| --- | --- | --- |
+| `--color-text-3` reprovava o AA | `#6b7883` dava 4.36:1 sobre `surface` e 4.02:1 sobre `surface-raised`, contra os 4.5:1 exigidos. Virou `#7b8892`: 5.43 e 5.01 | É o token de todo o texto pequeno do produto — legenda, dica de campo, rótulo de eixo. Atravessou quatro fases sem ninguém notar, porque parece cinza de propósito |
+| O `<dl>` dos eixos era markup inválido | `dt` e `dd` eram **netos** do `dl`, com um `div` de layout entre eles. As regras `definition-list` e `dlitem` do axe recusavam as duas coisas | `dt` fora do lugar deixa de ser termo de lista de definição: o leitor de tela lê seis rótulos soltos, sem o par que os liga aos valores |
+| `/quiz` não tinha `h1` | A pergunta mora num `<legend>`, que não é cabeçalho, e a moldura só traz o logo. Nenhuma das duas coisas é título de página | Quem navega por cabeçalhos aterrissava na tela central do produto sem nada que dissesse onde estava |
+| A barra de progresso não tinha nome acessível | Tinha `aria-valuenow` e `aria-valuetext`, que descrevem o **valor**. Nenhum dos dois descreve o **elemento** | O anúncio saía "barra de progresso, 30%", sem dizer 30% de quê |
+
+E uma quinta coisa, que não violava regra nenhuma e por isso nenhuma ferramenta ia
+apontar: **a posição no eixo só existia para quem enxerga.** O rótulo diz "mais em
+grupo"; era a largura da barra que dizia *quanto*, e só para os olhos. Apareceu porque
+consertar o `<dl>` obrigou a reescrever o componente de qualquer jeito.
+
+Três decisões:
 
 - **A suíte funcional roda num viewport só; a de a11y, em dois.** O que a primeira mede
   — Server Action, RLS, redirect — não muda com a largura da tela. O que muda com a
@@ -207,16 +221,11 @@ Quatro decisões e um achado:
 - **As regras `best-practice` do axe ficaram ligadas.** Entraram por sondagem: acusaram
   exatamente um problema real (`/quiz` sem `h1`) e nenhum falso positivo. Regra que só
   encontra coisa de verdade é rede, não ruído.
-- **A barra dos eixos virou `meter`.** A posição no eixo era informação que só existia
-  para quem enxerga: o rótulo diz "mais em grupo", a largura da barra dizia *quanto*, e
-  só para os olhos. Agora `aria-valuetext` diz o mesmo em texto.
-- **O `h1` de `/quiz` é invisível.** A tela é uma tarefa, não um documento, e um título
-  visível competiria com a pergunta. Mas a pergunta mora num `<legend>`, que não é
-  cabeçalho — sem `h1` nenhum, quem navega por cabeçalhos aterrissa sem saber onde está.
-- **O achado maior foi o contraste.** `--color-text-3` era `#6b7883`: 4.36:1 sobre o
-  fundo e 4.02:1 sobre o elevado, contra os 4.5:1 que o AA exige. E é justamente o token
-  que veste todo o texto pequeno do produto — legenda, dica de campo, rótulo de eixo.
-  Passou por quatro fases sem ninguém notar, porque parece cinza de propósito.
+- **O `h1` de `/quiz` é invisível, e a barra dos eixos virou `meter`.** As duas correções
+  podiam ter sido visuais e não foram: um título visível competiria com a pergunta, que
+  é o que precisa carregar a atenção, e um número ao lado da barra encheria de dígito
+  uma tela que já tem seis. `sr-only` e `aria-valuetext` resolvem para quem precisa sem
+  cobrar de quem não precisa.
 
 Quatro coisas que o código faz de propósito e não são óbvias na leitura:
 
