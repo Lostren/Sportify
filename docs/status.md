@@ -17,7 +17,7 @@ Atualizado em 28 de agosto de 2026.
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
-| 5 — Polimento | A11y, responsivo, metadados, deploy | **Próxima** |
+| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — ver §5 |
 
 ## 2. O que existe hoje
 
@@ -247,6 +247,14 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | O histórico lista cada tentativa, da mais nova para a mais velha | Duas tentativas → dois pódios, só a primeira marcada "resultado atual" e só ela linkando para `/resultado` |
 | A avaliação dada aparece no histórico | 🤔 gravado no resultado → "Mais ou menos" na linha correspondente |
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
+| A CLI 2.111.0 lê mesmo `[remotes.<nome>]` | Dois controles: tabela inventada (`[zzz_nao_existe]`) passa batido, mas `site_url = 12345` dentro de `[remotes.producao.auth]` derruba o parse com `ProjectConfigParseError`. Se `remotes` fosse ignorado, os dois teriam passado |
+| A confirmação de e-mail está de fato ligada no local | `GOTRUE_MAILER_AUTOCONFIRM=false` no container do auth — e só depois de `db:stop`/`db:start`: o `db:reset` sozinho reaplica as migrations mas não re-renderiza o env do GoTrue |
+| Com confirmação ligada, o signup não devolve sessão | API de auth: resposta sem `access_token`, com `id` e `confirmation_sent_at` |
+| Login antes de confirmar é recusado com código próprio | `email_not_confirmed` — o único caso em que a tela de entrada não usa a mensagem única |
+| O perfil nasce mesmo sem sessão | Trigger cria `Ana Souza / 1998 / Vitória` com `email_confirmed_at` nulo |
+| A tela de cadastro renderiza o ramo certo | POST sem JavaScript → **200 com "Confira seu e-mail"**, não mais 303 para `/quiz`; o cookie de code-verifier do PKCE é gravado |
+| O link do e-mail carrega o destino da Server Action | `redirect_to=http://127.0.0.1:3000/auth/callback?proximo=%2Fquiz` — passou pela allowlist em vez de ser trocado pelo `site_url` |
+| Confirmar fecha o ciclo inteiro | Seguindo o link com o mesmo navegador: destino final `/quiz` em 200, `/perfil` 200 com cookie e 307 sem, e o login com senha passa a devolver `access_token` |
 
 O item do metadado inválido é o que mais importa no trigger. Qualquer exceção dentro dele aborta o
 `insert` em `auth.users` e derruba o cadastro inteiro — por isso a função saneia os
@@ -255,18 +263,34 @@ metadados em vez de confiar neles.
 ## 5. Próximo passo
 
 O escopo da v1 está de pé: criar conta, responder o quiz, ver o resultado, avaliá-lo,
-ler sobre o esporte e voltar ao histórico. Falta a Fase 5 — polimento e deploy:
+ler sobre o esporte e voltar ao histórico. Falta a Fase 5.
 
-1. **Playwright e o E2E** de cadastro → quiz → resultado. É o que fecha, de uma vez, as
-   pendências de "verificado à mão" da §4 e de Server Action sem teste.
-2. **Acessibilidade e responsivo** de verdade: as telas foram escritas com foco visível,
-   `<form>` nativo e semântica, mas nada disso foi medido com leitor de tela nem em
-   viewport pequena.
-3. **Projeto na nuvem**, aplicando estas mesmas três migrations versionadas — e antes do
-   `config push`, tirar as origens de `localhost` de `additional_redirect_urls` e ligar
-   `enable_confirmations`. As duas divergências estão na §6.
-4. **Deploy na Vercel**, com as chaves da nuvem (as do Supabase local são fixas e iguais
-   em qualquer instalação, portanto não são segredo; as de lá serão).
+A ordem abaixo foi revista depois de uma revisão cruzada com outro modelo, que discordou
+de duas coisas e tinha razão nas duas: deploy é risco de integração externa e não
+acabamento, então sobe para o começo; e o harness de teste deve cobrir o caminho crítico
+de hoje antes de aparecerem telas novas, para os testes serem **estendidos** e não
+reescritos. Se adicionar tela obriga a reescrever o E2E, o E2E está acoplado demais à
+implementação.
+
+1. ~~`tsconfig.tsbuildinfo` fora do controle de versão~~ — **feito**.
+2. **Nuvem e preview.** Divergência de confirmação de e-mail resolvida (ver adiante) e
+   runbook escrito em [deploy.md](deploy.md); falta criar o projeto Supabase, linkar,
+   `db push`, `config push` e o preview na Vercel — depende de conta.
+3. **Playwright no CI**, com `db reset` e fixtures determinísticas, cobrindo o caminho
+   crítico de hoje. Instalar não basta: o valor está em rodar a cada PR. É o que fecha,
+   de uma vez, as pendências de "verificado à mão" da §4 e de Server Action sem teste.
+4. **`/perfil/editar` e `/resultado/[id]`**, em lockstep com os testes — incluindo os
+   casos negativos de autorização do permalink: id de outro usuário, sem sessão, id
+   malformado e id inexistente.
+5. **Acessibilidade e responsivo** de verdade, com asserções automáticas de a11y e mais
+   de uma viewport. As telas foram escritas com foco visível, `<form>` nativo e
+   semântica, mas nada disso foi medido com leitor de tela.
+6. **Release em produção** e smoke test.
+
+A divergência de ambiente que mais pesava já saiu do caminho: `enable_confirmations`
+passou a `true` também no local. O caminho feliz do cadastro em dev — `signUp` devolve
+sessão e redireciona para `/quiz` — **não existe em produção**, onde `data.session` volta
+nulo. Um E2E escrito sobre o comportamento antigo passaria verde sobre um fluxo fictício.
 
 ## 6. Pendências registradas
 
@@ -276,15 +300,13 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | --- | --- |
 | Renovação do token no middleware ainda não exercitada | Exige uma sessão passando da validade (`jwt_expiry = 3600`); o resto do caminho autenticado já foi coberto pelo cadastro |
 | `rebuild-plan.md` §1 promete sessão em cookie **httpOnly**; o `@supabase/ssr` não faz isso | Por desenho: `createBrowserClient` precisa ler o cookie. Ou o plano corrige a frase, ou o client de navegador sai do projeto |
-| Playwright não instalado, apesar de previsto na Fase 0 | O E2E de cadastro → quiz → resultado é o que fecha o item acima |
-| `tsconfig.tsbuildinfo` está versionado e suja todo commit | Artefato de build; o normal é ir para o `.gitignore` |
+| Playwright não instalado, apesar de previsto na Fase 0 | O E2E de cadastro → quiz → resultado é o que fecha o item acima — e precisa rodar no CI, com `db reset` e fixtures determinísticas, não só existir na máquina |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
 | Migration `004` (`sports` + seed do catálogo) traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito |
 | Não existe permalink por submissão | O histórico mostra o pódio de cada tentativa, mas só a mais recente abre em `/resultado`. Um `/resultado/[id]` resolveria, e não era escopo da Fase 4 |
 | O perfil não é editável | `/perfil/editar` está protegido pelo middleware desde a Fase 2 e não existe. Trocar cidade hoje exige mexer no banco |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
 | Nenhum teste automatizado cobre as Server Actions, de auth ou do quiz | O que existe hoje é a verificação manual da §4; o E2E do Playwright é o lugar dela |
-| `additional_redirect_urls` em `config.toml` lista origens de `localhost` | Necessário para o link do e-mail funcionar em dev quando a porta 3000 está ocupada. **Precisa sair antes do `config push` da Fase 5** |
-| `enable_confirmations = false` no local, `true` esperado em produção | Divergência de ambiente do tipo que esconde bug. O ramo com confirmação foi exercitado à mão (§4); ligar de vez é uma linha, ao custo de o cadastro em dev virar dois passos |
+| O rate limit de e-mail é 2 por hora (`[auth.rate_limit]`) | Em dev o Mailpit não se importa, mas em produção, com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
 | A landing virou dinâmica ao ler a sessão | Enquanto não há cabeçalho do app, é a única superfície onde dá para sair. Quando a indexação importar (Fase 5), o trecho de sessão sai para um cabeçalho próprio |
