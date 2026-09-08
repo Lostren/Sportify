@@ -432,3 +432,41 @@ enabled = true
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Produção.
+#
+# A CLI aplica este bloco por cima do config acima quando o projeto linkado casa com
+# o `project_id`. É o que permite ao mesmo arquivo servir aos dois ambientes: tudo o
+# que está aqui em cima descreve o Supabase local, e o que está aqui embaixo descreve
+# a nuvem.
+#
+# A regra que importa: o que **não** for sobrescrito aqui sobe do config local. Por
+# isso `rate_limit` aparece abaixo mesmo parecendo detalhe — sem ele, o limite de 100
+# e-mails que existe para a suíte de e2e iria para produção junto.
+# ─────────────────────────────────────────────────────────────────────────────
+
+[remotes.producao]
+project_id = "fwveqgtatklrgfaeamfx"
+
+[remotes.producao.auth]
+site_url = "https://sportify-cyan.vercel.app"
+
+# Sem localhost, e com o curinga dos previews: cada branch ganha um domínio novo na
+# Vercel, e o `emailRedirectTo` é montado a partir do host da requisição
+# (`origemDaRequisicao`). Um preview fora da allowlist não dá erro — o Supabase troca
+# em silêncio pelo `site_url`, e quem testava o preview aterrissa na produção.
+additional_redirect_urls = [
+  "https://sportify-cyan.vercel.app/**",
+  "https://sportify-*.vercel.app/**",
+]
+
+[remotes.producao.auth.email]
+enable_confirmations = true
+
+[remotes.producao.auth.rate_limit]
+# O padrão da CLI, e deliberadamente baixo. O serviço de e-mail embutido do Supabase
+# tem limite próprio e é feito para teste, não para produção — subir o número aqui não
+# compraria capacidade que não existe. Quando o produto tiver gente de verdade, o
+# caminho é SMTP próprio, e aí este valor passa a significar alguma coisa.
+email_sent = 2

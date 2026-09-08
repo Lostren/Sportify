@@ -46,7 +46,10 @@ inventada (`[zzz_nao_existe]`) passa batido, mas `site_url = 12345` dentro de
 `[remotes.producao.auth]` derruba o parse com `ProjectConfigParseError`. Se `remotes`
 fosse ignorado, os dois teriam passado.
 
-Cole no fim de `supabase/config.toml`, com o ref e o domínio de verdade:
+Já está no fim de `supabase/config.toml`, com o ref e o domínio de verdade. A regra
+que não é óbvia: **o que não for sobrescrito aqui sobe do config local** — foi por isso
+que `rate_limit` entrou no bloco, senão o limite de 100 e-mails que existe para a suíte
+de e2e iria para produção junto. O esqueleto é este:
 
 ```toml
 [remotes.producao]
