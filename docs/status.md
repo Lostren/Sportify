@@ -12,7 +12,7 @@ Atualizado em 28 de agosto de 2026.
 
 | Fase | Escopo | Status |
 | --- | --- | --- |
-| 0 — Fundação | Next.js, TS strict, Tailwind, ESLint/Prettier, Vitest, CI | Concluída, menos Playwright |
+| 0 — Fundação | Next.js, TS strict, Tailwind, ESLint/Prettier, Vitest, CI | Concluída |
 | 1 — Domínio do quiz | Eixos, perguntas, catálogo, match, invariantes | Concluída |
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
@@ -179,10 +179,21 @@ npm run dev
 | `npm run db:start` / `db:stop` | Sobe e derruba o Supabase local |
 | `npm run db:reset` | Recria o banco do zero e reaplica as migrations |
 | `npm run db:types` | Regenera `src/lib/database.types.ts` a partir do schema |
-| `npm run verify` | typecheck + lint + format + testes — o que o CI roda |
+| `npm run verify` | typecheck + lint + format + testes — o que o job `verify` do CI roda |
+| `npm run e2e` | os 19 testes de ponta a ponta, num Chromium de verdade |
 
 O painel local fica em `http://127.0.0.1:54323` e os e-mails enviados caem no Mailpit,
 em `http://127.0.0.1:54324`. Nenhum e-mail sai da máquina em desenvolvimento.
+
+O `npm run e2e` **recria o banco** antes de rodar (é o que o torna determinístico) e
+sobe o build de produção, não o `next dev` — as 20 páginas de esporte só existem como
+SSG depois do build. Quem está iterando num teste só pode usar `E2E_SKIP_DB_RESET=1`
+para pular o reset e `E2E_DEV=1` para trocar o build pelo `next dev` e reaproveitar um
+servidor já no ar.
+
+A versão do `@playwright/test` está travada sem `^` de propósito: a versão do pacote
+amarra o build do navegador, e um range flutuante troca o binário exigido — e portanto
+invalida o cache do CI — sem ninguém pedir.
 
 **Ainda não existe projeto na nuvem.** Ele entra na Fase 5, aplicando exatamente estas
 mesmas migrations versionadas. As chaves do Supabase local são fixas e iguais em
@@ -247,6 +258,26 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | O histórico lista cada tentativa, da mais nova para a mais velha | Duas tentativas → dois pódios, só a primeira marcada "resultado atual" e só ela linkando para `/resultado` |
 | A avaliação dada aparece no histórico | 🤔 gravado no resultado → "Mais ou menos" na linha correspondente |
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
+
+A partir da Fase 5 boa parte desta tabela deixou de depender de alguém repetir os passos:
+os 19 testes de `e2e/` cobrem cadastro com confirmação, quiz, resultado, avaliação,
+histórico, as cinco rotas privadas, as páginas públicas, o `proximo` hostil, o oráculo de
+e-mail e a saída — num Chromium de verdade, contra o build de produção, a cada PR.
+
+Três coisas que a suíte só conseguiu afirmar depois de errar, e que valem ficar escritas:
+
+| Achado | O que era |
+| --- | --- |
+| O `service_role` não abre as tabelas deste projeto | As migrations revogaram os grants padrão do Supabase: `role_table_grants` mostra `service_role` sem select, insert, update ou delete em `cities`, `profiles` e `quiz_submissions`. Os helpers de teste leem com a sessão do próprio usuário, pela mesma RLS do app — o que é uma asserção melhor, e não um contorno |
+| O anunciador de rota do Next é um `<div role="alert">` vazio | `getByRole('alert')` sem escopo acha duas coisas na página e lê a errada. As asserções de mensagem são presas ao `<form>` |
+| O `redirect_to` do e-mail viaja duplamente codificado | `decodeURIComponent` uma vez acerta por acaso; o teste lê o parâmetro pelo parser de URL |
+
+E um vermelho que a suíte não causou, mas expôs: o job `verify` do CI estava quebrado
+desde a Fase 2. O `env.ts` valida as variáveis do Supabase na carga do módulo, e sem elas
+o `npm run build` morre em "Collecting page data" — nas duas últimas execuções antes
+desta. Nada no build fala com o Supabase (as páginas de esporte saem do catálogo
+versionado, e toda tela que lê o banco é dinâmica), então valores de fachada bastam para
+o job; quem exercita o app contra um Supabase de verdade é o job `e2e`.
 | A CLI 2.111.0 lê mesmo `[remotes.<nome>]` | Dois controles: tabela inventada (`[zzz_nao_existe]`) passa batido, mas `site_url = 12345` dentro de `[remotes.producao.auth]` derruba o parse com `ProjectConfigParseError`. Se `remotes` fosse ignorado, os dois teriam passado |
 | A confirmação de e-mail está de fato ligada no local | `GOTRUE_MAILER_AUTOCONFIRM=false` no container do auth — e só depois de `db:stop`/`db:start`: o `db:reset` sozinho reaplica as migrations mas não re-renderiza o env do GoTrue |
 | Com confirmação ligada, o signup não devolve sessão | API de auth: resposta sem `access_token`, com `id` e `confirmation_sent_at` |
@@ -276,9 +307,9 @@ implementação.
 2. **Nuvem e preview.** Divergência de confirmação de e-mail resolvida (ver adiante) e
    runbook escrito em [deploy.md](deploy.md); falta criar o projeto Supabase, linkar,
    `db push`, `config push` e o preview na Vercel — depende de conta.
-3. **Playwright no CI**, com `db reset` e fixtures determinísticas, cobrindo o caminho
-   crítico de hoje. Instalar não basta: o valor está em rodar a cada PR. É o que fecha,
-   de uma vez, as pendências de "verificado à mão" da §4 e de Server Action sem teste.
+3. ~~**Playwright no CI**, com `db reset` e fixtures determinísticas~~ — **feito**:
+   19 testes cobrindo cadastro com confirmação, quiz, resultado, avaliação, histórico e
+   as guardas de rota, mais um job próprio no CI que sobe o Supabase em containers.
 4. **`/perfil/editar` e `/resultado/[id]`**, em lockstep com os testes — incluindo os
    casos negativos de autorização do permalink: id de outro usuário, sem sessão, id
    malformado e id inexistente.
@@ -300,13 +331,12 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | --- | --- |
 | Renovação do token no middleware ainda não exercitada | Exige uma sessão passando da validade (`jwt_expiry = 3600`); o resto do caminho autenticado já foi coberto pelo cadastro |
 | `rebuild-plan.md` §1 promete sessão em cookie **httpOnly**; o `@supabase/ssr` não faz isso | Por desenho: `createBrowserClient` precisa ler o cookie. Ou o plano corrige a frase, ou o client de navegador sai do projeto |
-| Playwright não instalado, apesar de previsto na Fase 0 | O E2E de cadastro → quiz → resultado é o que fecha o item acima — e precisa rodar no CI, com `db reset` e fixtures determinísticas, não só existir na máquina |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
 | Migration `004` (`sports` + seed do catálogo) traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito |
 | Não existe permalink por submissão | O histórico mostra o pódio de cada tentativa, mas só a mais recente abre em `/resultado`. Um `/resultado/[id]` resolveria, e não era escopo da Fase 4 |
 | O perfil não é editável | `/perfil/editar` está protegido pelo middleware desde a Fase 2 e não existe. Trocar cidade hoje exige mexer no banco |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
-| Nenhum teste automatizado cobre as Server Actions, de auth ou do quiz | O que existe hoje é a verificação manual da §4; o E2E do Playwright é o lugar dela |
+| A renovação de sessão e a recuperação de senha ainda não estão no E2E | A primeira exige uma sessão passando de `jwt_expiry`; a segunda é o próximo caso natural, já que o Mailpit ali é o mesmo |
 | O rate limit de e-mail é 2 por hora (`[auth.rate_limit]`) | Em dev o Mailpit não se importa, mas em produção, com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
 | A landing virou dinâmica ao ler a sessão | Enquanto não há cabeçalho do app, é a única superfície onde dá para sair. Quando a indexação importar (Fase 5), o trecho de sessão sai para um cabeçalho próprio |

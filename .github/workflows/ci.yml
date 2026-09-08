@@ -8,6 +8,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -24,4 +25,60 @@ jobs:
       # motivou a reescrita.
       - run: npm run verify
 
+      # O `env.ts` valida as variáveis na carga do módulo, então sem elas o build
+      # morre em "Collecting page data" — foi o que deixou este job vermelho desde a
+      # Fase 2. Os valores abaixo são de fachada, e podem ser: nada aqui fala com o
+      # Supabase: as páginas de esporte saem do catálogo versionado e todas as telas
+      # que leem o banco são dinâmicas. O que se prova aqui é que compila e prerrenderiza.
+      # Quem exercita o app contra um Supabase de verdade é o job `e2e`.
       - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: chave-de-fachada-so-para-o-build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # O build do navegador é preso à versão exata do @playwright/test — daí a chave
+      # do cache sair do package-lock.
+      - uses: actions/cache@v4
+        id: cache-navegadores
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - run: npx playwright install --with-deps chromium
+        if: steps.cache-navegadores.outputs.cache-hit != 'true'
+
+      - run: npx playwright install-deps chromium
+        if: steps.cache-navegadores.outputs.cache-hit == 'true'
+
+      # Sobe Postgres, GoTrue, PostgREST e Mailpit em containers e aplica as
+      # migrations versionadas — o mesmo banco que o desenvolvedor tem na máquina.
+      - name: Sobe o Supabase local
+        run: npx supabase start
+
+      - name: Aponta o app para ele
+        run: node scripts/escreve-env-local.mjs
+
+      # O `globalSetup` recria o banco antes da suíte e o `webServer` do Playwright
+      # roda `npm run build && npm run start` — é o build de produção que responde,
+      # não o `next dev`.
+      - run: npm run e2e
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

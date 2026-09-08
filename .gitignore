@@ -22,3 +22,9 @@ Thumbs.db
 
 # typescript
 *.tsbuildinfo
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/.playwright/

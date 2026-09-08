@@ -1,0 +1,134 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+
+import { chaves } from './chaves'
+
+export const SENHA_PADRAO = 'senha-de-teste-bem-comprida'
+
+export type UsuarioDeTeste = {
+  id: string
+  email: string
+  senha: string
+  nome: string
+}
+
+let admin: SupabaseClient | null = null
+let publico: SupabaseClient | null = null
+
+/**
+ * A `service_role` serve **só** para a API de admin do GoTrue — criar e apagar contas.
+ *
+ * Ela não é chave de acesso geral neste projeto: as migrations revogaram os grants
+ * padrão do Supabase, e `service_role` não tem select, insert, update nem delete em
+ * tabela nenhuma (`role_table_grants` confirma). Ler dados por aqui devolveria
+ * `permission denied`, e é bom que devolva — significa que nem um vazamento desta
+ * chave abriria as tabelas. Por isso os testes leem pelo mesmo caminho do app.
+ */
+function clienteAdmin(): SupabaseClient {
+  const { url, serviceRole } = chaves()
+  admin ??= createClient(url, serviceRole, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+  return admin
+}
+
+/** `anon`, como um visitante. É o que enxerga `cities`. */
+function clientePublico(): SupabaseClient {
+  const { url, anon } = chaves()
+  publico ??= createClient(url, anon, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+  return publico
+}
+
+/** Sessão de verdade, como `authenticated`: o que este cliente lê, a RLS deixou ler. */
+async function clienteDoUsuario(usuario: UsuarioDeTeste): Promise<SupabaseClient> {
+  const { url, anon } = chaves()
+  const cliente = createClient(url, anon, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+
+  const { error } = await cliente.auth.signInWithPassword({
+    email: usuario.email,
+    password: usuario.senha,
+  })
+
+  if (error) throw new Error(`[e2e] não consegui entrar como ${usuario.email}: ${error.message}`)
+  return cliente
+}
+
+export function emailUnico(prefixo: string): string {
+  return `${prefixo}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@exemplo.test`
+}
+
+export async function primeiraCidade(): Promise<{ id: string; name: string }> {
+  const { data, error } = await clientePublico()
+    .from('cities')
+    .select('id, name')
+    .order('name')
+    .limit(1)
+    .single()
+
+  if (error) throw new Error(`[e2e] não consegui ler \`cities\`: ${error.message}`)
+  return data as { id: string; name: string }
+}
+
+/**
+ * Cria a conta já confirmada, pela API de admin.
+ *
+ * A confirmação por e-mail de verdade é exercitada **uma vez**, no teste que existe
+ * para isso. Repeti-la em todo teste que só precisa de alguém logado custaria um
+ * round-trip de e-mail por caso e amarraria a suíte ao limite de envio por hora — sem
+ * cobrir nada que aquele teste já não cubra.
+ *
+ * O perfil não é inserido aqui, pelo mesmo motivo do cadastro real: quem o cria é o
+ * trigger `on_auth_user_created`, a partir destes metadados.
+ */
+export async function criarUsuarioConfirmado(
+  nome: string,
+  cidadeId: string,
+  anoDeNascimento = 1998,
+): Promise<UsuarioDeTeste> {
+  const email = emailUnico(nome.split(' ')[0]?.toLowerCase() ?? 'pessoa')
+
+  const { data, error } = await clienteAdmin().auth.admin.createUser({
+    email,
+    password: SENHA_PADRAO,
+    email_confirm: true,
+    user_metadata: { display_name: nome, birth_year: anoDeNascimento, city_id: cidadeId },
+  })
+
+  if (error || !data.user) {
+    throw new Error(`[e2e] não consegui criar o usuário: ${error?.message ?? 'sem usuário'}`)
+  }
+
+  return { id: data.user.id, email, senha: SENHA_PADRAO, nome }
+}
+
+export async function apagarUsuario(id: string): Promise<void> {
+  await clienteAdmin().auth.admin.deleteUser(id)
+}
+
+/** Para o teste que cria a conta pela tela e por isso não conhece o id. */
+export async function apagarUsuarioPorEmail(email: string): Promise<void> {
+  const { data } = await clienteAdmin().auth.admin.listUsers({ perPage: 200 })
+  const usuario = data.users.find((candidato) => candidato.email === email)
+  if (usuario) await apagarUsuario(usuario.id)
+}
+
+/**
+ * Quantas submissões a conta tem — a prova de que a Server Action gravou mesmo.
+ *
+ * Contado com a sessão do próprio usuário. Além de ser o único caminho possível aqui,
+ * é o mais honesto: se a RLS parasse de deixar o dono ler as próprias linhas, este
+ * número viria zero e o teste falharia, que é exatamente o que deveria acontecer.
+ */
+export async function contarSubmissoes(usuario: UsuarioDeTeste): Promise<number> {
+  const { count, error } = await (
+    await clienteDoUsuario(usuario)
+  )
+    .from('quiz_submissions')
+    .select('id', { count: 'exact', head: true })
+
+  if (error) throw new Error(`[e2e] não consegui contar as submissões: ${error.message}`)
+  return count ?? 0
+}

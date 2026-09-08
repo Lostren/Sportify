@@ -31,6 +31,8 @@ esportes e cálculo do match — é conteúdo versionado e código puro, sem ban
 | `npm run build` | build de produção |
 | `npm test` | testes (Vitest) |
 | `npm run test:watch` | testes em watch |
+| `npm run e2e` | testes de ponta a ponta (Playwright) — exige o Supabase local no ar |
+| `npm run e2e:ui` | os mesmos, no modo interativo |
 | `npm run verify` | typecheck + lint + formatação + testes — o mesmo que o CI roda |
 
 ## Como o produto está organizado
@@ -45,6 +47,10 @@ src/
 │       └── catalog/           # os 20 esportes, um arquivo por esporte
 └── app/globals.css            # tokens do design system
 ```
+
+Fora de `src/` fica `e2e/`, a suíte de ponta a ponta: ela sobe o build de produção,
+recria o banco e exercita cadastro, quiz, resultado e histórico num navegador de
+verdade — inclusive o link de confirmação, que sai do Mailpit.
 
 A regra que sustenta o resto: **`features/*/domain/` não importa React, Next nem
 Supabase.** É TypeScript puro, testável em milissegundos, e há uma regra de ESLint que
