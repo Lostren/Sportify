@@ -6,7 +6,8 @@ Descubra o esporte que combina com você, onde praticá-lo perto de casa e quem 
 > `prototype-v1` e na tag `v1-prototype`. Para rodá-lo: `git checkout v1-prototype`.
 >
 > Contexto e direção: [docs/product-brief.md](docs/product-brief.md) e
-> [docs/rebuild-plan.md](docs/rebuild-plan.md).
+> [docs/rebuild-plan.md](docs/rebuild-plan.md). Onde a reconstrução está e o que falta:
+> [docs/status.md](docs/status.md). Como subir na nuvem: [docs/deploy.md](docs/deploy.md).
 
 ## Stack
 
