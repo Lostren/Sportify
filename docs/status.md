@@ -353,6 +353,7 @@ projeto — não pela tela do painel, que diz o que pretende e não o que vale:
 | A confirmação de e-mail está exigida lá | `/auth/v1/settings`: `mailer_autoconfirm: false` |
 | O cadastro está aberto | mesma resposta: `disable_signup: false` |
 | O domínio serve o build | `/` e `/esporte/surf` em 200 sem cookie, `/quiz` em 307 |
+| A migration `005` aplicou, e o privilégio na nuvem é o do arquivo | `migration list`: as cinco casando. `db dump --linked`: `profiles` com `select` e `update` só em `display_name`, `birth_year` e `city_id`; `quiz_submissions` com `update` só em `feedback`; o único grant de `anon` em qualquer das três é o `select` em `cities`. Lido do catálogo do banco remoto, não do painel — e cobre todo papel e todo verbo de uma vez, em vez de sondar coluna a coluna |
 | O ciclo de e-mail fecha em produção | Cadastro real em `/cadastro` → tela "Confira seu e-mail" → link recebido numa caixa de verdade → aterrissagem em `/quiz`, logado. É o que prova a allowlist: fora dela, o Supabase teria trocado o destino pelo `site_url` em silêncio |
 
 E um vermelho que a suíte não causou, mas expôs: o job `verify` do CI estava quebrado
@@ -402,9 +403,8 @@ implementação.
 5. **Acessibilidade e responsivo** de verdade, com asserções automáticas de a11y e mais
    de uma viewport. As telas foram escritas com foco visível, `<form>` nativo e
    semântica, mas nada disso foi medido com leitor de tela.
-6. **Release em produção** — o domínio já serve o `main`; falta aplicar a migration
-   `005` na nuvem (`db push`) e a decisão de chamar de pronto, que só faz sentido
-   depois de 5.
+6. **Release em produção** — o domínio já serve o `main` e a migration `005` já está
+   na nuvem; falta a decisão de chamar de pronto, que só faz sentido depois de 5.
 
 A divergência de ambiente que mais pesava já saiu do caminho: `enable_confirmations`
 passou a `true` também no local. O caminho feliz do cadastro em dev — `signUp` devolve
@@ -427,7 +427,6 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | O limite de e-mail em produção é 2 por hora | Herdado do serviço embutido do Supabase, que é feito para teste. Subir o número no config não compra capacidade que não existe: o caminho é SMTP próprio |
 | O E2E nunca roda contra a nuvem, só contra o Supabase local | É a escolha certa — testar contra produção suja o banco e depende de rede —, mas significa que divergências de ambiente continuam invisíveis até alguém olhar. Foi assim que o problema dos grants passou pela suíte inteira e só apareceu no `db push` |
 | A renovação de sessão e a recuperação de senha ainda não estão no E2E | A primeira exige uma sessão passando de `jwt_expiry`; a segunda é o próximo caso natural, já que o Mailpit ali é o mesmo |
-| A migration `005` ainda não foi aplicada na nuvem | O `db push` é o passo que falta; até lá o projeto de produção continua com o `update` de tabela em `profiles`, que é o que a `004` deixou |
 | Não dá para trocar de e-mail | A tela de perfil edita nome, ano e cidade. Trocar e-mail exige confirmar o novo endereço antes de ele valer, e isso é fluxo próprio — não campo num formulário que salva tudo de uma vez |
 | O rate limit de e-mail é 2 por hora (`[auth.rate_limit]`) | Em dev o Mailpit não se importa, mas em produção, com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
