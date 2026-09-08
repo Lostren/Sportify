@@ -41,6 +41,9 @@ export async function usuarioAtual(): Promise<UsuarioAtual | null> {
 
 export type PerfilCompleto = UsuarioAtual & {
   birthYear: number | null
+  /** O id da cidade, para o `<select>` da edição saber qual opção já está escolhida. */
+  cityId: string | null
+  /** A cidade já formatada para leitura, que é o que a página do perfil mostra. */
   cidade: string | null
   criadoEm: string
 }
@@ -63,7 +66,7 @@ export async function perfilCompleto(): Promise<PerfilCompleto | null> {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('display_name, birth_year, created_at, cities (name, state)')
+    .select('display_name, birth_year, city_id, created_at, cities (name, state)')
     .eq('id', user.id)
     .maybeSingle()
 
@@ -76,6 +79,7 @@ export async function perfilCompleto(): Promise<PerfilCompleto | null> {
     id: user.id,
     displayName: data.display_name,
     birthYear: data.birth_year,
+    cityId: data.city_id,
     cidade: data.cities ? `${data.cities.name}/${data.cities.state}` : null,
     criadoEm: data.created_at,
   }

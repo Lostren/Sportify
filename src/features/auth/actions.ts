@@ -13,6 +13,7 @@ import type {
   EstadoDaNovaSenha,
   EstadoDaRecuperacao,
   EstadoDoCadastro,
+  EstadoDoPerfil,
 } from './estado'
 import { caminhoSeguro, DESTINO_PADRAO, ROTA_DA_NOVA_SENHA } from './proximo'
 import {
@@ -20,6 +21,7 @@ import {
   esquemaDeEntrada,
   esquemaDeNovaSenha,
   esquemaDePedidoDeRecuperacao,
+  esquemaDePerfil,
 } from './schemas'
 
 /**
@@ -281,6 +283,94 @@ export async function definirNovaSenha(
 
   revalidatePath('/', 'layout')
   redirect(DESTINO_PADRAO)
+}
+
+/**
+ * Salva nome, ano de nascimento e cidade.
+ *
+ * O `update` alcança **só** estas três colunas, e não porque esta função se contém: a
+ * migration 005 concede `update` coluna a coluna, então o Postgres recusa qualquer
+ * outra por falta de privilégio antes de olhar a política. É a mesma defesa em camadas
+ * de `quiz_submissions.feedback`.
+ *
+ * O `eq('id', …)` é redundante com a política de RLS e está aqui de propósito — regra 3
+ * do rebuild-plan: RLS é a última linha, não a única.
+ *
+ * Fica na tela em vez de redirecionar para `/perfil`: a pessoa que mudou só o ano de
+ * nascimento precisa ouvir que salvou, e não procurar o número na tela seguinte para
+ * deduzir. O `role="status"` do formulário é o que anuncia isso a quem usa leitor de
+ * tela.
+ */
+export async function atualizarPerfil(
+  _estadoAnterior: EstadoDoPerfil,
+  formData: FormData,
+): Promise<EstadoDoPerfil> {
+  const bruto = {
+    displayName: texto(formData, 'displayName'),
+    birthYear: texto(formData, 'birthYear'),
+    cityId: texto(formData, 'cityId'),
+  }
+
+  const resultado = esquemaDePerfil.safeParse(bruto)
+
+  if (!resultado.success) {
+    return {
+      status: 'erro',
+      mensagem: 'Confira os campos destacados.',
+      erros: resultado.error.flatten().fieldErrors,
+      valores: bruto,
+    }
+  }
+
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  // O middleware já barrou quem não tem sessão antes do render. Isto é a segunda linha,
+  // para o caso de a action ser chamada fora da página que ela serve.
+  if (!user) {
+    return {
+      status: 'erro',
+      mensagem: 'Sua sessão expirou. Entre de novo para salvar as mudanças.',
+      valores: bruto,
+    }
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      display_name: resultado.data.displayName,
+      birth_year: resultado.data.birthYear,
+      city_id: resultado.data.cityId,
+    })
+    .eq('id', user.id)
+
+  if (error) {
+    console.error('[auth] falha ao salvar o perfil', { code: error.code, message: error.message })
+
+    // `23503` é violação de chave estrangeira: uuid com forma válida que não é cidade
+    // nenhuma. O Zod checa o formato, não a existência — e o `<select>` só oferece as
+    // que existem, então quem chega aqui não veio pela tela.
+    const mensagem =
+      error.code === '23503'
+        ? 'Escolha uma cidade da lista.'
+        : 'Não foi possível salvar agora. Tente de novo em instantes.'
+
+    return { status: 'erro', mensagem, valores: bruto }
+  }
+
+  // O cabeçalho de toda tela com sessão mostra o nome, e é renderizado no servidor:
+  // sem revalidar o layout, a pessoa continuaria sendo cumprimentada pelo nome antigo
+  // até a próxima renderização que por acaso o recalculasse.
+  revalidatePath('/', 'layout')
+
+  return {
+    status: 'salvo',
+    mensagem: 'Perfil salvo.',
+    valores: bruto,
+  }
 }
 
 /**

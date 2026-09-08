@@ -31,7 +31,10 @@ export type EstadoDaRecuperacao = EstadoDeFormulario<'email', 'enviado'>
 
 export type EstadoDaNovaSenha = EstadoDeFormulario<'password' | 'confirmacao', never>
 
+export type EstadoDoPerfil = EstadoDeFormulario<'displayName' | 'birthYear' | 'cityId', 'salvo'>
+
 export const ESTADO_INICIAL_DO_CADASTRO: EstadoDoCadastro = { status: 'inicial' }
 export const ESTADO_INICIAL_DA_ENTRADA: EstadoDaEntrada = { status: 'inicial' }
 export const ESTADO_INICIAL_DA_RECUPERACAO: EstadoDaRecuperacao = { status: 'inicial' }
 export const ESTADO_INICIAL_DA_NOVA_SENHA: EstadoDaNovaSenha = { status: 'inicial' }
+export const ESTADO_INICIAL_DO_PERFIL: EstadoDoPerfil = { status: 'inicial' }

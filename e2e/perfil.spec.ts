@@ -1,0 +1,101 @@
+import { entrar, expect, test } from './apoio/fixtures'
+import { patchDoPerfil } from './apoio/supabase'
+
+/**
+ * `/perfil/editar`.
+ *
+ * A rota era barrada pelo middleware desde a Fase 2 e não existia: trocar de cidade
+ * exigia mexer no banco à mão. O caso negativo do fim é o que mais importa — a tela
+ * mexe em três colunas, e é o privilégio, não a tela, que garante que sejam três.
+ */
+
+test('o formulário abre com o que está gravado', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto('/perfil/editar')
+
+  await expect(page.getByLabel('Nome')).toHaveValue(usuario.nome)
+  await expect(page.getByLabel('Ano de nascimento')).toHaveValue('1998')
+  await expect(page.getByLabel('Cidade')).toHaveValue(/.+/)
+})
+
+test('editar salva, e o perfil e o cabeçalho passam a mostrar o novo', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await page.goto('/perfil/editar')
+
+  await page.getByLabel('Nome').fill('Marina Costa')
+  await page.getByLabel('Ano de nascimento').fill('1990')
+  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
+  await page.getByRole('button', { name: 'Salvar' }).click()
+
+  await expect(page.getByText('Perfil salvo.')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Voltar ao perfil' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Marina Costa', level: 1 })).toBeVisible()
+  await expect(page.getByText('Vitória/ES')).toBeVisible()
+  await expect(page.getByText('nascido em 1990')).toBeVisible()
+
+  // O cabeçalho é renderizado no servidor: sem o `revalidatePath` do layout, ele
+  // continuaria cumprimentando pelo nome antigo.
+  await expect(page.getByRole('link', { name: 'Marina Costa' })).toBeVisible()
+})
+
+test('o perfil leva à edição', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto('/perfil')
+
+  await page.getByRole('link', { name: 'Editar perfil' }).click()
+  await expect(page).toHaveURL(/\/perfil\/editar$/)
+})
+
+/**
+ * Um nome de um caractere só não chega ao servidor: o `minLength={2}` do campo faz o
+ * navegador recusar o envio, e o teste mediria a validação do Chromium, não a nossa.
+ *
+ * Espaço em volta atravessa essa checagem — `'  M  '` tem cinco caracteres para o
+ * navegador e um depois do `trim()` do Zod. É o caso que prova que a recusa é do
+ * servidor, e a única razão de o esquema existir além do atributo HTML.
+ */
+test('nome que só o navegador considera válido é recusado no servidor', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await page.goto('/perfil/editar')
+
+  await page.getByLabel('Nome').fill('  M  ')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+
+  const formulario = page.locator('form')
+  await expect(formulario.getByText('Confira os campos destacados.')).toBeVisible()
+  await expect(formulario.getByText('Use pelo menos 2 caracteres.')).toBeVisible()
+
+  // O que a pessoa digitou volta no campo: o React 19 limpa o formulário depois da
+  // action, e sem o `valores` de volta ela redigitaria tudo por causa de um erro.
+  await expect(page.getByLabel('Nome')).toHaveValue('  M  ')
+
+  await page.goto('/perfil')
+  await expect(page.getByRole('heading', { name: usuario.nome, level: 1 })).toBeVisible()
+})
+
+/**
+ * O negativo que a tela não consegue provar. A migration 005 concede `update` coluna a
+ * coluna: quem tiver o próprio token não alcança `created_at` nem `avatar_path`, e a
+ * recusa vem do privilégio, antes de qualquer política ser avaliada.
+ */
+test('o token da própria pessoa não reescreve coluna fora das três', async ({ usuario }) => {
+  const permitido = await patchDoPerfil(usuario, { display_name: 'Marina Costa' })
+  expect(permitido.status).toBe(204)
+
+  for (const coluna of ['created_at', 'avatar_path', 'neighborhood']) {
+    const recusado = await patchDoPerfil(usuario, { [coluna]: '2000-01-01T00:00:00Z' })
+
+    // 403, e não o 401 que `anon` recebe: o token é válido e a sessão existe — o que
+    // falta é privilégio, e o PostgREST distingue as duas coisas.
+    expect(recusado.status, `${coluna} deveria ser recusada`).toBe(403)
+    expect(recusado.texto).toContain('42501')
+  }
+})

@@ -39,6 +39,11 @@ export default async function PerfilPage() {
         <p className="text-text-3 text-sm">
           Por aqui desde {DATA.format(new Date(perfil.criadoEm))}.
         </p>
+        <p className="pt-1">
+          <Link href="/perfil/editar" className="text-accent text-sm underline underline-offset-4">
+            Editar perfil
+          </Link>
+        </p>
       </header>
 
       <section className="space-y-4">

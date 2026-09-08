@@ -155,3 +155,38 @@ export async function ultimaSubmissaoId(usuario: UsuarioDeTeste): Promise<string
   if (error) throw new Error(`[e2e] não achei submissão de ${usuario.email}: ${error.message}`)
   return (data as { id: string }).id
 }
+
+async function tokenDe(usuario: UsuarioDeTeste): Promise<string> {
+  const { data } = await (await clienteDoUsuario(usuario)).auth.getSession()
+  const token = data.session?.access_token
+
+  if (!token) throw new Error(`[e2e] não consegui o token de ${usuario.email}.`)
+  return token
+}
+
+/**
+ * Um PATCH cru em `profiles`, pelo PostgREST, com o token da própria pessoa.
+ *
+ * Vai direto à API em vez de passar pelo `supabase-js` de propósito: o que se mede aqui
+ * é o privilégio de coluna da migration 005, e para isso é preciso ver o status HTTP e o
+ * código do Postgres — não a exceção que um cliente traduziria por cima. É o mesmo
+ * caminho que qualquer pessoa com o próprio token teria à disposição.
+ */
+export async function patchDoPerfil(
+  usuario: UsuarioDeTeste,
+  corpo: Record<string, unknown>,
+): Promise<{ status: number; texto: string }> {
+  const { url, anon } = chaves()
+
+  const resposta = await fetch(`${url}/rest/v1/profiles?id=eq.${usuario.id}`, {
+    method: 'PATCH',
+    headers: {
+      apikey: anon,
+      Authorization: `Bearer ${await tokenDe(usuario)}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(corpo),
+  })
+
+  return { status: resposta.status, texto: await resposta.text() }
+}

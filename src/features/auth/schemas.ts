@@ -11,20 +11,18 @@ import { z } from 'zod'
  * Ou seja: o banco nunca vai rejeitar o que passar daqui, então é aqui que a
  * mensagem de erro precisa ser boa.
  */
-export const esquemaDeCadastro = z.object({
+/**
+ * Os três campos que descrevem a pessoa, e que o cadastro e a edição de perfil
+ * compartilham. Escritos uma vez só de propósito: eles espelham as constraints de
+ * `profiles`, e duas cópias das mesmas faixas garantiriam apenas que um dia elas
+ * discordariam entre si — e, pior, do banco.
+ */
+const CAMPOS_DO_PERFIL = {
   displayName: z
     .string()
     .trim()
     .min(2, 'Use pelo menos 2 caracteres.')
     .max(40, 'No máximo 40 caracteres.'),
-
-  email: z.string().trim().toLowerCase().email('E-mail inválido.'),
-
-  password: z
-    .string()
-    .min(8, 'Use pelo menos 8 caracteres.')
-    // O bcrypt trunca em 72 bytes; aceitar mais é prometer uma força que não existe.
-    .max(72, 'No máximo 72 caracteres.'),
 
   // Vem do `<input type="number">` como string. O `pipe` existe para que campo vazio
   // diga "informe o ano" em vez de "esperado número, recebido string".
@@ -41,9 +39,32 @@ export const esquemaDeCadastro = z.object({
     ),
 
   cityId: z.string().uuid('Escolha uma cidade da lista.'),
+}
+
+export const esquemaDeCadastro = z.object({
+  ...CAMPOS_DO_PERFIL,
+
+  email: z.string().trim().toLowerCase().email('E-mail inválido.'),
+
+  password: z
+    .string()
+    .min(8, 'Use pelo menos 8 caracteres.')
+    // O bcrypt trunca em 72 bytes; aceitar mais é prometer uma força que não existe.
+    .max(72, 'No máximo 72 caracteres.'),
 })
 
 export type CamposDoCadastro = z.infer<typeof esquemaDeCadastro>
+
+/**
+ * Edição do perfil: os mesmos três campos, sem e-mail e sem senha.
+ *
+ * Os dois ficam de fora porque não são edição de perfil — trocar e-mail exige confirmar
+ * o novo endereço antes de ele valer, e trocar senha tem tela e fluxo próprios. Metê-los
+ * num formulário que salva tudo de uma vez faria uma das duas coisas: ou salvar em
+ * silêncio um e-mail que ainda não vale, ou desfazer o resto quando a confirmação
+ * falhasse.
+ */
+export const esquemaDePerfil = z.object(CAMPOS_DO_PERFIL)
 
 /**
  * Entrada. Sem mínimo de tamanho na senha de propósito: a regra de força vale para
