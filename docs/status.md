@@ -272,6 +272,26 @@ Três coisas que a suíte só conseguiu afirmar depois de errar, e que valem fic
 | O anunciador de rota do Next é um `<div role="alert">` vazio | `getByRole('alert')` sem escopo acha duas coisas na página e lê a errada. As asserções de mensagem são presas ao `<form>` |
 | O `redirect_to` do e-mail viaja duplamente codificado | `decodeURIComponent` uma vez acerta por acaso; o teste lê o parâmetro pelo parser de URL |
 
+E o achado maior, que só a nuvem podia revelar — as migrations 001 a 003 **só concedem
+privilégio, nunca revogam**, na suposição de que o não concedido não existe. É verdade no
+Postgres do `supabase start` e falso no projeto da nuvem, cujos default privileges
+entregam os verbos de escrita a `anon` e `service_role` em toda tabela nova de `public`.
+Medido pelo PostgREST, com `anon`, logo após o `db push`:
+
+| `anon` tentando `delete` | Local | Nuvem |
+| --- | --- | --- |
+| `profiles` | 401 (`42501 permission denied`) | **204**, zero linhas |
+| `quiz_submissions` | 401 | **204** |
+| `cities` | 401 | **204** |
+
+Nada vazou nem foi apagado: a RLS está ligada nas três e nenhuma tem política permissiva
+para esses verbos. Mas no local havia duas barreiras independentes — privilégio e
+política — e na nuvem restava uma. A migration `004` fecha isso revogando antes de
+conceder, o que também torna as migrations descritivas em vez de incrementais: o
+privilégio de cada papel passa a ser o que está escrito no arquivo, e não o que o
+ambiente resolveu entregar de brinde. O `alter default privileges` no fim existe para a
+migration 005 não recriar o problema.
+
 E um vermelho que a suíte não causou, mas expôs: o job `verify` do CI estava quebrado
 desde a Fase 2. O `env.ts` valida as variáveis do Supabase na carga do módulo, e sem elas
 o `npm run build` morre em "Collecting page data" — nas duas últimas execuções antes
