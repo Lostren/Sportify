@@ -17,7 +17,7 @@ Atualizado em 28 de agosto de 2026.
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
-| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — ver §5 |
+| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — deploy e E2E prontos; faltam telas e a11y (§5) |
 
 ## 2. O que existe hoje
 
@@ -292,6 +292,18 @@ privilégio de cada papel passa a ser o que está escrito no arquivo, e não o q
 ambiente resolveu entregar de brinde. O `alter default privileges` no fim existe para a
 migration 005 não recriar o problema.
 
+Na nuvem, depois do `db push` e do `config push`, foram conferidos pela API do próprio
+projeto — não pela tela do painel, que diz o que pretende e não o que vale:
+
+| Afirmação | Como foi checada |
+| --- | --- |
+| As quatro migrations aplicaram, e só elas | `supabase migration list`: `local` e `remote` casando nas quatro |
+| `anon` lê `cities` | PostgREST devolve as 4 cidades sem token nenhum |
+| `anon` não escreve em lugar nenhum | `delete` em `profiles`, `quiz_submissions` e `cities` → 401 `42501`, depois da migration 004 |
+| A confirmação de e-mail está exigida lá | `/auth/v1/settings`: `mailer_autoconfirm: false` |
+| O cadastro está aberto | mesma resposta: `disable_signup: false` |
+| O domínio serve o build | `/` e `/esporte/surf` em 200 sem cookie, `/quiz` em 307 |
+
 E um vermelho que a suíte não causou, mas expôs: o job `verify` do CI estava quebrado
 desde a Fase 2. O `env.ts` valida as variáveis do Supabase na carga do módulo, e sem elas
 o `npm run build` morre em "Collecting page data" — nas duas últimas execuções antes
@@ -324,9 +336,10 @@ reescritos. Se adicionar tela obriga a reescrever o E2E, o E2E está acoplado de
 implementação.
 
 1. ~~`tsconfig.tsbuildinfo` fora do controle de versão~~ — **feito**.
-2. **Nuvem e preview.** Divergência de confirmação de e-mail resolvida (ver adiante) e
-   runbook escrito em [deploy.md](deploy.md); falta criar o projeto Supabase, linkar,
-   `db push`, `config push` e o preview na Vercel — depende de conta.
+2. ~~**Nuvem e preview**~~ — **feito**. Projeto `fwveqgtatklrgfaeamfx` em `sa-east-1`,
+   deploy em `https://sportify-cyan.vercel.app`, as quatro migrations aplicadas, config
+   de auth empurrado a partir do `[remotes.producao]`. Falta só um item do smoke test,
+   registrado na §6: o ciclo real de e-mail, que vai para uma caixa de verdade.
 3. ~~**Playwright no CI**, com `db reset` e fixtures determinísticas~~ — **feito**:
    19 testes cobrindo cadastro com confirmação, quiz, resultado, avaliação, histórico e
    as guardas de rota, mais um job próprio no CI que sobe o Supabase em containers.
@@ -336,7 +349,8 @@ implementação.
 5. **Acessibilidade e responsivo** de verdade, com asserções automáticas de a11y e mais
    de uma viewport. As telas foram escritas com foco visível, `<form>` nativo e
    semântica, mas nada disso foi medido com leitor de tela.
-6. **Release em produção** e smoke test.
+6. **Release em produção** — o domínio já serve o `main`; falta a decisão de chamar de
+   pronto, que só faz sentido depois de 4 e 5.
 
 A divergência de ambiente que mais pesava já saiu do caminho: `enable_confirmations`
 passou a `true` também no local. O caminho feliz do cadastro em dev — `signUp` devolve
@@ -357,6 +371,9 @@ Nada aqui bloqueia a Fase 3; são dívidas conhecidas, anotadas para não virare
 | O perfil não é editável | `/perfil/editar` está protegido pelo middleware desde a Fase 2 e não existe. Trocar cidade hoje exige mexer no banco |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
 | Baixar o navegador do Playwright falhou nesta rede | `cdn.playwright.dev` deu timeout em 5 tentativas, inclusive com 300s de folga, e o `npx playwright install` **sai com codigo 0 mesmo assim** — o erro so aparece na hora de rodar. A versao 1.62.0 foi escolhida por casar com um build ja presente na maquina. Ao subir a versao, conte com esse download; no CI ele vem do cache ou da rede do runner, que nao tem esse problema |
+| O ciclo real de e-mail em produção não foi exercitado | O e-mail vai para uma caixa de verdade, e o Mailpit não existe lá. O que ele provaria — que o link do e-mail volta para `sportify-cyan.vercel.app` em vez de ser trocado pelo `site_url` — é o último item do smoke test do [deploy.md](deploy.md) |
+| Existem dois projetos Supabase chamados "Sportify" | O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e intocado. Dois projetos homônimos na mesma conta é convite a aplicar migration no lugar errado |
+| O limite de e-mail em produção é 2 por hora | Herdado do serviço embutido do Supabase, que é feito para teste. Subir o número no config não compra capacidade que não existe: o caminho é SMTP próprio |
 | A renovação de sessão e a recuperação de senha ainda não estão no E2E | A primeira exige uma sessão passando de `jwt_expiry`; a segunda é o próximo caso natural, já que o Mailpit ali é o mesmo |
 | O rate limit de e-mail é 2 por hora (`[auth.rate_limit]`) | Em dev o Mailpit não se importa, mas em produção, com o SMTP padrão do Supabase, isso trava teste manual repetido de cadastro |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
