@@ -177,9 +177,11 @@ recebe nada — o produto reporta sucesso onde houve falha, e nem ela nem quem m
 fica sabendo. Uma turma abrindo o link ao mesmo tempo é o cenário mais provável de um
 trabalho de faculdade, e é exatamente o que quebra.
 
-### A decisão que vem antes: o projeto tem domínio próprio?
+### A decisão, já tomada: sem domínio próprio, é Brevo
 
-É o que escolhe o provedor, e a diferença é prática, não de gosto.
+Ficou decidido em 9 de setembro de 2026 não comprar domínio. O raciocínio fica abaixo
+para não ser rediscutido, e para mudar de lado sozinho no dia em que um domínio existir.
+A diferença entre os provedores é prática, não de gosto.
 
 | | Sem domínio próprio (hoje: `sportify-cyan.vercel.app`) | Com domínio próprio |
 | --- | --- | --- |
@@ -194,6 +196,23 @@ provedor — o que importa para não cair no spam.
 
 O `config.toml` já está preparado com o host do Brevo. Trocar para Resend é mudar
 `host` para `smtp.resend.com` e `user` para `resend`.
+
+**O que a decisão custa, e é honesto saber antes:** sem domínio próprio a mensagem sai
+assinada pelo domínio compartilhado do Brevo, não pelo do Sportify. Isso é pior para
+entregabilidade — a chance de cair em spam ou em "promoções" é real, e não é falha de
+configuração. Três consequências:
+
+- **A tela de cadastro já trata disso**, e não por acaso: o ramo "Confira seu e-mail"
+  do `formulario-cadastro.tsx` diz "Não chegou? Verifique o spam ou tente outro
+  endereço". A frase existia antes desta decisão e agora é ela que segura o caso.
+- **No teste do §7, spam conta como falha** — mas falha de *entregabilidade*, que se
+  resolve com domínio, não com configuração. Se acontecer, o registro certo é anotar,
+  não ficar mexendo no relay.
+- **Numa apresentação, avise a turma** para conferir o spam. Custa uma frase e evita o
+  cenário em que o produto parece quebrado por causa de um filtro.
+
+O caminho de saída continua aberto e barato: um domínio qualquer, e a assinatura passa a
+ser sua.
 
 ### Os passos
 
