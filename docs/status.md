@@ -4,7 +4,7 @@ Registro corrente da reconstrução. O [product-brief.md](./product-brief.md) de
 *porquê*, o [rebuild-plan.md](./rebuild-plan.md) o *como* e o
 [data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**.
 
-Atualizado em 8 de setembro de 2026.
+Atualizado em 9 de setembro de 2026.
 
 ---
 
@@ -17,7 +17,7 @@ Atualizado em 8 de setembro de 2026.
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
-| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — falta a jornada na nuvem e a decisão de release (§5.6) |
+| 5 — Polimento | A11y, responsivo, metadados, deploy | Concluída — a jornada autenticada na nuvem fechou o último item (§4) |
 
 ## 2. O que existe hoje
 
@@ -432,15 +432,35 @@ assim que o problema dos grants atravessou a suíte inteira.
 | O permalink não vira oráculo nem para quem está de fora | `/resultado/quadribol` sem sessão responde 307 para `/entrar`, não 404: o middleware decide antes, então quem não entrou não descobre se o id existe |
 | A nuvem deixou de exigir confirmação, junto com o local | Depois do `config push` de 9 de setembro de 2026 — cujo diff trouxe exatamente uma linha, `enable_confirmations` de `true` para `false` —, `/auth/v1/settings` responde `mailer_autoconfirm: true`. Os dois ambientes voltaram a concordar |
 
-O que este check **não** cobre, e é honesto dizer: nenhuma jornada autenticada foi
-percorrida na nuvem — cadastro real, quiz, resultado, histórico, permalink e edição de
-perfil, com uma conta de verdade.
+O que aquele check não cobria era o produto funcionando **com uma conta de verdade** —
+e era a última coisa que separava "a suíte local está verde" de "o produto no ar
+funciona". Era cara enquanto o cadastro dependia de confirmação por e-mail; com a
+confirmação desligada (§5) passou a custar um minuto, e em **9 de setembro de 2026** os
+seis passos do [deploy.md §8](./deploy.md) foram percorridos em produção:
 
-Ela era cara enquanto o cadastro dependia de confirmação por e-mail, e por isso ficou
-para depois. **Deixou de ser:** com a confirmação desligada (§5), um cadastro real em
-produção não manda mensagem nenhuma e leva um minuto. O roteiro de seis passos está em
-[deploy.md §8](./deploy.md), e é o próximo passo do §5.6 — o único que separa "a suíte
-local está verde" de "o produto no ar funciona".
+| Afirmação | Como foi checada |
+| --- | --- |
+| O cadastro real entra direto, sem passo de e-mail | `/cadastro` no domínio, com endereço novo → `/quiz` logado. A tela "Confira seu e-mail" não chega a renderizar. É o `mailer_autoconfirm: true` valendo no produto, e não só no `/auth/v1/settings` |
+| O perfil nasce com a conta, na nuvem | `/perfil` logo depois do cadastro traz nome, cidade e ano — o trigger `handle_new_user` rodou lá, na mesma transação |
+| O quiz sai inteiro e grava | As dez perguntas estão no HTML da página em produção; responder leva a `/resultado` com o pódio de três |
+| A avaliação persiste, e não só na tela | 👍 → "Anotado.", e **depois do reload** o botão continua com `aria-pressed="true"`: a linha foi atualizada no banco da nuvem, pelo grant de coluna da migration 003 |
+| O histórico mostra a tentativa, com a avaliação | `/perfil` com uma tentativa, marcada "resultado atual" e com "Fez sentido" ao lado |
+| O resultado aberto pelo histórico é o mesmo | O pódio de `/resultado` bate item a item com o que o histórico desenha |
+| A edição de perfil salva na nuvem | Nome, ano e cidade trocados em `/perfil/editar` → "Perfil salvo.", e `/perfil` mostra `Marina da Nuvem`, `Serra/ES`, `nascido em 1990`. **É o exercício da migration `005` com sessão de verdade**: grant de coluna errado lá apareceria aqui como recusa, e não apareceu |
+| O cabeçalho acompanha a edição | O link do cabeçalho passa a mostrar o nome novo — o `revalidatePath` do layout valendo em produção, não só no E2E |
+| Refazer não apaga, em produção | Segunda tentativa vira linha nova e assume "resultado atual"; a primeira continua no histórico, com o mesmo pódio e o 👍 que já tinha. É a imutabilidade de `quiz_submissions` medida na nuvem |
+| O permalink da tentativa antiga abre, e se anuncia | "Ver esta tentativa" → `/resultado/<uuid>` em 200, com o aviso "não é a sua tentativa mais recente" e o pódio de então, não o de agora |
+| O permalink continua recusando o que não é seu | Com sessão de verdade: `/resultado/quadribol` e `/resultado/<uuid inexistente>` respondem **404** os dois |
+| Sair encerra e a guarda volta a valer | "Sair" leva à landing; `/perfil` em seguida vai para `/entrar?proximo=%2Fperfil` |
+
+Foram percorridos num Chromium de verdade, dirigido por um script de uma vez só — não à
+mão, e não pela suíte: `npm run e2e` continua rodando só contra o Supabase local, que é
+a escolha registrada no §6. O script mora em `.playwright/nuvem/` (fora do controle de
+versão) e a conta que ele criou, `jornada-nuvem-20260909221845@example.com`, ficou no
+projeto de produção — some pelo painel de Authentication quando incomodar.
+
+O que a jornada **não** cobre: recuperação de senha na nuvem, que é o único caminho que
+ainda manda e-mail e por isso continua verificado só no local, pelo Mailpit.
 
 A confirmação de e-mail foi desligada em 9 de setembro de 2026 (§5). O que foi medido
 depois, no local:
@@ -490,7 +510,9 @@ metadados em vez de confiar neles.
 ## 5. Próximo passo
 
 O escopo da v1 está de pé: criar conta, responder o quiz, ver o resultado, avaliá-lo,
-ler sobre o esporte e voltar ao histórico. Falta a Fase 5.
+ler sobre o esporte e voltar ao histórico. **A Fase 5 fechou em 9 de setembro de 2026**,
+e os seis itens abaixo estão todos riscados — o último caiu com a jornada autenticada na
+nuvem (§4). O que vier daqui em diante é escopo novo, não conclusão da v1.
 
 A ordem abaixo foi revista depois de uma revisão cruzada com outro modelo, que discordou
 de duas coisas e tinha razão nas duas: deploy é risco de integração externa e não
@@ -516,19 +538,17 @@ implementação.
    mais de uma viewport~~ — **feito**. 18 testes novos: axe-core em dez telas, dois
    viewports, teclado e foco. Quatro problemas reais saíram daí, e o maior era um token
    de cor que reprovava o AA desde a Fase 0.
-6. **Release em produção** — o único item aberto, e ele tem uma tarefa concreta antes
-   da decisão.
+6. ~~**Release em produção**~~ — a tarefa que faltava está **feita**: a jornada
+   autenticada foi percorrida na nuvem em 9 de setembro de 2026, e as doze afirmações
+   que ela produziu estão no §4. Cadastro real sem passo de e-mail, quiz, resultado,
+   avaliação que sobrevive ao reload, histórico, permalink da tentativa antiga com os
+   dois negativos, edição de perfil pela migration `005` e saída — tudo contra o
+   domínio, com uma conta de verdade.
 
-   **O que fazer na próxima sessão:** percorrer a jornada autenticada na nuvem, seguindo
-   o roteiro de seis passos do [deploy.md §8](./deploy.md). Custa um minuto, cria uma
-   conta de teste em produção e não manda e-mail nenhum — a confirmação está desligada.
-   É a única coisa que separa "a suíte local está verde" de "o produto no ar funciona",
-   e o §4 registra por que essa distância não é retórica: foi ela que deixou o problema
-   dos grants atravessar 19 testes verdes e só aparecer no `db push`.
-
-   O domínio já serve o `main`, as cinco migrations estão aplicadas, o `config push` da
-   confirmação foi feito, e o check sem sessão do §4 passou. Depois da jornada, a decisão
-   de chamar de pronto é só decisão.
+   Com isso a Fase 5 fecha. O domínio serve o `main`, as cinco migrations estão
+   aplicadas, o `config push` da confirmação foi feito, o check sem sessão passou e a
+   jornada com sessão também. **Chamar a v1 de pronta é só decisão** — não falta
+   verificação nenhuma para tomá-la, e o §6 não tem mais nada além de dívida conhecida.
 
 ### A confirmação de e-mail foi desligada
 
@@ -553,19 +573,16 @@ a condição sem a qual a decisão não valeria nada.
 
 ## 6. Pendências registradas
 
-A frase que abria esta seção dizia "nada aqui bloqueia a Fase 3" — e ficou parada
-desde lá, enquanto a lista crescia. Com a v1 inteira de pé, tratar dezesseis itens como
-uma categoria só esconde os poucos que **não** são dívida tranquila. Então eles vêm
-primeiro, separados.
+A frase que abria esta seção dizia "nada aqui bloqueia a Fase 3" — e ficou parada desde
+lá, enquanto a lista crescia. Com a v1 inteira de pé, o que interessa saber desta seção
+não é o tamanho dela, e sim se tem alguma coisa que não seja dívida tranquila. Hoje não
+tem, e é isso que a linha abaixo diz antes da tabela.
 
-**Não há mais bloqueador.** O último caiu em 9 de setembro de 2026, quando a renovação
-de token passou a ter teste. Sobrou uma coisa que não é dívida nem bloqueador, e sim
-verificação que ninguém fez: **nenhuma jornada autenticada foi percorrida na nuvem**
-(§4). Ela era cara enquanto o cadastro exigia e-mail; agora não é — um cadastro real em
-produção leva um minuto e não manda mensagem nenhuma. O roteiro está em
-[deploy.md §8](./deploy.md), e é o próximo passo do §5.6.
-
-O restante são dívidas conhecidas, anotadas para não virarem surpresa.
+**Não há mais bloqueador, e não há mais verificação pendente.** O último bloqueador caiu
+em 9 de setembro de 2026, quando a renovação de token passou a ter teste; a última
+verificação que faltava — a jornada autenticada na nuvem — foi percorrida no mesmo dia, e
+está registrada no §4. **Tudo o que sobra abaixo é dívida conhecida**, anotada para não
+virar surpresa. É a condição que faltava para chamar a v1 de pronta.
 
 | Pendência | Origem |
 | --- | --- |
@@ -574,7 +591,7 @@ O restante são dívidas conhecidas, anotadas para não virarem surpresa.
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
 | Baixar o navegador do Playwright falhou nesta rede | `cdn.playwright.dev` deu timeout em 5 tentativas, inclusive com 300s de folga, e o `npx playwright install` **sai com codigo 0 mesmo assim** — o erro so aparece na hora de rodar. A versao 1.62.0 foi escolhida por casar com um build ja presente na maquina. Ao subir a versao, conte com esse download; no CI ele vem do cache ou da rede do runner, que nao tem esse problema |
 | Existem dois projetos Supabase chamados "Sportify" | O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e intocado. Dois projetos homônimos na mesma conta é convite a aplicar migration no lugar errado |
-| O E2E nunca roda contra a nuvem, só contra o Supabase local | É a escolha certa — testar contra produção suja o banco e depende de rede —, mas significa que divergências de ambiente continuam invisíveis até alguém olhar. Foi assim que o problema dos grants passou pela suíte inteira e só apareceu no `db push` |
+| O E2E nunca roda contra a nuvem, só contra o Supabase local | É a escolha certa — testar contra produção suja o banco e depende de rede —, mas significa que divergências de ambiente continuam invisíveis até alguém olhar. Foi assim que o problema dos grants passou pela suíte inteira e só apareceu no `db push`. A jornada do §4 fechou essa distância **uma vez**, em 9 de setembro de 2026; ela não roda sozinha, então volta a abrir a cada deploy que mude schema, privilégio ou config de auth |
 | Nada foi ouvido num leitor de tela | O axe cobre o que é verificável no DOM; não cobre se o anúncio é útil nem se a ordem de leitura conta a história certa. Uma passagem com NVDA ou VoiceOver em `/quiz` e `/resultado` é o próximo degrau, e é trabalho de gente |
 | `role="meter"` tem suporte irregular | É o papel certo para a barra dos eixos, e o `aria-valuetext` cobre o caso de o leitor não anunciar o valor sozinho. Se a leitura em campo mostrar que não serve, o caminho é texto visível em vez de mais ARIA |
 | Não dá para trocar de e-mail | A tela de perfil edita nome, ano e cidade. Trocar e-mail exige confirmar o novo endereço antes de ele valer, e isso é fluxo próprio — não campo num formulário que salva tudo de uma vez |

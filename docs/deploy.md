@@ -274,11 +274,17 @@ está registrado na §6 do `status.md`. E o cadastro segue sem CAPTCHA: um laço
 requisições esgota qualquer cota, própria ou embutida, e transforma o formulário em
 disparador de mensagem para endereço alheio.
 
-## 8. A jornada autenticada na nuvem — o que falta para a v1
+## 8. A jornada autenticada na nuvem — percorrida em 9 de setembro de 2026
+
+**Feita.** Os seis passos abaixo foram percorridos contra o domínio, com uma conta de
+verdade, e as doze afirmações que saíram dali estão no [status.md §4](./status.md). O
+roteiro fica aqui porque continua sendo o que se repete depois de qualquer deploy que
+mexa em schema, privilégio ou config de auth — é ali que a divergência de ambiente
+aparece, e ela não aparece na suíte local.
 
 Esta seção é independente do §7. Ela morava lá dentro enquanto o cadastro dependia de
 e-mail; com a confirmação desligada, deixou de depender, e ficar sob um título marcado
-como "opcional" a tornava fácil de pular. Aqui é o passo que falta.
+como "opcional" a tornava fácil de pular.
 
 **Por que ela existe.** O E2E nunca roda contra a nuvem — é a escolha certa, porque
 testar contra produção suja o banco e depende de rede. O preço é que divergência de
@@ -295,15 +301,26 @@ apagada depois pelo painel de Authentication.
    valeu na nuvem, e não só no `/auth/v1/settings`.
 2. Responda o quiz e veja `/resultado`. Avalie com 👍 e confirme que a tela diz "Anotado"
    ao recarregar.
-3. Vá em `/perfil`: a tentativa aparece no histórico, com a avaliação ao lado. Abra o
-   permalink dela e confira que o resultado é o mesmo.
+3. Vá em `/perfil`: a tentativa aparece no histórico, com a avaliação ao lado. Abra-a e
+   confira que o pódio é o mesmo. O link se chama "Ver o resultado completo" e leva a
+   `/resultado`, não ao permalink — a tentativa atual aponta de propósito para a URL que
+   continua sendo "o meu resultado" depois do próximo quiz. O permalink aparece no
+   passo 5, quando esta tentativa deixar de ser a atual.
 4. Edite o perfil em `/perfil/editar` — mude nome e cidade, salve, e confira que o
    cabeçalho passa a mostrar o nome novo. É o caminho que exercita a migration `005`
    com uma sessão de verdade: se o grant por coluna estivesse errado lá, é aqui que
    apareceria.
 5. Refaça o quiz e confirme que a tentativa anterior continua no histórico, com o
-   feedback que ela já tinha. É a prova da imutabilidade em produção.
+   feedback que ela já tinha. É a prova da imutabilidade em produção. Agora ela tem
+   permalink: "Ver esta tentativa" abre `/resultado/<uuid>`, que precisa se anunciar
+   como antiga e mostrar o pódio de então, não o de agora.
 6. Saia, e confirme que `/perfil` volta a responder redirect para `/entrar`.
 
-Feito isso, o `status.md` §4 pode registrar a jornada como coberta na nuvem, e §6 fica
-sem nada além de dívida conhecida — que é a condição para chamar a v1 de pronta.
+O que a jornada **não** cobre: recuperação de senha, o único caminho que ainda manda
+e-mail. Ela continua verificada só no local, pelo Mailpit.
+
+Na execução de 9 de setembro de 2026 os seis passos foram dirigidos por um script
+Playwright de uma vez só, contra o domínio — mais rápido que clicar e com asserção em
+cada passo. Ele não entrou no repositório de propósito: `npm run e2e` roda contra o
+Supabase local e só, e um teste versionado que fala com produção convidaria alguém a
+pô-lo no CI.
