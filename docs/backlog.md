@@ -1,0 +1,209 @@
+# Sportify — Backlog priorizado
+
+A v1 fechou em 9 de setembro de 2026. Este documento responde à pergunta que sobrou:
+**o que fazer agora, e em que ordem.**
+
+Ele não substitui o [status.md](./status.md) §6, que registra cada pendência e de onde
+ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as métricas do
+[product-brief.md](./product-brief.md) §8 e as migrations previstas no
+[data-model.md](./data-model.md) §9, e postas em fila.
+
+**O critério da ordem**, nesta sequência: dano real com o produto no ar; princípio
+escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
+depois; preço da tarefa.
+
+Atualizado em 9 de setembro de 2026.
+
+---
+
+## O que a varredura achou
+
+Vinte e sete itens. Sete deles **não são tarefa** — são trocas decididas de olhos
+abertos, e estão separadas no fim de propósito: tratá-las como dívida a pagar seria
+desfazer decisão sem ninguém ter mudado de ideia.
+
+| Faixa | Itens | O que caracteriza |
+| --- | --- | --- |
+| P0 | 3 | O produto está aberto na internet e isso cobra agora |
+| P1 | 3 | Princípio escrito que o produto não cumpre, ou dado que não temos |
+| P2 | 4 | Atrito e qualidade do que já existe |
+| P3 | 2 | Destrava a v2 |
+| Documentos | 3 | Baratos, e um deles é risco |
+| Decidido, não pendente | 7 | Não fazer é a decisão |
+| Perguntas de produto | 4 | Não se resolvem com código |
+
+---
+
+## P0 — o produto está no ar
+
+### 1. O cadastro não tem defesa contra abuso
+
+**O que é.** Nenhum CAPTCHA, nenhum rate limit próprio. Um laço de requisições cria
+contas na velocidade da rede.
+
+**Por que é o primeiro.** Piorou de propósito e por decisão nossa: até 9 de setembro o
+limite de 2 e-mails por hora era um freio acidental no cadastro automatizado. Desligar a
+confirmação removeu o teto — e removeu o freio junto. Nenhuma conta criada assim alcança
+dado de ninguém, porque a RLS não mudou; o dano é encher `auth.users` e `profiles` de um
+projeto que é o de produção.
+
+**O que custa.** O GoTrue já tem hCaptcha e Cloudflare Turnstile embutidos: é ligar em
+`[auth.captcha]` do `config.toml`, `config push`, e passar o token na Server Action de
+cadastro. **Bloqueado em conta de terceiro** — precisa das chaves do provedor.
+
+### 2. Existem dois projetos Supabase chamados "Sportify"
+
+**O que é.** O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e
+intocado. O novo é `fwveqgtatklrgfaeamfx`.
+
+**Por que é P0.** É o único item da lista cujo acidente é irreversível e em produção: um
+`db push` no projeto errado. O custo de evitar é dois minutos; o de não evitar não tem
+teto.
+
+**O que custa.** Renomear o antigo para algo que ninguém confunda, ou apagá-lo. Painel.
+
+### 3. Não há plano de rollback para as migrations
+
+**O que é.** Cinco migrations aplicadas em produção, e não está escrito como schema e
+dados voltariam de uma ruim.
+
+**Por que vem antes de avançar.** A próxima migration é a `006`, e é a primeira desde que
+existem usuários de verdade no banco. Rede de segurança escrita depois da queda não é
+rede.
+
+**O que custa.** Um documento e um ensaio: `db dump` antes, aplicar, restaurar num
+projeto descartável para provar que o caminho de volta existe. Não é teoria — é o mesmo
+tipo de verificação que pegou o problema dos grants.
+
+---
+
+## P1 — o produto promete algo que não cumpre
+
+### 4. Não existe caminho para apagar a conta
+
+**O que é.** O banco faz cascade quando a linha some de `auth.users`, mas nenhuma tela
+chega lá — `deleteUser` só existe nos helpers de teste.
+
+**Por que importa.** O `product-brief.md` §4 tem "coletar o mínimo" como princípio, e o
+produto guarda ano de nascimento e cidade. Princípio escrito sem porta de saída se lê
+mal — numa banca, especialmente. E hoje nem a conta de teste da jornada sai sem painel.
+
+**Decisão que a tarefa exige.** O app não usa `service_role` em lugar nenhum, e apagar
+usuário é operação de admin. Ou nasce uma função `security definer` que apaga a própria
+conta, ou essa invariante se abre. Não é detalhe de implementação: é a única regra de
+acesso do projeto que ainda não tem exceção.
+
+### 5. O funil não é medido
+
+**O que é.** O 👍/🤔/👎 grava desde a Fase 3. As quatro métricas do
+`product-brief.md` §8 — conclusão do quiz, reconhecimento, rejeição, exploração — não são
+coletadas por nada. Não há analytics no repositório.
+
+**Por que importa.** É textual no brief: sem isso, "melhorar o match" é chute. E o chute
+sobre calibração é exatamente o erro que a reconstrução inteira existe para não repetir.
+
+**O que custa.** Menos do que parece — as quatro são derivávies de eventos que já
+acontecem em rotas nossas. O que precisa de decisão é onde guardar: tabela própria,
+provedor externo, ou os dois.
+
+### 6. A recuperação de senha nunca foi exercitada em produção
+
+**O que é.** A jornada de 9 de setembro cobriu tudo menos isto. É o único caminho do
+produto que ainda manda e-mail, e por isso o único ainda verificado só no local, pelo
+Mailpit.
+
+**Por que importa.** É onde a allowlist de `redirect_to` e o serviço de e-mail quebram
+em silêncio: a tela diz "o link já está a caminho" mesmo quando nada saiu.
+
+**O que custa.** Cinco minutos, com um endereço real. Gasta 1 dos 2 e-mails da hora.
+
+---
+
+## P2 — atrito e qualidade do que existe
+
+### 7. O rascunho do quiz não sobrevive a um refresh
+
+Quem recarrega na pergunta 9 recomeça. O `rebuild-plan.md` §5 já permite `localStorage`
+como cache do quiz em andamento; não foi implementado. É atrito no meio do caminho
+crítico, e a métrica de conclusão do item 5 vai medi-lo sem explicá-lo.
+
+### 8. Nada foi ouvido num leitor de tela
+
+O axe cobre o que é verificável no DOM — contraste, nome acessível, markup válido — e
+não cobre se o anúncio é útil, se a ordem de leitura conta a história certa, nem se
+`role="meter"` é anunciado. Uma passagem com NVDA ou VoiceOver em `/quiz` e `/resultado`
+é o próximo degrau, e é trabalho de gente.
+
+### 9. Nada avisa se a entrega de e-mail parar
+
+Vale para a recuperação de senha. A tela não distingue "aceito", "recusado por limite" e
+"falhou" — diz "o link já está a caminho" nos três casos. Ligado ao item 6.
+
+### 10. A landing virou dinâmica ao ler a sessão
+
+Enquanto não há cabeçalho próprio na landing, é a única superfície onde dá para sair. O
+preço é a página não sair estática do build, e ele só é cobrado quando a indexação
+importar.
+
+---
+
+## P3 — destrava a v2
+
+### 11. Migration `006`: `sports` + seed do catálogo + verificação no CI
+
+Prevista no `data-model.md` §2 e §9: a tabela existe para as tabelas da v2 poderem ter
+chave estrangeira para esporte, e o teste de CI compara a tabela com
+`SPORTS.map(s => s.slug)` para as duas cópias nunca discordarem. Tomou o número `006`
+porque as duas correções da Fase 5 gastaram `004` e `005`.
+
+### 12. `neighborhood` e `avatar_path` são colunas sem feature
+
+Existem em `profiles` desde a migration `002` e nada as escreve — a edição de perfil
+mexe em três colunas, e nenhuma é essas duas. A v2 usa bairro para distância; o avatar
+não tem data. Até lá são campos mortos que o `select` carrega.
+
+---
+
+## Documentos — baratos, e um deles é risco
+
+- **A conta de teste da jornada continua em produção**
+  (`jornada-nuvem-20260909221845@example.com`). Sai pelo painel, ou pelo item 4.
+- **O `deploy.md` §6 está desatualizado**: dos três itens, dois caíram em 9 de setembro
+  (a renovação de token ganhou teste; o limite de e-mail deixou de ser bloqueador). Só o
+  terceiro continua de pé, e virou o item 6 desta lista.
+- **O diagrama do `rebuild-plan.md` §2 põe `middleware.ts` na raiz.** O Next exige que
+  ele seja irmão de `app/`; está em `src/middleware.ts`.
+
+---
+
+## Decidido, não pendente
+
+Estes sete estão na tabela do `status.md` §6 porque **surpresa evitada vale registro** —
+não porque haja trabalho a fazer. Fazer qualquer um deles é desfazer uma decisão, e isso
+precisa de motivo novo, não de uma varredura.
+
+| Item | A decisão |
+| --- | --- |
+| O E2E não roda contra a nuvem | Testar contra produção suja o banco e depende de rede. A jornada do §4 fecha a distância à mão, quando o deploy mexe em schema, privilégio ou auth |
+| `role="meter"` tem suporte irregular | É o papel certo, e o `aria-valuetext` cobre o leitor que não anuncia sozinho. Trocar só com evidência de campo — que é o item 8 |
+| Não dá para trocar de e-mail | Exige confirmar o novo endereço antes de valer: é fluxo próprio, não campo num formulário que salva tudo de uma vez |
+| Link de recuperação aberto em outro navegador queima | Consequência do PKCE com token de uso único. A mensagem explica e oferece pedir outro |
+| A recuperação passa pelo limite de 2 e-mails/hora | Saiu do caminho de todo mundo quando a confirmação foi desligada. O runbook do SMTP está pronto no `deploy.md` §7 se incomodar |
+| Sem domínio, o SMTP assinaria com o domínio do provedor | Decisão de 9 de setembro de 2026: não comprar domínio. O custo é entregabilidade, e está registrado |
+| O download do navegador do Playwright falha nesta rede | Ambiental, não do projeto. A versão está travada em 1.62.0 por casar com um build já presente na máquina |
+
+---
+
+## Perguntas de produto — não se resolvem com código
+
+As quatro do `product-brief.md` §11, na ordem em que mudam o produto:
+
+1. **Cadastro obrigatório antes do quiz é a ordem certa?** Deixar responder e só pedir
+   conta para salvar reduz o atrito de entrada. É a única das quatro que mexe no caminho
+   crítico, e o item 5 é o que daria evidência para decidir.
+2. **Qual o critério editorial para entrar no catálogo?** Hoje são 20 esportes, sem
+   regra escrita. Vira urgente quando alguém pedir o vigésimo primeiro.
+3. **O público-alvo da seção 2 se confirma em entrevista?**
+4. **Existe prazo acadêmico ou de banca fixando a data da v1?** Esta muda a ordem de
+   tudo que está acima: com prazo curto, os itens 8, 3 e 5 sobem — são os que se
+   demonstram.

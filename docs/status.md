@@ -2,7 +2,8 @@
 
 Registro corrente da reconstrução. O [product-brief.md](./product-brief.md) define o
 *porquê*, o [rebuild-plan.md](./rebuild-plan.md) o *como* e o
-[data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**.
+[data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**, e o
+[backlog.md](./backlog.md) **o que vem agora**, em ordem.
 
 Atualizado em 9 de setembro de 2026.
 
@@ -583,6 +584,11 @@ em 9 de setembro de 2026, quando a renovação de token passou a ter teste; a ú
 verificação que faltava — a jornada autenticada na nuvem — foi percorrida no mesmo dia, e
 está registrada no §4. **Tudo o que sobra abaixo é dívida conhecida**, anotada para não
 virar surpresa. É a condição que faltava para chamar a v1 de pronta.
+
+Esta tabela é o **registro**: cada item com a origem que o explica. Ela não diz o que
+fazer primeiro, e nem todo item daqui é tarefa — vários são troca decidida de olhos
+abertos. A fila, com os itens dos outros documentos cruzados e postos em ordem, é o
+[backlog.md](./backlog.md).
 
 | Pendência | Origem |
 | --- | --- |
