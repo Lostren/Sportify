@@ -14,13 +14,15 @@ import { ARQUIVO_DE_CHAVES, type Chaves } from './chaves'
  *
  * `E2E_SKIP_DB_RESET=1` pula o reset para quem está iterando num teste só.
  */
-export default function globalSetup(): void {
+export default async function globalSetup(): Promise<void> {
   const status = statusDoSupabase()
 
   if (!process.env.E2E_SKIP_DB_RESET) {
     console.log('[e2e] recriando o banco local…')
     supabase('db reset')
   }
+
+  await esperarOAuth(exigir(status, 'API_URL'))
 
   const chaves: Chaves = {
     url: exigir(status, 'API_URL'),
@@ -31,6 +33,46 @@ export default function globalSetup(): void {
 
   mkdirSync(dirname(ARQUIVO_DE_CHAVES), { recursive: true })
   writeFileSync(ARQUIVO_DE_CHAVES, JSON.stringify(chaves, null, 2))
+}
+
+/**
+ * Espera o servidor de auth voltar a servir.
+ *
+ * O `db reset` **reinicia os containers**, e a CLI devolve o controle assim que o
+ * comando termina — não quando o GoTrue volta a responder. Nesse intervalo o Kong
+ * devolve 502, e a primeira fixture que tenta criar usuário morre com
+ * `não consegui criar o usuário: {}`: um objeto de erro vazio, que não diz nada sobre
+ * a causa e parece defeito do produto.
+ *
+ * Normalmente a janela fecha sozinha porque o `npm run build` do `webServer` demora
+ * mais que o boot. Ela abre quando o build está quentinho — execuções seguidas — e o
+ * sintoma é uma suíte quase inteira vermelha, de vez em quando. Foi assim que apareceu.
+ *
+ * Esperar por prontidão antes de começar é a correção certa mesmo que a causa fosse
+ * outra: um teste não deve ser o primeiro a descobrir que a dependência subiu.
+ */
+async function esperarOAuth(apiUrl: string, limiteMs = 90_000): Promise<void> {
+  const fim = Date.now() + limiteMs
+  let ultimo = 'sem resposta'
+
+  for (;;) {
+    try {
+      const resposta = await fetch(`${apiUrl}/auth/v1/health`)
+      if (resposta.ok) return
+      ultimo = `HTTP ${resposta.status}`
+    } catch (erro) {
+      ultimo = erro instanceof Error ? erro.message : String(erro)
+    }
+
+    if (Date.now() > fim) {
+      throw new Error(
+        `[e2e] o servidor de auth não respondeu em ${limiteMs}ms (último: ${ultimo}). ` +
+          'Os containers do Supabase podem estar reiniciando — `npm run db:start` e tente de novo.',
+      )
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 500))
+  }
 }
 
 type Status = {

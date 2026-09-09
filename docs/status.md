@@ -351,10 +351,11 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
 A partir da Fase 5 boa parte desta tabela deixou de depender de alguém repetir os passos:
-os **52** testes de `e2e/` cobrem cadastro sem confirmação, recuperação de senha de
-ponta a ponta pelo Mailpit, quiz, resultado, avaliação, histórico, permalink de tentativa
-(com os quatro negativos de autorização), edição de perfil, as cinco rotas privadas, as
-páginas públicas, o `proximo` hostil, o oráculo de login e a saída — num Chromium de verdade, contra o build de produção, a cada PR.
+os **55** testes de `e2e/` cobrem cadastro sem confirmação, recuperação de senha de
+ponta a ponta pelo Mailpit, renovação de token no middleware, quiz, resultado, avaliação,
+histórico, permalink de tentativa (com os quatro negativos de autorização), edição de
+perfil, as cinco rotas privadas, as páginas públicas, o `proximo` hostil, o oráculo de
+login e a saída — num Chromium de verdade, contra o build de produção, a cada PR.
 
 Dezoito deles são de acessibilidade: o axe-core contra WCAG 2.1 A e AA em dez telas,
 mais as regras de boa prática, rodando em 360 px e no desktop; a ausência de rolagem
@@ -375,6 +376,7 @@ escritas:
 | O anunciador de rota do Next é um `<div role="alert">` vazio | `getByRole('alert')` sem escopo acha duas coisas na página e lê a errada. As asserções de mensagem são presas ao `<form>` |
 | O `redirect_to` do e-mail viaja duplamente codificado | `decodeURIComponent` uma vez acerta por acaso; o teste lê o parâmetro pelo parser de URL |
 | Sem privilégio o PostgREST responde 403, não 401 | O 401 da tabela acima é o que `anon` recebe: sem token, a recusa é de autenticação. Com um token válido e privilégio faltando, a resposta é 403 — e é essa que a edição de perfil produz |
+| O `db reset` reinicia os containers, e a suíte começava antes de o auth voltar | Três execuções seguidas: duas verdes, a terceira com **30 falhas** iguais — `não consegui criar o usuário: {}` — e `502` na API de admin. Não era teste nem produto: o `globalSetup` reseta o banco, a CLI devolve o controle quando o comando termina e não quando o GoTrue volta a servir, e os testes entravam nessa janela. Ela normalmente fecha sozinha porque o `npm run build` demora mais que o boot; abre quando o build está quente. O `globalSetup` agora espera `/auth/v1/health` antes de liberar a suíte |
 | O grupo de rádio põe **um** botão na ordem do Tab, não todos | O teste do quiz contava rádios alcançados e esperava três. As setas é que andam dentro do grupo; o Tab entra e sai dele uma vez. A asserção estava errada sobre o navegador, não sobre o app — virou "nada dentro de um passo escondido recebe foco", que é o risco de verdade |
 | O `minLength` do campo impedia o teste de chegar ao servidor | Um nome de 1 caractere nunca era enviado: o navegador recusava o submit, e o teste media a validação do Chromium. `'  M  '` atravessa — cinco caracteres para o atributo, um depois do `trim()` do Zod — e é o único caso que prova que a recusa é nossa |
 
@@ -446,6 +448,21 @@ depois, no local:
 | Nenhum e-mail sai no cadastro | O Mailpit não tem mensagem para o endereço depois do cadastro concluído |
 | E-mail já cadastrado passa a devolver erro próprio | Segundo signup no mesmo endereço → 422 `user_already_exists`. É o oráculo descrito no §2, medido em vez de suposto |
 | A recuperação de senha continua fechando o ciclo | Pedido → Mailpit → link → `/nova-senha` com sessão → nova senha → `/quiz`; a senha antiga passa a ser recusada. Agora no E2E, não mais só à mão |
+
+A renovação de token no middleware, que era a pendência mais antiga do projeto, passou a
+ter teste. A receita óbvia é impossível — esperar `jwt_expiry = 3600` passar dentro de um
+teste —, e baixar o `jwt_expiry` do `config.toml` mudaria o ambiente da suíte inteira
+para exercitar um caminho só. O que funciona é outra coisa: o `@supabase/ssr` decide se a
+sessão venceu pelo campo `expires_at` **do cookie**, não relendo o JWT. Reescrever esse
+campo para o passado produz o mesmo estado que uma hora de espera, sem forjar token
+nenhum — o `access_token` continua assinado e íntegro, e o `refresh_token` continua
+válido.
+
+| Afirmação | Como foi checada |
+| --- | --- |
+| Token vencido é renovado na navegação | `/perfil` abre, e o `access_token` do cookie **rotacionou**. A segunda metade é o que importa: sem ela o teste passaria com um token ainda válido, provando só que a página abre |
+| A renovação sobrevive à request que redireciona | `/entrar` com sessão renova e redireciona na mesma passagem. É o caso para o qual `redirecionarPreservandoCookies` existe: um `NextResponse.redirect` novo nasce sem os cookies que o `setAll` acabou de gravar, e devolver o redirect puro descartaria o token novo — logout aleatório de quem navegou na hora errada. A defesa estava escrita desde a Fase 2 e nunca tinha sido exercitada |
+| Sessão irrecuperável cai no login | Com `refresh_token` inválido, `/perfil` responde 307 para `/entrar?proximo=%2Fperfil`. Sem este caso, os dois acima passariam mesmo que o middleware tivesse parado de checar qualquer coisa |
 
 E um vermelho que a suíte não causou, mas expôs: o job `verify` do CI estava quebrado
 desde a Fase 2. O `env.ts` valida as variáveis do Supabase na carga do módulo, e sem elas
@@ -526,17 +543,16 @@ desde lá, enquanto a lista crescia. Com a v1 inteira de pé, tratar dezesseis i
 uma categoria só esconde os poucos que **não** são dívida tranquila. Então eles vêm
 primeiro, separados.
 
-**Bloqueiam declarar a v1 pronta:**
-
-| Bloqueador | Por quê |
-| --- | --- |
-| A renovação de sessão nunca foi exercitada | Está no caminho normal de quem passa uma hora usando o produto (`jwt_expiry = 3600`), não num caso de borda. Exige uma sessão passando de `jwt_expiry`, que é o que ninguém montou ainda |
+**Não há mais bloqueador.** O último caiu em 9 de setembro de 2026, quando a renovação
+de token passou a ter teste. Sobrou uma coisa que não é dívida nem bloqueador, e sim
+verificação que ninguém fez: **nenhuma jornada autenticada foi percorrida na nuvem**
+(§4). Ela era cara enquanto o cadastro exigia e-mail; agora não é — um cadastro real em
+produção leva um minuto e não manda mensagem nenhuma.
 
 O restante são dívidas conhecidas, anotadas para não virarem surpresa.
 
 | Pendência | Origem |
 | --- | --- |
-| Renovação do token no middleware ainda não exercitada | Exige uma sessão passando da validade (`jwt_expiry = 3600`); o resto do caminho autenticado já foi coberto pelo cadastro |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
 | A migration do `sports` + seed do catálogo traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)` | Previsto no `data-model.md` §2, ainda não escrito. Virou `006`: as duas migrations de correção da Fase 5 tomaram os números `004` e `005` |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
