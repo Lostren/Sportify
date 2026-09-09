@@ -168,14 +168,23 @@ aberto. Depois de todo `db push`, rode a linha de `anon` da tabela da §4.
   foi, e os dois caminhos passam pelo mesmo callback e pela mesma allowlist. Ela entra
   na verificação do §7, e não antes: usa a mesma infraestrutura que o SMTP muda.
 
-## 7. SMTP próprio — o bloqueador de release
+## 7. SMTP próprio — opcional desde que a confirmação saiu
 
-Este passo não é otimização. Enquanto ele não acontecer, a **capacidade de cadastro do
-produto é duas contas por hora**, para o projeto inteiro, e a recuperação de senha
-divide o mesmo orçamento. A terceira pessoa da mesma hora vê "Confira seu e-mail" e não
-recebe nada — o produto reporta sucesso onde houve falha, e nem ela nem quem mantém
-fica sabendo. Uma turma abrindo o link ao mesmo tempo é o cenário mais provável de um
-trabalho de faculdade, e é exatamente o que quebra.
+**Este passo deixou de ser bloqueador em 9 de setembro de 2026**, e vale entender por
+quê antes de segui-lo.
+
+Ele era bloqueador enquanto a confirmação de e-mail fosse obrigatória: com o serviço
+embutido do Supabase entregando 2 mensagens por hora no projeto inteiro, o teto de
+entrega **era** o teto de cadastro do produto, e a terceira pessoa da mesma hora via
+"Confira seu e-mail" sem receber nada. A saída escolhida foi desligar a confirmação
+(`docs/status.md` §5), o que remove o e-mail do caminho de cadastro e, com ele, a
+dependência inteira.
+
+O que ainda manda e-mail é a **recuperação de senha**, e só ela. Continua limitada a 2
+por hora, mas deixou de estar no caminho de todo mundo: só de quem esquece a senha. Se
+isso incomodar — numa turma inteira usando o produto no mesmo dia, por exemplo —, o
+runbook abaixo continua válido e pronto. Só não é mais pré-requisito para chamar a v1
+de pronta.
 
 ### A decisão, já tomada: sem domínio próprio, é Brevo
 
@@ -247,22 +256,25 @@ Cota configurada não é entrega. O que prova é mandar de verdade — e este ro
 também a jornada autenticada que a §4 do `status.md` registra como **não coberta** na
 nuvem, porque dependia justamente disto:
 
-1. Cadastro real em `/cadastro`, com um endereço de verdade que **não** seja o da conta
-   do provedor. Se cair no spam, conte como falha e resolva antes de seguir.
-2. Siga o link: tem que aterrissar em `/quiz`, logado.
-3. Responda o quiz, veja `/resultado`, avalie com 👍.
-4. Vá em `/perfil`: a tentativa está no histórico com a avaliação. Abra o permalink dela.
-5. Edite o perfil em `/perfil/editar` — mude nome e cidade, e confira que o cabeçalho
+1. Cadastro real em `/cadastro`, com um endereço de verdade. Ele entra direto em
+   `/quiz`, sem e-mail nenhum — a confirmação está desligada, e este passo existe para
+   confirmar que a nuvem concorda com o local depois do `config push`.
+2. Responda o quiz, veja `/resultado`, avalie com 👍.
+3. Vá em `/perfil`: a tentativa está no histórico com a avaliação. Abra o permalink dela.
+4. Edite o perfil em `/perfil/editar` — mude nome e cidade, e confira que o cabeçalho
    acompanha. É o caminho que exercita a migration `005` com uma sessão de verdade.
-6. Saia, e peça recuperação de senha em `/recuperar-senha`. O e-mail tem que chegar, o
+5. Saia, e peça recuperação de senha em `/recuperar-senha`. O e-mail tem que chegar, o
    link tem que abrir `/nova-senha` com sessão, e a senha antiga tem que passar a ser
-   recusada. **Este passo é obrigatório:** a recuperação usa a mesma infraestrutura que
-   acabou de mudar, e é o único caminho de volta de quem esquece a senha.
-7. **Repita o passo 1 mais três vezes seguidas, na mesma hora.** É o teste do próprio
-   bloqueador: com o serviço embutido, a terceira falharia em silêncio.
+   recusada. **Este é o passo que importa:** a recuperação é o único caminho do produto
+   que ainda manda e-mail, e o único caminho de volta de quem esquece a senha. Se cair
+   no spam, conte como falha.
+6. **Peça recuperação três vezes seguidas, na mesma hora.** É o teste do próprio limite:
+   com o serviço embutido, a terceira falharia em silêncio.
 
-Feito isso, os dois bloqueadores da §6 do `status.md` caem — o do e-mail e o da
-recuperação nunca exercitada — e a v1 pode ser chamada de pronta.
+Feito isso, a recuperação de senha deixa de ter teto prático. Ela **já** é exercitada
+de ponta a ponta pelo E2E contra o Mailpit local (`e2e/cadastro.spec.ts`), então o que
+este roteiro acrescenta é a prova de que o caminho funciona com entrega de verdade, na
+nuvem — que é o que o E2E, por desenho, nunca cobre.
 
 ### O que continua sem cobertura depois disto
 

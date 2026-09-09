@@ -232,6 +232,14 @@ Quatro coisas que o código faz de propósito e não são óbvias na leitura:
 - **`cadastrar` não insere em `profiles`.** Manda `display_name`, `birth_year` e
   `city_id` como metadado do `signUp` e deixa o trigger criar o perfil na mesma
   transação da conta.
+- **A tela de cadastro é um oráculo de e-mail, e a de entrada não.** Desde que a
+  confirmação foi desligada (§5), cadastrar com endereço já usado devolve "Esse e-mail
+  já tem conta" — quem quiser saber se alguém tem conta aqui pergunta ao formulário. Com
+  confirmação ligada isso não acontecia: o Supabase respondia a e-mail conhecido igual a
+  um novo, de propósito. É o preço da troca, e foi pago de olhos abertos: a frase é
+  genuinamente útil para quem esqueceu que já tinha conta, e trocá-la por uma genérica
+  puniria o usuário legítimo para atrasar quem enumera endereços em lote. A tela de
+  entrada continua sem revelar nada, porque lá a mensagem única não custa nada a ninguém.
 - **Senha errada e e-mail inexistente dão a mesma mensagem.** Separar as duas
   transformaria a tela de login em um oráculo de "esse e-mail tem conta aqui?".
   A única exceção é `email_not_confirmed`, que sem mensagem própria prenderia o usuário
@@ -305,7 +313,7 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | Texto forjado na query não vira mensagem | `/entrar?erro=Sua+conta+foi+bloqueada…` renderiza sem aviso nenhum |
 | Recuperação completa, com e-mail de verdade | Pedido → Mailpit → link → callback → `/nova-senha` com sessão → nova senha → 303 `/quiz`; a senha antiga passa a ser recusada |
 | Link de recuperação é de uso único e preso ao navegador | Aberto em outro navegador (sem o code-verifier do PKCE), vira `link-invalido`; reaberto no mesmo, `link-expirado` |
-| Confirmação de cadastro fecha o ciclo | Com `enable_confirmations = true`: tela "confira seu e-mail", login recusado até confirmar, link → callback → sessão em `/quiz` |
+| Confirmação de cadastro fecha o ciclo *(histórico)* | Com `enable_confirmations = true`: tela "confira seu e-mail", login recusado até confirmar, link → callback → sessão em `/quiz`. Valeu da Fase 5 até 9 de setembro de 2026, quando a confirmação foi desligada (§5) |
 | Sair encerra a sessão no servidor, não só no navegador | Cadastro → sair → login de novo deixa **1** linha em `auth.sessions`; sem revogação seriam 2 |
 | RLS está ligada em `quiz_submissions` | `pg_class.relrowsecurity` |
 | O grant de update é só de `feedback` | `information_schema.column_privileges`: `authenticated` tem `select`/`insert` em tudo e `update` só em `feedback`; `anon` não tem DML nenhum |
@@ -343,10 +351,10 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
 A partir da Fase 5 boa parte desta tabela deixou de depender de alguém repetir os passos:
-os **50** testes de `e2e/` cobrem cadastro com confirmação, quiz, resultado, avaliação,
-histórico, permalink de tentativa (com os quatro negativos de autorização), edição de
-perfil, as cinco rotas privadas, as páginas públicas, o `proximo` hostil, o oráculo de
-e-mail e a saída — num Chromium de verdade, contra o build de produção, a cada PR.
+os **52** testes de `e2e/` cobrem cadastro sem confirmação, recuperação de senha de
+ponta a ponta pelo Mailpit, quiz, resultado, avaliação, histórico, permalink de tentativa
+(com os quatro negativos de autorização), edição de perfil, as cinco rotas privadas, as
+páginas públicas, o `proximo` hostil, o oráculo de login e a saída — num Chromium de verdade, contra o build de produção, a cada PR.
 
 Dezoito deles são de acessibilidade: o axe-core contra WCAG 2.1 A e AA em dez telas,
 mais as regras de boa prática, rodando em 360 px e no desktop; a ausência de rolagem
@@ -427,6 +435,17 @@ permalink, com uma conta de verdade. Isso exige uma caixa de entrada real, e esb
 limite de 2 e-mails por hora que a §6 registra como bloqueador. É o mesmo item: quando
 o SMTP próprio entrar, esta jornada é a primeira coisa a rodar.
 
+A confirmação de e-mail foi desligada em 9 de setembro de 2026 (§5). O que foi medido
+depois, no local:
+
+| Afirmação | Como foi checada |
+| --- | --- |
+| O GoTrue de fato parou de exigir confirmação | `GOTRUE_MAILER_AUTOCONFIRM=true` no container do auth — e só depois de `db:stop`/`db:start`: o `db:reset` sozinho não re-renderiza o env, e a armadilha vale nos dois sentidos |
+| O signup devolve sessão na hora | API de auth: resposta **com** `access_token` e `confirmation_sent_at` nulo |
+| Nenhum e-mail sai no cadastro | O Mailpit não tem mensagem para o endereço depois do cadastro concluído |
+| E-mail já cadastrado passa a devolver erro próprio | Segundo signup no mesmo endereço → 422 `user_already_exists`. É o oráculo descrito no §2, medido em vez de suposto |
+| A recuperação de senha continua fechando o ciclo | Pedido → Mailpit → link → `/nova-senha` com sessão → nova senha → `/quiz`; a senha antiga passa a ser recusada. Agora no E2E, não mais só à mão |
+
 E um vermelho que a suíte não causou, mas expôs: o job `verify` do CI estava quebrado
 desde a Fase 2. O `env.ts` valida as variáveis do Supabase na carga do módulo, e sem elas
 o `npm run build` morre em "Collecting page data" — nas duas últimas execuções antes
@@ -434,13 +453,13 @@ desta. Nada no build fala com o Supabase (as páginas de esporte saem do catálo
 versionado, e toda tela que lê o banco é dinâmica), então valores de fachada bastam para
 o job; quem exercita o app contra um Supabase de verdade é o job `e2e`.
 | A CLI 2.111.0 lê mesmo `[remotes.<nome>]` | Dois controles: tabela inventada (`[zzz_nao_existe]`) passa batido, mas `site_url = 12345` dentro de `[remotes.producao.auth]` derruba o parse com `ProjectConfigParseError`. Se `remotes` fosse ignorado, os dois teriam passado |
-| A confirmação de e-mail está de fato ligada no local | `GOTRUE_MAILER_AUTOCONFIRM=false` no container do auth — e só depois de `db:stop`/`db:start`: o `db:reset` sozinho reaplica as migrations mas não re-renderiza o env do GoTrue |
-| Com confirmação ligada, o signup não devolve sessão | API de auth: resposta sem `access_token`, com `id` e `confirmation_sent_at` |
+| A confirmação de e-mail está de fato ligada no local *(histórico — hoje está desligada)* | `GOTRUE_MAILER_AUTOCONFIRM=false` no container do auth — e só depois de `db:stop`/`db:start`: o `db:reset` sozinho reaplica as migrations mas não re-renderiza o env do GoTrue |
+| Com confirmação ligada, o signup não devolve sessão *(histórico)* | API de auth: resposta sem `access_token`, com `id` e `confirmation_sent_at` |
 | Login antes de confirmar é recusado com código próprio | `email_not_confirmed` — o único caso em que a tela de entrada não usa a mensagem única |
 | O perfil nasce mesmo sem sessão | Trigger cria `Ana Souza / 1998 / Vitória` com `email_confirmed_at` nulo |
 | A tela de cadastro renderiza o ramo certo | POST sem JavaScript → **200 com "Confira seu e-mail"**, não mais 303 para `/quiz`; o cookie de code-verifier do PKCE é gravado |
 | O link do e-mail carrega o destino da Server Action | `redirect_to=http://127.0.0.1:3000/auth/callback?proximo=%2Fquiz` — passou pela allowlist em vez de ser trocado pelo `site_url` |
-| Confirmar fecha o ciclo inteiro | Seguindo o link com o mesmo navegador: destino final `/quiz` em 200, `/perfil` 200 com cookie e 307 sem, e o login com senha passa a devolver `access_token` |
+| Confirmar fecha o ciclo inteiro *(histórico)* | Seguindo o link com o mesmo navegador: destino final `/quiz` em 200, `/perfil` 200 com cookie e 307 sem, e o login com senha passa a devolver `access_token` |
 
 O item do metadado inválido é o que mais importa no trigger. Qualquer exceção dentro dele aborta o
 `insert` em `auth.users` e derruba o cadastro inteiro — por isso a função saneia os
@@ -478,10 +497,26 @@ implementação.
 6. **Release em produção** — o domínio já serve o `main` e a migration `005` já está
    na nuvem. É o único item aberto: falta a decisão de chamar de pronto.
 
-A divergência de ambiente que mais pesava já saiu do caminho: `enable_confirmations`
-passou a `true` também no local. O caminho feliz do cadastro em dev — `signUp` devolve
-sessão e redireciona para `/quiz` — **não existe em produção**, onde `data.session` volta
-nulo. Um E2E escrito sobre o comportamento antigo passaria verde sobre um fluxo fictício.
+### A confirmação de e-mail foi desligada
+
+Em 9 de setembro de 2026, `enable_confirmations` passou a `false` **nos dois ambientes**.
+A Fase 5 tinha feito o contrário — ligado nos dois — e o motivo daquela decisão continua
+válido: confirmação ligada de um lado só é a divergência de ambiente que faz o caminho
+feliz existir em dev e não existir em produção. O que mudou não foi isso; foi o custo.
+
+Confirmação obrigatória sobre um serviço de e-mail de 2 mensagens por hora não é um
+passo a mais no cadastro: é o **teto de cadastro do produto**. A terceira pessoa da mesma
+hora vê "Confira seu e-mail" e não recebe nada — o produto reporta sucesso onde houve
+falha. Sair disso exigiria SMTP próprio, que exige provedor, que sem domínio próprio
+assina com o domínio dele e piora a entrega. Desligar a confirmação remove o teto e a
+dependência inteira de uma vez.
+
+O que se perde está escrito no §2 e tem teste: ninguém prova ser dono do endereço que
+digitou, e a tela de cadastro vira o oráculo de e-mail que a tela de entrada recusa ser.
+
+**Produção só muda quando o `config push` rodar.** Até lá o local está sem confirmação e
+a nuvem está com ela — exatamente a divergência que o parágrafo acima diz não querer. É
+o primeiro item do §6.
 
 ## 6. Pendências registradas
 
@@ -494,8 +529,8 @@ primeiro, separados.
 
 | Bloqueador | Por quê |
 | --- | --- |
-| O e-mail de produção é 2 por hora | Confirmação é obrigatória (`mailer_autoconfirm: false`), então a capacidade de cadastro do produto **é** 2 contas por hora, para o projeto inteiro — e a recuperação de senha divide o mesmo orçamento. A terceira pessoa da mesma hora vê "Confira seu e-mail" e não recebe nada: o produto reporta sucesso onde houve falha, e nem ela nem quem mantém fica sabendo. Subir o número no config não compra capacidade que não existe; o caminho é SMTP próprio, e o runbook está em [deploy.md §7](./deploy.md). O provedor já está decidido: sem domínio próprio, é Brevo, e o `config.toml` está preparado com o host dele |
-| A recuperação de senha e a renovação de sessão nunca foram exercitadas de ponta a ponta | A recuperação usa exatamente a infraestrutura do bloqueador acima, e precisa ser reconferida **depois** da troca de SMTP. A renovação de token está no caminho normal de quem passa uma hora usando o produto (`jwt_expiry = 3600`), não num caso de borda. A verificação da recuperação está no roteiro do [deploy.md §7](./deploy.md) |
+| A nuvem ainda exige confirmação de e-mail | O `config.toml` já diz `enable_confirmations = false` nos dois blocos, mas config versionado não é config aplicado: até `supabase config push` rodar, o local cadastra sem e-mail e a produção não. É a divergência de ambiente que o §5 diz não querer, e some com um comando |
+| A renovação de sessão nunca foi exercitada | Está no caminho normal de quem passa uma hora usando o produto (`jwt_expiry = 3600`), não num caso de borda. Exige uma sessão passando de `jwt_expiry`, que é o que ninguém montou ainda |
 
 O restante são dívidas conhecidas, anotadas para não virarem surpresa.
 
@@ -513,8 +548,9 @@ O restante são dívidas conhecidas, anotadas para não virarem surpresa.
 | Não dá para trocar de e-mail | A tela de perfil edita nome, ano e cidade. Trocar e-mail exige confirmar o novo endereço antes de ele valer, e isso é fluxo próprio — não campo num formulário que salva tudo de uma vez |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
 | Não existe caminho para apagar a conta | O banco faz cascade quando a linha some de `auth.users`, mas nenhuma tela chega lá — `deleteUser` só aparece nos helpers de teste. O `product-brief.md` §4 tem "coletar o mínimo" como princípio, e o produto guarda ano de nascimento e cidade: um princípio escrito sem porta de saída se lê mal |
-| Sem domínio próprio, o e-mail sai assinado pelo domínio do provedor | Decisão de 9 de setembro de 2026: não comprar domínio. O custo é entregabilidade — cair em spam ou em "promoções" é real, e não é erro de configuração. A tela de cadastro já manda conferir o spam, e a saída continua barata: qualquer domínio, e a assinatura passa a ser do Sportify |
-| Nada avisa se a entrega de e-mail parar | SMTP próprio muda o teto, não elimina falha de entrega. Não há monitoramento, e a tela não distingue "aceito", "recusado por limite" e "falhou" |
-| O cadastro não tem CAPTCHA nem defesa contra abuso | Um laço de requisições esgota qualquer cota de e-mail, própria ou embutida, e transforma o formulário em disparador de mensagem para endereço alheio |
+| A recuperação de senha ainda passa pelo limite de 2 e-mails por hora | É o único caminho do produto que manda e-mail depois de a confirmação sair. Deixou de ser bloqueador porque não está mais no caminho de todo mundo — só de quem esquece a senha —, mas a terceira pessoa a esquecer na mesma hora espera. Se isso incomodar, o runbook do SMTP continua pronto em [deploy.md §7](./deploy.md) |
+| Se um dia houver SMTP próprio, sem domínio ele assina com o domínio do provedor | Decisão de 9 de setembro de 2026: não comprar domínio. O custo seria entregabilidade — cair em spam é real, e não é erro de configuração. Fica registrado porque a decisão sobrevive ao SMTP ter deixado de ser urgente |
+| Nada avisa se a entrega de e-mail parar | Vale para a recuperação de senha, que ainda manda e-mail. Não há monitoramento, e a tela não distingue "aceito", "recusado por limite" e "falhou" — ela diz "o link já está a caminho" nos três casos |
+| O cadastro não tem CAPTCHA nem defesa contra abuso | Ficou **pior** com a confirmação desligada: antes, cada cadastro automatizado esbarrava no limite de e-mail, que servia de freio acidental. Agora um laço de requisições cria contas na velocidade da rede. Nenhuma delas alcança dado de ninguém — a RLS não muda —, mas enchem `auth.users` e `profiles` |
 | Não há plano de rollback para as migrations | São cinco aplicadas em produção, e não está escrito como o schema e os dados voltariam de uma migration ruim |
 | A landing virou dinâmica ao ler a sessão | Enquanto não há cabeçalho do app, é a única superfície onde dá para sair. Quando a indexação importar (Fase 5), o trecho de sessão sai para um cabeçalho próprio |

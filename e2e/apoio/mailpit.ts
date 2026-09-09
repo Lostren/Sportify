@@ -39,3 +39,20 @@ export async function linkDoEmail(id: string): Promise<string> {
   if (!achado) throw new Error(`[e2e] não achei link no corpo do e-mail:\n${corpo}`)
   return achado[0].replaceAll('&amp;', '&')
 }
+
+/**
+ * Se existe alguma mensagem para o endereço. Sem espera: quem pergunta isto quer provar
+ * que **nada** foi enviado, e esperar por um e-mail que não deve existir só trocaria a
+ * asserção por um `waitForTimeout` disfarçado.
+ *
+ * A ordem importa: chame depois de a ação já ter terminado (um redirect concluído, uma
+ * tela já renderizada), nunca no instante do clique.
+ */
+export async function temMensagemPara(email: string): Promise<boolean> {
+  const resposta = await fetch(
+    `${chaves().mailpit}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`,
+  )
+  const { messages } = (await resposta.json()) as { messages?: Resumo[] }
+
+  return (messages?.length ?? 0) > 0
+}

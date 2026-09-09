@@ -92,8 +92,8 @@ export async function cadastrar(
     return { status: 'erro', mensagem: mensagemDoErro(error), valores }
   }
 
-  // Confirmação de e-mail desligada (`enable_confirmations = false` no config.toml
-  // local): o signup já devolve sessão e não há para onde confirmar.
+  // O caminho normal desde 9 de setembro de 2026: com `enable_confirmations = false`
+  // nos dois ambientes, o signup já devolve sessão e não há para onde confirmar.
   if (data.session) {
     // A landing e o layout são renderizados no servidor e ainda trazem o estado de
     // visitante em cache. Sem isto, o usuário logado veria a versão anônima.
@@ -101,10 +101,15 @@ export async function cadastrar(
     redirect(destino)
   }
 
-  // Com confirmação ligada, o Supabase responde a e-mail já cadastrado exatamente como
-  // a um cadastro novo (usuário sem `identities`, sem sessão, sem erro), de propósito:
-  // é o que impede descobrir quem tem conta aqui testando e-mails. Cair nesta mesma
-  // mensagem preserva esse comportamento.
+  // Hoje inalcançável, e mantido de propósito: é o ramo de quando a confirmação está
+  // ligada, e ligá-la de volta é uma linha do `config.toml`.
+  //
+  // Com ela ligada, o Supabase responde a e-mail já cadastrado exatamente como a um
+  // cadastro novo — usuário sem `identities`, sem sessão, sem erro —, o que impede
+  // descobrir quem tem conta aqui testando endereços. Desligada, ele responde
+  // `user_already_exists`, e `mensagemDoErro` traduz isso para uma frase útil ao
+  // usuário legítimo e igualmente útil a quem estiver enumerando. A troca é deliberada
+  // (docs/status.md §2) e tem teste próprio em `e2e/cadastro.spec.ts`.
   return {
     status: 'confirmar-email',
     mensagem: `Enviamos um link de confirmação para ${resultado.data.email}. Abra o link para ativar a conta.`,

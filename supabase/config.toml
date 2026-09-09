@@ -238,12 +238,25 @@ enable_signup = true
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
-# Ligado tambem no local, de proposito. Producao vai exigir confirmacao, e deixar o
-# local sem ela criava a divergencia de ambiente que esconde bug: o caminho feliz do
-# cadastro em dev (`signUp` devolve sessao, redireciona para /quiz) simplesmente nao
-# existe la, onde `data.session` volta nulo e a tela certa e a de "confira seu e-mail".
-# Com Mailpit em http://127.0.0.1:54324 o custo em dev e um clique a mais.
-enable_confirmations = true
+#
+# DESLIGADA nos dois ambientes, e a decisao esta em docs/status.md §5. A confirmacao
+# esteve ligada da Fase 5 ate 9 de setembro de 2026; o que a derrubou foi o custo dela
+# em producao, nao o custo em dev.
+#
+# O servico de e-mail embutido do Supabase entrega 2 mensagens por hora no projeto
+# inteiro, e com confirmacao obrigatoria isso deixa de ser detalhe de infra e vira o
+# teto de cadastro do produto: a terceira pessoa da mesma hora ve "confira seu e-mail"
+# e nao recebe nada. Sair disso exigiria SMTP proprio, que exige provedor, que sem
+# dominio proprio assina com o dominio dele e piora a entrega.
+#
+# O que se perde: ninguem prova que e dono do endereco que digitou. Ver a nota sobre
+# o oraculo de cadastro em docs/status.md §2.
+#
+# O que NAO se perde: a divergencia de ambiente que este comentario antes protegia. Ela
+# some porque os dois lados desligam juntos — e o `[remotes.producao.auth.email]` la
+# embaixo tem que continuar espelhando este valor. Ligar num so e o erro que esconde
+# bug, e nao importa em qual dos dois.
+enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = false
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
@@ -462,7 +475,10 @@ additional_redirect_urls = [
 ]
 
 [remotes.producao.auth.email]
-enable_confirmations = true
+# Espelha o valor do bloco local de proposito: os dois desligam juntos ou nao desligam.
+# Confirmacao ligada so de um lado e a divergencia de ambiente que faz o caminho feliz
+# do cadastro existir em dev e nao existir em producao.
+enable_confirmations = false
 
 [remotes.producao.auth.rate_limit]
 # O padrão da CLI, e deliberadamente baixo. O serviço de e-mail embutido do Supabase
