@@ -406,7 +406,7 @@ projeto — não pela tela do painel, que diz o que pretende e não o que vale:
 | As quatro migrations aplicaram, e só elas | `supabase migration list`: `local` e `remote` casando nas quatro |
 | `anon` lê `cities` | PostgREST devolve as 4 cidades sem token nenhum |
 | `anon` não escreve em lugar nenhum | `delete` em `profiles`, `quiz_submissions` e `cities` → 401 `42501`, depois da migration 004 |
-| A confirmação de e-mail está exigida lá | `/auth/v1/settings`: `mailer_autoconfirm: false` |
+| A confirmação de e-mail está exigida lá *(histórico)* | `/auth/v1/settings`: `mailer_autoconfirm: false`. Valeu até 9 de setembro de 2026 |
 | O cadastro está aberto | mesma resposta: `disable_signup: false` |
 | O domínio serve o build | `/` e `/esporte/surf` em 200 sem cookie, `/quiz` em 307 |
 | A migration `005` aplicou, e o privilégio na nuvem é o do arquivo | `migration list`: as cinco casando. `db dump --linked`: `profiles` com `select` e `update` só em `display_name`, `birth_year` e `city_id`; `quiz_submissions` com `update` só em `feedback`; o único grant de `anon` em qualquer das três é o `select` em `cities`. Lido do catálogo do banco remoto, não do painel — e cobre todo papel e todo verbo de uma vez, em vez de sondar coluna a coluna |
@@ -425,9 +425,10 @@ assim que o problema dos grants atravessou a suíte inteira.
 | Os três triggers de defesa estão lá | `handle_new_user`, `set_updated_at` e `quiz_submissions_immutable` no dump |
 | Os default privileges continuam fechados | 9 `alter default privileges` no dump: tabela nova não nasce alcançável |
 | `anon` lê `cities` e não escreve em lugar nenhum | GET devolve as 4 cidades; `delete` em `profiles`, `quiz_submissions` e `cities` → 401 nos três |
-| A confirmação de e-mail continua exigida, e o cadastro aberto | `/auth/v1/settings`: `mailer_autoconfirm: false`, `disable_signup: false` |
+| O cadastro está aberto | `/auth/v1/settings`: `disable_signup: false` |
 | As guardas de rota valem no domínio, inclusive nas telas novas | Sem cookie: `/quiz`, `/resultado`, `/resultado/[id]`, `/perfil`, `/perfil/editar` e `/nova-senha` → 307 com o `proximo` certo; `/` e `/esporte/surf` → 200; slug inventado → 404 |
 | O permalink não vira oráculo nem para quem está de fora | `/resultado/quadribol` sem sessão responde 307 para `/entrar`, não 404: o middleware decide antes, então quem não entrou não descobre se o id existe |
+| A nuvem deixou de exigir confirmação, junto com o local | Depois do `config push` de 9 de setembro de 2026 — cujo diff trouxe exatamente uma linha, `enable_confirmations` de `true` para `false` —, `/auth/v1/settings` responde `mailer_autoconfirm: true`. Os dois ambientes voltaram a concordar |
 
 O que este check **não** cobre, e é honesto dizer: nenhuma jornada autenticada foi
 percorrida na nuvem — cadastro real, confirmação, quiz, resultado, edição de perfil e
@@ -514,9 +515,9 @@ dependência inteira de uma vez.
 O que se perde está escrito no §2 e tem teste: ninguém prova ser dono do endereço que
 digitou, e a tela de cadastro vira o oráculo de e-mail que a tela de entrada recusa ser.
 
-**Produção só muda quando o `config push` rodar.** Até lá o local está sem confirmação e
-a nuvem está com ela — exatamente a divergência que o parágrafo acima diz não querer. É
-o primeiro item do §6.
+O `config push` foi rodado no mesmo dia, e o diff trouxe exatamente uma linha. A nuvem
+responde `mailer_autoconfirm: true` desde então (§4): os dois ambientes concordam, que é
+a condição sem a qual a decisão não valeria nada.
 
 ## 6. Pendências registradas
 
@@ -529,7 +530,6 @@ primeiro, separados.
 
 | Bloqueador | Por quê |
 | --- | --- |
-| A nuvem ainda exige confirmação de e-mail | O `config.toml` já diz `enable_confirmations = false` nos dois blocos, mas config versionado não é config aplicado: até `supabase config push` rodar, o local cadastra sem e-mail e a produção não. É a divergência de ambiente que o §5 diz não querer, e some com um comando |
 | A renovação de sessão nunca foi exercitada | Está no caminho normal de quem passa uma hora usando o produto (`jwt_expiry = 3600`), não num caso de borda. Exige uma sessão passando de `jwt_expiry`, que é o que ninguém montou ainda |
 
 O restante são dívidas conhecidas, anotadas para não virarem surpresa.
