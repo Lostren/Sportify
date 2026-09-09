@@ -79,7 +79,9 @@ additional_redirect_urls = [
 ]
 
 [remotes.producao.auth.email]
-enable_confirmations = true
+# Desligada desde 9 de setembro de 2026 — ver status.md §5. Espelha o bloco local:
+# confirmação ligada de um lado só é divergência de ambiente.
+enable_confirmations = false
 
 [remotes.producao.auth.rate_limit]
 # O padrão da CLI. Sem esta linha, o limite alto que o config local usa para a suíte de
@@ -132,7 +134,7 @@ problema de privilégios da §5.
 | --- | --- |
 | Só as migrations esperadas aplicaram | `supabase migration list`: `local` e `remote` casando linha a linha |
 | `anon` lê `cities` e **não escreve em nada** | `GET /rest/v1/cities` devolve as 4 cidades; `DELETE` em `cities`, `profiles` e `quiz_submissions` devolve 401 `42501`. Um `204` aqui significa que o privilégio existe e só a RLS está segurando — leia a §5 |
-| A confirmação de e-mail está exigida | `GET /auth/v1/settings` → `mailer_autoconfirm: false` |
+| A confirmação de e-mail está no estado esperado | `GET /auth/v1/settings` → `mailer_autoconfirm: true` desde que ela foi desligada (`status.md` §5). Era `false` até 9 de setembro de 2026 |
 | A landing responde e as páginas de esporte saíram do build | Abrir `/` e `/esporte/surf` sem sessão |
 | Cadastro manda o e-mail de verdade | Criar conta → deve aparecer "confira seu e-mail", **não** ir direto para `/quiz` |
 | O link do e-mail volta para o domínio certo | Abrir o link → `/auth/callback` → sessão em `/quiz`. Se aterrissar em `localhost`, a allowlist da §2 está errada |
@@ -211,9 +213,10 @@ assinada pelo domínio compartilhado do Brevo, não pelo do Sportify. Isso é pi
 entregabilidade — a chance de cair em spam ou em "promoções" é real, e não é falha de
 configuração. Três consequências:
 
-- **A tela de cadastro já trata disso**, e não por acaso: o ramo "Confira seu e-mail"
-  do `formulario-cadastro.tsx` diz "Não chegou? Verifique o spam ou tente outro
-  endereço". A frase existia antes desta decisão e agora é ela que segura o caso.
+- **Quem sofre com isso é a recuperação de senha**, não o cadastro: o cadastro não
+  manda mais e-mail. A tela de `/recuperar-senha` diz que o link "já está a caminho" —
+  e não distingue entregue de engolido, o que está registrado como dívida no `status.md`
+  §6.
 - **No teste do §7, spam conta como falha** — mas falha de *entregabilidade*, que se
   resolve com domínio, não com configuração. Se acontecer, o registro certo é anotar,
   não ficar mexendo no relay.
@@ -250,36 +253,57 @@ ser sua.
    `external_email` continua `true` e `mailer_autoconfirm` continua `false`. O painel
    não diz se o relay aceita a mensagem; só o envio real diz.
 
-### A verificação que fecha o assunto
+### A verificação, se você fizer este passo
 
-Cota configurada não é entrega. O que prova é mandar de verdade — e este roteiro é
-também a jornada autenticada que a §4 do `status.md` registra como **não coberta** na
-nuvem, porque dependia justamente disto:
+Cota configurada não é entrega; o que prova é mandar de verdade. Depois do `config push`,
+peça recuperação de senha em `/recuperar-senha` com um endereço real: o e-mail tem que
+chegar (se cair no spam, conte como falha de entregabilidade — ver a nota sobre domínio
+acima), o link tem que abrir `/nova-senha` com sessão, e a senha antiga tem que passar a
+ser recusada. Depois repita três vezes na mesma hora, que é o teste do próprio limite:
+com o serviço embutido, a terceira falharia em silêncio.
 
-1. Cadastro real em `/cadastro`, com um endereço de verdade. Ele entra direto em
-   `/quiz`, sem e-mail nenhum — a confirmação está desligada, e este passo existe para
-   confirmar que a nuvem concorda com o local depois do `config push`.
-2. Responda o quiz, veja `/resultado`, avalie com 👍.
-3. Vá em `/perfil`: a tentativa está no histórico com a avaliação. Abra o permalink dela.
-4. Edite o perfil em `/perfil/editar` — mude nome e cidade, e confira que o cabeçalho
-   acompanha. É o caminho que exercita a migration `005` com uma sessão de verdade.
-5. Saia, e peça recuperação de senha em `/recuperar-senha`. O e-mail tem que chegar, o
-   link tem que abrir `/nova-senha` com sessão, e a senha antiga tem que passar a ser
-   recusada. **Este é o passo que importa:** a recuperação é o único caminho do produto
-   que ainda manda e-mail, e o único caminho de volta de quem esquece a senha. Se cair
-   no spam, conte como falha.
-6. **Peça recuperação três vezes seguidas, na mesma hora.** É o teste do próprio limite:
-   com o serviço embutido, a terceira falharia em silêncio.
-
-Feito isso, a recuperação de senha deixa de ter teto prático. Ela **já** é exercitada
-de ponta a ponta pelo E2E contra o Mailpit local (`e2e/cadastro.spec.ts`), então o que
-este roteiro acrescenta é a prova de que o caminho funciona com entrega de verdade, na
-nuvem — que é o que o E2E, por desenho, nunca cobre.
+A recuperação **já** é exercitada de ponta a ponta pelo E2E contra o Mailpit local
+(`e2e/cadastro.spec.ts`). O que este roteiro acrescenta é a prova de que ela funciona com
+entrega de verdade — o que o E2E, por desenho, nunca cobre.
 
 ### O que continua sem cobertura depois disto
 
 Cota maior move o teto; não elimina falha de entrega. Nada no produto avisa se o relay
 começar a recusar, e a tela não distingue "aceito", "recusado por limite" e "falhou" —
-está registrado na §6. E o cadastro segue sem CAPTCHA: um laço de requisições esgota
-qualquer cota, própria ou embutida, e transforma o formulário em disparador de mensagem
-para endereço alheio.
+está registrado na §6 do `status.md`. E o cadastro segue sem CAPTCHA: um laço de
+requisições esgota qualquer cota, própria ou embutida, e transforma o formulário em
+disparador de mensagem para endereço alheio.
+
+## 8. A jornada autenticada na nuvem — o que falta para a v1
+
+Esta seção é independente do §7. Ela morava lá dentro enquanto o cadastro dependia de
+e-mail; com a confirmação desligada, deixou de depender, e ficar sob um título marcado
+como "opcional" a tornava fácil de pular. Aqui é o passo que falta.
+
+**Por que ela existe.** O E2E nunca roda contra a nuvem — é a escolha certa, porque
+testar contra produção suja o banco e depende de rede. O preço é que divergência de
+ambiente fica invisível: foi exatamente assim que o problema dos grants atravessou a
+suíte inteira e só apareceu no `db push`. O check do `status.md` §4 cobriu o que dá para
+conferir sem sessão (RLS, políticas, triggers, privilégios, guardas de rota). O que
+nenhum deles cobre é o produto funcionando **com uma conta de verdade**, e é isso aqui.
+
+**Custa um minuto e cria uma conta.** Use um endereço seu; a conta pode ficar ou ser
+apagada depois pelo painel de Authentication.
+
+1. Cadastro real em `https://sportify-cyan.vercel.app/cadastro`. Tem que cair direto em
+   `/quiz`, **sem passo de e-mail** — é o que prova que o `config push` da confirmação
+   valeu na nuvem, e não só no `/auth/v1/settings`.
+2. Responda o quiz e veja `/resultado`. Avalie com 👍 e confirme que a tela diz "Anotado"
+   ao recarregar.
+3. Vá em `/perfil`: a tentativa aparece no histórico, com a avaliação ao lado. Abra o
+   permalink dela e confira que o resultado é o mesmo.
+4. Edite o perfil em `/perfil/editar` — mude nome e cidade, salve, e confira que o
+   cabeçalho passa a mostrar o nome novo. É o caminho que exercita a migration `005`
+   com uma sessão de verdade: se o grant por coluna estivesse errado lá, é aqui que
+   apareceria.
+5. Refaça o quiz e confirme que a tentativa anterior continua no histórico, com o
+   feedback que ela já tinha. É a prova da imutabilidade em produção.
+6. Saia, e confirme que `/perfil` volta a responder redirect para `/entrar`.
+
+Feito isso, o `status.md` §4 pode registrar a jornada como coberta na nuvem, e §6 fica
+sem nada além de dívida conhecida — que é a condição para chamar a v1 de pronta.

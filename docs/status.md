@@ -17,7 +17,7 @@ Atualizado em 8 de setembro de 2026.
 | 2 — Auth | Banco, clients, middleware, telas de entrada | Concluída |
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
-| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — falta só a decisão de release (§5) |
+| 5 — Polimento | A11y, responsivo, metadados, deploy | **Em andamento** — falta a jornada na nuvem e a decisão de release (§5.6) |
 
 ## 2. O que existe hoje
 
@@ -268,7 +268,7 @@ npm run dev
 | `npm run db:reset` | Recria o banco do zero e reaplica as migrations |
 | `npm run db:types` | Regenera `src/lib/database.types.ts` a partir do schema |
 | `npm run verify` | typecheck + lint + format + testes — o que o job `verify` do CI roda |
-| `npm run e2e` | os 50 testes de ponta a ponta, num Chromium de verdade |
+| `npm run e2e` | os 55 testes de ponta a ponta, num Chromium de verdade |
 
 O painel local fica em `http://127.0.0.1:54323` e os e-mails enviados caem no Mailpit,
 em `http://127.0.0.1:54324`. Nenhum e-mail sai da máquina em desenvolvimento.
@@ -412,10 +412,10 @@ projeto — não pela tela do painel, que diz o que pretende e não o que vale:
 | O cadastro está aberto | mesma resposta: `disable_signup: false` |
 | O domínio serve o build | `/` e `/esporte/surf` em 200 sem cookie, `/quiz` em 307 |
 | A migration `005` aplicou, e o privilégio na nuvem é o do arquivo | `migration list`: as cinco casando. `db dump --linked`: `profiles` com `select` e `update` só em `display_name`, `birth_year` e `city_id`; `quiz_submissions` com `update` só em `feedback`; o único grant de `anon` em qualquer das três é o `select` em `cities`. Lido do catálogo do banco remoto, não do painel — e cobre todo papel e todo verbo de uma vez, em vez de sondar coluna a coluna |
-| O ciclo de e-mail fecha em produção | Cadastro real em `/cadastro` → tela "Confira seu e-mail" → link recebido numa caixa de verdade → aterrissagem em `/quiz`, logado. É o que prova a allowlist: fora dela, o Supabase teria trocado o destino pelo `site_url` em silêncio |
+| O ciclo de e-mail fecha em produção *(histórico — o cadastro não manda mais e-mail)* | Cadastro real em `/cadastro` → tela "Confira seu e-mail" → link recebido numa caixa de verdade → aterrissagem em `/quiz`, logado. É o que prova a allowlist: fora dela, o Supabase teria trocado o destino pelo `site_url` em silêncio |
 
 Depois de a Fase 5 subir — as duas telas novas e a migration `005` —, o ambiente de
-produção passou por um check delimitado. Não são os 50 testes rodando contra a nuvem:
+produção passou por um check delimitado. Não são os 55 testes rodando contra a nuvem:
 isso sujaria o banco e dependeria de rede. É o conjunto mínimo que sustenta a frase "o
 produto no ar funciona", que o E2E local **não** sustenta sozinho — foi exatamente
 assim que o problema dos grants atravessou a suíte inteira.
@@ -433,10 +433,14 @@ assim que o problema dos grants atravessou a suíte inteira.
 | A nuvem deixou de exigir confirmação, junto com o local | Depois do `config push` de 9 de setembro de 2026 — cujo diff trouxe exatamente uma linha, `enable_confirmations` de `true` para `false` —, `/auth/v1/settings` responde `mailer_autoconfirm: true`. Os dois ambientes voltaram a concordar |
 
 O que este check **não** cobre, e é honesto dizer: nenhuma jornada autenticada foi
-percorrida na nuvem — cadastro real, confirmação, quiz, resultado, edição de perfil e
-permalink, com uma conta de verdade. Isso exige uma caixa de entrada real, e esbarra no
-limite de 2 e-mails por hora que a §6 registra como bloqueador. É o mesmo item: quando
-o SMTP próprio entrar, esta jornada é a primeira coisa a rodar.
+percorrida na nuvem — cadastro real, quiz, resultado, histórico, permalink e edição de
+perfil, com uma conta de verdade.
+
+Ela era cara enquanto o cadastro dependia de confirmação por e-mail, e por isso ficou
+para depois. **Deixou de ser:** com a confirmação desligada (§5), um cadastro real em
+produção não manda mensagem nenhuma e leva um minuto. O roteiro de seis passos está em
+[deploy.md §8](./deploy.md), e é o próximo passo do §5.6 — o único que separa "a suíte
+local está verde" de "o produto no ar funciona".
 
 A confirmação de e-mail foi desligada em 9 de setembro de 2026 (§5). O que foi medido
 depois, no local:
@@ -475,7 +479,7 @@ o job; quem exercita o app contra um Supabase de verdade é o job `e2e`.
 | Com confirmação ligada, o signup não devolve sessão *(histórico)* | API de auth: resposta sem `access_token`, com `id` e `confirmation_sent_at` |
 | Login antes de confirmar é recusado com código próprio | `email_not_confirmed` — o único caso em que a tela de entrada não usa a mensagem única |
 | O perfil nasce mesmo sem sessão | Trigger cria `Ana Souza / 1998 / Vitória` com `email_confirmed_at` nulo |
-| A tela de cadastro renderiza o ramo certo | POST sem JavaScript → **200 com "Confira seu e-mail"**, não mais 303 para `/quiz`; o cookie de code-verifier do PKCE é gravado |
+| A tela de cadastro renderiza o ramo certo *(histórico)* | POST sem JavaScript → **200 com "Confira seu e-mail"**, não mais 303 para `/quiz`; o cookie de code-verifier do PKCE é gravado |
 | O link do e-mail carrega o destino da Server Action | `redirect_to=http://127.0.0.1:3000/auth/callback?proximo=%2Fquiz` — passou pela allowlist em vez de ser trocado pelo `site_url` |
 | Confirmar fecha o ciclo inteiro *(histórico)* | Seguindo o link com o mesmo navegador: destino final `/quiz` em 200, `/perfil` 200 com cookie e 307 sem, e o login com senha passa a devolver `access_token` |
 
@@ -512,8 +516,19 @@ implementação.
    mais de uma viewport~~ — **feito**. 18 testes novos: axe-core em dez telas, dois
    viewports, teclado e foco. Quatro problemas reais saíram daí, e o maior era um token
    de cor que reprovava o AA desde a Fase 0.
-6. **Release em produção** — o domínio já serve o `main` e a migration `005` já está
-   na nuvem. É o único item aberto: falta a decisão de chamar de pronto.
+6. **Release em produção** — o único item aberto, e ele tem uma tarefa concreta antes
+   da decisão.
+
+   **O que fazer na próxima sessão:** percorrer a jornada autenticada na nuvem, seguindo
+   o roteiro de seis passos do [deploy.md §8](./deploy.md). Custa um minuto, cria uma
+   conta de teste em produção e não manda e-mail nenhum — a confirmação está desligada.
+   É a única coisa que separa "a suíte local está verde" de "o produto no ar funciona",
+   e o §4 registra por que essa distância não é retórica: foi ela que deixou o problema
+   dos grants atravessar 19 testes verdes e só aparecer no `db push`.
+
+   O domínio já serve o `main`, as cinco migrations estão aplicadas, o `config push` da
+   confirmação foi feito, e o check sem sessão do §4 passou. Depois da jornada, a decisão
+   de chamar de pronto é só decisão.
 
 ### A confirmação de e-mail foi desligada
 
@@ -547,7 +562,8 @@ primeiro, separados.
 de token passou a ter teste. Sobrou uma coisa que não é dívida nem bloqueador, e sim
 verificação que ninguém fez: **nenhuma jornada autenticada foi percorrida na nuvem**
 (§4). Ela era cara enquanto o cadastro exigia e-mail; agora não é — um cadastro real em
-produção leva um minuto e não manda mensagem nenhuma.
+produção leva um minuto e não manda mensagem nenhuma. O roteiro está em
+[deploy.md §8](./deploy.md), e é o próximo passo do §5.6.
 
 O restante são dívidas conhecidas, anotadas para não virarem surpresa.
 
