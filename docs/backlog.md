@@ -12,7 +12,7 @@ ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as mé
 escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
 depois; preço da tarefa.
 
-Atualizado em 9 de setembro de 2026.
+Atualizado em 11 de setembro de 2026.
 
 ---
 
@@ -62,18 +62,32 @@ teto.
 
 **O que custa.** Renomear o antigo para algo que ninguém confunda, ou apagá-lo. Painel.
 
-### 3. Não há plano de rollback para as migrations
+### 3. O plano de rollback existe; o ensaio não correu
 
-**O que é.** Cinco migrations aplicadas em produção, e não está escrito como schema e
-dados voltariam de uma ruim.
+**O que é.** Cinco migrations aplicadas em produção. O documento passou a existir em 11
+de setembro de 2026 — [rollback.md](./rollback.md) —, e com ele o
+`scripts/verifica-banco.sql`, que imprime o retrato estrutural do banco para comparar dois
+deles. **Metade do item ainda está aberta: a rede está escrita e nunca foi puxada.**
 
 **Por que vem antes de avançar.** A próxima migration é a `006`, e é a primeira desde que
 existem usuários de verdade no banco. Rede de segurança escrita depois da queda não é
-rede.
+rede — e runbook nunca ensaiado está errado em algum ponto que só o ensaio revela.
 
-**O que custa.** Um documento e um ensaio: `db dump` antes, aplicar, restaurar num
-projeto descartável para provar que o caminho de volta existe. Não é teoria — é o mesmo
-tipo de verificação que pegou o problema dos grants.
+**O que falta.** A §7 do documento: dump de produção, mutação controlada, restauração num
+projeto **gerenciado** descartável e a verificação inteira. O ensaio não é no Supabase
+local de propósito: o comentário da própria migration `004` registra que o Postgres do
+`supabase start` não reproduz os privilégios da nuvem — foi assim que o problema dos
+grants passou pela suíte e só apareceu no `db push`. Ensaiar no local seria ensaiar no
+ambiente que este projeto já provou ser o errado.
+
+**Três perguntas que só o ensaio responde**, e que o documento marca como sem prova onde
+elas aparecem: se `db dump` carrega `auth.users`; se o trigger `on_auth_user_created` —
+que a migration `002` cria em `auth.users`, fora do schema `public` — sobrevive à
+restauração; e se uma carga `--data-only` é possível de todo, dada a interação entre as
+duas respostas. A segunda falha em silêncio: o banco volta, as telas funcionam, e cada
+conta nova nasce sem perfil. A primeira decide se a exclusão de conta (item 4) é ou não
+recuperável — e, se a resposta for "não", decide também que o caminho de volta para
+contas é o backup do painel, não este runbook.
 
 ---
 

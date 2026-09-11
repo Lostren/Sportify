@@ -9,7 +9,8 @@ Descubra o esporte que combina com você, onde praticá-lo perto de casa e quem 
 > [docs/rebuild-plan.md](docs/rebuild-plan.md). Onde a reconstrução está e o que falta:
 > [docs/status.md](docs/status.md). O que fazer agora, em ordem:
 > [docs/backlog.md](docs/backlog.md). Como subir na nuvem:
-> [docs/deploy.md](docs/deploy.md).
+> [docs/deploy.md](docs/deploy.md), e como voltar de uma migration ruim:
+> [docs/rollback.md](docs/rollback.md).
 
 ## Stack
 

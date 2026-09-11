@@ -28,3 +28,9 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /.playwright/
+
+# Dumps e retratos do banco (docs/rollback.md §3). Eles carregam dados de usuários
+# reais — e-mail, nome, ano de nascimento, cidade — e possivelmente hashes de senha.
+# O lugar deles é fora da árvore; esta regra é a segunda linha de defesa.
+dump-*.sql
+retrato-*.txt
