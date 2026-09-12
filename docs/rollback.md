@@ -6,10 +6,11 @@ verdade em produção, e porque rede de segurança escrita depois da queda não 
 
 Escrito em 11 de setembro de 2026.
 
-> **Este documento ainda não foi ensaiado.** A §7 diz o que falta e por quê. Enquanto
-> ela estiver assim, o que está aqui é raciocínio verificado contra o schema — não
-> procedimento comprovado. Três perguntas centrais seguem em aberto, e estão marcadas
-> onde aparecem.
+> **Ensaiado pela metade.** A §7.1 correu em 12 de setembro de 2026 e fechou tudo que
+> depende do que o `supabase db dump` emite — inclusive três perguntas que este documento
+> carregava em aberto, e que derrubaram quatro afirmações dele. A §7.2, que depende do
+> Postgres gerenciado, não correu: privilégio, ownership e role numa restauração de
+> verdade seguem sem prova.
 
 ---
 
@@ -128,21 +129,52 @@ ela muda a natureza do risco. Hoje, nenhum caminho do produto apaga linha de
 `auth.users`. Quando existir, o cascade leva junto `profiles` e todas as
 `quiz_submissions` daquela pessoa.
 
-**Uma exclusão acidental em massa só é recuperável se o snapshot incluir `auth.users`** —
-e isso é a pergunta em aberto nº 1, abaixo.
+**Uma exclusão acidental em massa só é recuperável se o snapshot incluir `auth.users`.**
+Ele inclui — ver a pergunta 1 abaixo. Isso tira o risco que estava atribuído ao item #4
+do backlog: dá para voltar de uma exclusão em massa, desde que exista dump.
 
-### As três perguntas em aberto
+### As três perguntas, respondidas em 12 de setembro de 2026
 
-Elas atravessam o documento inteiro, e **só o ensaio da §7 as responde**:
+Elas atravessam o documento inteiro, e ficaram marcadas como sem prova enquanto eram.
+Foram medidas contra o Supabase local, com os três dumps da §3 rodados com `--db-url`
+apontando para ele. **São perguntas sobre o que o CLI emite, não sobre o ambiente** — por
+isso o local responde, e por isso elas não esperaram o ensaio da §7.2.
 
-1. **O `supabase db dump` carrega `auth.users`?** Se não, a §5 não consegue recriar
-   conta nenhuma — e, pior, nem sequer consegue carregar `profiles`, porque cada linha
-   viola a chave estrangeira para `auth.users` (§5.4).
-2. **O trigger `on_auth_user_created` sobrevive à restauração?** Se não, o passo que o
-   recria (§5.5) deixa de ser precaução e vira obrigatório.
-3. **Uma carga `--data-only` é possível de todo**, dada a interação entre as duas
-   respostas acima? A §5.4 descreve as duas bifurcações e o que fazer em cada uma, mas
-   qual delas é a real, ninguém mediu ainda.
+**1. O `supabase db dump --data-only` carrega `auth.users`? Sim.** O dump declara as
+tabelas de quatro schemas — `auth`, `public`, `storage` e `supabase_functions` —, e
+`auth.users` está entre elas:
+
+```
+-- Data for Name: users; Type: TABLE DATA; Schema: auth; Owner: supabase_auth_admin
+```
+
+Que não é declaração vazia: no banco medido havia zero usuários, e mesmo assim saiu um
+`INSERT INTO "auth"."audit_log_entries"` — linhas de `auth` são emitidas quando existem.
+
+**2. O trigger `on_auth_user_created` sobrevive? Não.** O dump de schema traz as três
+funções (`handle_new_user`, `set_updated_at`, `enforce_submission_immutability`) e os dois
+triggers de `public` (`profiles_set_updated_at`, `quiz_submissions_immutable`). O trigger
+de `auth.users` **não aparece em lugar nenhum do arquivo**. A §2.1 deixa de ser inferência
+do schema e passa a ser medição, e o passo da §5.5 que o recria é **obrigatório**, não
+precaução.
+
+**3. Uma carga `--data-only` é possível? Sim — e por um motivo que muda a §5.4.** A
+primeira linha do dump de dados é:
+
+```sql
+SET session_replication_role = replica;
+```
+
+Isso desliga os triggers **e a checagem de chave estrangeira** durante a carga inteira (o
+`RESET ALL` no fim a religa). As duas bifurcações que este documento descrevia não
+acontecem: o trigger não dispara, e a FK não reclama. O que acontece é pior de perceber, e
+está na §5.4.
+
+### O que continua sem prova
+
+Só a outra metade, e ela é a que exige a nuvem: **o comportamento de privilégio,
+ownership e role na restauração contra o Postgres gerenciado** — §2.4, e a razão pela qual
+o ensaio da §7.2 não pode correr no local.
 
 ---
 
@@ -293,7 +325,7 @@ psql "$URL_DO_ALVO" -q -At -c "select current_database(), inet_server_addr();"
 #    Confira que NÃO é produção antes de seguir.
 ```
 
-### 5.4. A ordem, e o trigger que atrapalha no meio dela
+### 5.4. A ordem, e o silêncio que a carga de dados compra
 
 ```bash
 psql "$URL_DO_ALVO" -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-papeis.sql"
@@ -310,38 +342,45 @@ Sobre os papéis: restaurar `--role-only` num projeto Supabase novo vai reclamar
 `42710 role already exists` nas roles que o projeto já traz. Com `ON_ERROR_STOP=1` isso
 **aborta**, e é o comportamento certo — leia o erro e decida, em vez de deixar passar.
 
-Agora a carga de dados, e a armadilha:
-
-**Se o dump contiver `auth.users`** (pergunta em aberto nº 1), o trigger
-`on_auth_user_created` está vivo no banco restaurado durante a carga. Cada linha de
-`auth.users` que entra dispara `handle_new_user()`, que insere um `profiles` — e aí as
-linhas de `profiles` do próprio dump colidem na chave primária. O `pg_dump --data-only`
-não desliga triggers sem `--disable-triggers`, e o CLI do Supabase não expõe essa flag.
-Então desligue à mão, em volta da carga:
+Agora a carga de dados. Ela não precisa de preparo nenhum:
 
 ```bash
-psql "$URL_DO_ALVO" -v ON_ERROR_STOP=1 -c "alter table auth.users disable trigger on_auth_user_created;"
 psql "$URL_DO_ALVO" -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-dados.sql"
-psql "$URL_DO_ALVO" -v ON_ERROR_STOP=1 -c "alter table auth.users enable trigger on_auth_user_created;"
 ```
 
-**Se o dump não contiver `auth.users`**, a carga de `profiles` falha em toda linha com
-`23503 foreign key violation`, porque `profiles.id` referencia `auth.users` e o projeto
-novo tem essa tabela vazia. Não há contorno bom: sem as contas, não há perfis. É a hora
-de ir para o backup do painel (§8).
+**Não desligue triggers à mão.** A primeira linha do dump já é
+`SET session_replication_role = replica`, e o `RESET ALL` no fim a religa — medido em 12
+de setembro de 2026. Isso resolve sozinho o problema óbvio: sem ele, cada linha de
+`auth.users` que entrasse dispararia `handle_new_user()`, que inseriria um `profiles`, e
+as linhas de `profiles` do próprio dump colidiriam na chave primária.
+
+**O que ele compra junto é o problema não óbvio, e é o que você precisa saber:**
+`session_replication_role = replica` desliga também a **checagem de chave estrangeira**.
+Uma carga com dados faltando ou fora de ordem não falha — ela entra. Se, por qualquer
+motivo, as linhas de `auth.users` não vierem, `profiles` carrega mesmo assim, apontando
+para contas que não existem, e `quiz_submissions` atrás dela. O banco sobe, o `psql` sai
+com zero, e os órfãos só aparecem quando alguém tentar entrar.
+
+É a mesma classe de falha silenciosa que este documento inteiro existe para caçar. Por
+isso a §6.4 ganhou o item 4: **conferir que não sobrou órfão** é verificação obrigatória
+depois de toda carga, não zelo extra.
 
 ### 5.5. Recrie o que o dump deixou para trás
 
-A §2 lista quatro objetos. Depois da carga, confira e recrie o que faltar, copiando os
-comandos das migrations que os criaram — elas são a fonte, e estão versionadas:
+A §2 lista quatro objetos. Depois da carga, recrie o que faltar copiando os comandos das
+migrations que os criaram — elas são a fonte, e estão versionadas:
 
-| O que | De onde copiar |
-| --- | --- |
-| Trigger `on_auth_user_created` em `auth.users` | `20260804000002_profiles.sql` |
-| `alter default privileges` do schema | final de `20260908000004_grants_explicitos.sql` |
-| Extensão `postgis` em `extensions` | `20260804000001_extensions_and_cities.sql` |
+| O que | De onde copiar | Situação |
+| --- | --- | --- |
+| Trigger `on_auth_user_created` em `auth.users` | `20260804000002_profiles.sql` | **Obrigatório.** Medido em 12/09/2026: não está no dump de schema |
+| `alter default privileges` do schema | final de `20260908000004_grants_explicitos.sql` | Confira no retrato (§6.3, seção 6) antes de decidir — o dump de schema traz seis `ALTER DEFAULT PRIVILEGES`, mas quais deles é o que o retrato diz |
+| Extensão `postgis` em `extensions` | `20260804000001_extensions_and_cities.sql` | Confira no retrato (seção 1) |
 
 As roles (§2.4) o projeto Supabase já traz — não se recriam.
+
+O trigger é o único da lista que **não** aparece no retrato como ausente por acidente:
+ele vai faltar sempre, em toda restauração, porque nunca esteve no arquivo. Recriá-lo é
+passo do procedimento, não conserto de imprevisto.
 
 ### 5.6. Verifique, e só então religue
 
@@ -403,7 +442,7 @@ os dados vieram, não para exigir igualdade.
 
 ### 6.4. O que o `diff` não cobre
 
-Três coisas, e elas fecham a verificação à mão:
+Quatro coisas, e elas fecham a verificação à mão:
 
 1. **Um cadastro novo produz perfil?** Crie uma conta no banco restaurado e confirme que
    nasceu a linha em `profiles`. É o único teste que pega a §2.1 de ponta a ponta — o
@@ -411,25 +450,69 @@ Três coisas, e elas fecham a verificação à mão:
 2. **A RLS barra o que deve barrar?** Com a chave `anon` do projeto restaurado, um
    `delete` em `profiles` pelo PostgREST tem que responder 401, não 204. É literalmente
    a medição que gerou a `004`.
-3. **A mutação indesejada sumiu?** Se a restauração existe para desfazer algo, confirme
+3. **Sobrou órfão?** A carga de dados roda com a checagem de FK desligada (§5.4), então
+   inconsistência entra sem reclamar. Estas três consultas têm de voltar zero:
+
+   ```sql
+   select count(*) from public.profiles p
+     where not exists (select 1 from auth.users u where u.id = p.id);
+   select count(*) from public.quiz_submissions q
+     where not exists (select 1 from public.profiles p where p.id = q.user_id);
+   select count(*) from public.profiles p
+     where p.city_id is not null
+       and not exists (select 1 from public.cities c where c.id = p.city_id);
+   ```
+
+4. **A mutação indesejada sumiu?** Se a restauração existe para desfazer algo, confirme
    que aquilo não está mais lá.
 
 ---
 
 ## 7. O ensaio — registro
 
-> **Ainda não executado.** Esta seção fica aqui vazia de propósito: enquanto ela estiver
-> assim, este documento é um plano, não uma rede.
+O ensaio tem duas metades, e elas se separam por uma linha clara: **o que depende do que
+o CLI emite** corre no local e já correu; **o que depende do Postgres gerenciado** precisa
+de um projeto na nuvem e não correu.
 
-O ensaio corre contra um projeto Supabase **descartável e gerenciado** — não contra o
-local, pela razão da §2.4. **Produção participa de uma coisa só: o dump, que é leitura.**
-Nenhum passo abaixo altera o banco de produção.
+### 7.1. A metade do CLI — feita em 12 de setembro de 2026
+
+Os três dumps da §3 foram rodados contra o Supabase local, com `--db-url` explícito. O
+CLI estava linkado a produção no momento, o que é exatamente o acidente que a §3.3
+manda travar: sem o `--db-url`, os comandos teriam ido para a nuvem.
+
+| | |
+| --- | --- |
+| **Ambiente** | Supabase local (`supabase start`), PostgreSQL 17.6, `pg_dump` 17.6 |
+| **Dados presentes** | `cities` = 4, `profiles` = 0, `auth.users` = 0 |
+| **Arquivos** | schema 12,3 KB · dados 48,0 KB · papéis 370 B |
+
+**O que ficou provado.** As três perguntas da §2, e as respostas estão lá. Em resumo: o
+dump de dados cobre `auth`, `public`, `storage` e `supabase_functions`; o trigger
+`on_auth_user_created` não está no dump de schema; e a carga roda com
+`session_replication_role = replica`.
+
+**O que o ensaio corrigiu neste documento** — que é a parte que justifica tê-lo feito:
+
+- a §5.4 mandava desligar o trigger à mão, o que é **desnecessário**;
+- a §5.4 previa uma carga que falharia com `23503`, e ela **não falha** — aceita órfão em
+  silêncio, que é pior. Daí o item 3 novo da §6.4;
+- a §5.5 listava recriar o trigger como conferência; ele é **sempre** necessário;
+- a §2.5 tratava a recuperação de contas como incerta. Ela não é.
+
+**O que esta metade não prova:** nada sobre privilégio, ownership ou role no ambiente
+gerenciado. O banco local é justamente o que a §2.4 diz não servir para isso.
+
+### 7.2. A metade gerenciada — pendente
+
+> **Não executada.** Enquanto esta subseção estiver assim, a §5 é raciocínio verificado
+> contra o schema e contra o conteúdo dos dumps — não procedimento percorrido.
+
+Ela corre contra um projeto Supabase **descartável e gerenciado**. **Produção participa de
+uma coisa só: o dump, que é leitura.** Nenhum passo altera o banco de produção.
 
 1. Dump de produção pelos comandos da §3, e o retrato de antes.
-2. Criar o projeto de ensaio e restaurar nele, pela §5 inteira — o que já responde as
-   perguntas em aberto 1 e 3, porque é ali que a carga de `profiles` passa ou falha.
-3. Verificação da §6 completa, incluindo os três itens à mão. O item 1 responde a
-   pergunta em aberto nº 2.
+2. Criar o projeto de ensaio e restaurar nele, pela §5 inteira.
+3. Verificação da §6 completa, incluindo os quatro itens à mão.
 4. **Mutação controlada, no projeto de ensaio** — nunca em produção: criar uma tabela
    descartável, alterar um grant e inserir uma linha marcada.
 5. **Esvaziar o alvo e restaurar de novo**, porque a §5.2 vale aqui também — restaurar
@@ -445,14 +528,13 @@ Nenhum passo abaixo altera o banco de produção.
    Esta é a variante "esvaziar o alvo" da §5, e o ensaio a exercita de propósito: em
    produção a recomendação é o projeto novo, mas quem tiver de usar esta aqui merece que
    ela já tenha sido percorrida uma vez. Note que `drop schema public cascade` **não**
-   toca `auth` — então esta passagem não reexercita a carga de `auth.users`, e é por isso
-   que quem responde as perguntas 1 e 3 é o passo 2, não este.
+   toca `auth` — então esta passagem não reexercita a carga de `auth.users`.
 6. Apagar o projeto de ensaio, os dumps e os retratos.
 
-O que fica registrado aqui quando ele correr: data, versão da CLI, ref do projeto de
-ensaio, duração, a saída do `diff`, a resposta das três perguntas em aberto, e **as
-correções que o próprio ensaio impôs a este documento** — que são a parte mais valiosa,
-porque runbook nunca ensaiado está errado em algum ponto.
+O que fica registrado aqui quando ela correr: data, versão da CLI, ref do projeto de
+ensaio, duração, a saída do `diff`, e **as correções que o próprio ensaio impuser a este
+documento** — que são a parte mais valiosa. A §7.1 já mostrou o tamanho disso: quatro
+afirmações caíram numa tarde, e duas delas eram procedimento que alguém teria seguido.
 
 ---
 

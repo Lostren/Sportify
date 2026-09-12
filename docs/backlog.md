@@ -73,21 +73,25 @@ deles. **Metade do item ainda está aberta: a rede está escrita e nunca foi pux
 existem usuários de verdade no banco. Rede de segurança escrita depois da queda não é
 rede — e runbook nunca ensaiado está errado em algum ponto que só o ensaio revela.
 
-**O que falta.** A §7 do documento: dump de produção, mutação controlada, restauração num
-projeto **gerenciado** descartável e a verificação inteira. O ensaio não é no Supabase
-local de propósito: o comentário da própria migration `004` registra que o Postgres do
-`supabase start` não reproduz os privilégios da nuvem — foi assim que o problema dos
-grants passou pela suíte e só apareceu no `db push`. Ensaiar no local seria ensaiar no
-ambiente que este projeto já provou ser o errado.
+**O que já correu.** A §7.1, em 12 de setembro de 2026: a metade do ensaio que depende do
+que o `supabase db dump` emite, medida contra o Supabase local. Ela respondeu as três
+perguntas que o documento carregava em aberto e **derrubou quatro afirmações dele** — duas
+das quais eram procedimento que alguém teria seguido no meio de um incidente. O dump
+carrega `auth.users` (logo, exclusão de conta é recuperável, o que tira risco do item 4);
+o trigger `on_auth_user_created` não está no dump de schema, e recriá-lo é passo
+obrigatório; e a carga roda com `session_replication_role = replica`, que desliga a
+checagem de FK — ou seja, ela não falha quando falta dado, ela aceita órfão em silêncio.
 
-**Três perguntas que só o ensaio responde**, e que o documento marca como sem prova onde
-elas aparecem: se `db dump` carrega `auth.users`; se o trigger `on_auth_user_created` —
-que a migration `002` cria em `auth.users`, fora do schema `public` — sobrevive à
-restauração; e se uma carga `--data-only` é possível de todo, dada a interação entre as
-duas respostas. A segunda falha em silêncio: o banco volta, as telas funcionam, e cada
-conta nova nasce sem perfil. A primeira decide se a exclusão de conta (item 4) é ou não
-recuperável — e, se a resposta for "não", decide também que o caminho de volta para
-contas é o backup do painel, não este runbook.
+**O que falta.** A §7.2: dump de produção, mutação controlada, restauração num projeto
+**gerenciado** descartável e a verificação inteira. Essa metade não roda no local de
+propósito — o comentário da própria migration `004` registra que o Postgres do
+`supabase start` não reproduz os privilégios da nuvem, e foi assim que o problema dos
+grants passou pela suíte e só apareceu no `db push`. O que segue sem prova é exatamente
+isso: privilégio, ownership e role numa restauração de verdade.
+
+**Bloqueado por alvo.** O projeto antigo está pausado e não serve. Ou ele é apagado para
+liberar o slot do free tier, ou se cria um projeto descartável novo — decisão de painel,
+e que fecha o item 2 junto.
 
 ---
 
