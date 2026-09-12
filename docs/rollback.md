@@ -70,7 +70,7 @@ A triagem são três perguntas, nesta ordem, e a primeira é a que muda tudo:
 | --- | --- | --- | --- |
 | **1** | Falha de migration: schema, privilégio, política ou trigger errado, com as linhas intactas | §4 — migration de correção para a frente, ou reversão de schema pela tabela da própria §4 | Restaurar snapshot. Não é caso de restauração, e tratá-lo como se fosse troca um conserto de minutos por perda de janela |
 | **2** | Perda restrita ao schema `public`: linhas de `profiles`, `quiz_submissions` ou `cities` apagadas ou corrompidas, com o `auth` íntegro — fora de suspeita, ou contido pela linha 4 até o fim, com a janela do JWT já fechada | Recuperação seletiva por staging, mantendo o `auth` **atual** como fonte de identidade — sob as três condições abaixo | Carregar `auth` de qualquer snapshot: a identidade que vale é a viva. Improvisar a carga direto em produção, sem dump do estado atual e sem staging à parte |
-| **3** | Perda ou corrupção ampla: o estrago atravessa `auth`, `storage`, ou não dá para delimitar | §5 — restauração integral num **alvo limpo**, em projeto novo | Restaurar por cima do projeto estragado — o guia oficial da Supabase também restaura *"into a project you create yourself"*. Misturar arquivos de snapshots diferentes: os três dumps e o retrato de um mesmo `$DATA`, ou nada |
+| **3** | Perda ou corrupção ampla: o estrago atravessa `auth`, `storage`, ou não dá para delimitar | §5 — restauração integral num **alvo limpo**, em projeto novo | Restaurar por cima do projeto estragado — o guia oficial da Supabase também restaura *"into a project you create yourself"*. Misturar arquivos de snapshots diferentes: os dumps e o retrato de um mesmo `$DATA`, ou nada |
 | **4** | Comprometimento de conta ou invasão: credencial vazada, acesso indevido, dado alterado por terceiro | O roteiro de contenção abaixo | **Restaurar `auth` como resposta ao comprometimento.** É a proibição mais importante deste documento. `auth` só volta de um snapshot quando o mesmo incidente também é de perda de dados — ver "Quando o incidente é de duas linhas ao mesmo tempo", na §1 —, e lá ele volta como recuperação de dados, com a contenção refeita depois |
 
 #### A linha 2, e as três condições que a autorizam
@@ -300,7 +300,10 @@ pontos:
   credenciais de conta e de CLI: **apague-o assim que a evidência estiver preservada e o
   alvo, verificado** — deixá-lo de pé é seguro contra restauração malsucedida, não contra
   quem ainda tem a conta. Antes de apagar, anote o que só existe no painel dele: a
-  configuração de auth do item anterior não está em dump nem em migration, e some junto.
+  configuração de auth do item anterior não está em dump nem em migration, e some junto. E,
+  se a contagem de `vault.secrets` da §3.3 não foi zero, ou deu erro, a chave-raiz do Vault também só
+  existe nele (§7.3, M10) — num incidente de comprometimento, porém, esses segredos são
+  para rotacionar, não para levar ao alvo.
 - **A janela perdida cresce**, porque o snapshot é mais antigo do que seria se o incidente
   fosse só de dados.
 
@@ -530,6 +533,17 @@ npx supabase db dump -f "$COFRE/dump-$DATA-schema.sql"                 # estrutu
 npx supabase db dump -f "$COFRE/dump-$DATA-dados.sql"   --data-only    # linhas de public, auth, storage... (§2)
 npx supabase db dump -f "$COFRE/dump-$DATA-papeis.sql"  --role-only    # roles e privilégios
 
+# 2b. O histórico de migrations, que nenhum dos três leva (§5.5). Comandos do guia oficial
+#     da Supabase: gerados contra o banco local, nunca carregados (§7.3, M6). Sem dado de
+#     usuário, mas do mesmo $DATA.
+npx supabase db dump -f "$COFRE/dump-$DATA-historico-schema.sql" --schema supabase_migrations
+npx supabase db dump -f "$COFRE/dump-$DATA-historico-dados.sql"  --schema supabase_migrations --data-only --use-copy
+
+# 2c. Segredo no Vault? A chave-raiz não vem em dump nenhum e some com o projeto (§7.3, M10).
+psql "$URL_PRODUCAO" -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
+#    Tem de ser 0. Se não for, ou se der erro, o snapshot não basta sozinho: leia a §7.3,
+#    M10, antes de apagar ou pausar qualquer projeto.
+
 # 3. O retrato de antes, que é contra o que a restauração vai ser comparada (§6).
 psql "$URL_PRODUCAO" -q -At -f scripts/verifica-banco.sql > "$COFRE/retrato-$DATA-antes.txt"
 
@@ -648,9 +662,39 @@ com o `scripts/verifica-banco.sql`: um erro de tipo abortou a consulta inteira, 
 saiu vazia, e o processo retornou 0. O `--single-transaction` garante que uma carga que
 falha no meio não deixe o banco pela metade.
 
-Sobre os papéis: restaurar `--role-only` num projeto Supabase novo vai reclamar de
-`42710 role already exists` nas roles que o projeto já traz. Com `ON_ERROR_STOP=1` isso
-**aborta**, e é o comportamento certo — leia o erro e decida, em vez de deixar passar.
+Sobre os papéis: o dump `--role-only` **do banco local** não cria role nenhuma. Medido em
+12 de setembro de 2026: zero `CREATE ROLE` — um `SET default_transaction_read_only = off`,
+três `ALTER ROLE ... SET statement_timeout`, um `GRANT SET ON PARAMETER` e o `RESET ALL`. A
+previsão de `42710 role already exists` que esteve aqui era falsa para esse arquivo. O da
+nuvem não foi lido, e deve ser diferente: o guia oficial da Supabase documenta nele um
+erro na linha `GRANT "postgres" TO "cli_login_postgres"`, o que sugere que a role vem
+junto (§7.3, M4). O que pode falhar, então, é privilégio para executar essas linhas no alvo.
+
+**Se qualquer carga falhar — papéis, schema, dados ou histórico —, a decisão segura é
+parar.** Com `ON_ERROR_STOP=1` e `--single-transaction`, nada daquele arquivo foi gravado —
+os carregados antes dele, sim, porque cada `psql` desta seção e da §5.5 é uma transação
+própria (§7.3, M3). Não tire o
+`ON_ERROR_STOP` e não rode o resto do arquivo à mão. Comentar linha só é admitido em dois
+casos, os que o guia oficial documenta, e cada linha comentada vai anotada para o
+`status.md`:
+
+- **A linha `GRANT "postgres" TO "cli_login_postgres"`**, no arquivo de papéis, e só ela,
+  quando o erro for o que o guia documenta para ela: `permission denied to grant role
+  "postgres"`. Depois da carga, confira se a role ficou no alvo
+  (`select 1 from pg_roles where rolname = 'cli_login_postgres'`). O guia trata disso num
+  erro à parte — a CLI falhando ao recriar a role clonada (`0LP01`) —, e ali a resposta é
+  apagá-la (`drop role if exists cli_login_postgres`) para a CLI recriá-la com os
+  privilégios certos. Conferir antes é prudência, não passo do guia.
+- **Uma `ALTER ... OWNER TO "supabase_admin"`** no arquivo de schema — só a que falhou, não
+  todas — e **só no ensaio**, nunca numa restauração de verdade. O motivo é que a troca
+  pode passar sem ninguém ver: o objeto passa a ser de quem carregou o dump, e o
+  `verifica-banco.sql` de hoje não lê dono de objeto — só o enxerga de viés, pela ACL,
+  quando o objeto está em `public` e tem ACL explícita. Fora de `public`, ou com ACL nula,
+  o `diff` sai limpo (§7.3, M9). Numa restauração de
+  verdade, erro de ownership é caso de parar enquanto o retrato não ler ownership.
+
+Qualquer outro erro diz que o procedimento está errado, e a resposta é voltar a este
+documento, não contornar o erro.
 
 Agora a carga de dados. Ela não precisa de preparo nenhum:
 
@@ -677,14 +721,17 @@ depois de toda carga, não zelo extra.
 
 ### 5.5. Recrie o que o dump deixou para trás
 
-A §2 lista quatro objetos. Depois da carga, recrie o que faltar copiando os comandos das
-migrations que os criaram — elas são a fonte, e estão versionadas:
+A §2 lista quatro objetos, e o histórico de migrations é um quinto, que a §2 não
+catalogava. Depois da carga, recrie o que faltar — os quatro, copiando os comandos das
+migrations que os criaram, que são a fonte e estão versionadas; o histórico, pelo dump
+próprio da §3.3:
 
 | O que | De onde copiar | Situação |
 | --- | --- | --- |
 | Trigger `on_auth_user_created` em `auth.users` | `20260804000002_profiles.sql` | **Obrigatório.** Medido em 12/09/2026: não está no dump de schema |
 | `alter default privileges` do schema | final de `20260908000004_grants_explicitos.sql` | **Rode sempre** — é idempotente. O dump de schema traz `ALTER DEFAULT PRIVILEGES`, mas só `GRANT`: o `REVOKE` da `004` não viaja (§2.2). E **quantos comandos vêm depende de onde o dump saiu**: seis no do banco local, medido em 12 de setembro de 2026; nove no de produção (`status.md` §4, lido de `db dump --linked`). Nenhum dos dois números é valor esperado. Depois, confira no retrato (§6.3, seção 6) pelo critério da §2.2: na linha `public\|postgres\|tipo=r`, só o dono dentro dos colchetes, sem `anon`, `authenticated` ou `service_role` — exigido também com `diff` limpo, e não no lugar dele |
 | Extensão `postgis` em `extensions` | `20260804000001_extensions_and_cities.sql` | Confira no retrato (seção 1) |
+| Histórico de migrations (`supabase_migrations.schema_migrations`) | Os dois arquivos `historico` da §3.3, num `psql` próprio, pelo comando do guia oficial (§7.3, M6) | **Obrigatório, e não percorrido.** Medido em 12/09/2026: o ledger não está em nenhum dos três dumps de sempre. Sem ele, o próximo `db push` reaplica as cinco migrations no banco restaurado e bate `42P07` — e o caminho normal da §4 fica fechado depois de restaurar |
 
 As roles (§2.4) o projeto Supabase já traz — não se recriam.
 
@@ -782,7 +829,8 @@ Quatro coisas, e elas fecham a verificação à mão:
 
 O ensaio tem duas metades, e elas se separam por uma linha clara: **o que depende do que
 o CLI emite** corre no local e já correu; **o que depende do Postgres gerenciado** precisa
-de um projeto na nuvem e não correu.
+de um projeto na nuvem e não correu. A §7.3 não é metade nenhuma: é o que o ensaio vai
+executar, escrito antes de ele correr.
 
 ### 7.1. A metade do CLI — feita em 12 de setembro de 2026
 
@@ -880,6 +928,127 @@ O que fica registrado aqui quando ela correr: data, versão da CLI, ref do proje
 ensaio, duração, a saída do `diff`, e **as correções que o próprio ensaio impuser a este
 documento** — que são a parte mais valiosa. A §7.1 já mostrou o tamanho disso: quatro
 afirmações caíram numa tarde, e duas delas eram procedimento que alguém teria seguido.
+
+### 7.3. A variante candidata, e onde a §5 diverge do guia oficial
+
+> **Candidata, não validada.** Nada nesta subseção foi executado como restauração. Os
+> fatos marcados como medidos vêm de **ler os arquivos** que os comandos geram contra o
+> banco local — não de carregá-los num alvo. Foi exatamente a confusão entre as duas
+> coisas que derrubou a §5 da primeira vez. Quem executa esta variante é o ensaio: primeiro
+> no local, para ver onde ela quebra; depois no gerenciado. A redação da §5 só muda depois
+> disso.
+
+A Supabase publica o procedimento que a §5 construiu à mão: [Backup and Restore using the
+CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore),
+lido em 12 de setembro de 2026. A variante abaixo é o guia oficial adaptado a este projeto
+— cofre, travas de URL e os passos da §5.5 que o guia não conhece. A matriz depois dela
+registra cada ponto em que a §5 se afasta do guia, por que se afasta e como cada lado
+deve falhar. Descartar a §5 sem medir por que ela falhava perderia justamente a evidência
+que o ensaio existe para produzir.
+
+**Medido para esta subseção**, em 12 de setembro de 2026: Supabase CLI 2.111.0,
+PostgreSQL e `pg_dump` 17.6, banco local com zero usuários. Todos os comandos de dump da
+variante rodaram com `--db-url` apontado para o local. Os arquivos foram inspecionados e
+apagados.
+
+#### A variante
+
+```bash
+# Origem. Nada de `supabase link`: toda chamada leva a URL explícita (M1). Sem o link, a
+# conferência do ref sai do `projects list` e vai para a própria URL — sem imprimi-la.
+[[ "$URL_PRODUCAO" == *fwveqgtatklrgfaeamfx* ]] && echo "ref de produção: ok" || echo "PARE: a URL não é de produção"
+DATA=$(date +%Y%m%d%H%M%S)
+npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-papeis.sql" --role-only
+npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-schema.sql"
+npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-dados.sql" \
+  --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-historico-schema.sql" \
+  --schema supabase_migrations
+npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-historico-dados.sql" \
+  --use-copy --data-only --schema supabase_migrations
+psql "$URL_PRODUCAO" -q -At -f scripts/verifica-banco.sql > "$COFRE/retrato-$DATA-antes.txt"
+psql "$URL_PRODUCAO" -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
+#    M10: tem de ser 0. Diferente de zero, ou erro: pare antes de qualquer carga.
+
+# Alvo: projeto novo, confirmado pela §5.3. Uma transação para papéis, schema e dados (M3).
+psql \
+  --single-transaction \
+  --variable ON_ERROR_STOP=1 \
+  --file "$COFRE/dump-$DATA-papeis.sql" \
+  --file "$COFRE/dump-$DATA-schema.sql" \
+  --command 'SET session_replication_role = replica' \
+  --file "$COFRE/dump-$DATA-dados.sql" \
+  --dbname "$URL_DO_ALVO"
+
+# O histórico, numa transação própria (M6).
+psql \
+  --single-transaction \
+  --variable ON_ERROR_STOP=1 \
+  --file "$COFRE/dump-$DATA-historico-schema.sql" \
+  --file "$COFRE/dump-$DATA-historico-dados.sql" \
+  --dbname "$URL_DO_ALVO"
+```
+
+Depois da carga: a §5.5 inteira (o trigger `on_auth_user_created` e o final da `004`, M7 e
+M12), e a §6. O `--db-url` precisa da URI **percent-encoded**, como diz o `--help` da CLI;
+senha com caractere especial quebra o comando antes de conectar. Codifique-a na própria
+máquina, e nunca numa ferramenta web nem passando a senha como argumento de um comando.
+
+**Preço da variante, escrito e não resolvido:** com `--db-url`, a URI inteira — senha
+incluída — fica na lista de processos enquanto cada dump roda, visível para quem tiver
+acesso à máquina. Pelo caminho linkado da §3.3 a CLI obtém a senha de outro jeito — não
+foi verificado se ela chega ao argv de algum processo. O `psql "$URL_..."` deste documento
+inteiro sempre expôs.
+
+A conferência de ref na primeira linha **não interrompe nada**: se o bloco for colado
+inteiro, os dumps rodam mesmo com "PARE" na tela. Rode essa linha sozinha, e leia antes de
+seguir.
+
+Se o `psql` único falhar, vale a decisão escrita na §5.4: parar. Pelo manual do `psql`,
+`--single-transaction` com vários `--file` e `--command` abre um `BEGIN` antes do primeiro
+e manda `ROLLBACK` no lugar do `COMMIT` quando algum falha sob `ON_ERROR_STOP` — então o
+alvo continua vazio, e a segunda tentativa não precisa de limpeza.
+
+#### A matriz de divergências
+
+A coluna **"por que a §5 era assim"** é honesta: na maioria das linhas a resposta é que a §5
+foi escrita sem conhecer o guia. A terceira coluna descreve a §5 como estava antes desta
+subseção existir; o que a §3.3, a §5.4 e a §5.5 já absorveram dela está dito na previsão. A **previsão** é o que o ensaio tem de confirmar ou
+derrubar, e **quem decide** diz se o local basta ou se é preciso o gerenciado.
+
+| | Ponto | A §5 antes desta subseção | O guia oficial | Por que a §5 era assim | Previsão | Quem decide |
+| --- | --- | --- | --- | --- | --- | --- |
+| **M1** | Como o dump alcança a origem | §3.3: `supabase link` na produção, dumps pelo projeto linkado | `--db-url` nos dumps, sem link (o guia só linka para o `db diff`, M7) | O link fazia as vezes de trava de projeto (conferir o ref antes) | A §5 deixa o CLI linkado a produção pelo resto do procedimento: foi assim o quase-acidente da §7.1, e é o `S8`. A variante não linka, e a conferência do ref da **origem** passa a ser feita sobre a própria URL, na primeira linha dela; a trava do **alvo** continua sendo a da §5.3, e fortalecê-la é outro trabalho (achado `S2`). Custo: a senha no argv (ver o preço, acima). **Hipótese, não verificada:** o erro do `cli_login_postgres` que o guia documenta sugere que a CLI cria essa role no projeto quando opera por ele — se for assim, o caminho linkado da §3.3 escreve em produção, e a frase da §7.2 "nenhum passo altera o banco de produção" não vale para ele | Adotada sem medir; a hipótese, no gerenciado |
+| **M2** | Formato e alcance do dump de dados | `INSERT`, sem exclusões | `--use-copy`, com `-x storage.buckets_vectors -x storage.vector_indexes` | Nenhum motivo escrito | **Medido:** as duas tabelas existem no local; o dump `INSERT` as declara, e o `--use-copy` com `-x` não. O guia não diz por que as exclui. No local, o dono das duas é `supabase_storage_admin`, e `postgres` tem `select` mas não `insert` nelas. Previsão: sem `-x`, a carga delas pode colidir ou ser recusada por privilégio, se houver linha (`C1.2`/`S9`). Segunda hipótese: na nuvem a falha pode vir já no **dump**, e aí o dump de rotina da §3.3, que não usa `-x`, também quebra. E `COPY` falha por tabela, não por linha — o que numa transação única dá no mesmo | Local para a carga; gerenciado para o dump e para o privilégio |
+| **M3** | Quantas transações | Três `psql`, cada um com a sua | Um `psql` para papéis, schema e dados | Nenhum motivo escrito | Na §5, uma falha na carga de dados (a colisão do `C1.2`) deixa papéis e schema **já confirmados** no alvo, e a segunda tentativa exige projeto novo ou limpeza — e limpeza é o `C3.4`. No guia, qualquer falha desfaz tudo | Ensaio local |
+| **M4** | Papéis | Carga à parte, com previsão de `42710 role already exists` | Carregados junto, com um erro conhecido: `permission denied to grant role "postgres"` na linha `GRANT "postgres" TO "cli_login_postgres" ...`, que o guia manda comentar | A §5 supôs `CREATE ROLE` no dump | **Medido:** zero `CREATE ROLE`. O arquivo local tem `SET default_transaction_read_only = off`, três `ALTER ROLE` (`anon`, `authenticated`, `authenticator` com `statement_timeout`), `GRANT SET ON PARAMETER "log_min_messages" TO "supabase_realtime_admin"` e `RESET ALL`. Não tem a linha do `cli_login_postgres` — a role só existe onde a CLI fez login, então ela deve aparecer no dump da nuvem. Previsão: as linhas candidatas a recusa para `postgres` são o `GRANT SET ON PARAMETER` e a do `cli_login_postgres`. É o `C3.3`: a decisão segura, parar, está na §5.4 | Local para o arquivo local; gerenciado para o da nuvem |
+| **M5** | `session_replication_role = replica` | Confia na primeira linha do dump de dados | `--command` explícito entre o schema e os dados | Medido que a linha está no dump (§2) | **Medido:** a linha continua sendo a primeira também no dump `--use-copy`, e no de histórico. O `--command` do guia é redundante com o arquivo — a diferença está no ponto de falha, se o `SET` for recusado (`C1.3`): na §5, depois de papéis e schema já confirmados (M3); no guia, antes de qualquer dado, e tudo volta | Gerenciado — `C1.3` só se prova lá |
+| **M6** | Histórico de migrations | Não existia (`C4.1`) | Dump próprio `--schema supabase_migrations`, schema e dados, num `psql` à parte | A §5 não sabia do ledger | **Medido:** zero ocorrência de `supabase_migrations` nos dumps de schema e de dados. O de histórico traz `CREATE SCHEMA IF NOT EXISTS`, `CREATE TABLE IF NOT EXISTS`, e um `ADD CONSTRAINT "schema_migrations_pkey" PRIMARY KEY` **sem** `IF NOT EXISTS`; o de dados traz as cinco versões por `COPY`, e a tabela tem três colunas — `version`, `statements` (o texto das migrations, que já está no repositório) e `name`; nenhuma identifica conta. Os dois arquivos já entraram na §3.3 (2b) e na §5.5. Previsão: num alvo que já tenha o ledger com chave primária, o `ADD CONSTRAINT` falha e a transação volta. Projeto novo da nuvem não tem ledger antes do primeiro `db push`; **o local tem**, porque o `supabase start` aplica as migrations (ver o fim desta subseção) | Ensaio local, com alvo sem migrations aplicadas |
+| **M7** | Objetos em `auth` e `storage` criados pelo projeto | Recria o trigger `on_auth_user_created` copiando da migration `002` (§5.5) | `supabase db diff --linked --schema auth,storage` com link no projeto **antigo**, e restaurar à parte | A fonte versionada existe, e é exata | **Os dois não dão no mesmo.** O `db diff` compara o banco com as migrations do repositório (`--help`: *"Diffs local migration files against the linked project"*). O trigger nasce na `002`, existe dos dois lados, e o `diff` não o emite — seguindo só o guia, **o trigger continua faltando**. O `diff` pega só o que foi criado fora de migration, pelo painel, que a §5 não vê: é complemento, não substituto. A variante mantém a §5.5. O caminho do guia linka a produção (M1), mas a CLI instalada aceita `--db-url` no `db diff` — **não exercitado**. **Medido:** o dump de schema não tem trigger nenhum em `auth` | Ensaio local, para o complemento |
+| **M8** | Extensões e webhooks | A §2.3 diz que o projeto novo não traz a extensão; a §5.5 manda conferir `postgis` **depois** da carga | Habilitar extensões não padrão e webhooks **antes** da carga | A §2.3 foi escrita pelo schema, sem ler o dump | **Medido:** o dump de schema traz `CREATE EXTENSION IF NOT EXISTS` para `pg_net`, `pg_stat_statements`, `pgcrypto`, `postgis`, `supabase_vault` e `uuid-ossp`. Previsão: no local passa; no gerenciado, `CREATE EXTENSION` dentro da carga pode ser recusado para `postgres`, e a transação inteira volta. Webhooks: nenhuma migration os usa | Gerenciado |
+| **M9** | Ownership `supabase_admin` | Silêncio | Se der erro de permissão, comentar `ALTER ... OWNER TO "supabase_admin"` no schema | A §5 não sabia | **Medido:** no dump local, zero linhas `OWNER TO "supabase_admin"` — todo `OWNER TO` é `"postgres"`. Previsão: não aparece no local; pode aparecer no dump da nuvem. Comentar a linha muda o dono do objeto para quem carregou o dump, e **o retrato só vê isso de viés**: o `verifica-banco.sql` não lê `relowner` nem `proowner`. O dono aparece indiretamente — como grantee na seção 4 quando a tabela tem ACL explícita, como grantor no ACL da seção 8, e no `defaclrole` da seção 6 —, e só em `public`. Objeto fora de `public`, ou com ACL nula, troca de dono com `diff` limpo. Por isso a §5.4 só admite comentar no ensaio, a linha que falhou, anotada — e a exceção de ownership tem de estar declarada antes do ensaio, num lugar que o verificador ainda não tem | Gerenciado |
+| **M10** | Vault e chave-raiz | Silêncio | Copiar a chave-raiz do projeto antigo para o novo **antes** de pausar ou apagar o antigo | A §5 não sabia | **Medido:** `supabase_vault` instalada no local, `vault.secrets` com zero linhas; nenhuma migration usa vault. Previsão: se produção tiver segredo, ele volta cifrado e ilegível, e a chave some com o projeto velho — que a §1 manda apagar num incidente de comprometimento. Por isso a contagem entrou na §3.3, com a instrução de não apagar nem pausar projeto sem resolver o que não der zero, e na variante, com a ordem de parar antes da carga; e a chave-raiz entrou na lista do que anotar antes de apagar o projeto (§1). **Com uma ressalva:** num incidente de comprometimento, copiar a chave-raiz leva ao alvo segredos possivelmente vazados, sob a mesma chave — ali eles são para rotacionar, não para migrar | Leitura em produção — metadado, sem restauração |
+| **M11** | Publicações do Realtime | Silêncio | Reabilitar as publicações das tabelas que as usavam | A §5 não sabia | **Medido:** a publicação `supabase_realtime` existe; o dump de schema só traz `ALTER PUBLICATION ... OWNER TO "postgres"`; nenhuma migration põe tabela nela. Não se aplica hoje, e vira passo no dia em que uma tabela entrar | Não se aplica |
+| **M12** | Default privileges | Roda o final da `004` sempre (§5.5) | Silêncio | Medido na §2.2: o dump só traz `GRANT` | O guia sozinho entrega o alvo com os defaults do projeto novo. A variante mantém o passo da §5.5 | Gerenciado, para o estado de um projeto novo |
+| **M13** | Recarregar o mesmo alvo | O ensaio da §7.2 esvazia com `drop schema public cascade; create schema public` e recarrega | Sempre projeto novo | Provar que a restauração desfaz sem criar um projeto por passagem | É o `C3.4`. **Medido:** o dump de schema traz `GRANT USAGE ON SCHEMA "public"` para `postgres`, `anon`, `authenticated` e `service_role` — a previsão de que `anon` e `authenticated` ficariam sem alcançar tabela nenhuma pode não se confirmar, porque a recarga devolve o `USAGE`. O que o `drop` leva e a recarga não devolve: o `REVOKE` da `004` (M12) e as regras de default do `supabase_admin` em `public` (issue #31). A variante não esvazia: toda passagem é contra um alvo novo | Ensaio local |
+| **M14** | Conexão | §3.2: a URI do painel | *Session pooler* por padrão; direta só com IPv6 ou com o add-on de IPv4 | A §3.2 não distinguiu os dois | Pelo pooler, o usuário da URI é `postgres.<ref>` e a conexão passa por um intermediário — o que pesa na trava da §5.3 e na identidade do retrato, que os achados `S2` e `C2.1` já apontam como frágeis, e que ninguém mediu por esse caminho. A direta pode nem conectar sem IPv6 | Gerenciado |
+
+**Fora da matriz, por não se aplicarem hoje:** papéis customizados com `LOGIN` (nenhuma
+migration cria role), Edge Functions (o projeto não tem) e objetos de Storage (não há bucket
+— §8).
+
+#### O que o ensaio local precisa saber antes de começar
+
+- **O alvo local não pode ter as migrations aplicadas.** O `supabase start` e o `db reset`
+  aplicam as cinco. Um alvo assim já tem `public` inteiro e o ledger com chave primária: o
+  dump de schema usa `CREATE TABLE IF NOT EXISTS`, então passa pelas tabelas e falha na
+  primeira constraint que já existe, e o histórico falha no `ADD CONSTRAINT` (M6) — e a falha não diria
+  nada sobre o procedimento, só sobre o alvo. O alvo precisa ser o que um projeto novo é:
+  com `auth` e `storage` do Supabase, e sem nada deste repositório.
+- **A origem local precisa ter forma.** Hoje o banco local tem zero usuários, zero perfis e
+  zero submissões. Uma carga que não tem linha de `auth.users` não testa o `C1.2`.
+- **Nenhuma linha acima vira "funciona" no local.** M5, M8, M9, M10, M12 e M14 só se decidem
+  no gerenciado.
 
 ---
 
