@@ -377,8 +377,20 @@ alter default privileges for role postgres in schema public revoke all on tables
 ```
 
 Isso não é privilégio de tabela — é uma regra guardada em `pg_default_acl`, que decide o
-que a **próxima** tabela vai nascer concedendo. Se ela não voltar, o banco restaurado
-parece correto hoje e recria o bug da `004` na próxima migration que criar tabela.
+que a **próxima** tabela vai nascer concedendo. Se ela não voltar como estava, o banco
+restaurado parece correto hoje e recria o bug da `004` na próxima migration que criar
+tabela.
+
+E ela **não volta pelo dump**, embora o dump de schema traga `ALTER DEFAULT PRIVILEGES`
+(§5.5). O que ele traz é só `GRANT`: medido em 12 de setembro de 2026 no banco local, os
+seis comandos do arquivo são todos `GRANT`, e nenhum é o `REVOKE ... FROM anon,
+authenticated, service_role` da `004`. É como o `pg_dump` escreve default privilege de
+um schema específico — a diferença contra uma ACL vazia, e não contra o que o alvo já
+tem. O projeto de produção nasceu com os defaults que a `004` teve de revogar
+(`status.md` §4), e um projeto novo deve nascer igual — carregar `GRANT` por cima não tira
+nada deles. Por isso a §5.5 manda rodar de novo o final da `004` depois de toda carga, e a
+prova é a linha abaixo no retrato do alvo — só o dono dentro dos colchetes —, não a
+presença do comando no arquivo.
 
 O estado correto, medido no banco local em 11 de setembro de 2026, é este:
 
@@ -415,8 +427,8 @@ ela muda a natureza do risco. Hoje, nenhum caminho do produto apaga linha de
 `quiz_submissions` daquela pessoa.
 
 **Uma exclusão acidental em massa só é recuperável se o snapshot incluir `auth.users`.**
-Ele inclui — ver a pergunta 1 abaixo. Isso tira o risco que estava atribuído ao item #4
-do backlog: dá para voltar de uma exclusão em massa, desde que exista dump.
+Ele inclui — ver a pergunta 1 abaixo: dá para voltar de uma exclusão em massa, desde que
+exista dump.
 
 ### As três perguntas, respondidas em 12 de setembro de 2026
 
@@ -485,10 +497,13 @@ profundidade, porque o padrão não tem barra —, como segunda linha de defesa.
 tornar aceitável escrever ali.
 
 **O que esses arquivos contêm.** O dump de dados traz e-mail, nome, ano de nascimento e
-cidade de todo mundo. O `--role-only` pode trazer hash de senha de role. E se a pergunta
-em aberto nº 1 se resolver por "sim", o dump traz também os hashes de senha e os tokens
-de recuperação de `auth.users`. Trate os três como credencial, não como backup: fora do
-repositório, fora de anexo de mensagem, e apagados assim que o incidente fechar.
+cidade de todo mundo — e traz as linhas de `auth` (§2, pergunta 1, e §7.1): de
+`auth.users`, hash de senha e os tokens de recuperação e de confirmação que estiverem
+gravados; e, entre outras, `auth.identities`, `auth.sessions` e `auth.refresh_tokens`.
+Refresh token é credencial viva — valor opaco conferido contra o banco, e não JWT
+(§7.1). O `--role-only` pode trazer hash de senha de role. Trate os três como credencial,
+não como backup: fora do repositório, fora de anexo de mensagem, e apagados assim que o
+incidente fechar.
 
 ### 3.2. A string de conexão
 
@@ -512,7 +527,7 @@ npx supabase link --project-ref fwveqgtatklrgfaeamfx
 # 2. Três dumps, porque um só não cobre o que a §2 descreve.
 DATA=$(date +%Y%m%d%H%M%S)
 npx supabase db dump -f "$COFRE/dump-$DATA-schema.sql"                 # estrutura de public
-npx supabase db dump -f "$COFRE/dump-$DATA-dados.sql"   --data-only    # linhas de public
+npx supabase db dump -f "$COFRE/dump-$DATA-dados.sql"   --data-only    # linhas de public, auth, storage... (§2)
 npx supabase db dump -f "$COFRE/dump-$DATA-papeis.sql"  --role-only    # roles e privilégios
 
 # 3. O retrato de antes, que é contra o que a restauração vai ser comparada (§6).
@@ -603,12 +618,10 @@ conta:** num incidente de comprometimento, a §1 manda apagá-lo depois que o al
 verificado e a evidência, preservada — e anotar antes o que só existe no painel dele.
 
 > **Preço a saber antes:** o projeto novo tem URL e chaves novas, e as sessões ativas
-> morrem — todo mundo precisa entrar de novo. E, se a pergunta em aberto nº 1 se
-> resolver por "não", as contas não vão junto. Nesse caso, a restauração recupera
-> `cities` e nada mais, e o caminho para as contas passa a ser o backup automático do
-> painel (§8), não este documento — e mesmo por ali a linha 4 do contrato da §1 continua
-> valendo: num incidente de comprometimento, `auth` não se restaura **para conter**. Se
-> houver perda de dados junto, o caminho é o do incidente de duas linhas, na §1.
+> morrem — todo mundo precisa entrar de novo. E o dump de dados carrega `auth.users`
+> (§2, pergunta 1), então a carga tenta levar `auth` junto. E a linha 4 do contrato da
+> §1 vale aqui inteira — num incidente de comprometimento, `auth` não se restaura
+> **para conter**, nem por este caminho nem pelo backup automático do painel (§8). Se houver perda de dados junto, o caminho é o do incidente de duas linhas, na §1.
 
 ### 5.3. Confirme o alvo antes de digitar
 
@@ -659,7 +672,7 @@ para contas que não existem, e `quiz_submissions` atrás dela. O banco sobe, o 
 com zero, e os órfãos só aparecem quando alguém tentar entrar.
 
 É a mesma classe de falha silenciosa que este documento inteiro existe para caçar. Por
-isso a §6.4 ganhou o item 4: **conferir que não sobrou órfão** é verificação obrigatória
+isso a §6.4 ganhou o item 3: **conferir que não sobrou órfão** é verificação obrigatória
 depois de toda carga, não zelo extra.
 
 ### 5.5. Recrie o que o dump deixou para trás
@@ -670,7 +683,7 @@ migrations que os criaram — elas são a fonte, e estão versionadas:
 | O que | De onde copiar | Situação |
 | --- | --- | --- |
 | Trigger `on_auth_user_created` em `auth.users` | `20260804000002_profiles.sql` | **Obrigatório.** Medido em 12/09/2026: não está no dump de schema |
-| `alter default privileges` do schema | final de `20260908000004_grants_explicitos.sql` | Confira no retrato (§6.3, seção 6) antes de decidir — o dump de schema traz seis `ALTER DEFAULT PRIVILEGES`, mas quais deles é o que o retrato diz |
+| `alter default privileges` do schema | final de `20260908000004_grants_explicitos.sql` | **Rode sempre** — é idempotente. O dump de schema traz `ALTER DEFAULT PRIVILEGES`, mas só `GRANT`: o `REVOKE` da `004` não viaja (§2.2). E **quantos comandos vêm depende de onde o dump saiu**: seis no do banco local, medido em 12 de setembro de 2026; nove no de produção (`status.md` §4, lido de `db dump --linked`). Nenhum dos dois números é valor esperado. Depois, confira no retrato (§6.3, seção 6) pelo critério da §2.2: na linha `public\|postgres\|tipo=r`, só o dono dentro dos colchetes, sem `anon`, `authenticated` ou `service_role` — exigido também com `diff` limpo, e não no lugar dele |
 | Extensão `postgis` em `extensions` | `20260804000001_extensions_and_cities.sql` | Confira no retrato (seção 1) |
 
 As roles (§2.4) o projeto Supabase já traz — não se recriam.

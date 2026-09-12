@@ -30,7 +30,8 @@ Thumbs.db
 /.playwright/
 
 # Dumps e retratos do banco (docs/rollback.md §3). Eles carregam dados de usuários
-# reais — e-mail, nome, ano de nascimento, cidade — e possivelmente hashes de senha.
+# reais — e-mail, nome, ano de nascimento, cidade — e as linhas de auth: hash de senha,
+# tokens, sessões e refresh tokens, entre outras (medido; docs/rollback.md §2 e §7.1).
 # O lugar deles é fora da árvore; esta regra é a segunda linha de defesa.
 dump-*.sql
 retrato-*.txt
