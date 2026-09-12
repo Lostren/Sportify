@@ -29,9 +29,13 @@ Thumbs.db
 /blob-report/
 /.playwright/
 
-# Dumps e retratos do banco (docs/rollback.md §3). Eles carregam dados de usuários
-# reais — e-mail, nome, ano de nascimento, cidade — e as linhas de auth: hash de senha,
-# tokens, sessões e refresh tokens, entre outras (medido; docs/rollback.md §2 e §7.1).
-# O lugar deles é fora da árvore; esta regra é a segunda linha de defesa.
+# Dumps, retratos e exceções do banco (docs/rollback.md §3 e §6). Os dumps carregam dados
+# de usuários reais — e-mail, nome, ano de nascimento, cidade — e as linhas de auth: hash
+# de senha, tokens, sessões e refresh tokens, entre outras (medido; docs/rollback.md §2 e
+# §7.1). Os retratos, as exceções e os carimbos não trazem dado de usuário, só contagens e
+# identidade de banco, mas os retratos são o mapa inteiro do modelo de autorização. O lugar
+# de todos é o cofre, fora da árvore; esta regra é a segunda linha de defesa.
 dump-*.sql
 retrato-*.txt
+excecoes-*.txt
+carimbo-*.txt

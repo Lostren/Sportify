@@ -107,8 +107,9 @@ reabre depois da contenção. Falhar a segunda ou a terceira manda para a **3**:
 O motivo da terceira é que a verificação não pega o erro que ela previne. A carga de
 dados roda com a checagem de chave estrangeira desligada (§5.4), então misturar um
 `public` de um instante com o `auth` de outro **entra limpo**: amarra cada conta a um
-perfil velho, devolve contagem de órfão zero na §6.4 e `diff` estrutural limpo na §6.2. O
-banco fica errado de um jeito que nenhum dos dois instrumentos enxerga. Quem separa os
+perfil velho, e devolve órfão zero. Se as contagens coincidirem com as do retrato de antes,
+o que acontece sempre que a mistura não mudou número nenhum, o comparador da §6.2 aprova. O
+banco fica errado de um jeito que nenhum dos dois instrumentos garante enxergar (§6.5). Quem separa os
 dois casos é a condição declarada antes, não a conferência depois.
 
 > **O procedimento desta linha ainda não está escrito.** A §5 é restauração integral;
@@ -490,14 +491,36 @@ na raiz do repositório, onde vive o `supabase/config.toml` — então um nome r
 dump exatamente onde ele não pode estar: ao lado dos `.sql` versionados, a um `git add -A`
 de distância de um commit com dados de gente real, num repositório com remote no GitHub.
 
+**E fora de pasta sincronizada, com permissão só sua.** O `db dump -f` cria o arquivo com
+`0644`, legível por qualquer usuário da máquina, e no Windows é comum o `$HOME` ter pastas
+dentro do OneDrive. A trava do cofre recusa as duas coisas antes do primeiro dump:
+
 ```bash
-export COFRE="$HOME/sportify-dumps"
-mkdir -p "$COFRE"
+umask 077                              # neste shell: arquivo novo nasce legível só por você
+export COFRE="$HOME/sportify-dumps"    # fora do repositório e de pasta sincronizada
+scripts/trava.sh cofre
 ```
 
-O `.gitignore` também passou a cobrir `dump-*.sql` e `retrato-*.txt` — em qualquer
-profundidade, porque o padrão não tem barra —, como segunda linha de defesa. Ela existe para o caso de alguém esquecer o `$COFRE` — não para
-tornar aceitável escrever ali.
+Ela recusa `COFRE` vazio ou relativo, `umask` que deixe grupo ou outros lerem, e cofre
+dentro de repositório git. Recusa também pasta sincronizada, mas **por nome, e portanto por
+heurística**: confere o caminho digitado e o resolvido, procurando OneDrive, Dropbox, Google
+Drive, `Meu Drive`/`My Drive`, iCloud, Nextcloud, MEGA e pCloud, além do OneDrive que o
+Windows declara no ambiente. Montagem com outro nome passa, e o nome do cofre é
+responsabilidade de quem o escolhe.
+
+Depois fecha a pasta. No Linux e no macOS, com `chmod 700`, e recusa arquivo já exposto lá
+dentro. No Windows, onde `umask` e `chmod` não chegam ao NTFS, tira a herança da ACL com
+`icacls` e deixa só o usuário atual. Nos arquivos que já estavam lá, devolve a ACL herdada,
+o que apaga entrada explícita. Por fim, confere arquivo a arquivo e recusa se sobrar outra
+entrada. **Medido** em 12 de setembro de 2026, no Git Bash: arquivo criado depois disso
+herda só o usuário; uma entrada explícita para `Users` na pasta faz a trava recusar; e a do
+arquivo que já estava lá sai. Rode `umask` e a trava de novo a cada janela de terminal nova,
+porque o `umask` não passa de uma para outra.
+
+O `.gitignore` também passou a cobrir `dump-*.sql`, `retrato-*.txt`, `excecoes-*.txt` e
+`carimbo-*.txt` — em qualquer profundidade, porque o padrão não tem barra —, como segunda
+linha de defesa. Ela
+existe para o caso de alguém esquecer o `$COFRE` — não para tornar aceitável escrever ali.
 
 **O que esses arquivos contêm.** O dump de dados traz e-mail, nome, ano de nascimento e
 cidade de todo mundo — e traz as linhas de `auth` (§2, pergunta 1, e §7.1): de
@@ -506,17 +529,35 @@ gravados; e, entre outras, `auth.identities`, `auth.sessions` e `auth.refresh_to
 Refresh token é credencial viva — valor opaco conferido contra o banco, e não JWT
 (§7.1). O `--role-only` pode trazer hash de senha de role. Trate os três como credencial,
 não como backup: fora do repositório, fora de anexo de mensagem, e apagados assim que o
-incidente fechar.
+incidente fechar. O retrato (§6) não traz dado de usuário, só contagens — mas é o mapa
+inteiro do modelo de autorização do banco, e mora no mesmo cofre.
 
-### 3.2. A string de conexão
+### 3.2. A string de conexão, com a senha fora dela
 
 Ela não vem do CLI. Vem do painel: *Project Settings → Database → Connection string →
-URI*, e **contém a senha do banco**. Não a escreva em arquivo do repositório e não a
-deixe em histórico de shell que você compartilhe.
+URI*, com `[YOUR-PASSWORD]` no lugar da senha. **Apague o `:[YOUR-PASSWORD]` e guarde a URL
+assim, sem senha.** A senha vai à parte, e não é exportada:
 
 ```bash
-read -rs URL_PRODUCAO && export URL_PRODUCAO   # cola a URI, não ecoa na tela
+read -r  URL_PRODUCAO     # postgresql://postgres.<ref>@<host do pooler>:5432/postgres — sem senha
+read -rs SENHA_PRODUCAO   # a senha do banco; não ecoa na tela
 ```
+
+Senha dentro da URL vai para a lista de processos enquanto cada `psql` e cada
+`db dump --db-url` roda, visível para quem tiver acesso à máquina, e ainda exige
+percent-encoding quando tem caractere especial. Fora dela, a senha vai no ambiente só do
+comando que precisa dela: `PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" ...`. O `psql`
+lê `PGPASSWORD`, e a CLI também. **Medido** em 12 de setembro de 2026, com
+`db dump --db-url` e URL sem senha: com `PGPASSWORD` errada, o dump falha em `password
+authentication failed`. Como a CLI repassa a senha ao container do `pg_dump` não foi
+verificado.
+
+As travas do `scripts/trava.sh` conferem a URL como texto, e o libpq a reinterpreta: ele
+decodifica percent-encoding no host e nas chaves, e deixa `?host=`, `?user=` e `?password=`
+sobrescreverem o que vem antes. Por isso elas não tentam interpretar a URL, e recusam o que
+não é necessário: senha, `%`, parâmetros além de `sslmode`, mais de um host e URL sem host.
+Comparam os refs em minúsculas, e anulam `PGHOST`, `PGSERVICE` e as outras variáveis que
+completariam a conexão por fora da URL. A URL do painel passa por todas essas regras.
 
 ### 3.3. Os dumps
 
@@ -527,31 +568,56 @@ npx supabase projects list
 
 npx supabase link --project-ref fwveqgtatklrgfaeamfx
 
-# 2. Três dumps, porque um só não cobre o que a §2 descreve.
-DATA=$(date +%Y%m%d%H%M%S)
-npx supabase db dump -f "$COFRE/dump-$DATA-schema.sql"                 # estrutura de public
-npx supabase db dump -f "$COFRE/dump-$DATA-dados.sql"   --data-only    # linhas de public, auth, storage... (§2)
-npx supabase db dump -f "$COFRE/dump-$DATA-papeis.sql"  --role-only    # roles e privilégios
+# 1b. A mesma conferência, para a URL que os psql abaixo usam: o ref de produção, e nenhum
+#     proibido. Sai com código 1 e PARE, mas um bloco colado inteiro segue para a linha
+#     seguinte mesmo assim — rode-a sozinha, e só siga com "origem ok". Ela confere a URL,
+#     não o projeto: nenhuma consulta diz o ref de dentro do banco.
+PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx
 
-# 2b. O histórico de migrations, que nenhum dos três leva (§5.5). Comandos do guia oficial
+# 2. O retrato de antes, que é contra o que a restauração vai ser comparada (§6). Com a
+#    mesma role que vai tirar o de depois (§6.1), e ANTES dos dumps: o passo 5 tira outro
+#    depois deles, e os dois cercam o snapshot.
+DATA=$(date +%Y%m%d%H%M%S)
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-antes.txt"
+
+# 3. Três dumps, porque um só não cobre o que a §2 descreve.
+npx supabase db dump -f "${COFRE:?}/dump-$DATA-schema.sql"                 # estrutura de public
+npx supabase db dump -f "${COFRE:?}/dump-$DATA-dados.sql"   --data-only    # linhas de public, auth, storage... (§2)
+npx supabase db dump -f "${COFRE:?}/dump-$DATA-papeis.sql"  --role-only    # roles e privilégios
+
+# 3b. O histórico de migrations, que nenhum dos três leva (§5.5). Comandos do guia oficial
 #     da Supabase: gerados contra o banco local, nunca carregados (§7.3, M6). Sem dado de
 #     usuário, mas do mesmo $DATA.
-npx supabase db dump -f "$COFRE/dump-$DATA-historico-schema.sql" --schema supabase_migrations
-npx supabase db dump -f "$COFRE/dump-$DATA-historico-dados.sql"  --schema supabase_migrations --data-only --use-copy
+npx supabase db dump -f "${COFRE:?}/dump-$DATA-historico-schema.sql" --schema supabase_migrations
+npx supabase db dump -f "${COFRE:?}/dump-$DATA-historico-dados.sql"  --schema supabase_migrations --data-only --use-copy
 
-# 2c. Segredo no Vault? A chave-raiz não vem em dump nenhum e some com o projeto (§7.3, M10).
-psql "$URL_PRODUCAO" -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
+# 4. Segredo no Vault? A chave-raiz não vem em dump nenhum e some com o projeto (§7.3, M10).
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
 #    Tem de ser 0. Se não for, ou se der erro, o snapshot não basta sozinho: leia a §7.3,
 #    M10, antes de apagar ou pausar qualquer projeto.
 
-# 3. O retrato de antes, que é contra o que a restauração vai ser comparada (§6).
-psql "$URL_PRODUCAO" -q -At -f scripts/verifica-banco.sql > "$COFRE/retrato-$DATA-antes.txt"
+# 5. O retrato de conferência, e ele tem de ser idêntico ao de antes. Se não for, entrou
+#    escrita ou DDL durante os dumps: apague os arquivos deste $DATA e repita do passo 2.
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-conferencia.txt"
+cmp "$COFRE/retrato-$DATA-antes.txt" "$COFRE/retrato-$DATA-conferencia.txt" && echo "snapshot coerente"
 
 echo "$DATA"   # anote: é o sufixo de todos os arquivos deste snapshot
 ```
 
 Guarde o valor de `$DATA`. Ele não sobrevive a uma janela de terminal nova, e a §5
 precisa dele.
+
+**Por que dois retratos.** A restauração vai ter de reproduzir exatamente as contagens do
+retrato de antes (§6.3), e o app continua no ar durante os dumps: esta seção é rotina, e
+não para as escritas. Um cadastro entre o retrato e o dump de dados faria a restauração,
+fiel ao dump, ser recusada por contagem, sem defeito nenhum. Retratos idênticos antes e
+depois dos dumps querem dizer que nenhuma contagem e nenhuma estrutura mudou no intervalo.
+Não provam que não houve escrita: um cadastro seguido de uma exclusão passaria, e o dump de
+dados pode ter pegado o estado do meio. Esse caso sobra como recusa falsa, nunca como
+aprovação falsa. Os cinco `db dump` e o retrato não saem do mesmo snapshot do Postgres, e
+esta conferência reduz esse risco sem eliminá-lo. Ela compara também `0-servidor`: se o
+pooler responder por outro endereço entre as duas conexões, os retratos nunca vão coincidir.
+Isso não foi medido.
 
 ---
 
@@ -643,18 +709,66 @@ A §3 tem essa trava para o dump, que é inofensivo. Aqui ela importa dez vezes 
 porque o comando é destrutivo e porque você acabou de trabalhar contra produção — a
 variável certa pode estar exportada na mesma janela.
 
+A conferência que esteve aqui era `select current_database(), inet_server_addr()`, e não
+distinguia nada: `current_database()` é `postgres` em todo projeto Supabase, e o endereço
+pode ser o do pooler. A de agora é um portão, e confere quatro coisas que produção não
+passa:
+
 ```bash
-read -rs URL_DO_ALVO && export URL_DO_ALVO   # a URI do projeto NOVO, pela mesma regra da §3.2
-psql "$URL_DO_ALVO" -q -At -c "select current_database(), inet_server_addr();"
-#    Confira que NÃO é produção antes de seguir.
+read -r  URL_DO_ALVO   # a URI do projeto NOVO, sem senha (§3.2)
+read -rs SENHA_ALVO
+PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$DATA-antes.txt"
 ```
+
+1. **A URL passa pelas regras da §3.2** e não contém ref proibido: nem `fwveqgtatklrgfaeamfx`,
+   que é produção, nem `incxtmuqqdrsfdpqygoo`, o protótipo pausado que segue com dados
+   (backlog P0 #2).
+2. **O alvo não é o banco de onde saiu o retrato de antes**, pelo identificador do cluster e
+   pelo `oid` do banco (§6.1). A comparação não é pela URL, que pode apontar para o mesmo
+   banco com outra grafia. O retrato tem de ter o nome da §3.3.
+3. **O alvo é projeto Supabase:** tem `auth.users`, e a role enxerga as linhas dela. Como
+   `auth.users` tem RLS, a trava faz a mesma conferência de acesso do retrato (§6.1), para
+   não ler como "vazio" o zero de uma role que não vê nada.
+4. **O alvo está vazio:** nenhuma relação em `public`, nenhuma conta em `auth.users`,
+   nenhuma migration no histórico.
+
+As quatro conferências saem de uma consulta só, numa conexão só. Com código 0 a trava
+imprime `alvo ok` e **grava o carimbo** `$COFRE/carimbo-$DATA-alvo.txt`, com a identidade do
+alvo e a hora. É contra esse carimbo que o comparador da §6.2 mede as exceções e confere de
+onde veio o retrato de depois. Com código 1 ela imprime `PARE` e não grava nada.
+
+**Medido** em 12 de setembro de 2026, com um banco descartável no cluster local. A trava
+recusou:
+
+- URL com senha, com `%`, com `?host=`, `?user=` ou `?password=`, com dois hosts, sem host, e
+  com cada ref proibido, inclusive em maiúsculas;
+- retrato truncado, sem identidade legível ou com outro nome;
+- o próprio banco de origem;
+- banco sem `auth.users`, e o mesmo banco lido por role sem bypass de RLS;
+- alvo com tabela em `public`, com conta ou com histórico.
+
+Aceitou o banco vazio com `auth.users` e gravou o carimbo, e `PGHOST` remoto no ambiente não
+mudou o destino.
+
+**O que a trava não fecha:** entre ela e a carga há outra conexão. Uma URL que caia em
+servidores diferentes a cada conexão já é recusada por ter dois hosts. Um DNS que troque de
+destino no meio, não.
 
 ### 5.4. A ordem, e o silêncio que a carga de dados compra
 
 ```bash
-psql "$URL_DO_ALVO" -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-papeis.sql"
-psql "$URL_DO_ALVO" -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-schema.sql"
+PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$DATA-antes.txt" &&
+PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "${COFRE:?}/dump-$DATA-papeis.sql" &&
+PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "${COFRE:?}/dump-$DATA-schema.sql"
 ```
+
+A trava vem de novo, encadeada com `&&`, porque um bloco colado inteiro não para num
+comando que falhou, e só o `&&` impede a carga de passar por cima de uma trava fechada. Ela
+fica só na primeira linha: depois do schema, o alvo já não está vazio, e a trava recusaria
+com razão. É esta execução que deixa o carimbo mais recente, logo antes da carga. O
+`"${URL_DO_ALVO:?}"` protege todo comando daqui em diante: com a variável vazia, o shell
+recusa em vez de entregar `psql ""`, que conecta no banco local sem avisar. E o `-X` impede
+que um `~/.psqlrc` com `\set ON_ERROR_STOP off` desfaça o `-v` e deixe a corrente seguir.
 
 O `-v ON_ERROR_STOP=1` não é enfeite: **sem ele o `psql` sai com código 0 mesmo tendo
 falhado em todas as linhas.** Isso não é teoria — foi medido ao escrever este documento,
@@ -686,12 +800,14 @@ casos, os que o guia oficial documenta, e cada linha comentada vai anotada para 
   apagá-la (`drop role if exists cli_login_postgres`) para a CLI recriá-la com os
   privilégios certos. Conferir antes é prudência, não passo do guia.
 - **Uma `ALTER ... OWNER TO "supabase_admin"`** no arquivo de schema — só a que falhou, não
-  todas — e **só no ensaio**, nunca numa restauração de verdade. O motivo é que a troca
-  pode passar sem ninguém ver: o objeto passa a ser de quem carregou o dump, e o
-  `verifica-banco.sql` de hoje não lê dono de objeto — só o enxerga de viés, pela ACL,
-  quando o objeto está em `public` e tem ACL explícita. Fora de `public`, ou com ACL nula,
-  o `diff` sai limpo (§7.3, M9). Numa restauração de
-  verdade, erro de ownership é caso de parar enquanto o retrato não ler ownership.
+  todas — e **só no ensaio**, nunca numa restauração de verdade. A troca faz o objeto passar
+  a ser de quem carregou o dump. O retrato lê dono de schema, de extensão, e de relação e
+  função de `public` (§6.3), então a troca aparece como divergência. O comparador só a
+  aceita **declarada antes da carga**, no arquivo de exceções da §6.2, e recusa a que for
+  anotada depois de ver o resultado. Dono de objeto fora dessas seções continua invisível
+  (§6.5; §7.3, M9). Numa restauração de verdade, erro de ownership segue sendo caso de
+  parar: ainda não se sabe quais linhas o gerenciado recusa, e não dá para declarar antes
+  uma exceção que ninguém previu.
 
 Qualquer outro erro diz que o procedimento está errado, e a resposta é voltar a este
 documento, não contornar o erro.
@@ -699,7 +815,7 @@ documento, não contornar o erro.
 Agora a carga de dados. Ela não precisa de preparo nenhum:
 
 ```bash
-psql "$URL_DO_ALVO" -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-dados.sql"
+PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "${COFRE:?}/dump-$DATA-dados.sql"
 ```
 
 **Não desligue triggers à mão.** A primeira linha do dump já é
@@ -716,8 +832,9 @@ para contas que não existem, e `quiz_submissions` atrás dela. O banco sobe, o 
 com zero, e os órfãos só aparecem quando alguém tentar entrar.
 
 É a mesma classe de falha silenciosa que este documento inteiro existe para caçar. Por
-isso a §6.4 ganhou o item 3: **conferir que não sobrou órfão** é verificação obrigatória
-depois de toda carga, não zelo extra.
+isso o retrato conta órfão de toda chave estrangeira dos quatro schemas que a carga toca
+(§6.3, seção `B-orfao`), e o comparador recusa qualquer um: **conferir que não sobrou
+órfão** é verificação obrigatória depois de toda carga, não zelo extra.
 
 ### 5.5. Recrie o que o dump deixou para trás
 
@@ -729,9 +846,9 @@ próprio da §3.3:
 | O que | De onde copiar | Situação |
 | --- | --- | --- |
 | Trigger `on_auth_user_created` em `auth.users` | `20260804000002_profiles.sql` | **Obrigatório.** Medido em 12/09/2026: não está no dump de schema |
-| `alter default privileges` do schema | final de `20260908000004_grants_explicitos.sql` | **Rode sempre** — é idempotente. O dump de schema traz `ALTER DEFAULT PRIVILEGES`, mas só `GRANT`: o `REVOKE` da `004` não viaja (§2.2). E **quantos comandos vêm depende de onde o dump saiu**: seis no do banco local, medido em 12 de setembro de 2026; nove no de produção (`status.md` §4, lido de `db dump --linked`). Nenhum dos dois números é valor esperado. Depois, confira no retrato (§6.3, seção 6) pelo critério da §2.2: na linha `public\|postgres\|tipo=r`, só o dono dentro dos colchetes, sem `anon`, `authenticated` ou `service_role` — exigido também com `diff` limpo, e não no lugar dele |
+| `alter default privileges` do schema | final de `20260908000004_grants_explicitos.sql` | **Rode sempre** — é idempotente. O dump de schema traz `ALTER DEFAULT PRIVILEGES`, mas só `GRANT`: o `REVOKE` da `004` não viaja (§2.2). E **quantos comandos vêm depende de onde o dump saiu**: seis no do banco local, medido em 12 de setembro de 2026; nove no de produção (`status.md` §4, lido de `db dump --linked`). Nenhum dos dois números é valor esperado. Depois, confira no retrato (§6.3, seção 6) pelo critério da §2.2: na linha `public\|postgres\|tipo=r`, só o dono dentro dos colchetes, sem `anon`, `authenticated` ou `service_role` — exigido também com o retrato aprovado pelo comparador (§6.2), e não no lugar dele |
 | Extensão `postgis` em `extensions` | `20260804000001_extensions_and_cities.sql` | Confira no retrato (seção 1) |
-| Histórico de migrations (`supabase_migrations.schema_migrations`) | Os dois arquivos `historico` da §3.3, num `psql` próprio, pelo comando do guia oficial (§7.3, M6) | **Obrigatório, e não percorrido.** Medido em 12/09/2026: o ledger não está em nenhum dos três dumps de sempre. Sem ele, o próximo `db push` reaplica as cinco migrations no banco restaurado e bate `42P07` — e o caminho normal da §4 fica fechado depois de restaurar |
+| Histórico de migrations (`supabase_migrations.schema_migrations`) | Os dois arquivos `historico` da §3.3, num `psql` próprio, pelo comando do guia oficial (§7.3, M6) | **Obrigatório, e não percorrido.** Medido em 12/09/2026: o ledger não está em nenhum dos três dumps de sempre. Sem ele, o próximo `db push` reaplica as cinco migrations no banco restaurado e bate `42P07` — e o caminho normal da §4 fica fechado depois de restaurar. Confira no retrato: `A-contagem\|supabase_migrations.schema_migrations` igual à de antes. Sem a carga, ela sai `?ausente`, e o comparador recusa |
 
 As roles (§2.4) o projeto Supabase já traz — não se recriam.
 
@@ -748,56 +865,185 @@ Rode a §6 inteira. Só depois reaponte a Vercel, religue as escritas, e registr
 
 ## 6. A verificação: o que a restauração tem que provar
 
-O `scripts/verifica-banco.sql` imprime o estado estrutural do banco em linhas ordenadas
-e comparáveis.
+São três peças, e nenhuma basta sozinha. O `scripts/verifica-banco.sql` imprime o estado do
+banco em linhas ordenadas e comparáveis: o **retrato**. O `scripts/compara-retratos.mjs`
+compara o retrato de antes com o de depois e dá o veredito pelas regras da §6.3, que antes
+ficavam na cabeça de quem lia o `diff`. E a §6.4 é o que se confere à mão, porque retrato
+nenhum vê.
 
-### 6.1. Com qual role
+### 6.1. Com qual role, e de qual banco
 
-**A role precisa de `bypassrls`.** Sem ele, as contagens da seção A voltam **zero sem dar
-erro** — as políticas de `profiles` e `quiz_submissions` comparam com `auth.uid()`, que é
-nulo fora de uma requisição. Dois bancos, dois zeros, `diff` limpo, e a seção que existe
-para dizer se os dados vieram diz que sim.
+**Quem tira o retrato precisa enxergar através da RLS.** `auth.users` e as três tabelas de
+`public` têm RLS ligada, e role que não a contorna conta **zero sem dar erro**: as
+políticas comparam com `auth.uid()`, nulo fora de uma requisição. Contornam a RLS o
+superusuário, a role com `bypassrls` e o **dono** da tabela (ou membro do papel dono),
+desde que a RLS não seja `force`. Role sem `select` não conta zero: dá erro. Esta seção
+dizia "a role precisa de `bypassrls`", e isso não é necessário, porque o dono escapa, nem
+é o único modo de falha.
 
-A linha `0-identidade` do retrato mostra isso, e é a primeira coisa a ler:
+O retrato não depende de quem roda acertar isso. Antes de contar, cada contagem confere
+schema, privilégio e RLS, e no lugar do número imprime `?ausente`, `?sem-acesso` ou `?rls`.
+O comparador recusa qualquer `?`. **Medido** em 12 de setembro de 2026, no local:
+
+- com `postgres` (`bypassrls=true`), saem os números;
+- com `authenticated`, `?rls` em `public` e `?sem-acesso` em `auth`;
+- com `anon`, `?sem-acesso` até em `profiles`.
+
+Nos três o retrato foi até o fim.
+
+**E o retrato diz de qual banco veio.** As primeiras linhas:
 
 ```
-0-identidade|postgres|role=postgres|superuser=false|bypassrls=true|PostgreSQL 17.6
+0-identidade|cluster=7683658533009788967|banco=postgres|oid=5
+0-leitor|role=postgres|superuser=false|bypassrls=true
+0-servidor|127.0.0.1:5432
+0-versao|PostgreSQL 17.6
 ```
 
-Note que não é preciso ser superusuário. É preciso ser `bypassrls=true`.
+`current_database()` e `current_user` são `postgres` em todo projeto Supabase, e o endereço
+pode ser o do pooler (§7.3, M14): nenhum dos três distingue produção do alvo. O que
+distingue é o `cluster`, o identificador gravado no `initdb` e lido de
+`pg_control_system()`, junto com o `oid` do banco dentro dele. O que conta é o par: dois
+bancos do mesmo cluster são bancos diferentes. No local, até `authenticated` o lê.
+
+**Duas premissas desta identidade não foram verificadas no gerenciado**, e as duas falham
+para o lado seguro, mas no pior momento:
+
+- **Que a role do gerenciado lê `pg_control_system()`.** Se não ler, sai `cluster=?`, e o
+  comparador e a trava da §5.3 recusam, porque identidade que não se prova diferente não é
+  diferente.
+- **Que dois projetos têm identificadores diferentes.** O `oid` do banco `postgres` é 5 em
+  todo cluster do PostgreSQL 15 em diante (medido no local: `oid=5`), então entre projetos
+  quem distingue é só o `cluster`. Se a Supabase criar projetos a partir de uma imagem com
+  o diretório de dados já inicializado, todo projeto terá o mesmo identificador, e a trava e
+  o comparador recusarão toda restauração real, sem exceção possível.
+
+Quem mede as duas é o ensaio gerenciado da §7.2 (§7.3, M14). Um clone físico, como a
+restauração do backup do painel para projeto novo, também herdaria o identificador.
 
 ### 6.2. Como rodar
 
+Da raiz do repositório, com o mesmo `$DATA` dos dumps, e tudo no cofre:
+
 ```bash
-psql "$URL_PRODUCAO"  -q -At -f scripts/verifica-banco.sql > antes.txt
-psql "$URL_DO_ALVO"   -q -At -f scripts/verifica-banco.sql > depois.txt
-diff antes.txt depois.txt
+# ANTES da carga da §5.4 — de preferência depois da trava da §5.3 e antes da corrente da §5.4:
+# o arquivo de exceções existe sempre, vazio quando não há divergência prevista (ver abaixo).
+touch "${COFRE:?}/excecoes-$DATA.txt"
+"${EDITOR:-nano}" "$COFRE/excecoes-$DATA.txt"
+
+# Depois da §5.5:
+PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-depois.txt"
+node scripts/compara-retratos.mjs "$COFRE/retrato-$DATA-antes.txt" "$COFRE/retrato-$DATA-depois.txt" \
+  --excecoes "$COFRE/excecoes-$DATA.txt"
 ```
 
-O `-q` não é opcional: sem ele o `psql` injeta `SET` na saída e polui o `diff`.
+**O retrato de antes é o da §3.3, tirado junto com o dump, e não produção ao vivo.** Num
+incidente, produção é o estado quebrado: igualdade contra ela significa que a restauração
+reproduziu o estrago fielmente. E rodar o retrato duas vezes contra a mesma URL dá
+igualdade perfeita, que o comparador recusa pela identidade.
 
-### 6.3. Como ler
+**O carimbo amarra o retrato de depois à carga.** O comparador lê o
+`$COFRE/carimbo-$DATA-alvo.txt` que a trava da §5.3 gravou, e exige duas coisas: que o
+retrato de depois venha do banco carimbado, e que o arquivo de exceções seja mais antigo
+que o carimbo. Sem carimbo, ele sai com código 2: se a trava não abriu o portão, não houve
+carga que valha comparar.
 
-**Antes do `diff`, confira três coisas em cada arquivo:**
+Os caminhos são absolutos, no cofre, e os nomes casam com os padrões do `.gitignore`. O
+`-q` não é opcional: sem ele, o `psql` injeta `SET` na saída. E o `-X` impede que um
+`~/.psqlrc` mude o formato.
 
-1. A primeira linha é `0-identidade|…`. Se o arquivo estiver vazio, o retrato **não foi
-   tirado** — e dois arquivos vazios dão um `diff` limpo.
-2. A última linha é `Z-fim|retrato completo`. Se não for, a consulta abortou no meio.
-3. A linha `0-identidade` diz `bypassrls=true` nos dois.
+O comparador sai com **0** quando o retrato não acusa defeito, **1** quando acusa e **2**
+quando a entrada não serve. Zero não quer dizer "restauração verificada": falta a §6.4, e a
+§6.5 lista o que ele não vê.
 
-**A seção `0-identidade` diverge de propósito** — nomes de banco e de role são
-diferentes, e a versão do Postgres pode ser. Leia-a; não exija igualdade.
+#### As exceções, declaradas antes
 
-**As seções 1 a 9 são estruturais: diferença nelas é defeito.** Elas cobrem extensões,
-relações (tabelas, views e matviews) com RLS e opções, políticas verbo a verbo com a
-expressão inteira, privilégios por papel e **por coluna** — que é onde a `005` vive —,
-privilégios padrão do schema, triggers inclusive os de `auth`, funções com
-`security definer`, `search_path` e ACL, e chaves estrangeiras com o `on delete`.
+Toda divergência estrutural esperada vai escrita **antes da carga**, no
+`$COFRE/excecoes-$DATA.txt`, com a linha exata do retrato. O caso previsto por este
+documento é o do ensaio, quando comentar um `ALTER ... OWNER TO "supabase_admin"` (§5.4)
+deixa o objeto com quem carregou o dump:
 
-**A seção `A-contagem` diverge legitimamente** entre dois momentos. Ela serve para ver se
-os dados vieram, não para exigir igualdade.
+```
+# o ensaio comentou o ALTER TABLE public.profiles OWNER TO "supabase_admin" (§5.4)
+- 2-relacao|public.profiles|tipo=r|rls=on|forcada=off|opcoes=-|dono=supabase_admin
++ 2-relacao|public.profiles|tipo=r|rls=on|forcada=off|opcoes=-|dono=postgres
+```
 
-### 6.4. O que o `diff` não cobre
+`-` marca a linha que se espera só no antes; `+`, só no depois. A troca de dono aparece
+numa linha só, porque em toda ACL do retrato o dono sai como `(dono)`, e não pelo nome
+(§6.3). Quem aplica as regras é o comparador, não o operador:
+
+- **Exceção gravada depois do carimbo é recusada.** A regra só pesa quando o arquivo declara
+  alguma exceção: vazio, ou só com comentário, ele não aprova nada, e o `touch` do bloco
+  acima pode rodar depois da carga sem problema. Escrita olhando o resultado, a exceção
+  não prevê nada: é a declaração arbitrária de sucesso que esta seção existe para impedir.
+  O critério é a data de modificação dos dois arquivos, e tirar o retrato de depois de novo
+  não muda nada, porque a medida é o carimbo. Refazer o carimbo também não dá, porque a
+  trava do alvo recusa banco já carregado. Um `touch` no carimbo contorna a regra, então
+  ela pega o engano e o atalho, não a má-fé.
+- **Identidade, contagem e órfão não aceitam exceção.** Uma exceção nessas seções é erro de
+  entrada (código 2).
+- **Exceção que não cobriu nada vira aviso, não falha.** Quase sempre é erro de digitação,
+  e nesse caso a divergência verdadeira aparece como falha.
+
+**Como prever antes da carga o que o projeto novo já traz.** Depois da trava da §5.3, com o
+alvo ainda vazio, tire um retrato dele (`retrato-$DATA-alvo-vazio.txt`). As linhas
+`1-extensao` que ele tem e o antes não tem são extensões que o projeto novo instala por
+conta própria, e viram exceções `+`. **Não copie dali nenhuma linha `-`:** o que falta no
+alvo vazio é justamente o que a carga e a §5.5 têm de trazer, e o trigger
+`on_auth_user_created` estaria entre elas.
+
+### 6.3. Como ler: o oráculo
+
+A regra que esteve aqui dizia que a seção 0 divergia de propósito, que as seções 1 a 9 eram
+estruturais e que a A divergia legitimamente. Estava errada em duas das três categorias: a
+seção 0 nunca divergia de verdade, e a A era liberada justamente onde igualdade é a prova.
+A regra de agora:
+
+| Categoria | Linhas | Regra |
+| --- | --- | --- |
+| **Tem de divergir** | `0-identidade`: o par `cluster` e `oid` | Igualdade é o mesmo banco dos dois lados: **falha**. `?` também é falha. E o depois tem de ser o banco do carimbo |
+| **Para ler** | `0-leitor`, `0-servidor`, `0-versao`, `1-extensao-versao` | Fora do veredito. Em `0-leitor`, os dois retratos devem vir da mesma role. A versão de extensão é do projeto de destino, porque o dump traz `create extension` sem versão |
+| **Tem de coincidir, sem exceção** | `A-contagem`, `B-reverso` | Qualquer diferença é defeito, e nenhuma pode ter saído `?` |
+| **Tem de ser zero** | `B-orfao` | Órfão no depois é defeito, mesmo que o antes tivesse o mesmo. Não se compara com o antes: há uma linha por FK, e as de `auth` e `storage` mudam com a plataforma |
+| **Tem de coincidir, salvo exceção declarada antes** | Todas as outras | Divergência não prevista é defeito |
+
+Antes das regras, o comparador confere a integridade dos dois arquivos: nenhum pode estar
+vazio, a primeira linha tem de ser `0-identidade` e a última, `Z-fim|retrato completo`. Dois
+arquivos vazios, ou dois truncados, davam `diff` limpo.
+
+O que cada seção cobre. O critério de escopo é o que vem do dump e das migrations. O que é
+da plataforma muda de uma versão do Supabase para outra, e compará-lo recusaria restauração
+correta sem saída (§6.5):
+
+| Seção | O quê | Por quê |
+| --- | --- | --- |
+| `1-extensao` | Extensão, schema e dono | A v2 depende de `postgis` em `extensions` |
+| `1b-schema`, `1b-schema-grant` | Dono e ACL de `public` e `supabase_migrations` | O `usage on public` não vem de migration nenhuma. Sem ele, `anon` e `authenticated` não alcançam tabela nenhuma, e todo o resto sai idêntico (§7.3, M13) |
+| `2-relacao` | Tabelas, views, matviews e sequences de `public`, com RLS, opções e dono | O dono escapa da RLS e é quem concede |
+| `2b-coluna` | Tipo, `not null`, default, identidade e geração | Carga que caia num schema de outra versão passa por todas as outras seções |
+| `2c-indice` | Definição inteira de cada índice | Inclui os que sustentam chave primária e `unique` |
+| `3-politica` | Políticas verbo a verbo, com modo e expressão inteira | `RESTRICTIVE` virando `PERMISSIVE` troca um AND por OR, com a mesma expressão |
+| `4-grant`, `5-grant-coluna` | Privilégio por papel, e **por coluna**, com o dono como `(dono)` | É onde a `004` e a `005` vivem. O dono sai sem nome para que a troca de dono apareça só em `2-relacao` |
+| `6-default-acl` | Privilégios padrão de `public` e os globais | §2.2 |
+| `7-trigger` | Triggers do projeto — em tabela de `public`, ou que chamam função de `public` —, com a definição | O `on_auth_user_created` (§2.1), que mora em `auth.users` e chama `public.handle_new_user` |
+| `8-funcao` | Funções de `public` pela assinatura, com `security definer`, `search_path`, ACL (dono como `(dono)`), dono e hash da definição | `handle_new_user` roda como o dono |
+| `9-constraint` | Toda constraint de `public` pela definição (colunas, `check`, referência, `on delete`) e se foi validada | FK `not valid` não garante as linhas que já estavam lá |
+| `A-contagem` | Linhas de `cities`, `profiles`, `quiz_submissions`, `auth.users`, `auth.identities` e do histórico de migrations | O alvo tem de reproduzir os números de antes. Diferença é dado perdido ou sobrando |
+| `B-orfao` | Órfãos de toda FK de `public`, `auth`, `storage` e `supabase_functions` | A carga desliga a checagem de FK nos quatro, não só em `public` |
+| `B-reverso` | Contas sem identidade, e contas sem perfil | O avesso das FKs, que FK nenhuma vigia |
+
+**A igualdade de contagem depende dos dois retratos da §3.3.** Ela só é prova se o retrato
+de antes descreve o mesmo estado que os dumps, e é para isso que a §3.3 tira um retrato
+antes e outro depois deles, e exige que sejam idênticos. Sem essa conferência, um cadastro
+entre o retrato e o dump de dados faria o comparador recusar uma restauração correta, e
+contagem não aceita exceção.
+
+**Depois de `db push` o uso é outro.** Tira-se um retrato antes e outro depois contra o
+**mesmo** banco, e o `diff` entre eles é exatamente o que a migration mudou. Isso não é
+veredito, e o comparador recusaria com razão: a identidade coincide e as contagens mudam.
+
+### 6.4. O que o retrato não cobre, e se confere à mão
 
 Quatro coisas, e elas fecham a verificação à mão:
 
@@ -808,20 +1054,46 @@ Quatro coisas, e elas fecham a verificação à mão:
    `delete` em `profiles` pelo PostgREST tem que responder 401, não 204. É literalmente
    a medição que gerou a `004`.
 3. **Sobrou órfão?** A carga de dados roda com a checagem de FK desligada (§5.4), então
-   inconsistência entra sem reclamar. Estas três consultas têm de voltar zero:
-
-   ```sql
-   select count(*) from public.profiles p
-     where not exists (select 1 from auth.users u where u.id = p.id);
-   select count(*) from public.quiz_submissions q
-     where not exists (select 1 from public.profiles p where p.id = q.user_id);
-   select count(*) from public.profiles p
-     where p.city_id is not null
-       and not exists (select 1 from public.cities c where c.id = p.city_id);
-   ```
+   inconsistência entra sem reclamar. Quem conta agora é o retrato, na seção `B-orfao`, sob
+   a mesma role e as mesmas conferências da §6.1, e o comparador recusa qualquer órfão. As
+   três consultas que ficavam aqui liam `profiles` e `quiz_submissions` direto, e com uma
+   role que não contornasse a RLS as três voltavam zero: não havia como distinguir "nenhum
+   órfão" de "não enxerguei nada". **Órfão zero, porém, não prova que houve um snapshot
+   só.** Um `public` de um instante carregado com o `auth` de outro entra sem órfão nenhum
+   (§1, linha 2), e o que prova o snapshot único é o mesmo `$DATA` em todos os arquivos.
 
 4. **A mutação indesejada sumiu?** Se a restauração existe para desfazer algo, confirme
    que aquilo não está mais lá.
+
+### 6.5. O que este artefato não prova
+
+Um retrato aprovado diz que estrutura, privilégio e contagem voltaram como estavam. Não diz
+nada disto:
+
+- **O conteúdo das linhas.** A seção A conta, não compara. Um e-mail trocado, um `answers`
+  corrompido ou um `recovery_token` ressuscitado mantêm a contagem, e o retrato aprova.
+- **Que houve um snapshot só**, pelo motivo do item 3 da §6.4.
+- **O que é da plataforma.** A estrutura de `auth` e `storage` — tabela, coluna, política,
+  grant, trigger do próprio Supabase —, a ACL e o dono dos schemas `auth`, `storage`,
+  `extensions`, `vault`, `realtime` e `graphql_public`, os privilégios padrão desses
+  schemas, e a versão das extensões. Tudo isso muda de uma versão do Supabase para outra, e
+  compará-lo recusaria restauração correta. Desses schemas, o retrato lê só os triggers do
+  projeto e os órfãos das FKs.
+- **Uma FK da plataforma que sumiu.** Os órfãos não se comparam entre os dois lados, então
+  FK de `auth` ou `storage` que exista na origem e não no alvo passa sem aviso. As de
+  `public` estão em `9-constraint`, e essas se comparam.
+- **O dono de objetos fora das seções 1, 1b, 2 e 8:** tabela e função de `auth`, `storage` e
+  `extensions`, tipo e sequence fora de `public`.
+- **Definição de view, tipo e domínio de `public`, collation de coluna, comentário,
+  publicação e event trigger.** Hoje o projeto não cria nenhum desses.
+- **O que não mora no banco:** a configuração de auth do painel (§1), a chave-raiz do Vault
+  (§7.3, M10), os objetos de Storage (§8) e as variáveis da Vercel.
+- **Que o alvo é o projeto certo.** O retrato prova que o alvo não é o banco de origem, mas
+  não diz qual é. Isso quem diz é a URL, e o painel.
+- **O comportamento.** O retrato mostra que o trigger existe, não que ele dispara, e que a
+  política está lá, não que ela barra. Para isso existem os itens 1 e 2 da §6.4.
+
+Esta é a lista de hoje. A definitiva sai depois do ensaio da §7.2.
 
 ---
 
@@ -910,10 +1182,21 @@ uma coisa só: o dump, que é leitura.** Nenhum passo altera o banco de produç�
    por cima não desfaz nada, falha em toda linha:
 
    ```bash
-   psql "$URL_DO_ALVO" -v ON_ERROR_STOP=1 -c "drop schema public cascade; create schema public;"
+   PGPASSWORD="$SENHA_ALVO" scripts/trava.sh recarga "$URL_DO_ALVO" "$COFRE/retrato-$DATA-antes.txt" &&
+   PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 -c "drop schema public cascade; create schema public;"
    ```
 
-   Depois repita a carga da §5.4 e confirme que a mutação do passo 4 **sumiu**. É o que
+   A trava do alvo não serve aqui, porque o alvo já foi carregado e ela recusaria com razão.
+   A de `recarga` faz tudo o que a do alvo faz, menos exigir alvo vazio e gravar carimbo:
+   confere as regras de URL e os refs proibidos, e confere que o banco não é a origem do
+   retrato de antes, isto é, que não é produção. **Medido** no mesmo banco descartável da
+   §5.3: recusou a origem e o ref de produção, e aceitou o alvo carregado. A variante da
+   §7.3 não esvazia alvo nenhum (M13).
+
+   Depois repita as cargas da §5.4 **sem a trava do alvo à frente**, encadeadas na de
+   `recarga`: a do alvo recusaria, porque `auth.users` continua carregado. O carimbo da
+   primeira carga continua valendo para o comparador, porque o banco é o mesmo. Confirme que
+   a mutação do passo 4 **sumiu**. É o que
    prova que a restauração desfaz, e não só que ela carrega.
 
    Esta é a variante "esvaziar o alvo" da §5, e o ensaio a exercita de propósito — mas
@@ -954,55 +1237,68 @@ apagados.
 #### A variante
 
 ```bash
-# Origem. Nada de `supabase link`: toda chamada leva a URL explícita (M1). Sem o link, a
-# conferência do ref sai do `projects list` e vai para a própria URL — sem imprimi-la.
-[[ "$URL_PRODUCAO" == *fwveqgtatklrgfaeamfx* ]] && echo "ref de produção: ok" || echo "PARE: a URL não é de produção"
-DATA=$(date +%Y%m%d%H%M%S)
-npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-papeis.sql" --role-only
-npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-schema.sql"
-npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-dados.sql" \
-  --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
-npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-historico-schema.sql" \
-  --schema supabase_migrations
-npx supabase db dump --db-url "$URL_PRODUCAO" -f "$COFRE/dump-$DATA-historico-dados.sql" \
-  --use-copy --data-only --schema supabase_migrations
-psql "$URL_PRODUCAO" -q -At -f scripts/verifica-banco.sql > "$COFRE/retrato-$DATA-antes.txt"
-psql "$URL_PRODUCAO" -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
-#    M10: tem de ser 0. Diferente de zero, ou erro: pare antes de qualquer carga.
+# Origem. Nada de `supabase link`: toda chamada leva a URL explícita (M1), sem senha, e a
+# senha vai em PGPASSWORD (§3.2). As duas travas saem com código 1 e PARE: rode-as
+# sozinhas, e só siga com "ok".
+scripts/trava.sh cofre
+PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx
 
-# Alvo: projeto novo, confirmado pela §5.3. Uma transação para papéis, schema e dados (M3).
-psql \
+DATA=$(date +%Y%m%d%H%M%S)
+# O retrato de antes vem primeiro, e o de conferência fecha o bloco: os dois cercam os dumps (§3.3).
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-antes.txt"
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-papeis.sql" --role-only
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-schema.sql"
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-dados.sql" \
+  --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-historico-schema.sql" \
+  --schema supabase_migrations
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-historico-dados.sql" \
+  --use-copy --data-only --schema supabase_migrations
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
+#    M10: tem de ser 0. Diferente de zero, ou erro: pare antes de qualquer carga.
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-conferencia.txt"
+cmp "$COFRE/retrato-$DATA-antes.txt" "$COFRE/retrato-$DATA-conferencia.txt" && echo "snapshot coerente"
+#    Diferentes: entrou escrita ou DDL durante os dumps. Apague os arquivos deste $DATA e repita.
+
+# Alvo: projeto novo. As exceções previstas vão escritas antes daqui (§6.2). A trava da §5.3
+# vem encadeada com a carga, e grava o carimbo: se ela fechar, nada carrega. Uma transação
+# para papéis, schema e dados (M3).
+PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$DATA-antes.txt" &&
+PGPASSWORD="$SENHA_ALVO" psql \
+  --no-psqlrc \
   --single-transaction \
   --variable ON_ERROR_STOP=1 \
-  --file "$COFRE/dump-$DATA-papeis.sql" \
-  --file "$COFRE/dump-$DATA-schema.sql" \
+  --file "${COFRE:?}/dump-$DATA-papeis.sql" \
+  --file "${COFRE:?}/dump-$DATA-schema.sql" \
   --command 'SET session_replication_role = replica' \
-  --file "$COFRE/dump-$DATA-dados.sql" \
-  --dbname "$URL_DO_ALVO"
+  --file "${COFRE:?}/dump-$DATA-dados.sql" \
+  --dbname "${URL_DO_ALVO:?}"
 
 # O histórico, numa transação própria (M6).
-psql \
+PGPASSWORD="$SENHA_ALVO" psql \
+  --no-psqlrc \
   --single-transaction \
   --variable ON_ERROR_STOP=1 \
-  --file "$COFRE/dump-$DATA-historico-schema.sql" \
-  --file "$COFRE/dump-$DATA-historico-dados.sql" \
-  --dbname "$URL_DO_ALVO"
+  --file "${COFRE:?}/dump-$DATA-historico-schema.sql" \
+  --file "${COFRE:?}/dump-$DATA-historico-dados.sql" \
+  --dbname "${URL_DO_ALVO:?}"
 ```
 
-Depois da carga: a §5.5 inteira (o trigger `on_auth_user_created` e o final da `004`, M7 e
-M12), e a §6. O `--db-url` precisa da URI **percent-encoded**, como diz o `--help` da CLI;
-senha com caractere especial quebra o comando antes de conectar. Codifique-a na própria
-máquina, e nunca numa ferramenta web nem passando a senha como argumento de um comando.
+Depois da carga vem a §5.5 inteira (o trigger `on_auth_user_created` e o final da `004`, M7
+e M12), e depois a §6. O `--help` da CLI pede a URI **percent-encoded**, mas com a senha
+fora da URL isso não chega à senha, e o usuário do pooler, `postgres.<ref>`, não tem
+caractere que precise de codificação.
 
-**Preço da variante, escrito e não resolvido:** com `--db-url`, a URI inteira — senha
-incluída — fica na lista de processos enquanto cada dump roda, visível para quem tiver
-acesso à máquina. Pelo caminho linkado da §3.3 a CLI obtém a senha de outro jeito — não
-foi verificado se ela chega ao argv de algum processo. O `psql "$URL_..."` deste documento
-inteiro sempre expôs.
+**A senha saiu do argv.** Com a senha dentro da URL do `--db-url`, a URI inteira ficava na
+lista de processos enquanto cada dump rodava. Agora a URL não traz a senha (as regras da
+§3.2 recusam URL que traga), e ela vai em `PGPASSWORD`, no ambiente só daquele comando. **Duas coisas não
+foram verificadas:** como a CLI repassa a senha ao container do `pg_dump`, e se o caminho
+linkado da §3.3 a expõe em algum argv.
 
-A conferência de ref na primeira linha **não interrompe nada**: se o bloco for colado
-inteiro, os dumps rodam mesmo com "PARE" na tela. Rode essa linha sozinha, e leia antes de
-seguir.
+**As travas da origem saem com código 1, mas um bloco colado inteiro continua na linha
+seguinte assim mesmo**, porque o shell interativo não para em erro. Rode as duas sozinhas e
+leia a saída antes de seguir. Na carga esse risco não existe: a trava do alvo está
+encadeada com `&&`.
 
 Se o `psql` único falhar, vale a decisão escrita na §5.4: parar. Pelo manual do `psql`,
 `--single-transaction` com vários `--file` e `--command` abre um `BEGIN` antes do primeiro
@@ -1018,20 +1314,20 @@ derrubar, e **quem decide** diz se o local basta ou se é preciso o gerenciado.
 
 | | Ponto | A §5 antes desta subseção | O guia oficial | Por que a §5 era assim | Previsão | Quem decide |
 | --- | --- | --- | --- | --- | --- | --- |
-| **M1** | Como o dump alcança a origem | §3.3: `supabase link` na produção, dumps pelo projeto linkado | `--db-url` nos dumps, sem link (o guia só linka para o `db diff`, M7) | O link fazia as vezes de trava de projeto (conferir o ref antes) | A §5 deixa o CLI linkado a produção pelo resto do procedimento: foi assim o quase-acidente da §7.1, e é o `S8`. A variante não linka, e a conferência do ref da **origem** passa a ser feita sobre a própria URL, na primeira linha dela; a trava do **alvo** continua sendo a da §5.3, e fortalecê-la é outro trabalho (achado `S2`). Custo: a senha no argv (ver o preço, acima). **Hipótese, não verificada:** o erro do `cli_login_postgres` que o guia documenta sugere que a CLI cria essa role no projeto quando opera por ele — se for assim, o caminho linkado da §3.3 escreve em produção, e a frase da §7.2 "nenhum passo altera o banco de produção" não vale para ele | Adotada sem medir; a hipótese, no gerenciado |
+| **M1** | Como o dump alcança a origem | §3.3: `supabase link` na produção, dumps pelo projeto linkado | `--db-url` nos dumps, sem link (o guia só linka para o `db diff`, M7) | O link fazia as vezes de trava de projeto (conferir o ref antes) | A §5 deixa o CLI linkado a produção pelo resto do procedimento: foi assim o quase-acidente da §7.1, e é o `S8`. A variante não linka. A conferência do ref da **origem** passa a ser o `scripts/trava.sh origem`, feita sobre a própria URL, e a trava do **alvo** é a da §5.3. A senha, que com `--db-url` iria para o argv, vai em `PGPASSWORD` (§3.2). **Hipótese, não verificada:** o erro do `cli_login_postgres` que o guia documenta sugere que a CLI cria essa role no projeto quando opera por ele — se for assim, o caminho linkado da §3.3 escreve em produção, e a frase da §7.2 "nenhum passo altera o banco de produção" não vale para ele | Adotada sem medir; a hipótese, no gerenciado |
 | **M2** | Formato e alcance do dump de dados | `INSERT`, sem exclusões | `--use-copy`, com `-x storage.buckets_vectors -x storage.vector_indexes` | Nenhum motivo escrito | **Medido:** as duas tabelas existem no local; o dump `INSERT` as declara, e o `--use-copy` com `-x` não. O guia não diz por que as exclui. No local, o dono das duas é `supabase_storage_admin`, e `postgres` tem `select` mas não `insert` nelas. Previsão: sem `-x`, a carga delas pode colidir ou ser recusada por privilégio, se houver linha (`C1.2`/`S9`). Segunda hipótese: na nuvem a falha pode vir já no **dump**, e aí o dump de rotina da §3.3, que não usa `-x`, também quebra. E `COPY` falha por tabela, não por linha — o que numa transação única dá no mesmo | Local para a carga; gerenciado para o dump e para o privilégio |
 | **M3** | Quantas transações | Três `psql`, cada um com a sua | Um `psql` para papéis, schema e dados | Nenhum motivo escrito | Na §5, uma falha na carga de dados (a colisão do `C1.2`) deixa papéis e schema **já confirmados** no alvo, e a segunda tentativa exige projeto novo ou limpeza — e limpeza é o `C3.4`. No guia, qualquer falha desfaz tudo | Ensaio local |
 | **M4** | Papéis | Carga à parte, com previsão de `42710 role already exists` | Carregados junto, com um erro conhecido: `permission denied to grant role "postgres"` na linha `GRANT "postgres" TO "cli_login_postgres" ...`, que o guia manda comentar | A §5 supôs `CREATE ROLE` no dump | **Medido:** zero `CREATE ROLE`. O arquivo local tem `SET default_transaction_read_only = off`, três `ALTER ROLE` (`anon`, `authenticated`, `authenticator` com `statement_timeout`), `GRANT SET ON PARAMETER "log_min_messages" TO "supabase_realtime_admin"` e `RESET ALL`. Não tem a linha do `cli_login_postgres` — a role só existe onde a CLI fez login, então ela deve aparecer no dump da nuvem. Previsão: as linhas candidatas a recusa para `postgres` são o `GRANT SET ON PARAMETER` e a do `cli_login_postgres`. É o `C3.3`: a decisão segura, parar, está na §5.4 | Local para o arquivo local; gerenciado para o da nuvem |
 | **M5** | `session_replication_role = replica` | Confia na primeira linha do dump de dados | `--command` explícito entre o schema e os dados | Medido que a linha está no dump (§2) | **Medido:** a linha continua sendo a primeira também no dump `--use-copy`, e no de histórico. O `--command` do guia é redundante com o arquivo — a diferença está no ponto de falha, se o `SET` for recusado (`C1.3`): na §5, depois de papéis e schema já confirmados (M3); no guia, antes de qualquer dado, e tudo volta | Gerenciado — `C1.3` só se prova lá |
-| **M6** | Histórico de migrations | Não existia (`C4.1`) | Dump próprio `--schema supabase_migrations`, schema e dados, num `psql` à parte | A §5 não sabia do ledger | **Medido:** zero ocorrência de `supabase_migrations` nos dumps de schema e de dados. O de histórico traz `CREATE SCHEMA IF NOT EXISTS`, `CREATE TABLE IF NOT EXISTS`, e um `ADD CONSTRAINT "schema_migrations_pkey" PRIMARY KEY` **sem** `IF NOT EXISTS`; o de dados traz as cinco versões por `COPY`, e a tabela tem três colunas — `version`, `statements` (o texto das migrations, que já está no repositório) e `name`; nenhuma identifica conta. Os dois arquivos já entraram na §3.3 (2b) e na §5.5. Previsão: num alvo que já tenha o ledger com chave primária, o `ADD CONSTRAINT` falha e a transação volta. Projeto novo da nuvem não tem ledger antes do primeiro `db push`; **o local tem**, porque o `supabase start` aplica as migrations (ver o fim desta subseção) | Ensaio local, com alvo sem migrations aplicadas |
+| **M6** | Histórico de migrations | Não existia (`C4.1`) | Dump próprio `--schema supabase_migrations`, schema e dados, num `psql` à parte | A §5 não sabia do ledger | **Medido:** zero ocorrência de `supabase_migrations` nos dumps de schema e de dados. O de histórico traz `CREATE SCHEMA IF NOT EXISTS`, `CREATE TABLE IF NOT EXISTS`, e um `ADD CONSTRAINT "schema_migrations_pkey" PRIMARY KEY` **sem** `IF NOT EXISTS`; o de dados traz as cinco versões por `COPY`, e a tabela tem três colunas — `version`, `statements` (o texto das migrations, que já está no repositório) e `name`; nenhuma identifica conta. Os dois arquivos já entraram na §3.3 (3b) e na §5.5. Previsão: num alvo que já tenha o ledger com chave primária, o `ADD CONSTRAINT` falha e a transação volta. Projeto novo da nuvem não tem ledger antes do primeiro `db push`; **o local tem**, porque o `supabase start` aplica as migrations (ver o fim desta subseção) | Ensaio local, com alvo sem migrations aplicadas |
 | **M7** | Objetos em `auth` e `storage` criados pelo projeto | Recria o trigger `on_auth_user_created` copiando da migration `002` (§5.5) | `supabase db diff --linked --schema auth,storage` com link no projeto **antigo**, e restaurar à parte | A fonte versionada existe, e é exata | **Os dois não dão no mesmo.** O `db diff` compara o banco com as migrations do repositório (`--help`: *"Diffs local migration files against the linked project"*). O trigger nasce na `002`, existe dos dois lados, e o `diff` não o emite — seguindo só o guia, **o trigger continua faltando**. O `diff` pega só o que foi criado fora de migration, pelo painel, que a §5 não vê: é complemento, não substituto. A variante mantém a §5.5. O caminho do guia linka a produção (M1), mas a CLI instalada aceita `--db-url` no `db diff` — **não exercitado**. **Medido:** o dump de schema não tem trigger nenhum em `auth` | Ensaio local, para o complemento |
 | **M8** | Extensões e webhooks | A §2.3 diz que o projeto novo não traz a extensão; a §5.5 manda conferir `postgis` **depois** da carga | Habilitar extensões não padrão e webhooks **antes** da carga | A §2.3 foi escrita pelo schema, sem ler o dump | **Medido:** o dump de schema traz `CREATE EXTENSION IF NOT EXISTS` para `pg_net`, `pg_stat_statements`, `pgcrypto`, `postgis`, `supabase_vault` e `uuid-ossp`. Previsão: no local passa; no gerenciado, `CREATE EXTENSION` dentro da carga pode ser recusado para `postgres`, e a transação inteira volta. Webhooks: nenhuma migration os usa | Gerenciado |
-| **M9** | Ownership `supabase_admin` | Silêncio | Se der erro de permissão, comentar `ALTER ... OWNER TO "supabase_admin"` no schema | A §5 não sabia | **Medido:** no dump local, zero linhas `OWNER TO "supabase_admin"` — todo `OWNER TO` é `"postgres"`. Previsão: não aparece no local; pode aparecer no dump da nuvem. Comentar a linha muda o dono do objeto para quem carregou o dump, e **o retrato só vê isso de viés**: o `verifica-banco.sql` não lê `relowner` nem `proowner`. O dono aparece indiretamente — como grantee na seção 4 quando a tabela tem ACL explícita, como grantor no ACL da seção 8, e no `defaclrole` da seção 6 —, e só em `public`. Objeto fora de `public`, ou com ACL nula, troca de dono com `diff` limpo. Por isso a §5.4 só admite comentar no ensaio, a linha que falhou, anotada — e a exceção de ownership tem de estar declarada antes do ensaio, num lugar que o verificador ainda não tem | Gerenciado |
+| **M9** | Ownership `supabase_admin` | Silêncio | Se der erro de permissão, comentar `ALTER ... OWNER TO "supabase_admin"` no schema | A §5 não sabia | **Medido:** no dump local, zero linhas `OWNER TO "supabase_admin"` — todo `OWNER TO` é `"postgres"`. Previsão: não aparece no local; pode aparecer no dump da nuvem. Comentar a linha muda o dono do objeto para quem carregou o dump. Quando esta linha foi escrita, o retrato só via isso de viés, pela ACL, e só em `public`. Hoje ele lê o dono de schema, de extensão, e de relação e função de `public` (§6.3), e o comparador só aceita a troca se ela estiver declarada antes, no arquivo de exceções (§6.2). Dono de objeto fora dessas seções continua invisível (§6.5). Por isso a §5.4 só admite comentar no ensaio, e só a linha que falhou, com anotação | Gerenciado |
 | **M10** | Vault e chave-raiz | Silêncio | Copiar a chave-raiz do projeto antigo para o novo **antes** de pausar ou apagar o antigo | A §5 não sabia | **Medido:** `supabase_vault` instalada no local, `vault.secrets` com zero linhas; nenhuma migration usa vault. Previsão: se produção tiver segredo, ele volta cifrado e ilegível, e a chave some com o projeto velho — que a §1 manda apagar num incidente de comprometimento. Por isso a contagem entrou na §3.3, com a instrução de não apagar nem pausar projeto sem resolver o que não der zero, e na variante, com a ordem de parar antes da carga; e a chave-raiz entrou na lista do que anotar antes de apagar o projeto (§1). **Com uma ressalva:** num incidente de comprometimento, copiar a chave-raiz leva ao alvo segredos possivelmente vazados, sob a mesma chave — ali eles são para rotacionar, não para migrar | Leitura em produção — metadado, sem restauração |
 | **M11** | Publicações do Realtime | Silêncio | Reabilitar as publicações das tabelas que as usavam | A §5 não sabia | **Medido:** a publicação `supabase_realtime` existe; o dump de schema só traz `ALTER PUBLICATION ... OWNER TO "postgres"`; nenhuma migration põe tabela nela. Não se aplica hoje, e vira passo no dia em que uma tabela entrar | Não se aplica |
 | **M12** | Default privileges | Roda o final da `004` sempre (§5.5) | Silêncio | Medido na §2.2: o dump só traz `GRANT` | O guia sozinho entrega o alvo com os defaults do projeto novo. A variante mantém o passo da §5.5 | Gerenciado, para o estado de um projeto novo |
 | **M13** | Recarregar o mesmo alvo | O ensaio da §7.2 esvazia com `drop schema public cascade; create schema public` e recarrega | Sempre projeto novo | Provar que a restauração desfaz sem criar um projeto por passagem | É o `C3.4`. **Medido:** o dump de schema traz `GRANT USAGE ON SCHEMA "public"` para `postgres`, `anon`, `authenticated` e `service_role` — a previsão de que `anon` e `authenticated` ficariam sem alcançar tabela nenhuma pode não se confirmar, porque a recarga devolve o `USAGE`. O que o `drop` leva e a recarga não devolve: o `REVOKE` da `004` (M12) e as regras de default do `supabase_admin` em `public` (issue #31). A variante não esvazia: toda passagem é contra um alvo novo | Ensaio local |
-| **M14** | Conexão | §3.2: a URI do painel | *Session pooler* por padrão; direta só com IPv6 ou com o add-on de IPv4 | A §3.2 não distinguiu os dois | Pelo pooler, o usuário da URI é `postgres.<ref>` e a conexão passa por um intermediário — o que pesa na trava da §5.3 e na identidade do retrato, que os achados `S2` e `C2.1` já apontam como frágeis, e que ninguém mediu por esse caminho. A direta pode nem conectar sem IPv6 | Gerenciado |
+| **M14** | Conexão | §3.2: a URI do painel | *Session pooler* por padrão; direta só com IPv6 ou com o add-on de IPv4 | A §3.2 não distinguiu os dois | Pelo pooler, o usuário da URI é `postgres.<ref>` e a conexão passa por um intermediário. A trava da §5.3 e a identidade do retrato já não dependem do endereço: leem o identificador do cluster (§6.1), e a trava acha o ref nas duas formas de URI. Duas coisas ainda não foram medidas (§6.1): se `pg_control_system()` é legível pelo pooler, com a role do gerenciado, e se dois projetos têm identificadores de cluster diferentes. Se a leitura falhar, as duas recusam (`cluster=?`). Se os identificadores forem iguais, as duas recusam toda restauração real. Nos dois casos a falha é para o lado seguro, mas trava o procedimento. A direta pode nem conectar sem IPv6 | Gerenciado |
 
 **Fora da matriz, por não se aplicarem hoje:** papéis customizados com `LOGIN` (nenhuma
 migration cria role), Edge Functions (o projeto não tem) e objetos de Storage (não há bucket
@@ -1045,6 +1341,14 @@ migration cria role), Edge Functions (o projeto não tem) e objetos de Storage (
   primeira constraint que já existe, e o histórico falha no `ADD CONSTRAINT` (M6) — e a falha não diria
   nada sobre o procedimento, só sobre o alvo. O alvo precisa ser o que um projeto novo é:
   com `auth` e `storage` do Supabase, e sem nada deste repositório.
+- **O comparador precisa do carimbo, e a trava exige nomes.** O retrato de antes tem de se
+  chamar `retrato-<DATA>-antes.txt`, e o comparador só roda com o carimbo que a trava do alvo
+  grava ao lado dele. Uma passagem que carregue sem a trava não tem veredito.
+- **A trava do alvo é o critério de "limpo".** O `scripts/trava.sh alvo` recusa alvo com
+  relação em `public`, conta em `auth.users` ou migration no histórico, e recusa também
+  alvo sem `auth.users` (§5.3). Para ela e para o comparador, dois bancos do mesmo cluster
+  local são bancos diferentes, porque o `oid` distingue um do outro. O banco `postgres` do
+  `supabase start` não passa, porque tem as migrations aplicadas.
 - **A origem local precisa ter forma.** Hoje o banco local tem zero usuários, zero perfis e
   zero submissões. Uma carga que não tem linha de `auth.users` não testa o `C1.2`.
 - **Nenhuma linha acima vira "funciona" no local.** M5, M8, M9, M10, M12 e M14 só se decidem
