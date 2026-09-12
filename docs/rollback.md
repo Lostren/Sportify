@@ -17,8 +17,10 @@ Escrito em 11 de setembro de 2026.
 ## 1. "Rollback" são duas coisas, e confundi-las custa caro
 
 O Supabase CLI não tem *down migration*. Não existe `supabase db revert`. O que existe
-são dois caminhos diferentes, com gatilhos, custos e riscos diferentes — e a primeira
-decisão de qualquer incidente é saber em qual você está.
+são dois caminhos diferentes, com gatilhos, custos e riscos diferentes. Escolher entre
+eles, porém, é a **segunda** decisão de um incidente: antes vem o contrato logo abaixo,
+que diz qual dos dois o incidente sequer autoriza — e há incidente em que nenhum dos dois
+é a resposta.
 
 | | **Reversão de schema** | **Recuperação de dados** |
 | --- | --- | --- |
@@ -38,13 +40,160 @@ snapshot e a restauração deixa de existir. Num produto com contas de verdade, 
 significa apagar cadastros e tentativas de quiz de gente que não fez nada de errado. É o
 último recurso, não o primeiro.
 
-### A pergunta que decide
+### O contrato de recuperação
 
-> Os dados que eu quero de volta ainda estão no banco?
+A tabela acima separa os dois caminhos pela natureza do estrago. Ela não basta sozinha:
+dois incidentes com o mesmo estrago aparente pedem procedimentos opostos, e num deles
+**restaurar é o dano, não o conserto**. Antes de escolher o caminho, classifique o
+incidente numa das quatro linhas abaixo. A classe decide o que é permitido e o que é
+**proibido** — e a §5, que é o procedimento mais caro deste documento, responde por uma
+das quatro: é o caminho da linha 3, não serve à 1 nem à 2, e na 4 é proibida.
 
-Se **sim** — o problema é schema, privilégio, política ou trigger —, vá para a §4:
-migration de correção. Se **não** — linhas sumiram ou foram reescritas —, vá para a §5,
-e leia-a inteira antes de digitar o primeiro comando.
+A triagem são três perguntas, nesta ordem, e a primeira é a que muda tudo:
+
+1. **Credencial ou acesso indevido está envolvido?** Se sim — ou se você não consegue
+   descartar —, a linha 4 **governa**, e a contenção dela vem antes de qualquer
+   recuperação. Siga as perguntas seguintes só para saber o que fazer com os dados
+   **depois**: nenhuma das outras linhas passa na frente da 4, e nenhuma delas autoriza
+   restaurar `auth`.
+2. **Os dados que eu quero de volta ainda estão no banco?** Se sim — intactos, não
+   reescritos —, é a linha 1.
+3. **A perda está contida no schema `public`?** Se sim, é a linha 2. Se não, ou se você
+   não consegue provar que está, é a linha 3.
+
+| | **O incidente** | **A resposta** | **O que é proibido** |
+| --- | --- | --- | --- |
+| **1** | Falha de migration: schema, privilégio, política ou trigger errado, com as linhas intactas | §4 — migration de correção para a frente, ou reversão de schema pela tabela da própria §4 | Restaurar snapshot. Não é caso de restauração, e tratá-lo como se fosse troca um conserto de minutos por perda de janela |
+| **2** | Perda restrita ao schema `public`: linhas de `profiles`, `quiz_submissions` ou `cities` apagadas ou corrompidas, com o `auth` intacto e fora de suspeita | Recuperação seletiva por staging, mantendo o `auth` **atual** como fonte de identidade — sob as três condições abaixo | Carregar `auth` de qualquer snapshot: a identidade que vale é a viva. Improvisar a carga direto em produção, sem dump do estado atual e sem staging à parte |
+| **3** | Perda ou corrupção ampla: o estrago atravessa `auth`, `storage`, ou não dá para delimitar | §5 — restauração integral num **alvo limpo**, em projeto novo | Restaurar por cima do projeto estragado — o guia oficial da Supabase também restaura *"into a project you create yourself"*. Misturar arquivos de snapshots diferentes: os três dumps e o retrato de um mesmo `$DATA`, ou nada |
+| **4** | Comprometimento de conta ou invasão: credencial vazada, acesso indevido, dado alterado por terceiro | O roteiro de contenção abaixo | **Restaurar `auth`, em qualquer forma.** É a proibição mais importante deste documento |
+
+#### A linha 2, e as três condições que a autorizam
+
+Ela é o caso mais provável deste projeto: uma migration ruim que apaga ou corrompe
+`profiles` ou `quiz_submissions` sem tocar em credencial nenhuma. Sem esta linha, esse
+incidente cai na 3, arrasta o `auth` junto e dispara toda a proibição da linha 4 sem
+necessidade nenhuma.
+
+Mas o caminho parcial não é de graça, e ele só é permitido com as três provas em mãos.
+**Faltando qualquer uma, a linha 2 está fechada.** Falhar a primeira manda o incidente
+para a **linha 4** — dúvida sobre credencial é incidente de credencial. Falhar a segunda
+ou a terceira manda para a **3**:
+
+- **`auth` não comprometido.** Se houver dúvida, a linha é a 4, não esta.
+- **Instante do snapshot conhecido** — qual `$DATA`, de que momento, com certeza e não
+  por dedução.
+- **Reconciliação nos dois sentidos**: perfil sem conta **e** conta sem perfil, cada um
+  com a remediação escrita **antes** da carga. Conta sem perfil: as contas criadas depois
+  do snapshot ficam preservadas ou são reconstruídas. Perfil sem conta: **descartar, não
+  tolerar** — um perfil que volta sem conta correspondente é, no caso mais provável, o de
+  alguém que apagou a conta depois do snapshot. Ressuscitá-lo devolve PII de quem pediu
+  para sumir: órfã, invisível para a RLS (`auth.uid() = id` nunca casa) e sem caminho de
+  `delete` no schema de hoje.
+
+O motivo da terceira é que a verificação não pega o erro que ela previne. A carga de
+dados roda com a checagem de chave estrangeira desligada (§5.4), então misturar um
+`public` de um instante com o `auth` de outro **entra limpo**: amarra cada conta a um
+perfil velho, devolve contagem de órfão zero na §6.4 e `diff` estrutural limpo na §6.2. O
+banco fica errado de um jeito que nenhum dos dois instrumentos enxerga. Quem separa os
+dois casos é a condição declarada antes, não a conferência depois.
+
+> **O procedimento desta linha ainda não está escrito.** A §5 é restauração integral;
+> staging seletivo é outro algoritmo — carregar o dump num **projeto Supabase à parte**
+> (um Postgres cru não serve: o DDL de `auth` não está em dump nenhum e os `INSERT` de
+> `auth` abortariam em `42P01` — §2.4), extrair de lá só as tabelas de `public`, e
+> reconciliar contra o `auth` vivo.
+>
+> Enquanto esse procedimento não existir e não tiver sido percorrido, esta linha diz o
+> que é permitido, não como fazer — e a regra, nesse caso, é **tratar o incidente como
+> linha 3**, pagando o preço que a linha 4 descreve, em vez de improvisar contra
+> produção. Se ainda assim a improvisação for inevitável, dois pré-requisitos não são
+> negociáveis, porque é deles que depende existir uma segunda tentativa: **dump do estado
+> atual antes de qualquer carga** (§3, com as escritas paradas pela §5.1) e **staging num
+> projeto separado** — a extração e a reconciliação acontecem lá, e em produção entra só
+> o resultado já conferido.
+
+#### A linha 4, e por que restaurar é o dano
+
+Restaurar `auth.users` não devolve dados: ele **reverte estado de credencial**, e os três
+efeitos vão todos na direção errada.
+
+- Devolve as senhas antigas — inclusive a que o atacante conhece, desfazendo a troca que
+  acabou de ser feita.
+- Ressuscita `recovery_token` e `confirmation_token` já consumidos. O GoTrue os compara
+  direto no banco, e emitir um JWT novo não os invalida. O efeito tem uma condição: volta
+  junto o `recovery_sent_at` daquele instante, e token fora da janela de expiração é
+  recusado — então o link que o atacante pediu volta a valer se o snapshot for posterior
+  ao pedido dele e a janela ainda não tiver fechado.
+- Desfaz banimentos.
+
+Num incidente de invasão, portanto, o procedimento da §5 desfaz a contenção. O que fazer
+no lugar, nesta ordem:
+
+1. **Conter o acesso, preservar evidências e delimitar o alcance.** Vem primeiro —
+   auditoria depois da limpeza perde o rastro.
+2. **Revogar sessões e refresh tokens** das contas afetadas. **Não existe botão global:**
+   o `signOut` com escopo global do GoTrue derruba as sessões de **um** usuário, como o
+   resto das APIs de admin. Alcance desconhecido significa iterar por usuário, apagar
+   `auth.sessions` e `auth.refresh_tokens` pelo banco, ou ir direto ao passo 3.
+3. **Rotacionar os segredos comprometidos**, e decidir sobre a chave de assinatura — o
+   único corte imediato que se executa como operação, no painel. A outra saída da
+   ressalva abaixo, validar `session_id` a cada operação sensível, é mudança de código e
+   não serve para conter um incidente em curso. A rotação vem com preço: invalida os
+   tokens de todo mundo, não só os do atacante, e no modelo de chaves legadas (o que usa
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY`) as chaves `anon` e `service_role` são JWTs assinados
+   com esse mesmo segredo, então rotacioná-lo obriga a atualizar as variáveis na Vercel.
+   É decisão do mantenedor, não detalhe técnico. **Se o segredo vazado foi o
+   `service_role`, a ordem inverte:** com ele na mão o atacante cria sessão e altera
+   usuário à vontade, então revogar antes de rotacionar não contém nada — rotacione
+   primeiro, e só então repita o passo 2.
+4. **Devolver a conta ao dono, que é mais do que trocar a senha.** Antes do reset,
+   confira e reverta o que o atacante pode ter plantado: o endereço da conta
+   (`auth.users.email`, e a troca pendente em `email_change`) — se ele já trocou o
+   e-mail, o link de recuperação do passo 5 vai **para ele**, e o passo vira entrega da
+   conta —, as identidades federadas vinculadas (`auth.identities`) e os fatores de MFA
+   enrolados (`auth.mfa_factors`). Os três sobrevivem à troca de senha, e o MFA plantado
+   ainda tranca o dono legítimo do lado de fora.
+5. **Forçar recuperação individual de senha.** Não existe operação documentada de reset
+   global: as APIs do GoTrue trabalham por usuário.
+6. **Monitorar recorrência.**
+
+> **Ressalva que sustenta os passos 2 e 3.** Revogar a sessão elimina o refresh token,
+> mas os JWTs de acesso já emitidos continuam válidos até o `exp`. Para corte imediato só
+> há dois caminhos: revogar a chave de assinatura do projeto, ou validar `session_id`
+> contra `auth.sessions` nas operações sensíveis. Enquanto nenhum dos dois estiver feito,
+> existe uma janela — do tamanho da expiração — em que o token roubado continua
+> funcionando, e ela não fecha sozinha por nenhum dos outros passos.
+
+> **Este roteiro nunca foi percorrido.** Ele é a resposta correta pelo que o GoTrue faz
+> hoje, não procedimento exercitado: incidente de comprometimento nunca houve neste
+> projeto. Nomes de API e de tela mudam — confira no painel no momento do incidente, e
+> corrija esta lista depois dele.
+
+Um incidente pode ser das duas coisas: comprometimento **e** perda de dados em `public`.
+Nesse caso as duas linhas valem, e a ordem entre elas não é negociável — a 4 governa o
+`auth` e vem primeiro, a 2 governa o `public` e vem depois da contenção.
+
+#### Quem decide, e o que fica registrado
+
+Restaurar é escolher o que se perde: tudo que entrou entre o snapshot e a restauração
+deixa de existir, e isso é gente que se cadastrou ou respondeu quiz e não fez nada de
+errado. Essa decisão tem dono, e o nome do dono precisa estar escrito **antes** do
+incidente, não durante.
+
+**Quem decide é o mantenedor responsável pelo projeto Supabase de produção.** É ele quem
+escolhe o ponto de recuperação — qual `$DATA` — e quem aceita formalmente a perda
+posterior a ele. Quando não for a mesma pessoa que digita os comandos, continua não sendo
+decisão de quem digita.
+
+**O que fica registrado no `status.md`, no mesmo dia.** Sempre: a classe do incidente
+por este contrato, quem decidiu, e o que ficou pendente. Quando houve restauração, mais
+quatro: a hora em que as escritas pararam (§5.1), o snapshot escolhido, o que se perdeu
+entre um e outro, e quem aceitou essa perda.
+
+Hoje o projeto tem um mantenedor só, e a resposta é óbvia. Está escrita assim mesmo,
+porque a decisão que define o que se perde não pode depender de ser óbvia para quem
+estiver de plantão.
 
 ---
 
@@ -276,8 +425,15 @@ fáceis de colar.
 
 ## 5. O último recurso: restaurar o snapshot
 
-Só quando dados sumiram e a §4 não os traz de volta. Leia a seção inteira antes do
-primeiro comando: cada subseção aqui é uma armadilha que o `restore` não avisa.
+**Esta seção é a resposta da linha 3 do contrato da §1**, e só dela: perda ampla, alvo
+limpo, projeto novo. Não é a resposta da linha 1 — essa é a §4, e nela dados não sumiram.
+Não é a da linha 2, que mantém o `auth` atual como fonte de identidade e cujo
+procedimento ainda não está escrito. E ela é **proibida** na linha 4, onde restaurar
+`auth` desfaz a contenção em vez de recuperar coisa alguma. Classifique o incidente pelo
+contrato antes de digitar o primeiro comando.
+
+Leia a seção inteira antes desse primeiro comando: cada subseção aqui é uma armadilha que
+o `restore` não avisa.
 
 ### 5.1. Pare as escritas, e anote a hora
 
@@ -311,7 +467,8 @@ não ter.
 > morrem — todo mundo precisa entrar de novo. E, se a pergunta em aberto nº 1 se
 > resolver por "não", as contas não vão junto. Nesse caso, a restauração recupera
 > `cities` e nada mais, e o caminho para as contas passa a ser o backup automático do
-> painel (§8), não este documento.
+> painel (§8), não este documento — e mesmo por ali a linha 4 do contrato da §1 continua
+> valendo: num incidente de comprometimento, `auth` não se restaura por caminho nenhum.
 
 ### 5.3. Confirme o alvo antes de digitar
 
@@ -525,10 +682,12 @@ uma coisa só: o dump, que é leitura.** Nenhum passo altera o banco de produç�
    Depois repita a carga da §5.4 e confirme que a mutação do passo 4 **sumiu**. É o que
    prova que a restauração desfaz, e não só que ela carrega.
 
-   Esta é a variante "esvaziar o alvo" da §5, e o ensaio a exercita de propósito: em
-   produção a recomendação é o projeto novo, mas quem tiver de usar esta aqui merece que
-   ela já tenha sido percorrida uma vez. Note que `drop schema public cascade` **não**
-   toca `auth` — então esta passagem não reexercita a carga de `auth.users`.
+   Esta é a variante "esvaziar o alvo" da §5, e o ensaio a exercita de propósito — mas
+   note a fronteira: **o contrato da §1 não a admite em produção.** A linha 3 manda alvo
+   limpo em projeto novo, justamente para o estragado continuar de pé. Ela é percorrida
+   aqui porque é o único jeito de provar que a restauração *desfaz*, e não só que carrega,
+   sem criar um projeto novo a cada passagem. Note que `drop schema public cascade`
+   **não** toca `auth` — então esta passagem não reexercita a carga de `auth.users`.
 6. Apagar o projeto de ensaio, os dumps e os retratos.
 
 O que fica registrado aqui quando ela correr: data, versão da CLI, ref do projeto de
@@ -543,7 +702,9 @@ afirmações caíram numa tarde, e duas delas eram procedimento que alguém teri
 - **O backup automático do painel.** Ele existe e é diário, e é o caminho mais provável
   para qualquer coisa que envolva `auth.users`. Não está descrito aqui porque nunca foi
   exercitado. Quando for, vira seção própria — e possivelmente passa a ser o caminho
-  principal, com a §5 virando a alternativa.
+  principal, com a §5 virando a alternativa. **A linha 4 do contrato da §1 vale aqui
+  igual:** restaurar `auth` num incidente de comprometimento é proibido, e o painel é
+  justamente o caminho mais curto para fazer isso sem passar pelo contrato.
 - **Point-in-time recovery.** O plano em uso não o oferece; a granularidade é a do último
   dump que alguém lembrou de tirar. É por isso que a §3 é regra, e não sugestão.
 - **Storage.** Nenhum bucket existe ainda (`013` no plano do `data-model.md`). Quando
