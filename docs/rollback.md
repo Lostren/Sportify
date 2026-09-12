@@ -155,8 +155,12 @@ no lugar, nesta ordem:
    auditoria depois da limpeza perde o rastro.
 2. **Revogar sessões e refresh tokens** das contas afetadas. **Não existe botão global:**
    o `signOut` com escopo global do GoTrue derruba as sessões de **um** usuário, como o
-   resto das APIs de admin. Alcance desconhecido significa iterar por usuário, apagar
-   `auth.sessions` e `auth.refresh_tokens` pelo banco, ou ir direto ao passo 3.
+   resto das APIs de admin — medido em 12 de setembro de 2026: chamado com a sessão de um
+   usuário, zerou as duas sessões dele e não tocou na do outro. Alcance desconhecido
+   significa iterar por usuário, apagar `auth.sessions` e `auth.refresh_tokens` pelo
+   banco, ou ir direto ao passo 3. Apagar as linhas é o que revoga de verdade: depois
+   disso o refresh token responde `refresh_token_not_found`, e não volta a valer — ao
+   contrário do banimento, que só o recusa enquanto durar.
 3. **Rotacionar os segredos comprometidos**, e decidir sobre a chave de assinatura — o
    único corte imediato que se executa como operação, no painel. A outra saída da
    ressalva abaixo, validar `session_id` a cada operação sensível, é mudança de código e
@@ -168,13 +172,25 @@ no lugar, nesta ordem:
    `service_role`, a ordem inverte:** com ele na mão o atacante cria sessão e altera
    usuário à vontade, então revogar antes de rotacionar não contém nada — rotacione
    primeiro, e só então repita o passo 2.
-4. **Devolver a conta ao dono, que é mais do que trocar a senha.** Antes do reset,
-   confira e reverta o que o atacante pode ter plantado: o endereço da conta
-   (`auth.users.email`, e a troca pendente em `email_change`) — se ele já trocou o
-   e-mail, o link de recuperação do passo 5 vai **para ele**, e o passo vira entrega da
-   conta —, as identidades federadas vinculadas (`auth.identities`) e os fatores de MFA
-   enrolados (`auth.mfa_factors`). Os três sobrevivem à troca de senha, e o MFA plantado
-   ainda tranca o dono legítimo do lado de fora.
+4. **Devolver a conta ao dono, que é mais do que trocar a senha — e é pré-requisito do
+   passo 5, não zelo.** Antes do reset, confira e reverta o que o atacante pode ter
+   plantado: o endereço da conta (`auth.users.email`, e a troca pendente em
+   `email_change`), as identidades federadas vinculadas (`auth.identities`) e os fatores
+   de MFA enrolados (`auth.mfa_factors`). Os três sobrevivem à troca de senha — medido em
+   12 de setembro de 2026 —, e o de MFA faz mais do que sobreviver:
+
+   - **Fator de MFA `verified` bloqueia o próprio reset.** Com um fator plantado, a
+     sessão que nasce do link de recuperação é AAL1, e o `PUT /auth/v1/user` recusa:
+     *"AAL2 session is required to update email or password when MFA is enabled"*. A senha
+     não muda, e o hash no banco fica idêntico. Removido o fator, o mesmo link e a mesma
+     chamada trocam a senha. **Sem o passo 4, o passo 5 não acontece.**
+   - **`email_change` pendente:** a troca de senha invalida o token pendente — medido, com
+     controle: a mesma operação, num usuário que não trocou a senha, confirma o novo
+     endereço normalmente. Mas o campo continua sujo no banco, e quem ainda tiver acesso
+     pede outro. E se o atacante já **confirmou** a troca, o endereço da conta é o dele:
+     aí o link do passo 5 vai para ele, e o passo vira entrega da conta.
+   - **Identidade federada** vinculada atravessa o reset intacta, e com ela se entra sem
+     senha nenhuma.
 5. **Forçar recuperação individual de senha.** Não existe operação documentada de reset
    global: as APIs do GoTrue trabalham por usuário.
 6. **Monitorar recorrência.**
@@ -186,10 +202,16 @@ no lugar, nesta ordem:
 > existe uma janela — do tamanho da expiração — em que o token roubado continua
 > funcionando, e ela não fecha sozinha por nenhum dos outros passos.
 
-> **Este roteiro nunca foi percorrido.** Ele é a resposta correta pelo que o GoTrue faz
-> hoje, não procedimento exercitado: incidente de comprometimento nunca houve neste
-> projeto. Nomes de API e de tela mudam — confira no painel no momento do incidente, e
-> corrija esta lista depois dele.
+> **O que deste roteiro já foi percorrido, e o que não.** Incidente de comprometimento
+> nunca houve neste projeto, mas os passos 1, 2, 4 e 5 foram executados ponta a ponta no
+> Supabase local em 12 de setembro de 2026, contra um cenário montado de propósito: conta
+> com sessão viva, e-mail de troca pendente, identidade federada e fator de MFA plantados.
+> O registro está na §7.1, e foi ele que reescreveu o passo 4 acima — o MFA plantado não
+> só sobrevive ao reset, ele o impede. **O que segue sem exercício:** o passo 3 (rotação
+> de chave de assinatura e o efeito dela nas chaves e na Vercel), que não se faz no local;
+> o passo 6; e o roteiro inteiro sob um incidente de verdade, com as decisões que só
+> aparecem sob pressão. Nomes de API e de tela mudam — confira no painel no momento do
+> incidente, e corrija esta lista depois dele.
 
 #### Quando o incidente é de duas linhas ao mesmo tempo
 
@@ -789,6 +811,23 @@ recuperação de senha pelo link que chega no Mailpit:
 
 As quatro primeiras sustentam a ordem da sequência do incidente misto na §1; a última é o
 que transforma "anote a configuração de auth" em pré-requisito, e não em conferência.
+
+**E o roteiro de contenção da linha 4 foi percorrido, até onde o local alcança.** O
+cenário: uma conta com sessão viva, uma troca de e-mail pendente para o endereço do
+"atacante", uma identidade federada `google` e um fator de MFA `verified` plantados — os
+dois últimos inseridos direto no banco, porque o enroll de TOTP está desligado no
+`config.toml`; o que se mediu aqui é a **persistência** deles, não o fluxo de enroll.
+
+| Passo | O que se mediu |
+| --- | --- |
+| **1** conter | Banir recusa o `grant_type=refresh_token` com `user_banned` e recusa o consumo do link de recuperação — mas **não apaga** sessão nem refresh token, que voltam a valer quando o banimento cair |
+| **2** revogar | O `signOut` global, chamado com a sessão de um usuário, zerou as **duas** sessões dele e não tocou na do outro. Apagar `auth.sessions` e `auth.refresh_tokens` é o que revoga de verdade: o refresh passa a responder `refresh_token_not_found`, inclusive com a conta desbanida |
+| **4** devolver a conta | Com o fator de MFA plantado, o reset **não acontece**: a sessão do link é AAL1 e o `PUT /auth/v1/user` responde *"AAL2 session is required"*, com o hash da senha inalterado. Removido o fator, a mesma sequência troca a senha. Identidade federada e `email_change` atravessam a troca de senha intactos |
+| **5** reset | Depois do passo 4, o link de recuperação emite sessão e a senha muda; a antiga passa a dar `invalid_credentials`. E o link de troca de e-mail que o "atacante" tinha em mãos morre com a troca de senha — **medido com controle**: a mesma operação, num usuário que não trocou a senha, confirma o novo endereço normalmente |
+
+O que o local não alcança: o passo 3, porque rotação de chave de assinatura e o efeito dela
+sobre as chaves do projeto e sobre a Vercel são coisa do gerenciado. Os usuários de teste,
+os dumps e as caixas de e-mail foram apagados; o banco local voltou a zero.
 
 **O que esta metade não prova:** nada sobre privilégio, ownership ou role no ambiente
 gerenciado. O banco local é justamente o que a §2.4 diz não servir para isso.
