@@ -170,9 +170,51 @@ no lugar, nesta ordem:
 > projeto. Nomes de API e de tela mudam — confira no painel no momento do incidente, e
 > corrija esta lista depois dele.
 
-Um incidente pode ser das duas coisas: comprometimento **e** perda de dados em `public`.
-Nesse caso as duas linhas valem, e a ordem entre elas não é negociável — a 4 governa o
-`auth` e vem primeiro, a 2 governa o `public` e vem depois da contenção.
+#### Quando o incidente é de duas linhas ao mesmo tempo
+
+Comprometimento **e** perda de dados acontecem juntos, e é o caso mais caro deste
+documento. A ordem não é negociável: **a 4 governa e vem primeiro.** A contenção não
+depende de recuperação nenhuma, e não espera por ela.
+
+Se a perda ficou contida em `public`, o que vem depois da contenção é a linha 2, com o
+`auth` vivo — já contido — como fonte de identidade. Note que a primeira condição dela
+("`auth` não comprometido") tem de ser lida aqui como **`auth` contido e confiável agora**,
+não como "nunca tocado" — senão um incidente misto nunca chegaria à linha 2. E enquanto o
+procedimento da linha 2 não existir, esse caso também cai no parágrafo seguinte.
+
+Se a perda foi ampla, as duas linhas se chocam de frente: a 3 manda restaurar tudo num
+alvo limpo, e restaurar `auth` é exatamente o que a 4 proíbe. A saída não é escolher uma
+das duas nem ignorar a proibição — é reconhecer que o preço da linha 3 muda em quatro
+pontos:
+
+- **O ponto de recuperação recua.** O snapshot útil é o anterior ao **comprometimento**,
+  não o anterior ao estrago: restaurar de um snapshot já invadido devolve o acesso do
+  atacante junto com os dados. Isso depende de saber **quando** o comprometimento começou,
+  que é produto do passo 1 do roteiro e pode não ser determinável. Se não for, nenhum
+  snapshot pode ser declarado limpo, e a consequência é a do próximo item: a contenção no
+  alvo deixa de ser precaução e passa a valer para **todas** as contas, não só as
+  afetadas.
+- **A contenção é refeita no alvo**, depois da carga e antes de reapontar o app, porque a
+  carga devolve o estado de credencial daquele instante: senhas antigas e banimentos
+  desfeitos, mais as sessões e os refresh tokens legítimos que existiam então —
+  `auth.sessions` e `auth.refresh_tokens` são tabelas de `auth` e vêm no dump. Os passos
+  2, 4, 5 e 6 do roteiro acima valem de novo, agora contra o banco novo. (Os tokens de
+  recuperação do atacante, esses, não voltam: com o ponto de recuperação recuado, o pedido
+  dele é posterior ao snapshot.)
+- **O passo 3 vem de graça só para os segredos do projeto.** Projeto novo nasce com URL,
+  chaves `anon`/`service_role`, segredo de assinatura e senha de banco novos — a §5.2 já
+  cobra esse preço, e ele paga a rotação. **Segredo que não é do projeto sobrevive
+  inteiro:** a credencial da conta Supabase, o token do CLI, as da Vercel e do GitHub. Se
+  a conta comprometida foi a do mantenedor, o alvo limpo nasce sujo — é a mesma conta que
+  cria o projeto novo. Esses continuam exigindo rotação à mão, e o projeto estragado, que
+  a §5.2 manda deixar de pé, segue acessível pelas credenciais velhas até alguém apagá-lo.
+- **A janela perdida cresce**, porque o snapshot é mais antigo do que seria se o incidente
+  fosse só de dados.
+
+Entre pagar esse preço e aceitar a perda das contas, quem escolhe é o mantenedor — ver
+logo abaixo. **Esta combinação nunca foi percorrida**, e é o choque mais agudo do
+documento: dois procedimentos corretos que se anulam, conciliados só pela ordem — conter,
+restaurar, conter de novo.
 
 #### Quem decide, e o que fica registrado
 
