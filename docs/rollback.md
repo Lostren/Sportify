@@ -47,9 +47,10 @@ dois incidentes com o mesmo estrago aparente pedem procedimentos opostos, e num 
 **restaurar é o dano, não o conserto**. Antes de escolher o caminho, classifique o
 incidente numa das quatro linhas abaixo. A classe decide o que é permitido e o que é
 **proibido** — e a §5, que é o procedimento mais caro deste documento, responde por uma
-das quatro: é o caminho da linha 3, não serve à 1 nem à 2, e na 4 é proibida. A única
-passagem em que essa proibição cede está escrita adiante, em "Quando o incidente é de duas
-linhas ao mesmo tempo", e cede com preço.
+das quatro: é o caminho da linha 3, não serve à 1 nem à 2, e na 4 é proibida. Quando o
+mesmo incidente também é de perda de dados, `auth` volta do snapshot — não como contenção,
+que segue proibida, mas como efeito da recuperação, e com preço. É a subseção "Quando o
+incidente é de duas linhas ao mesmo tempo".
 
 A triagem são três perguntas, nesta ordem, e a primeira é a que muda tudo:
 
@@ -57,8 +58,8 @@ A triagem são três perguntas, nesta ordem, e a primeira é a que muda tudo:
    descartar —, a linha 4 **governa**, e a contenção dela vem antes de qualquer
    recuperação. Siga as perguntas seguintes só para saber o que fazer com os dados
    **depois**: nenhuma das outras linhas passa na frente da 4, e nenhuma delas autoriza
-   restaurar `auth` **como contenção**. Se houver perda ampla junto, leia antes "Quando o
-   incidente é de duas linhas ao mesmo tempo".
+   restaurar `auth` **como contenção**. Se houver perda de dados junto, leia antes
+   "Quando o incidente é de duas linhas ao mesmo tempo".
 2. **Os dados que eu quero de volta ainda estão no banco?** Se sim — intactos, não
    reescritos —, é a linha 1.
 3. **A perda está contida no schema `public`?** Se sim, é a linha 2. Se não, ou se você
@@ -67,9 +68,9 @@ A triagem são três perguntas, nesta ordem, e a primeira é a que muda tudo:
 | | **O incidente** | **A resposta** | **O que é proibido** |
 | --- | --- | --- | --- |
 | **1** | Falha de migration: schema, privilégio, política ou trigger errado, com as linhas intactas | §4 — migration de correção para a frente, ou reversão de schema pela tabela da própria §4 | Restaurar snapshot. Não é caso de restauração, e tratá-lo como se fosse troca um conserto de minutos por perda de janela |
-| **2** | Perda restrita ao schema `public`: linhas de `profiles`, `quiz_submissions` ou `cities` apagadas ou corrompidas, com o `auth` íntegro — fora de suspeita, ou já contido pela linha 4 | Recuperação seletiva por staging, mantendo o `auth` **atual** como fonte de identidade — sob as três condições abaixo | Carregar `auth` de qualquer snapshot: a identidade que vale é a viva. Improvisar a carga direto em produção, sem dump do estado atual e sem staging à parte |
+| **2** | Perda restrita ao schema `public`: linhas de `profiles`, `quiz_submissions` ou `cities` apagadas ou corrompidas, com o `auth` íntegro — fora de suspeita, ou contido pela linha 4 até o fim, com a janela do JWT já fechada | Recuperação seletiva por staging, mantendo o `auth` **atual** como fonte de identidade — sob as três condições abaixo | Carregar `auth` de qualquer snapshot: a identidade que vale é a viva. Improvisar a carga direto em produção, sem dump do estado atual e sem staging à parte |
 | **3** | Perda ou corrupção ampla: o estrago atravessa `auth`, `storage`, ou não dá para delimitar | §5 — restauração integral num **alvo limpo**, em projeto novo | Restaurar por cima do projeto estragado — o guia oficial da Supabase também restaura *"into a project you create yourself"*. Misturar arquivos de snapshots diferentes: os três dumps e o retrato de um mesmo `$DATA`, ou nada |
-| **4** | Comprometimento de conta ou invasão: credencial vazada, acesso indevido, dado alterado por terceiro | O roteiro de contenção abaixo | **Restaurar `auth` como resposta ao comprometimento.** É a proibição mais importante deste documento. O único caso em que `auth` volta de um snapshot é o incidente de duas linhas, e lá é recuperação de dados, com a contenção refeita depois |
+| **4** | Comprometimento de conta ou invasão: credencial vazada, acesso indevido, dado alterado por terceiro | O roteiro de contenção abaixo | **Restaurar `auth` como resposta ao comprometimento.** É a proibição mais importante deste documento. `auth` só volta de um snapshot quando o mesmo incidente também é de perda de dados — ver "Quando o incidente é de duas linhas ao mesmo tempo", na §1 —, e lá ele volta como recuperação de dados, com a contenção refeita depois |
 
 #### A linha 2, e as três condições que a autorizam
 
@@ -83,8 +84,10 @@ Mas o caminho parcial não é de graça, e ele só é permitido com as três pro
 para a **linha 4** — dúvida sobre credencial é incidente de credencial —, e a linha 2 só
 reabre depois da contenção. Falhar a segunda ou a terceira manda para a **3**:
 
-- **`auth` não comprometido, ou já contido.** Se houver dúvida e nada tiver sido contido,
-  a linha é a 4, não esta.
+- **`auth` não comprometido, ou contido pela linha 4 até o fim.** Contenção iniciada não
+  basta: enquanto a janela do JWT de acesso não fechar (ver a ressalva do roteiro da linha
+  4), o token do atacante ainda lê o que a carga escrever — e esta linha carrega dentro do
+  projeto vivo, com a mesma chave de assinatura. Se houver dúvida, a linha é a 4.
 - **Instante do snapshot conhecido** — qual `$DATA`, de que momento, com certeza e não
   por dedução.
 - **Reconciliação nos dois sentidos**: perfil sem conta **e** conta sem perfil, cada um
@@ -134,7 +137,9 @@ efeitos vão todos na direção errada.
 Num incidente de invasão, portanto, o procedimento da §5 desfaz a contenção. O que fazer
 no lugar, nesta ordem:
 
-1. **Conter o acesso, preservar evidências e delimitar o alcance.** Vem primeiro —
+1. **Conter o acesso, preservar evidências e delimitar o alcance.** Conter é desabilitar
+   ou banir as contas alcançadas — é o que segura uma conta cuja senha o atacante conhece
+   enquanto o resto do roteiro não corre. Vem primeiro, e a preservação vem junto:
    auditoria depois da limpeza perde o rastro.
 2. **Revogar sessões e refresh tokens** das contas afetadas. **Não existe botão global:**
    o `signOut` com escopo global do GoTrue derruba as sessões de **um** usuário, como o
@@ -200,24 +205,47 @@ pontos:
   afetadas.
 - **A contenção é refeita no alvo**, depois da carga, porque a carga devolve o estado de
   credencial daquele instante: senhas antigas e banimentos desfeitos, e — por inferência,
-  não por medição — as sessões e os refresh tokens que existiam então, já que o dump de
-  dados cobre o schema `auth` inteiro. A §7.1 mediu o schema, não estas duas tabelas; o
-  banco medido tinha zero usuários. Valem de novo os passos **1, 2, 4, 5 e 6** do roteiro
-  acima, contra o banco novo — e o **1** não é opcional: banir é dele, e é o que segura
-  uma conta que acabou de voltar desbanida e com a senha que o atacante conhece. O 2 vale
-  por alcance, não por sessão viva: linha restaurada em `auth.sessions` não é sessão
-  válida no cliente, porque as chaves do projeto novo são outras e o JWT antigo não passa.
-  Sobre os tokens de recuperação do atacante: com o ponto de recuperação recuado, o pedido
-  dele é posterior ao snapshot e não volta — **mas isso vale só quando o recuo foi
-  possível.** Sem instante de comprometimento conhecido, o token pode estar no snapshot, e
-  aí quem decide é a janela do `recovery_sent_at`.
-- **A ordem interna da contenção muda, por causa do passo 5.** O e-mail de recuperação sai
-  do GoTrue do projeto novo e leva um link para o app, que nesse instante ainda aponta
-  para o projeto velho. E Site URL, allowlist de redirect, SMTP e provedores de auth são
-  configuração de projeto: não vêm em dump nenhum, e a §5.5 não os lista porque a §2 não
-  os cataloga. A sequência que funciona é: carga, banimento (passo 1), configuração de
-  auth do projeto novo, verificação da §6, reaponte do app, e **só então** o passo 5. O
-  banimento é o que segura as contas durante todo esse intervalo.
+  não por medição — as sessões e os refresh tokens que existiam então. O que a §7.1 mediu
+  foi que o dump **declara tabelas de quatro schemas, `auth.users` entre elas**; nenhuma
+  enumeração das tabelas de `auth` foi registrada, e o banco medido tinha zero usuários.
+  Valem de novo os passos **1, 2, 4, 5 e 6** do roteiro acima, contra o banco novo:
+  - **1**, na parte de conter: as contas voltaram desbanidas e com a senha que o atacante
+    conhece. É o que segura tudo enquanto o resto corre. Preservar evidência e delimitar
+    alcance não se repetem — a evidência está no projeto velho, e o alcance é insumo, não
+    produto, desta carga.
+  - **2**, e literalmente: apagar `auth.sessions` e `auth.refresh_tokens` no banco novo.
+    **Chave de assinatura nova não resolve isto.** Refresh token do GoTrue não é JWT — é
+    valor opaco conferido contra o banco —, então uma linha restaurada volta a ser
+    trocável por sessão assim que o app for reapontado. O que a chave nova invalida é só o
+    JWT de acesso já emitido.
+  - **4** antes do **5**, sempre, e aqui mais do que no roteiro original: se o recuo não
+    foi possível, o `email_change` que o atacante plantou está no snapshot e acabou de ser
+    recarregado — disparar o reset antes de reverter isso entrega a conta.
+  Sobre os tokens de recuperação e de confirmação do atacante: com o ponto de recuperação
+  recuado, o pedido dele é posterior ao snapshot e não volta — **mas isso vale só quando o
+  recuo foi possível.** Sem instante de comprometimento conhecido, eles podem estar no
+  snapshot, e aí quem decide é a janela do `recovery_sent_at`.
+- **A ordem interna muda, por causa do passo 5.** O e-mail de recuperação sai do GoTrue do
+  projeto novo e leva um link para o app, que nesse instante ainda aponta para o projeto
+  velho. E Site URL, allowlist de redirect, SMTP e provedores de auth são configuração de
+  projeto: não vêm em dump nenhum, e a §5.5 não os lista porque a §2 não os cataloga —
+  então a fonte deles é o painel do projeto velho, e anotá-los é pré-requisito, não
+  conferência. A sequência fica:
+
+  1. carga;
+  2. conter (passo 1) — banir ou desabilitar antes de qualquer outra coisa;
+  3. §5.5, o que o dump deixou para trás, inclusive o trigger `on_auth_user_created`, que
+     é obrigatório e falta sempre;
+  4. configuração de auth do projeto novo, copiada do painel do velho;
+  5. verificação da §6 inteira;
+  6. reaponte do app;
+  7. passos 4 e 5, conta a conta, levantando o banimento de cada uma imediatamente antes
+     de disparar o reset dela.
+
+  O último item tem uma dependência que **não está verificada aqui**: conta com
+  `banned_until` no futuro provavelmente não consegue consumir o link de recuperação, e é
+  por isso que o desbanimento é conta a conta e não em bloco. Confirme no projeto de
+  ensaio antes de depender disso num incidente.
 - **O passo 3 vem de graça só para os segredos do projeto.** Projeto novo nasce com URL,
   chaves `anon`/`service_role`, segredo de assinatura e senha de banco novos — a §5.2 já
   avisa que URL e chaves mudam e que as sessões morrem, e é esse preço que paga a rotação.
@@ -228,7 +256,8 @@ pontos:
   com todo o PII, inclusive o posterior ao snapshot, alcançável por essas mesmas
   credenciais de conta e de CLI: **apague-o assim que a evidência estiver preservada e o
   alvo, verificado** — deixá-lo de pé é seguro contra restauração malsucedida, não contra
-  quem ainda tem a conta.
+  quem ainda tem a conta. Antes de apagar, anote o que só existe no painel dele: a
+  configuração de auth do item anterior não está em dump nem em migration, e some junto.
 - **A janela perdida cresce**, porque o snapshot é mais antigo do que seria se o incidente
   fosse só de dados.
 
@@ -494,7 +523,7 @@ limpo, projeto novo. Não é a resposta da linha 1 — essa é a §4, e nela dad
 Não é a da linha 2, que mantém o `auth` atual como fonte de identidade e cujo
 procedimento ainda não está escrito. E ela é **proibida** na linha 4, onde restaurar
 `auth` desfaz a contenção em vez de recuperar coisa alguma — salvo quando o mesmo
-incidente for também de perda ampla, caso que a §1 trata à parte e cobra caro. Classifique o incidente pelo
+incidente for também de perda de dados, caso que a §1 trata à parte e cobra caro. Classifique o incidente pelo
 contrato antes de digitar o primeiro comando.
 
 Leia a seção inteira antes desse primeiro comando: cada subseção aqui é uma armadilha que
@@ -526,7 +555,9 @@ Então o caminho é:
 
 O projeto estragado fica de pé, intocado, enquanto isso. Se a restauração correr mal,
 não se perdeu nada: ele ainda está lá. É a diferença entre ter uma segunda tentativa e
-não ter.
+não ter. **Isso protege contra restauração malsucedida, não contra quem ainda tem a
+conta:** num incidente de comprometimento, a §1 manda apagá-lo depois que o alvo estiver
+verificado, e anotar antes o que só existe no painel dele.
 
 > **Preço a saber antes:** o projeto novo tem URL e chaves novas, e as sessões ativas
 > morrem — todo mundo precisa entrar de novo. E, se a pergunta em aberto nº 1 se
@@ -534,7 +565,7 @@ não ter.
 > `cities` e nada mais, e o caminho para as contas passa a ser o backup automático do
 > painel (§8), não este documento — e mesmo por ali a linha 4 do contrato da §1 continua
 > valendo: num incidente de comprometimento, `auth` não se restaura **para conter**. Se
-> houver perda ampla junto, o caminho é o do incidente de duas linhas, na §1.
+> houver perda de dados junto, o caminho é o do incidente de duas linhas, na §1.
 
 ### 5.3. Confirme o alvo antes de digitar
 
@@ -769,9 +800,9 @@ afirmações caíram numa tarde, e duas delas eram procedimento que alguém teri
   para qualquer coisa que envolva `auth.users`. Não está descrito aqui porque nunca foi
   exercitado. Quando for, vira seção própria — e possivelmente passa a ser o caminho
   principal, com a §5 virando a alternativa. **A linha 4 do contrato da §1 vale aqui
-  igual:** restaurar `auth` num incidente de comprometimento é proibido, e o painel é
-  justamente o caminho mais curto para fazer isso sem passar pelo contrato. A exceção do
-  incidente de duas linhas também está lá, com o preço dela.
+  igual:** restaurar `auth` **como contenção** é proibido, e o painel é justamente o
+  caminho mais curto para fazer isso sem passar pelo contrato. Quando o incidente também
+  for de perda de dados, o caminho e o preço estão na mesma §1.
 - **Point-in-time recovery.** O plano em uso não o oferece; a granularidade é a do último
   dump que alguém lembrou de tirar. É por isso que a §3 é regra, e não sugestão.
 - **Storage.** Nenhum bucket existe ainda (`013` no plano do `data-model.md`). Quando
