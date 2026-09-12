@@ -12,7 +12,7 @@ ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as mé
 escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
 depois; preço da tarefa.
 
-Atualizado em 11 de setembro de 2026.
+Atualizado em 12 de setembro de 2026.
 
 ---
 
@@ -51,16 +51,27 @@ projeto que é o de produção.
 `[auth.captcha]` do `config.toml`, `config push`, e passar o token na Server Action de
 cadastro. **Bloqueado em conta de terceiro** — precisa das chaves do provedor.
 
-### 2. Existem dois projetos Supabase chamados "Sportify"
+### 2. Dois projetos Supabase na conta, e um deles não é o de produção
 
 **O que é.** O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e
-intocado. O novo é `fwveqgtatklrgfaeamfx`.
+intocado. O de produção é `fwveqgtatklrgfaeamfx`.
 
 **Por que é P0.** É o único item da lista cujo acidente é irreversível e em produção: um
 `db push` no projeto errado. O custo de evitar é dois minutos; o de não evitar não tem
 teto.
 
-**O que custa.** Renomear o antigo para algo que ninguém confunda, ou apagá-lo. Painel.
+**Metade feita.** Os dois se chamavam "Sportify". O antigo foi renomeado para o próprio
+ref, `incxtmuqqdrsfdpqygoo`, e a colisão de nome acabou.
+
+**O que falta.** O ref antigo continua colável: renomear tira a confusão no painel, não
+impede um `link --project-ref incxtmuqqdrsfdpqygoo` nem um `--db-url` apontado para lá.
+Falta uma **denylist operacional** — o ref antigo numa lista que a trava de alvo consulta
+antes de qualquer comando destrutivo. Isso vem junto do achado **S2** da issue #30, que
+precisa construir essa trava de qualquer jeito.
+
+**Apagar, não agora.** Projeto pausado não conta contra a cota de dois projetos gratuitos
+ativos, então apagá-lo não libera nada e não desbloqueia o ensaio da issue #30. Fica para
+depois de inventariar o que tem dentro.
 
 ### 3. O plano de rollback existe; o ensaio não correu
 
@@ -89,9 +100,9 @@ propósito — o comentário da própria migration `004` registra que o Postgres
 grants passou pela suíte e só apareceu no `db push`. O que segue sem prova é exatamente
 isso: privilégio, ownership e role numa restauração de verdade.
 
-**Bloqueado por alvo.** O projeto antigo está pausado e não serve. Ou ele é apagado para
-liberar o slot do free tier, ou se cria um projeto descartável novo — decisão de painel,
-e que fecha o item 2 junto.
+**Bloqueado por alvo.** Falta um projeto gerenciado descartável, e o antigo não serve:
+está pausado. Criar um novo — projeto pausado não conta contra a cota de dois gratuitos
+ativos, então o slot já está livre e não há nada a apagar antes.
 
 ---
 
