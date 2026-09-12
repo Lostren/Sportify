@@ -48,9 +48,10 @@ dois incidentes com o mesmo estrago aparente pedem procedimentos opostos, e num 
 incidente numa das quatro linhas abaixo. A classe decide o que é permitido e o que é
 **proibido** — e a §5, que é o procedimento mais caro deste documento, responde por uma
 das quatro: é o caminho da linha 3, não serve à 1 nem à 2, e na 4 é proibida. Quando o
-mesmo incidente também é de perda de dados, `auth` volta do snapshot — não como contenção,
-que segue proibida, mas como efeito da recuperação, e com preço. É a subseção "Quando o
-incidente é de duas linhas ao mesmo tempo".
+mesmo incidente também é de perda de dados, o que vale está na subseção "Quando o
+incidente é de duas linhas ao mesmo tempo" — e, no ramo em que a perda foi ampla, `auth`
+acaba voltando do snapshot: não como contenção, que segue proibida, mas como efeito da
+recuperação, e com preço.
 
 A triagem são três perguntas, nesta ordem, e a primeira é a que muda tudo:
 
@@ -87,7 +88,11 @@ reabre depois da contenção. Falhar a segunda ou a terceira manda para a **3**:
 - **`auth` não comprometido, ou contido pela linha 4 até o fim.** Contenção iniciada não
   basta: enquanto a janela do JWT de acesso não fechar (ver a ressalva do roteiro da linha
   4), o token do atacante ainda lê o que a carga escrever — e esta linha carrega dentro do
-  projeto vivo, com a mesma chave de assinatura. Se houver dúvida, a linha é a 4.
+  projeto vivo, com a mesma chave de assinatura. **A janela é o `JWT expiry` do projeto**
+  — painel, *Authentication → Sessions*, uma hora por padrão —, e ela só começa a correr
+  depois do passo 2: com refresh token vivo no banco, cada expiração é seguida de um
+  acesso novo. Rotacionar a chave de assinatura (passo 3) fecha a janela na hora, e é o
+  único jeito de não esperar. Se houver dúvida, a linha é a 4.
 - **Instante do snapshot conhecido** — qual `$DATA`, de que momento, com certeza e não
   por dedução.
 - **Reconciliação nos dois sentidos**: perfil sem conta **e** conta sem perfil, cada um
@@ -139,7 +144,9 @@ no lugar, nesta ordem:
 
 1. **Conter o acesso, preservar evidências e delimitar o alcance.** Conter é desabilitar
    ou banir as contas alcançadas — é o que segura uma conta cuja senha o atacante conhece
-   enquanto o resto do roteiro não corre. Vem primeiro, e a preservação vem junto:
+   enquanto o resto do roteiro não corre. Com uma exceção: se o vazado foi o
+   `service_role`, banir não segura nada até a rotação do passo 3, porque com ele o
+   atacante desbane. Vem primeiro, e a preservação vem junto:
    auditoria depois da limpeza perde o rastro.
 2. **Revogar sessões e refresh tokens** das contas afetadas. **Não existe botão global:**
    o `signOut` com escopo global do GoTrue derruba as sessões de **um** usuário, como o
@@ -187,8 +194,9 @@ depende de recuperação nenhuma, e não espera por ela.
 
 Se a perda ficou contida em `public`, o que vem depois da contenção é a linha 2, com o
 `auth` vivo — já contido — como fonte de identidade. Note que a primeira condição dela
-("`auth` não comprometido") tem de ser lida aqui como **`auth` contido e confiável agora**,
-não como "nunca tocado" — senão um incidente misto nunca chegaria à linha 2. E enquanto o
+("`auth` não comprometido, ou contido pela linha 4 até o fim") vale aqui na segunda
+metade: contenção **concluída**, com a janela do JWT fechada, e não "`auth` nunca tocado"
+— senão um incidente misto nunca chegaria à linha 2. E enquanto o
 procedimento da linha 2 não existir, esse caso também cai no parágrafo seguinte.
 
 Se a perda foi ampla, as duas linhas se chocam de frente: a 3 manda restaurar tudo num
@@ -234,15 +242,19 @@ pontos:
 
   1. carga;
   2. conter (passo 1) — banir ou desabilitar antes de qualquer outra coisa;
-  3. §5.5, o que o dump deixou para trás, inclusive o trigger `on_auth_user_created`, que
+  3. **passo 2**: apagar `auth.sessions` e `auth.refresh_tokens` no banco novo. Tem de
+     estar feito **antes** do item 7, porque é o reaponte que torna utilizável o refresh
+     token que a carga trouxe de volta;
+  4. §5.5, o que o dump deixou para trás, inclusive o trigger `on_auth_user_created`, que
      é obrigatório e falta sempre;
-  4. configuração de auth do projeto novo, copiada do painel do velho;
-  5. verificação da §6 inteira;
-  6. reaponte do app;
-  7. passos 4 e 5, conta a conta, levantando o banimento de cada uma imediatamente antes
-     de disparar o reset dela.
+  5. configuração de auth do projeto novo, copiada do painel do velho;
+  6. verificação da §6 inteira;
+  7. reaponte do app;
+  8. passos 4 e 5, conta a conta, levantando o banimento de cada uma imediatamente antes
+     de disparar o reset dela;
+  9. passo 6, monitorar.
 
-  O último item tem uma dependência que **não está verificada aqui**: conta com
+  O item 8 tem uma dependência que **não está verificada aqui**: conta com
   `banned_until` no futuro provavelmente não consegue consumir o link de recuperação, e é
   por isso que o desbanimento é conta a conta e não em bloco. Confirme no projeto de
   ensaio antes de depender disso num incidente.
@@ -557,7 +569,7 @@ O projeto estragado fica de pé, intocado, enquanto isso. Se a restauração cor
 não se perdeu nada: ele ainda está lá. É a diferença entre ter uma segunda tentativa e
 não ter. **Isso protege contra restauração malsucedida, não contra quem ainda tem a
 conta:** num incidente de comprometimento, a §1 manda apagá-lo depois que o alvo estiver
-verificado, e anotar antes o que só existe no painel dele.
+verificado e a evidência, preservada — e anotar antes o que só existe no painel dele.
 
 > **Preço a saber antes:** o projeto novo tem URL e chaves novas, e as sessões ativas
 > morrem — todo mundo precisa entrar de novo. E, se a pergunta em aberto nº 1 se
@@ -741,7 +753,8 @@ manda travar: sem o `--db-url`, os comandos teriam ido para a nuvem.
 | **Arquivos** | schema 12,3 KB · dados 48,0 KB · papéis 370 B |
 
 **O que ficou provado.** As três perguntas da §2, e as respostas estão lá. Em resumo: o
-dump de dados cobre `auth`, `public`, `storage` e `supabase_functions`; o trigger
+dump de dados declara tabelas de `auth`, `public`, `storage` e `supabase_functions`,
+`auth.users` entre elas; o trigger
 `on_auth_user_created` não está no dump de schema; e a carga roda com
 `session_replication_role = replica`.
 
