@@ -1346,9 +1346,26 @@ migration cria role), Edge Functions (o projeto não tem) e objetos de Storage (
   grava ao lado dele. Uma passagem que carregue sem a trava não tem veredito.
 - **A trava do alvo é o critério de "limpo".** O `scripts/trava.sh alvo` recusa alvo com
   relação em `public`, conta em `auth.users` ou migration no histórico, e recusa também
-  alvo sem `auth.users` (§5.3). Para ela e para o comparador, dois bancos do mesmo cluster
-  local são bancos diferentes, porque o `oid` distingue um do outro. O banco `postgres` do
-  `supabase start` não passa, porque tem as migrations aplicadas.
+  alvo sem `auth.users` (§5.3). O banco `postgres` do `supabase start` não passa, porque
+  tem as migrations aplicadas.
+- **O alvo não pode ser outro banco no mesmo cluster da origem.** Para a trava e para o
+  comparador, dois bancos do mesmo cluster são bancos diferentes, porque o `oid` distingue
+  um do outro. Mas eles não servem de alvo, por dois motivos:
+  1. **O banco novo nasce sem `auth` e sem `storage`.** O GoTrue e o Storage do Supabase
+     local criam seus schemas só no banco `postgres`, e a trava recusa alvo sem
+     `auth.users`. Criar `auth.users` à mão, como fez o teste da trava na §5.3, faz a trava
+     passar, mas não reproduz o bookkeeping de um projeto novo, que é justamente o que o
+     `C1.2` precisa encontrar.
+  2. **Papel é do cluster, não do banco.** O arquivo de papéis traz `ALTER ROLE ... SET`
+     sem `IN DATABASE` (medido no dump local, 12 de setembro de 2026: os três
+     `statement_timeout` de `anon`, `authenticated` e `authenticator`), e carregá-lo num
+     segundo banco altera as roles da origem também.
+     O ensaio mudaria o banco que depois serve de referência.
+
+  O alvo tem de ser **outro cluster**: um segundo Supabase local, noutro container e noutras
+  portas, e sem as migrations deste repositório. Um `supabase start` noutro diretório, com
+  `project_id` e portas próprias no `config.toml` e sem `supabase/migrations`, parece o
+  caminho, mas **não foi verificado**. Montar esse alvo é o primeiro passo do ensaio local.
 - **A origem local precisa ter forma.** Hoje o banco local tem zero usuários, zero perfis e
   zero submissões. Uma carga que não tem linha de `auth.users` não testa o `C1.2`.
 - **Nenhuma linha acima vira "funciona" no local.** M5, M8, M9, M10, M12 e M14 só se decidem
