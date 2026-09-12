@@ -89,7 +89,8 @@ reabre depois da contenção. Falhar a segunda ou a terceira manda para a **3**:
   basta: enquanto a janela do JWT de acesso não fechar (ver a ressalva do roteiro da linha
   4), o token do atacante ainda lê o que a carga escrever — e esta linha carrega dentro do
   projeto vivo, com a mesma chave de assinatura. **A janela é o `JWT expiry` do projeto**
-  — painel, *Authentication → Sessions*, uma hora por padrão —, e ela só começa a correr
+  — painel, *Authentication → Sessions*; o `config.toml` deste projeto traz
+  `jwt_expiry = 3600`, uma hora —, e ela só começa a correr
   depois do passo 2: com refresh token vivo no banco, cada expiração é seguida de um
   acesso novo. Rotacionar a chave de assinatura (passo 3) fecha a janela na hora, e é o
   único jeito de não esperar. Se houver dúvida, a linha é a 4.
@@ -144,9 +145,13 @@ no lugar, nesta ordem:
 
 1. **Conter o acesso, preservar evidências e delimitar o alcance.** Conter é desabilitar
    ou banir as contas alcançadas — é o que segura uma conta cuja senha o atacante conhece
-   enquanto o resto do roteiro não corre. Com uma exceção: se o vazado foi o
-   `service_role`, banir não segura nada até a rotação do passo 3, porque com ele o
-   atacante desbane. Vem primeiro, e a preservação vem junto:
+   enquanto o resto do roteiro não corre. **Medido** em 12 de setembro de 2026: com
+   `banned_until` no futuro, o GoTrue recusa o `grant_type=refresh_token` com
+   `user_banned`, e recusa também o consumo do link de recuperação. Mas **não apaga sessão
+   nem refresh token** — as linhas continuam lá, e voltam a valer no instante em que o
+   banimento cair. Por isso banir não substitui o passo 2. Com uma exceção do outro lado:
+   se o vazado foi o `service_role`, banir não segura nada até a rotação do passo 3,
+   porque com ele o atacante desbane. Vem primeiro, e a preservação vem junto:
    auditoria depois da limpeza perde o rastro.
 2. **Revogar sessões e refresh tokens** das contas afetadas. **Não existe botão global:**
    o `signOut` com escopo global do GoTrue derruba as sessões de **um** usuário, como o
@@ -212,18 +217,19 @@ pontos:
   alvo deixa de ser precaução e passa a valer para **todas** as contas, não só as
   afetadas.
 - **A contenção é refeita no alvo**, depois da carga, porque a carga devolve o estado de
-  credencial daquele instante: senhas antigas e banimentos desfeitos, e — por inferência,
-  não por medição — as sessões e os refresh tokens que existiam então. O que a §7.1 mediu
-  foi que o dump **declara tabelas de quatro schemas, `auth.users` entre elas**; nenhuma
-  enumeração das tabelas de `auth` foi registrada, e o banco medido tinha zero usuários.
-  Valem de novo os passos **1, 2, 4, 5 e 6** do roteiro acima, contra o banco novo:
+  credencial daquele instante: senhas antigas, banimentos desfeitos, e as sessões e os
+  refresh tokens que existiam então — medido em 12 de setembro de 2026, com um usuário
+  logado no banco local: `auth.sessions` e `auth.refresh_tokens` saem no dump de dados,
+  com linha para linha (§7.1). Valem de novo os passos **1, 2, 4, 5 e 6** do roteiro
+  acima, contra o banco novo:
   - **1**, na parte de conter: as contas voltaram desbanidas e com a senha que o atacante
     conhece. É o que segura tudo enquanto o resto corre. Preservar evidência e delimitar
     alcance não se repetem — a evidência está no projeto velho, e o alcance é insumo, não
     produto, desta carga.
   - **2**, e literalmente: apagar `auth.sessions` e `auth.refresh_tokens` no banco novo.
     **Chave de assinatura nova não resolve isto.** Refresh token do GoTrue não é JWT — é
-    valor opaco conferido contra o banco —, então uma linha restaurada volta a ser
+    valor opaco conferido contra o banco; o emitido no teste de 12 de setembro de 2026
+    tinha doze caracteres e nenhum ponto —, então uma linha restaurada volta a ser
     trocável por sessão assim que o app for reapontado. O que a chave nova invalida é só o
     JWT de acesso já emitido.
   - **4** antes do **5**, sempre, e aqui mais do que no roteiro original: se o recuo não
@@ -236,9 +242,10 @@ pontos:
 - **A ordem interna muda, por causa do passo 5.** O e-mail de recuperação sai do GoTrue do
   projeto novo e leva um link para o app, que nesse instante ainda aponta para o projeto
   velho. E Site URL, allowlist de redirect, SMTP e provedores de auth são configuração de
-  projeto: não vêm em dump nenhum, e a §5.5 não os lista porque a §2 não os cataloga —
-  então a fonte deles é o painel do projeto velho, e anotá-los é pré-requisito, não
-  conferência. A sequência fica:
+  projeto: não vêm em dump nenhum — medido, zero ocorrência de `site_url`,
+  `redirect_urls`, `smtp`, `jwt_expiry` ou provedor externo nos dois arquivos —, e a §5.5
+  não os lista porque a §2 não os cataloga. A fonte deles é o painel do projeto velho, e
+  anotá-los é pré-requisito, não conferência. A sequência fica:
 
   1. carga;
   2. conter (passo 1) — banir ou desabilitar antes de qualquer outra coisa;
@@ -254,10 +261,12 @@ pontos:
      de disparar o reset dela;
   9. passo 6, monitorar.
 
-  O item 8 tem uma dependência que **não está verificada aqui**: conta com
-  `banned_until` no futuro provavelmente não consegue consumir o link de recuperação, e é
-  por isso que o desbanimento é conta a conta e não em bloco. Confirme no projeto de
-  ensaio antes de depender disso num incidente.
+  A ordem do item 8 não é preferência: **medido** em 12 de setembro de 2026, conta com
+  `banned_until` no futuro não consegue consumir o link de recuperação — o GoTrue responde
+  `user_banned` (403 pela API, e `error_code=user_banned` no redirect do link que chega no
+  e-mail), enquanto a mesma conta, desbanida, recebe sessão pelo mesmo link. Pior: o
+  **e-mail é enviado assim mesmo**, com o `recovery_token` gravado, e o link nasce morto.
+  Daí a ordem: desbanir a conta **antes** de disparar o reset dela, uma a uma.
 - **O passo 3 vem de graça só para os segredos do projeto.** Projeto novo nasce com URL,
   chaves `anon`/`service_role`, segredo de assinatura e senha de banco novos — a §5.2 já
   avisa que URL e chaves mudam e que as sessões morrem, e é esse preço que paga a rotação.
@@ -765,6 +774,21 @@ dump de dados declara tabelas de `auth`, `public`, `storage` e `supabase_functio
   silêncio, que é pior. Daí o item 3 novo da §6.4;
 - a §5.5 listava recriar o trigger como conferência; ele é **sempre** necessário;
 - a §2.5 tratava a recuperação de contas como incerta. Ela não é.
+
+**Uma segunda passagem, no mesmo dia, mediu o que o contrato da §1 precisava.** Com um
+usuário real logado no banco local — signup, sessão, banimento pela API de admin e
+recuperação de senha pelo link que chega no Mailpit:
+
+| O que se perguntou | O que se mediu |
+| --- | --- |
+| O dump de dados carrega sessão? | Sim. `auth.sessions` e `auth.refresh_tokens` são declaradas e emitem `INSERT` linha a linha, junto de `users`, `identities` e `mfa_amr_claims` |
+| O refresh token é JWT? | Não. Doze caracteres, sem ponto: valor opaco conferido contra o banco. Trocar a chave de assinatura invalida o **acesso**, não ele |
+| Banir apaga sessão? | Não. As linhas de `auth.sessions` e `auth.refresh_tokens` continuam lá; o que muda é a resposta do GoTrue, que passa a recusar o `grant_type=refresh_token` com `user_banned` |
+| Conta banida consome o link de recuperação? | Não — `user_banned`, 403 pela API e `error_code=user_banned` no redirect do link do e-mail. A mesma conta desbanida recebe sessão pelo mesmo caminho. **E o e-mail sai mesmo assim**, com o `recovery_token` gravado: o link nasce morto |
+| A configuração de auth sai em dump? | Não. Zero ocorrência de `site_url`, `redirect_urls`, `smtp`, `jwt_expiry` ou provedor externo nos dois arquivos — ela só existe no painel |
+
+As quatro primeiras sustentam a ordem da sequência do incidente misto na §1; a última é o
+que transforma "anote a configuração de auth" em pré-requisito, e não em conferência.
 
 **O que esta metade não prova:** nada sobre privilégio, ownership ou role no ambiente
 gerenciado. O banco local é justamente o que a §2.4 diz não servir para isso.
