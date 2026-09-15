@@ -261,6 +261,16 @@ ataque corrige uma nota da linha de base; o texto das propostas não mudou.
 - **Algumas notas caíram, nenhuma subiu.** S8 e S2 desceram em D6 porque o escopo que
   parecia concreto dependia de referências que o texto não dá.
 
+### Depois da rodada 1
+
+- **E1 · evidência para o evento** ([`rounds/E1-evento/`](./rounds/E1-evento/)). Origem do
+  "80%", busca de grupos e material do estande. A rodada fecha depois do evento (#32, #33).
+- **X1 · atrito 1 para quem acha que não gosta de exercício**
+  ([`rounds/X1-atrito-1/expand-01.md`](./rounds/X1-atrito-1/expand-01.md)). É uma aposta
+  nova, que não está nos documentos: nasce da PNAD, onde "não gostar" é o único motivo
+  grande compatível com a tese. `proposal-expand` gerou dez alternativas, e a escolhida é
+  a trilha de experimentação. Placar 18/35, Rascunho.
+
 ## 8. Onde fica cada coisa
 
 ```
