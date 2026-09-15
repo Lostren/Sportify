@@ -235,7 +235,33 @@ delas.
 escopo da v1 é a decisão mais urgente de todas, e nenhuma das cinco acima a responde
 diretamente. A data precisa ser confirmada antes de a Fase 3 começar.
 
-## 7. Onde fica cada coisa
+## 7. Rodada 1 — ataque
+
+Cada linha aponta para o ataque e para o log. O placar só muda quando a leitura do
+ataque corrige uma nota da linha de base; o texto das propostas não mudou.
+
+| ID | Placar | Os três ataques | Decisão | Próxima skill |
+| --- | --- | --- | --- | --- |
+| [T0](./rounds/T0-tese/attack-01.md) | 9 → 9 | Achar o grupo encerra o trabalho · ninguém mostrou que o atrito é de informação · o fosso é operação e não tem dono | Corrigir | `proposal-evidence` |
+| [S3](./rounds/S3-radar-comunidades/attack-01.md) | 9 → 9 | O líder nunca foi ouvido e "invisível" pode ser escolha · "Solicitar Entrada" não tem mecânica · os troféus dependem de atividade que o Sportify não vê | Corrigir | `proposal-evidence` |
+| [S8](./rounds/S8-b2b-arenas/attack-01.md) | 4 → **3** | O problema da arena nunca foi escrito · o CPA cobra por um evento que o Sportify não vê · quem paga está do lado sem fosso | Corrigir | `proposal-evidence` |
+| [S5](./rounds/S5-monitores/attack-01.md) | 4 → 4 | Ninguém sabe se o estudante pode atender nem quem responde · o monitor lucra convertendo o novato · três partes precisam aparecer juntas | Corrigir | `proposal-evidence` |
+| [S2](./rounds/S2-loop-pos-quiz/attack-01.md) | 7 → **6** | O painel promete um dado que ninguém produz · o compromisso do dia 0 não tem dia 7 · o painel amplifica o erro de calibração | Corrigir | `proposal-evidence` |
+
+**O que a rodada mostrou, somando as cinco.**
+- **Nenhuma aposta caiu por ter uma solução só.** Todas caíram por falta de evidência, e
+  todas pedem `proposal-evidence`. Pela regra do §6, `proposal-expand` só entra depois
+  que o risco de valor tiver sido testado, e ele não foi testado em nenhuma.
+- **Os testes se sobrepõem.** O concierge da T0 serve à S2 e à S5. As conversas com
+  líderes servem à T0 e à S3. A leitura agregada de `quiz_submissions` serve à S2 e à S8.
+  O plano de evidência deve ser um só, não cinco.
+- **Três promessas a terceiros no evento aparecem como irreversíveis** e pedem decisão
+  antes da data: selo gratuito a arenas (S8), cadastro de monitores pioneiros (S5) e
+  página de grupo sem consentimento do líder (S3).
+- **Algumas notas caíram, nenhuma subiu.** S8 e S2 desceram em D6 porque o escopo que
+  parecia concreto dependia de referências que o texto não dá.
+
+## 8. Onde fica cada coisa
 
 ```
 docs/product-expansion/
