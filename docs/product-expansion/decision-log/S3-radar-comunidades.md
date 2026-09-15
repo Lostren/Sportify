@@ -9,6 +9,52 @@ anterior — o valor do log está justamente em mostrar as viradas.
 
 ---
 
+## 2026-09-15 — rodada 2 · `proposal-evidence` (parcial, antes do evento)
+
+**Placar**: 9/35 → 9/35 · Rascunho → Rascunho
+(material em [`rounds/E1-evento/`](../rounds/E1-evento/); a rodada fecha depois do
+evento, issue #33)
+
+**O que mudou**
+- Nada no texto da proposta.
+
+**O que aprendemos**
+- **"Invisível" depende da modalidade.** Com quatro consultas por modalidade, va'a,
+  futevôlei e beach tennis renderam 27 achados, zero informais gratuitos: escolas,
+  arenas e seis parceiros do Wellhub. Informal só apareceu em calistenia e skate. Nas
+  modalidades de praia mais citadas pela proposta, o Sportify listaria negócio que o
+  Google e o Wellhub já listam. Fonte: [`busca-grupos.md`](../rounds/E1-evento/busca-grupos.md) §3–4.
+- **O grupo informal detalhado não tem líder.** O Calistenia Beach, estudado num TCC do
+  CEFD/UFES, é "sem relação institucionalizada", usa um grupo de mensagens de 95 pessoas
+  para combinar o treino e recebe novatos que passam na praia. É evidência contra a S3-e
+  (todo grupo tem um responsável que aprova entradas). Fonte: `busca-grupos.md` §4.
+- **Dois de três grupos informais mapeados morreram antes de 2023.** Fonte: mesma.
+- **Fora da orla de Vitória e Vila Velha, o que se acha é equipamento público e programa
+  de prefeitura, não grupo.** Serra e Cariacica somam 11 dos 46 achados. Fonte:
+  `busca-grupos.md` §3.
+
+**Premissas ainda abertas**
+- S3-a · ser invisível é falta, não escolha · letalidade: alta · próximo teste: contato
+  com os quatro grupos priorizados antes do evento e conversa com líderes no estande
+- S3-e · todo grupo tem um líder identificável · letalidade: média-alta · próximo teste:
+  registrar "sem responsável" no contato, separado de "não respondeu"
+- S3-d · o filtro de entrada agrega algo ao WhatsApp · letalidade: média · próximo teste:
+  conferir as configurações de grupo do WhatsApp (uma tarde; ainda não feito)
+
+**Decisão desta rodada**
+- [ ] Seguir  [x] Corrigir  [ ] Parar
+- Motivo, em uma frase: a busca sugere que o fosso real, se existir, está nas modalidades
+  de rua (calistenia, skate), não nas de praia que a proposta põe na vitrine — e ainda
+  falta ouvir um único responsável por grupo.
+
+**O que mudaria esta decisão**
+- O contato pré-evento achar grupos informais de praia com responsável que responde e
+  quer novatos: "invisível" volta a valer para as modalidades de praia.
+- Nenhum dos grupos contatados ter responsável: o "Solicitar Entrada" com aprovação do
+  líder perde o objeto, e a S3 encolhe para vitrine de local e horário.
+
+---
+
 ## 2026-09-15 — rodada 1 · `proposal-attack`
 
 **Placar**: 9/35 → 9/35 · Rascunho → Rascunho

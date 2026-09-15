@@ -9,6 +9,60 @@ anterior — o valor do log está justamente em mostrar as viradas.
 
 ---
 
+## 2026-09-15 — rodada 2 · `proposal-evidence` (parcial, antes do evento)
+
+**Placar**: 9/35 → 9/35 · Rascunho → Rascunho
+(material em [`rounds/E1-evento/`](../rounds/E1-evento/); a rodada fecha depois do
+evento, com o concierge e a leitura do banco, issues #32 e #33)
+
+**O que mudou**
+- Nada no texto da proposta. O placar mede o documento, e a evidência abaixo ainda não
+  está nele.
+
+**O que aprendemos**
+- **O "80%" do pitch não tem fonte rastreável.** Os números com origem medem abandono de
+  quem já começou, quase sempre em academia: ~50% em 6 meses na literatura de adesão,
+  ~70% em 3 meses sem estudo nomeado. Fonte: [`origem-80.md`](../rounds/E1-evento/origem-80.md) §1.
+- **O dado nacional pesa contra a S-a.** Na PNAD 2015 (IBGE), "falta de instalação
+  próxima" e "não ter companhia" somam 4,4% dos motivos para não praticar esporte. Tempo
+  e não gostar somam 73%. Entre os que pararam, todos os motivos fora tempo, saúde e não
+  gostar ficam em no máximo 14,8%. Ressalvas: é motivo principal único, de 2015, nacional,
+  e não é o segmento. Fonte: `origem-80.md` §2–3.
+- **Pode ser que a hierarquia da tese esteja invertida.** O único motivo grande
+  compatível com um dos atritos é "não gostar" (35%; 42,7% entre 18 e 24 anos), que o
+  brief §1 descreve como o atrito 1 (qual esporte). Os atritos 2 e 3 — a camada que a tese
+  chama de produto real — são os que menos têm apoio. É hipótese, testável no evento.
+  Fonte: `origem-80.md` §3.
+- **O dado de grupo informal perece.** Dois de três grupos de calistenia mapeados num TCC
+  do CEFD/UFES deixaram de existir antes de 2023. É evidência externa para S-d e para o
+  ataque 3. Fonte: [`busca-grupos.md`](../rounds/E1-evento/busca-grupos.md) §4.
+- **"Só indexam CNPJ de academia fechada" não vale para as modalidades de praia.** O
+  Wellhub lista escolas de va'a e CTs de futevôlei na areia. Em va'a, futevôlei e beach
+  tennis, a busca achou zero grupos informais. Fonte: `busca-grupos.md` §3–4.
+
+**Premissas ainda abertas**
+- S-a · o atrito é de informação · letalidade: alta · próximo teste: concierge no
+  evento, com as categorias da PNAD na pergunta de motivo
+- Atrito 1 disfarçado de "não gostar" · letalidade: alta, porque muda o que é o produto ·
+  próximo teste: pergunta no formulário do concierge
+- S-b · há motivo para voltar · letalidade: alta · próximo teste: entrevista com
+  praticantes no estande
+- S-d · os dados ficam certos · letalidade: alta · próximo teste: contato com líderes
+  antes do evento e checagem de 30 dias
+
+**Decisão desta rodada**
+- [ ] Seguir  [x] Corrigir  [ ] Parar
+- Motivo, em uma frase: a evidência externa enfraquece a S-a sem refutá-la, e os testes
+  que a decidem estão prontos para rodar no evento; o "80%" sai do pitch já.
+
+**O que mudaria esta decisão**
+- O concierge mostrar que quem não foi cita "não sabia onde", "não tinha com quem" ou
+  "local" muito acima da PNAD: a S-a se sustenta, e a camada hiperlocal fica como produto.
+- A maioria dos que nunca praticaram disser que experimentou um esporte e concluiu que
+  não gostava: a próxima rodada reescreve a tese em torno do atrito 1.
+
+---
+
 ## 2026-09-15 — rodada 1 · `proposal-attack`
 
 **Placar**: 9/35 → 9/35 · Rascunho → Rascunho

@@ -9,6 +9,46 @@ anterior — o valor do log está justamente em mostrar as viradas.
 
 ---
 
+## 2026-09-15 — rodada 2 · `proposal-evidence` (parcial, antes do evento)
+
+**Placar**: 3/35 → 3/35 · Rascunho → Rascunho
+(material em [`rounds/E1-evento/`](../rounds/E1-evento/); a rodada fecha depois do
+evento, issue #33)
+
+**O que mudou**
+- Nada no texto da proposta.
+
+**O que aprendemos**
+- **O lado que paga já está mapeado.** A busca achou 20 organizações comerciais em cinco
+  modalidades, seis delas no Wellhub. Isso reforça o ataque 3: a receita viria de quem já
+  é visível. Fonte: [`busca-grupos.md`](../rounds/E1-evento/busca-grupos.md) §3–4.
+- **O concierge vai encaminhar sobretudo para opções pagas**, porque quase não há opção
+  gratuita para adulto com horário publicado. Isso transforma o concierge num teste
+  indireto do CPA, desde que a planilha registre pago ou gratuito. Fonte:
+  `busca-grupos.md` §4; [`material-estande.md`](../rounds/E1-evento/material-estande.md) §2.
+- **No Sudeste, 37,9% de quem pratica esporte o faz em instalação paga** (PNAD 2015,
+  Tabela 7). É o tamanho aproximado do público com hábito de pagar. Fonte:
+  [`origem-80.md`](../rounds/E1-evento/origem-80.md) §2.
+
+**Premissas ainda abertas**
+- S8-a · a arena tem um problema de aluno que custa · letalidade: alta · próximo teste:
+  conversas com gestores no estande, com o fechamento do piloto de cupom
+- S8-d · quem chega pelo Sportify aceita pagar · letalidade: média · próximo teste:
+  comparecimento no concierge, separado entre opção paga e gratuita
+
+**Decisão desta rodada**
+- [ ] Seguir  [x] Corrigir  [ ] Parar
+- Motivo, em uma frase: nada foi testado ainda com quem paga, e o material do estande
+  já proíbe falar em preço e selo até as conversas acontecerem.
+
+**O que mudaria esta decisão**
+- Duas ou mais arenas aceitarem o piloto de cupom e já gastarem hoje para conseguir
+  aluno: a S8 vai para a próxima rodada com o CPA como hipótese principal.
+- No concierge, as opções pagas tiverem comparecimento muito abaixo das gratuitas: o
+  ataque 3 se confirma e a receita precisa de outro pagador.
+
+---
+
 ## 2026-09-15 — rodada 1 · `proposal-attack`
 
 **Placar**: 4/35 → 3/35 · Rascunho → Rascunho
