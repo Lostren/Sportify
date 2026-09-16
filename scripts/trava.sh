@@ -122,7 +122,9 @@ le_retrato_antes() {
   local retrato=$1
   [[ "$(basename -- "$retrato")" =~ ^retrato-(.+)-antes\.txt$ ]] ||
     pare "o retrato de antes tem de se chamar retrato-<DATA>-antes.txt (§3.3), e é '$retrato'."
-  CARIMBO="$(dirname -- "$retrato")/carimbo-${BASH_REMATCH[1]}-alvo.txt"
+  DATA_DO_SNAPSHOT=${BASH_REMATCH[1]}
+  COFRE_DO_RETRATO=$(dirname -- "$retrato")
+  CARIMBO="$COFRE_DO_RETRATO/carimbo-$DATA_DO_SNAPSHOT-alvo.txt"
   [[ -s "$retrato" ]] || pare "o retrato de antes '$retrato' não existe ou está vazio."
   local primeira ultima
   primeira=$(head -n 1 -- "$retrato" | tr -d '\r')
@@ -132,6 +134,27 @@ le_retrato_antes() {
     pare "o retrato de antes não traz identidade de cluster legível: '$primeira'."
   CLUSTER_ORIGEM=${BASH_REMATCH[1]}
   OID_ORIGEM=${BASH_REMATCH[2]}
+}
+
+# Os cinco dumps que a carga vai ler têm de ser deste snapshot, e estar todos no cofre.
+#
+# É o `S4`. Com a checagem de FK desligada (§5.4), uma carga que misture `public` de um
+# instante com `auth` de outro entra limpa: cada perfil casa com uma conta, então não sobra
+# órfão para o retrato contar, e o `diff` estrutural fecha. O único elo entre os arquivos é
+# o `$DATA` do nome — e o próprio documento admite que ele é fácil de perder (§3.3). Um
+# arquivo que falta é a forma mais provável de alguém completar a carga com o de outro
+# snapshot, à mão. Aqui isso vira recusa, antes do carimbo.
+#
+# Confere presença e nome, não conteúdo: dois arquivos do mesmo `$DATA` podem ter saído de
+# `db dump` diferentes, e quem cerca isso são os dois retratos da §3.3.
+confere_snapshot_completo() {
+  local parte faltando=()
+  for parte in papeis schema dados historico-schema historico-dados; do
+    [[ -s "$COFRE_DO_RETRATO/dump-$DATA_DO_SNAPSHOT-$parte.sql" ]] ||
+      faltando+=("dump-$DATA_DO_SNAPSHOT-$parte.sql")
+  done
+  ((${#faltando[@]} == 0)) ||
+    pare "faltam arquivos do snapshot $DATA_DO_SNAPSHOT no cofre: ${faltando[*]}. Carregar o que sobrou, completando com arquivo de outro snapshot, entra sem órfão e passa no retrato (§6.4, item 3)."
 }
 
 sincronizada_por_nome() {
@@ -275,6 +298,9 @@ trava_alvo() {
     printf 'recarga ok: %s, cluster=%s, oid=%s — não é a origem do retrato nem ref proibido\n' "$(host_de "$url")" "$cluster" "$oid"
     return
   fi
+
+  # O snapshot inteiro, antes do carimbo: a carga que vem a seguir lê os cinco (§5.4, S4).
+  confere_snapshot_completo
 
   # Alvo limpo: é o que um projeto novo é, e é o que produção nunca é.
   [[ "$relacoes" == 0 ]] || pare "o alvo tem $relacoes relações em public. Alvo de restauração é projeto novo, vazio (§5.2)."
