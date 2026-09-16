@@ -161,14 +161,22 @@ aberto. Depois de todo `db push`, rode a linha de `anon` da tabela da §4.
 
 ## 6. Pendências que este passo não resolve
 
-- Renovação de token no middleware continua sem exercício: exige uma sessão passando de
-  `jwt_expiry = 3600`.
-- O rate limit de e-mail é `email_sent = 2` por hora, herdado do serviço embutido do
-  Supabase. Deixou de ser pendência e virou **bloqueador de release**: o §7 abaixo é o
-  runbook para sair dele.
-- A recuperação de senha em produção não foi exercitada de ponta a ponta — o cadastro
-  foi, e os dois caminhos passam pelo mesmo callback e pela mesma allowlist. Ela entra
-  na verificação do §7, e não antes: usa a mesma infraestrutura que o SMTP muda.
+Das três pendências que esta seção listava, duas caíram em 9 de setembro de 2026 e ficam
+registradas pelo que as derrubou:
+
+- ~~Renovação de token no middleware sem exercício.~~ Ganhou teste: o e2e vence o token
+  e confere que o `access_token` do cookie rotacionou na navegação (`status.md` §4).
+- ~~O limite de `email_sent = 2` por hora como bloqueador de release.~~ Com a confirmação
+  de e-mail desligada, o cadastro deixou de mandar e-mail, e o limite saiu do caminho de
+  todo mundo. O §7 continua pronto se a recuperação de senha passar a esbarrar nele.
+
+A que continua de pé:
+
+- **A recuperação de senha em produção não foi exercitada de ponta a ponta.** O cadastro
+  foi, e os dois caminhos passam pelo mesmo callback e pela mesma allowlist; mas é o único
+  caminho do produto que ainda manda e-mail, e por isso o único verificado só no local,
+  pelo Mailpit. Não depende mais do §7: basta pedir o link com um endereço real, o que
+  gasta 1 dos 2 e-mails da hora. É o item 6 do [backlog.md](./backlog.md).
 
 ## 7. SMTP próprio — opcional desde que a confirmação saiu
 
