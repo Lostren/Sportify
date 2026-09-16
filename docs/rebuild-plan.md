@@ -275,7 +275,7 @@ faz certo, e as fases v2/v3 do briefing assentam sobre base sólida.
 | Identidade visual (paleta, tipografia, ritmo) | Referência para os tokens |
 | `migrations/002_get_nearby_locations.sql` | Base do Explore na v2 (sem o `NOT LIKE '% - %'`) |
 | `scripts/import-osm.js` | Reaproveitável na v2 para popular o banco novo |
-| `docs/database-status.md` | Referência do modelo antigo |
+| `legacy/docs/database-status.md` | Referência do modelo antigo |
 | Pontuações do quiz | **Descartar** — é a origem do problema |
 | Controllers, views, CSS | **Descartar** |
 
