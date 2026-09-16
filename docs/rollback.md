@@ -538,7 +538,7 @@ banco, e mora no mesmo cofre.
 **Quando apagar.** O snapshot da §3.3 existe para a migration que vem logo depois dele. Com a
 migration aplicada e verificada pela §4 (passo 4), e o snapshot seguinte tirado e coerente,
 o anterior sai — um snapshot por vez no cofre, o mais recente. Depois de uma restauração, o
-snapshot usado sai quando a §5.6 disser. O comando e a conferência são os da §5.6, com o
+snapshot usado sai quando a §5.6 disser. Os comandos e as conferências são os da §5.6, com o
 `$DATA` do snapshot que sai.
 
 ### 3.2. A string de conexão, com a senha fora dela
@@ -620,9 +620,11 @@ PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At 
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-conferencia.txt"
 cmp "$COFRE/retrato-$DATA-antes.txt" "$COFRE/retrato-$DATA-conferencia.txt" && echo "snapshot coerente"
 
-# 6. O manifesto: o hash de cada um dos cinco dumps, gravado agora, com os retratos
-#    idênticos. É contra ele que a trava do alvo confere o que vai ser carregado (§5.3). A
-#    trava recusa se os retratos diferirem, se faltar dump, e se o manifesto já existir.
+# 6. O manifesto, logo depois do cmp: o hash dos cinco dumps e dos dois retratos. É contra
+#    ele que as travas do alvo e da carga conferem o que vai ser carregado (§5.3, §5.4). A
+#    trava recusa se os retratos diferirem, se faltar dump, se algum dump não tiver sido
+#    escrito entre os dois retratos, se a conferência tiver mais de meia hora, e se o
+#    manifesto já existir.
 scripts/trava.sh manifesto "$COFRE/retrato-$DATA-antes.txt"
 
 echo "$DATA"   # anote: é o sufixo de todos os arquivos deste snapshot
@@ -646,11 +648,15 @@ Isso não foi medido.
 **Por que o manifesto.** Os dois retratos provam que o banco não mudou durante os dumps; não
 dizem nada sobre os arquivos depois. O único elo entre os cinco era o `$DATA` do nome, e um
 dump de outro snapshot copiado com o nome certo passava por qualquer conferência de nome
-(`S4`, §5.3). O manifesto amarra o conteúdo: é o `sha256` dos cinco, escrito no instante em
-que os retratos saíram idênticos. **O que ele prova** é que os arquivos não mudaram desde
-então — não que vieram de um instante só, que continua sendo o que os retratos cercam, com
-os limites do parágrafo acima. E ele só vale escrito aqui: por isso a trava não o regrava.
-Gerado depois, ele congelaria o que estivesse no cofre naquela hora.
+(`S4`, §5.3). O manifesto amarra o conteúdo: é o `sha256` dos cinco e dos dois retratos —
+o de antes é a base de toda comparação da §6 —, escrito no instante em que os retratos
+saíram idênticos. **O que ele prova** é que os arquivos não mudaram desde então — não que
+vieram de um instante só, que continua sendo o que os retratos cercam, com os limites do
+parágrafo acima. E ele só vale escrito aqui. Gerado depois, ele congelaria o que estivesse
+no cofre naquela hora, e por isso a trava confere o tempo: todo dump modificado entre o
+retrato de antes e o de conferência, e a conferência com menos de meia hora. Isso pega o
+engano de gerar o manifesto de um snapshot antigo; não pega quem ajusta a data dos arquivos
+à mão.
 
 ---
 
@@ -671,28 +677,44 @@ Para o problema de schema, privilégio, política ou trigger — que é a maiori
 
 | Migration | Reverter significa | Cuidado |
 | --- | --- | --- |
-| `001` — `cities` + PostGIS | `drop table public.cities cascade` | O `cascade` **não é opcional**: sem ele o comando falha, porque `profiles.city_id` referencia. Com ele, a FK de `profiles` cai junto. PostGIS a v2 vai querer — não a derrube |
-| `002` — `profiles` + trigger | **Apaga todo perfil.** O comando e o preço estão logo abaixo, em "Reverter a `002` ou a `003`" — não cole daqui | O `cascade` engana, e a subseção diz como |
-| `003` — `quiz_submissions` | **Apaga todo o histórico de quiz.** O comando e o preço estão logo abaixo, em "Reverter a `002` ou a `003`" — não cole daqui | O histórico é imutável por desenho, e não tem outra cópia |
+| `001` — `cities` + PostGIS | **Derruba em silêncio a FK de `profiles.city_id`.** O comando e o preço estão logo abaixo, em "Reverter a `001`, a `002` ou a `003`" — não cole daqui | A FK nasce na `002`: reaplicar a `001` não a devolve |
+| `002` — `profiles` + trigger | **Apaga todo perfil.** O comando e o preço estão logo abaixo, em "Reverter a `001`, a `002` ou a `003`" — não cole daqui | O `cascade` engana, e a subseção diz como |
+| `003` — `quiz_submissions` | **Apaga todo o histórico de quiz.** O comando e o preço estão logo abaixo, em "Reverter a `001`, a `002` ou a `003`" — não cole daqui | O histórico é imutável por desenho, e não tem outra cópia |
 | `004` — grants explícitos | **Não reverta.** Corrija para a frente | Desfazê-la reabre escrita anônima na nuvem — é recriar o incidente de propósito |
 | `005` — `update` por coluna | **Não reverta.** Corrija para a frente | Desfazê-la devolve `update` na tabela inteira, e qualquer sessão válida passa a reescrever `created_at` e `avatar_path` pelo PostgREST |
 
-Quatro linhas não trazem comando **de propósito**: nesta tabela, a coluna do meio é o que se
-digita, e nem as duas reversões que apagam dado de gente nem as duas que alargam privilégio
-devem ser fáceis de colar. Com o aviso numa coluna à direita do comando, a ordem de leitura
+Nenhuma linha traz comando **de propósito**: nesta tabela, a coluna do meio é o que se
+digita, e nem as reversões que apagam dado ou estrutura de que outra tabela depende nem as
+duas que alargam privilégio devem ser fáceis de colar. Com o aviso numa coluna à direita do comando, a ordem de leitura
 era a errada: primeiro o que se cola, depois o que ele custa.
 
 **A `006` será aditiva** (`sports` + seed), e por isso a mais fácil da lista: revertê-la
 é `drop table public.sports`, sem perda — o catálogo de verdade vive no repositório, em
 `src/features/sports/catalog/`. A tabela é cópia, não fonte.
 
-#### Reverter a `002` ou a `003`
+#### Reverter a `001`, a `002` ou a `003`
 
-> **Pare antes de copiar.** As duas apagam linhas de gente real, e nenhuma delas volta sem
-> restaurar um snapshot — a §5, com tudo o que ela custa. Numa migration ruim, o caminho é a
-> correção para a frente (passo 1 acima); estes comandos são para o caso raro em que a
-> tabela inteira tem de sair. Tire o snapshot da §3.3 antes, sempre, e confirme o projeto
-> pelo ref: estes comandos não têm trava.
+> **Pare antes de copiar.** A `002` e a `003` apagam linhas de gente real, e nenhuma delas
+> volta sem restaurar um snapshot — a §5, com tudo o que ela custa. Numa migration ruim, o
+> caminho é a correção para a frente (passo 1 acima); estes comandos são para o caso raro em
+> que a tabela inteira tem de sair. Tire o snapshot da §3.3 antes, sempre. Estes comandos não
+> têm trava própria: rode-os pelo `psql` da §3.2, encadeados na trava da origem, que confere
+> o ref na URL:
+>
+> ```bash
+> PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
+> PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -c "<os comandos>"
+> ```
+
+**A `001` leva a FK de `profiles.city_id` junto, sem avisar.** O `cascade` não é opcional:
+sem ele o comando falha, porque `profiles.city_id` referencia `cities`. Com ele, a FK cai, e
+`profiles` fica com `city_id` que não aponta para nada garantido. A FK nasce na `002`, então
+reaplicar a `001` devolve a tabela e não devolve a FK. E PostGIS a v2 vai querer — não a
+derrube junto.
+
+```sql
+drop table public.cities cascade;
+```
 
 **A `002` apaga todo perfil, e o `cascade` engana.** Ele não leva `quiz_submissions` junto —
 derruba a FK dela para `profiles` e deixa a tabela de pé, com `user_id` apontando para nada.
@@ -746,7 +768,7 @@ que parece. Medido no Supabase local em 16 de setembro de 2026 (§7.6):
 | --- | --- |
 | GoTrue: cadastro, login, **renovação de sessão**, logout, API de admin | **Fecha.** Responde 500 |
 | Conexão nova ao Postgres (`psql`, dump, retrato) | Lê; escrita é recusada. Os dumps e o retrato funcionam |
-| **PostgREST, com JWT já emitido** | **Não fecha.** `PATCH` em `profiles` (204) e `INSERT` em `quiz_submissions` (201) continuaram gravando — com as conexões derrubadas e com o PostgREST reiniciado. Um `psql` que abre a transação com `BEGIN ... READ WRITE` explícito grava do mesmo jeito, e é a explicação mais provável; o código do PostgREST não foi lido |
+| **PostgREST, com JWT já emitido** | **Não fecha.** `PATCH` em `profiles` (204) continuou gravando com as conexões derrubadas e com o PostgREST reiniciado; `INSERT` em `quiz_submissions` (201), com as conexões derrubadas. Um `psql` que abre a transação com `BEGIN ... READ WRITE` explícito grava do mesmo jeito, e é a explicação mais provável; o código do PostgREST não foi lido |
 | O `authenticator`, que é quem o PostgREST usa | **Intocável pelo banco:** `ALTER ROLE authenticator` é recusado para `postgres` (`reserved role`, do `supautils`) |
 
 Então o que para as escritas é a **soma**, e ela deixa uma janela com tamanho conhecido: com
@@ -759,12 +781,42 @@ desde a `004`, então fora dessa janela não sobra caminho do app.
 
 1. **Num incidente de comprometimento, conter antes.** Banir e revogar pela API do GoTrue
    (§1, linha 4) **escreve no banco**, e com ele fechado a API responde 500 — medido. Faça a
-   contenção antes do passo 3, ou pelo `psql`, numa sessão que desligue o read-only para si
-   (`SET default_transaction_read_only = off` e o `delete` em `auth.sessions` e
-   `auth.refresh_tokens`, no mesmo `psql`; medido).
+   contenção antes do passo 4. Se o banco já estiver fechado, pelo `psql`, numa transação
+   que se declara gravável — tudo num `-c` só, para que nada fique gravável depois do
+   `COMMIT` (medido em 16 de setembro de 2026: a transação grava, e o comando seguinte na
+   mesma sessão é recusado). Revogar é apagar as linhas; banir é o `banned_until`:
+
+   ```bash
+   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -c "
+     BEGIN READ WRITE;
+     UPDATE auth.users SET banned_until = 'infinity' WHERE id = '<uuid>';
+     DELETE FROM auth.refresh_tokens WHERE user_id = '<uuid>';
+     DELETE FROM auth.sessions WHERE user_id = '<uuid>';
+     COMMIT;"
+   ```
+
+   O `delete` pelo `psql` foi medido; o `banned_until` escrito direto no banco não foi — o
+   banimento medido na §7.1 foi pela API. Confira depois, pela API, que a conta recusa
+   entrar.
 2. **Tire o app do ar na Vercel** — despublicar o deploy ou pôr o projeto em manutenção. Não
    fecha nada sozinho, mas para de emitir sessão nova para quem chega.
-3. **Feche o banco, e anote a hora:**
+3. **Confira que nenhuma role do app tem configuração própria.** Configuração de role passa
+   por cima da de banco: um `authenticator` ou `supabase_auth_admin` com
+   `default_transaction_read_only` próprio continuaria gravando, e a janela do passo 6 deixaria
+   de ter fim. A consulta tem de sair vazia, e a segunda linha registra a configuração de banco
+   que já existia — a volta a apaga, então ela vai para o `status.md` antes:
+
+   ```bash
+   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At \
+     -c "select r.rolname from pg_db_role_setting s join pg_roles r on r.oid = s.setrole where array_to_string(s.setconfig, ',') like '%default_transaction_read_only%' and r.rolname in ('authenticator', 'supabase_auth_admin', 'supabase_storage_admin', 'anon', 'authenticated', 'service_role', 'postgres')" \
+     -c "select array_to_string(setconfig, ',') from pg_db_role_setting where setrole = 0 and setdatabase = (select oid from pg_database where datname = 'postgres')"
+   ```
+
+   No local, a primeira saiu vazia (a única role com configuração própria é
+   `supabase_read_only_user`, que é `on` de propósito), e a segunda trouxe só as duas
+   `app.settings`. **No gerenciado, não foi lida.** Se a primeira não sair vazia, o
+   fechamento não fecha aquela role: pare, e anote.
+4. **Feche o banco, e anote a hora:**
 
    ```bash
    PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
@@ -773,17 +825,30 @@ desde a `004`, então fora dessa janela não sobra caminho do app.
    date -u +%Y-%m-%dT%H:%M:%SZ
    ```
 
-4. **Confira por conexão nova**, e nunca pela que executou o `ALTER`: ela não muda sozinha, e
-   conferir por ela não prova nada. Um `psql` novo tem de responder `on`:
+5. **Confira, por conexão nova e pelo GoTrue.** Nunca pela conexão que executou o `ALTER`:
+   ela não muda sozinha. Um `psql` novo tem de responder `on`. E um cadastro com endereço que
+   não existe tem de responder **500**, porque é o GoTrue — e não o `psql` — que prova que o
+   serviço fechou:
 
    ```bash
-   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -At -c "show default_transaction_read_only"
+   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -At -c "show default_transaction_read_only"   # on
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST "https://fwveqgtatklrgfaeamfx.supabase.co/auth/v1/signup" \
+     -H "apikey: $ANON_PRODUCAO" -H 'Content-Type: application/json' \
+     -d '{"email":"fechamento@ensaio.invalid","password":"fechamento-de-teste"}'   # 500
    ```
 
-5. **Anote as duas horas no `status.md`:** a do `ALTER`, e ela mais o `JWT expiry` — até esta,
-   escrita pelo PostgREST com sessão já aberta continuou possível, e é daí em diante que o
-   estado do banco está parado. O dump do estado atual, quando o incidente pedir um, é mais
-   fiel tirado depois da segunda.
+   O `$ANON_PRODUCAO` é a chave pública do projeto, a mesma do `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   da Vercel, lida com `read -r`. Com **200**, o fechamento não fechou o GoTrue: a conta de teste existe, e a escrita segue
+   aberta. Pare, apague a conta pelo `psql` (como no passo 1) e anote. O domínio `.invalid`
+   é reservado, e nenhum e-mail chega a ninguém.
+6. **Anote as duas horas no `status.md`:** a do `ALTER`, e ela mais o `JWT expiry`. Até a
+   segunda, escrita pelo PostgREST com sessão já aberta continuou possível. **Daí em diante o
+   estado está parado para o app — e só para o app:** num incidente em que a senha do banco ou
+   o `service_role` vazaram, não está parado para ninguém que os tenha (ver abaixo), e a
+   anotação diz isso. Se o `JWT expiry` do painel foi reduzido há menos tempo que o valor
+   antigo, a janela é a do valor antigo, porque os tokens já emitidos levam o `exp` de quando
+   saíram. O dump do estado atual, quando o incidente pedir um, é mais fiel tirado depois da
+   segunda hora.
 
 **Não é trava de segurança.** Qualquer sessão desliga o read-only para si mesma, como o passo
 1 faz: quem tiver a senha do banco ou o `service_role` passa por cima. O que ele para é o
@@ -792,24 +857,26 @@ app. Contra quem tem credencial, quem responde é a linha 4 da §1.
 **O que não foi medido, e só o gerenciado decide (§7.2):** se desligar a Data API no painel
 fecha o PostgREST na hora — o que encolheria a janela a zero —; se o pooler do gerenciado
 segura conexão aberta do GoTrue, que no local não segurava nenhuma; e o que fazem as
-conexões de superusuário da plataforma (Realtime, `pg_cron`), que `postgres` não consegue
-derrubar (`permission denied to terminate process`).
+conexões de superusuário da plataforma, que `postgres` não consegue derrubar — medido numa
+conexão de `supabase_admin`, com `permission denied to terminate process`.
 
 **Quando abrir de novo, e como.** Numa restauração pela §5, **não abra**: o app vai para o
-projeto novo, e o velho fica fechado até ser apagado, o que também é o que se quer num
-comprometimento. Abra só se a restauração for abandonada e o app ficar neste projeto —
+projeto novo, e o velho fica fechado até ser apagado (§5.6), o que também é o que se quer
+num comprometimento. Abra só se a restauração for abandonada e o app ficar neste projeto —
 incidente reclassificado para a linha 1, ou a linha 2 quando o procedimento dela existir. E
 não do jeito ingênuo: numa conexão nova, **o próprio `ALTER` de volta é recusado**
-(`cannot execute ALTER DATABASE in a read-only transaction`, medido). A sessão tem de se
-abrir antes, no mesmo `psql`:
+(`cannot execute ALTER DATABASE in a read-only transaction`, medido). Ele vai numa transação
+que se declara gravável, num `-c` só (medido):
 
 ```bash
 PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 \
-  -c "SET default_transaction_read_only = off" \
-  -c "ALTER DATABASE postgres RESET default_transaction_read_only"
+  -c "BEGIN READ WRITE; ALTER DATABASE postgres RESET default_transaction_read_only; COMMIT;"
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -At -c "show default_transaction_read_only"   # off
 ```
+
+O `RESET` tira só esta configuração; se o passo 3 registrou um `default_transaction_read_only`
+de banco que já existia antes do incidente, ele volta à mão, com o valor anotado.
 
 No local, o GoTrue voltou a aceitar cadastro logo depois, sem reciclar conexão: o risco de
 conexão aberta durante o fechamento continuar fechada depois não apareceu, porque ele não
@@ -876,8 +943,9 @@ PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$D
 4. **O alvo está vazio:** nenhuma relação em `public`, nenhuma conta em `auth.users`,
    nenhuma migration no histórico.
 5. **O snapshot está inteiro, e é o mesmo que saiu da §3.3:** o retrato está no `$COFRE`, os
-   cinco `dump-$DATA-*.sql` existem ao lado dele e não estão vazios, e cada um bate com o
-   `manifesto-$DATA.sha256` que a §3.3 gravou — que tem de listar exatamente esses cinco. É o
+   cinco `dump-$DATA-*.sql` existem ao lado dele e não estão vazios, e cada um — e os dois
+   retratos da §3.3 — bate com o `manifesto-$DATA.sha256` que ela gravou, que tem de listar
+   exatamente esses sete. É o
    `S4`, e é a única das cinco conferências que não olha para o banco. Com a checagem de FK
    desligada (§5.4), uma carga que misture `public` de um instante com `auth` de outro
    **entra limpa**: cada perfil casa com uma conta, não sobra órfão para o retrato contar, e
@@ -885,8 +953,8 @@ PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$D
    a carga à mão com o de outro snapshot, e um arquivo de outro snapshot com o nome certo
    passaria por qualquer conferência de nome: quem o recusa é o hash. **O que o hash não
    prova** é que os cinco saíram de um instante só — isso cercam os dois retratos da §3.3 —,
-   nem que o manifesto foi escrito lá, e não depois por alguém: a trava só se recusa a
-   regravar um que já existe.
+   nem que o manifesto foi escrito lá, e não depois: a trava do manifesto confere o tempo dos
+   arquivos e se recusa a regravar, e isso pega o engano, não quem ajusta datas à mão (§3.3).
 
    **Snapshot que não passe aqui não é restaurável por este procedimento.** Isso inclui todo
    snapshot tirado antes desta conferência existir: os de antes da Fase D nem chegam a ela,
@@ -902,10 +970,16 @@ PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$D
 As quatro primeiras saem de uma consulta só, numa conexão só. Com código 0 a trava
 imprime `alvo ok` e **acrescenta uma linha ao carimbo** `$COFRE/carimbo-$DATA-alvo.txt`, com
 a identidade do alvo e a hora. O carimbo é um registro: a trava nunca o regrava, e uma
-passagem contra alvo novo, com o mesmo `$DATA`, fica escrita embaixo da anterior. É contra
-ele que o comparador da §6.2 confere de onde veio o retrato de depois (a última linha) e mede
-as exceções (a última linha do **primeiro** alvo). Com código 1 ela imprime `PARE` e não
-escreve nada.
+passagem contra alvo novo, com o mesmo `$DATA`, fica escrita embaixo da anterior. Com código
+1 ela imprime `PARE` e não escreve nada.
+
+**Ela roda de dois jeitos, e a diferença é o carimbo.** Avulsa, como acima, antes de preparar
+a carga: confere o alvo e escreve linha sem marca. Encadeada na corrente da §5.4, com
+`--carga`: a mesma conferência, e a linha leva a marca `carga`. É contra o carimbo que o
+comparador da §6.2 confere de onde veio o retrato de depois (a última linha) e mede as
+exceções (a última linha de carga do **primeiro** alvo que recebeu carga). Linha sem a
+marca não fixa prazo: um alvo que passou pela trava avulsa e foi abandonado antes de
+carregar — região errada, projeto recriado — não queima as exceções do alvo seguinte.
 
 **Medido** em 12 de setembro de 2026, com um banco descartável no cluster local. A trava
 recusou:
@@ -936,11 +1010,20 @@ destino no meio, não.
 ### 5.4. A ordem, e o silêncio que a carga de dados compra
 
 ```bash
-PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$DATA-antes.txt" &&
-PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "${COFRE:?}/dump-$DATA-papeis.sql" &&
+R="${COFRE:?}/retrato-$DATA-antes.txt"
+PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo --carga "$URL_DO_ALVO" "$R" &&
+scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-papeis.sql" &&
+PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-papeis.sql" &&
 PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f scripts/defaults-004.sql &&
-PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "${COFRE:?}/dump-$DATA-schema.sql"
+scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-schema.sql" &&
+PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-schema.sql"
 ```
+
+**A `trava.sh carga` vem antes de cada `psql` que lê do cofre.** A trava do alvo conferiu o
+manifesto minutos antes; entre ela e cada carga, um arquivo pode ter sido trocado, ou uma cópia
+de carga, editada de novo. A `carga` confere o manifesto inteiro outra vez e o arquivo que o
+`psql` seguinte vai ler: tem de ser um dos cinco dumps, ou a cópia de carga admitida logo
+abaixo. Ela não abre conexão.
 
 **O `defaults-004.sql` vem entre os papéis e o schema, e a ordem é o ponto.** Ele carrega as
 duas últimas linhas da migration `004`, que revogam os privilégios padrão de tabela em
@@ -1006,10 +1089,17 @@ diff "$COFRE/dump-$DATA-papeis.sql" "$COFRE/dump-$DATA-papeis-carga.sql"
 O `diff` tem de imprimir **uma** linha removida, a do `$LINHA`, e nada mais. Qualquer outra
 coisa — nenhuma linha removida, porque o texto do arquivo é outro, ou mais de uma — é caso de
 parar. Com a cópia conferida, a corrente acima roda de novo com `dump-$DATA-papeis-carga.sql`
-no lugar do original: a transação anterior voltou, o alvo continua vazio, e a trava abre.
-Para uma linha de `OWNER TO` no schema, o mesmo, com `dump-$DATA-schema-carga.sql`. **Medido**
-em 16 de setembro de 2026 (§7.5, "A revisão independente"): o `diff` imprimiu exatamente a
-linha, e a carga com a cópia completou.
+no lugar do original, nas duas linhas que o citam: a transação anterior voltou, o alvo
+continua vazio, e a trava abre. Para uma linha de `OWNER TO` no schema, o mesmo, com
+`dump-$DATA-schema-carga.sql`.
+
+**O `diff` é para quem lê; quem decide é a `trava.sh carga`.** Ela aceita a cópia só se ela
+for o original do manifesto com linhas a menos, e cada linha a menos for uma das três
+admitidas abaixo — por texto exato, ou pela forma escrita de cada caso. Uma linha a mais, uma
+alterada, ou uma removida que não seja das três, e ela recusa, nomeando a linha. **Medido**
+em 16 de setembro de 2026 (§7.5, "A revisão independente"), pela variante da §7.3: o `diff`
+imprimiu exatamente a linha, e a carga com a cópia completou. A recusa da `carga` foi medida
+depois, na revisão da Fase G (§7.7).
 
 **Por que a disciplina, e não confiança.** O retrato não lê nada do que o arquivo de papéis
 carrega (§6.5): uma linha a mais tirada dele não apareceria em veredito nenhum. E a linha mais
@@ -1057,6 +1147,7 @@ setembro de 2026 (§7.4, §7.5), nada colidiu: o dump não traz `auth.schema_mig
 tem linha própria que colida, ninguém sabe** — está na lista da §7.2.
 
 ```bash
+scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-dados.sql" &&
 PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "${COFRE:?}/dump-$DATA-dados.sql"
 ```
 
@@ -1090,7 +1181,7 @@ próprio da §3.3:
 | Trigger `on_auth_user_created` em `auth.users` | `20260804000002_profiles.sql` | **Obrigatório.** Medido em 12/09/2026: não está no dump de schema |
 | `alter default privileges` do schema | `scripts/defaults-004.sql`, que é o final de `20260908000004_grants_explicitos.sql` | **Rode sempre** — é idempotente. O dump de schema traz `ALTER DEFAULT PRIVILEGES`, mas só `GRANT`: o `REVOKE` da `004` não viaja (§2.2). E **quantos comandos vêm depende de onde o dump saiu**: seis no do banco local, medido em 12 de setembro de 2026; nove no de produção (`status.md` §4, lido de `db dump --linked`). Nenhum dos dois números é valor esperado. Depois, confira no retrato (§6.3, seção 6) pelo critério da §2.2: na linha `public\|postgres\|tipo=r`, só o dono dentro dos colchetes, sem `anon`, `authenticated` ou `service_role` — exigido também com o retrato aprovado pelo comparador (§6.2), e não no lugar dele. **Este passo sozinho não bastava** (§7.4): as tabelas que a carga cria herdavam os defaults do projeto novo, e ele não as alcança. Por isso o mesmo arquivo passou a rodar **antes do schema** (§5.4) — aqui ele fica valendo para tabela criada fora do dump |
 | Extensão `postgis` em `extensions` | `20260804000001_extensions_and_cities.sql` | Confira no retrato (seção 1) |
-| Histórico de migrations (`supabase_migrations.schema_migrations`) | Os dois arquivos `historico` da §3.3, num `psql` próprio, pelo comando do guia oficial (§7.3, M6) | **Obrigatório.** Medido em 12/09/2026: o ledger não está em nenhum dos três dumps de sempre. Sem ele, o próximo `db push` reaplica as cinco migrations no banco restaurado e bate `42P07` — e o caminho normal da §4 fica fechado depois de restaurar. Confira no retrato: `A-contagem\|supabase_migrations.schema_migrations` igual à de antes. Sem a carga, ela sai `?ausente`, e o comparador recusa. **Percorrido** em 16/09/2026 (§7.5): num alvo novo, os dois arquivos carregam, e o ledger sai com as cinco versões. Num alvo que já tenha o ledger, o `ADD CONSTRAINT` falha (§7.3, M6) |
+| Histórico de migrations (`supabase_migrations.schema_migrations`) | Os dois arquivos `historico` da §3.3, num `psql` próprio, pelo comando do guia oficial (§7.3, M6), precedido da `trava.sh carga` com os dois (§5.4) | **Obrigatório.** Medido em 12/09/2026: o ledger não está em nenhum dos três dumps de sempre. Sem ele, o próximo `db push` reaplica as cinco migrations no banco restaurado e bate `42P07` — e o caminho normal da §4 fica fechado depois de restaurar. Confira no retrato: `A-contagem\|supabase_migrations.schema_migrations` igual à de antes. Sem a carga, ela sai `?ausente`, e o comparador recusa. **Percorrido** em 16/09/2026 (§7.5): num alvo novo, os dois arquivos carregam, e o ledger sai com as cinco versões. Num alvo que já tenha o ledger, o `ADD CONSTRAINT` falha (§7.3, M6) |
 
 As roles (§2.4) o projeto Supabase já traz — não se recriam.
 
@@ -1136,15 +1227,33 @@ Apague quando o `status.md` estiver escrito e o app estiver no projeto novo — 
 enquanto a restauração puder ter de ser refeita, o snapshot é a segunda tentativa.
 
 ```bash
+test -d "${COFRE:?}" && find "$COFRE" -maxdepth 1 -type f -name "*-${DATA:?}[-.]*" | wc -l   # pelo menos 8
 find "${COFRE:?}" -maxdepth 1 -type f -name "*-${DATA:?}[-.]*" -print -delete
-find "$COFRE" -maxdepth 1 -name "*$DATA*" | wc -l   # tem de ser 0
+test -d "${COFRE:?}" && find "$COFRE" -maxdepth 1 -name "*${DATA:?}*" | wc -l               # tem de ser 0
 ```
 
 O padrão pega tudo o que este documento escreve com aquele `$DATA`: os dumps e as cópias de
-carga da §5.4, os retratos, o carimbo, as exceções e o manifesto. O `${DATA:?}` não é enfeite:
-com a variável vazia, o padrão viraria `*-[-.]*` e levaria arquivo de outros snapshots.
-**Medido** em 16 de setembro de 2026, no cofre do ensaio local (§7.5): 12 arquivos, zero
-depois. Sobra zero, e não "nenhum erro": `find` sem nada para apagar também sai com 0.
+carga da §5.4, os retratos, o carimbo, as exceções e o manifesto. O `${DATA:?}` e o
+`${COFRE:?}` não são enfeite: com `$DATA` vazia, o padrão viraria `*-[-.]*` e levaria arquivo
+de outros snapshots; com `$COFRE` vazia ou apontando para outro lugar, a conferência do fim
+contaria zero numa pasta que nunca teve os dumps. Por isso a primeira linha conta **antes**:
+um snapshot da §3.3 são oito arquivos — cinco dumps, dois retratos e o manifesto —, mais o
+carimbo, as exceções e as cópias quando houve carga. Menos de oito antes quer dizer pasta ou
+`$DATA` errados, e aí não se apaga nada. **Medido** em 16 de setembro de 2026, no cofre do
+ensaio local (§7.5): 12 arquivos, zero depois. Sobra zero, e não "nenhum erro": `find` sem
+nada para apagar também sai com 0.
+
+**Um snapshot tirado durante o incidente** — o dump do estado atual da §5.1, por exemplo —
+é um snapshot da §3.3 com o próprio `$DATA`, e sai do mesmo jeito, junto com o usado na
+carga.
+
+**E o projeto velho.** Num comprometimento, a §1 manda apagá-lo assim que a evidência estiver
+preservada e o alvo, verificado. Num incidente só de dados, ele fica fechado (§5.1) e com
+todo o PII, inclusive o posterior ao snapshot: apague-o quando o app estiver no projeto novo
+há tempo bastante para ninguém precisar voltar, com a data da decisão escrita no
+`status.md`. **Pendente, e da Fase I:** o ref de produção está fixo neste documento e no
+`scripts/trava.sh`, e depois de uma restauração produção passa a ter outro — as travas
+continuariam protegendo o ref velho, e recusando apagá-lo.
 
 **O que o `-delete` não alcança**, e é preciso saber: apagar não sobrescreve — em SSD, o
 bloco continua no disco até ser reaproveitado —, e uma cópia de segurança da máquina (Histórico
@@ -1236,9 +1345,12 @@ igualdade perfeita, que o comparador recusa pela identidade.
 **O carimbo amarra o retrato de depois à carga.** O comparador lê o
 `$COFRE/carimbo-$DATA-alvo.txt` que a trava da §5.3 escreve, e exige duas coisas: que o
 retrato de depois venha do banco da última linha, e que o arquivo de exceções seja mais
-antigo que a última linha do **primeiro** banco carimbado — o instante logo antes da
-primeira carga deste snapshot. Sem carimbo, ou com linha ilegível nele, ele sai com código
-2: se a trava não abriu o portão, não houve carga que valha comparar.
+antigo que a última linha de carga do **primeiro** banco que recebeu carga — o instante logo
+antes da primeira carga deste snapshot. Sem carimbo, sem linha de carga, ou com linha
+ilegível, ele sai com código 2: se a trava da corrente não abriu o portão, não houve carga
+que valha comparar. E o arquivo de exceções tem nome e lugar — `excecoes-$DATA.txt`, ao lado
+do retrato de antes —, ou sai com código 2 também: um arquivo trazido de outro lugar, com a
+data preservada, passaria pela regra do prazo sem ter sido escrito para esta carga.
 
 Os caminhos são absolutos, no cofre, e os nomes casam com os padrões do `.gitignore`. O
 `-q` não é opcional: sem ele, o `psql` injeta `SET` na saída. E o `-X` impede que um
@@ -1273,12 +1385,16 @@ numa linha só, porque em toda ACL do retrato o dono sai como `(dono)`, e não p
   hora escrita no carimbo, e tirar o retrato de depois de novo não muda nada. Carimbar de
   novo também não: a trava recusa banco já carregado, e contra um **alvo novo** — que é o
   caminho normal depois de uma recusa (§6.4, §7.2) — ela acrescenta uma linha sem mexer no
-  prazo, que continua sendo o do primeiro alvo. Enquanto o primeiro alvo não carregou, o
-  prazo anda com ele: entre a trava avulsa da §5.3 e a da corrente da §5.4, ou depois de uma
-  carga que voltou inteira, ainda dá para declarar. Editar o carimbo à mão contorna a
-  regra, então ela pega o engano e o atalho, não a má-fé. **Medido** em 16 de setembro de
-  2026 (§7.5, "A revisão independente"): exceção escrita entre dois alvos do mesmo `$DATA`,
-  recusada no segundo; o mesmo arquivo só esvaziado, aprovado.
+  prazo, que continua sendo o do primeiro alvo carregado. Antes da primeira carga, o prazo
+  ainda não existe: entre a trava avulsa da §5.3 e a da corrente da §5.4, com um alvo
+  abandonado antes de carregar, ou depois de uma carga que voltou inteira — a trava da
+  corrente escreve uma linha de carga nova, mais tarde —, ainda dá para declarar. **Mudar
+  as exceções depois da primeira carga não tem saída honesta**, e é de propósito: o que se
+  viu no retrato de depois não vira previsão. A saída é o snapshot novo ou a decisão da §1,
+  como no órfão da §6.4. Editar o carimbo à mão contorna a regra, então ela pega o engano e
+  o atalho, não a má-fé. **Medido** em 16 de setembro de 2026 (§7.5, "A revisão
+  independente"): exceção escrita entre dois alvos do mesmo `$DATA`, recusada no segundo; o
+  mesmo arquivo só esvaziado, aprovado.
 - **Identidade, contagem e órfão não aceitam exceção.** Uma exceção nessas seções é erro de
   entrada (código 2).
 - **Exceção que não cobriu nada vira aviso, não falha.** Quase sempre é erro de digitação,
@@ -1472,7 +1588,8 @@ de um projeto na nuvem e não correu. A §7.3 não é metade nenhuma: é o que o
 executar, escrito antes de ele correr. A §7.4 é a primeira execução dela, no local, e registra
 onde ela quebra; a §7.5 é a mesma variante corrigida a partir daquilo, repetida até o
 comparador aprovar — no local, e só no local. A §7.6 é outra coisa: o que parar as escritas
-(§5.1) fecha e não fecha, medido no local.
+(§5.1) fecha e não fecha, medido no local. A §7.7 é a revisão da Fase G, e as travas que ela
+acrescentou, exercitadas.
 
 ### 7.1. A metade do CLI — feita em 12 de setembro de 2026
 
@@ -1552,8 +1669,9 @@ antes do passo 2, e nenhum passo mutante roda sem elas:
 # 1. Nada linkado. A §3.3 termina em `supabase link` na produção, e aí todo comando
 #    mediado pela CLI sem --db-url — db push, db reset --linked — vai para lá. O ensaio usa
 #    a variante da §7.3, que não linka (M1); e se algo linkou, desfaça e confira.
-[ ! -e supabase/.temp/project-ref ] || npx supabase unlink
-[ ! -e supabase/.temp/project-ref ] && echo "sem link"
+RAIZ=$(git rev-parse --show-toplevel)   # o link mora na raiz do repositório, não na pasta atual
+[ ! -e "${RAIZ:?}/supabase/.temp/project-ref" ] || npx supabase --workdir "$RAIZ" unlink
+[ ! -e "$RAIZ/supabase/.temp/project-ref" ] && echo "sem link"
 
 # 2. Produção sai do shell depois do dump. Nenhum passo mutante roda numa janela que ainda
 #    tenha a URL e a senha de produção.
@@ -1561,20 +1679,26 @@ unset URL_PRODUCAO SENHA_PRODUCAO
 [ -z "${URL_PRODUCAO+x}${SENHA_PRODUCAO+x}" ] && echo "produção fora do shell"
 ```
 
+O `unset` vale só para esta janela. Outra janela aberta com a §3.3 continua com a URL e a
+senha: feche-a antes do passo 2.
+
 **E a terceira: as chaves e a senha do projeto de ensaio não vão para lugar nenhum que
 dure.** Nada de `.env*`, nada de Vercel, nada de histórico do shell — lidas com `read -rs`,
 como as de produção (§3.2). Com os dados carregados, elas abrem uma cópia de `auth.users`.
 
 1. Dump da origem pela variante da §7.3, e o retrato de antes. A conferência do
    `--use-migra` da §5.5 é contra a origem: roda aqui, antes de a produção sair do shell.
-2. Criar o projeto de ensaio e restaurar nele, pela §5 inteira.
+2. Criar o projeto de ensaio e restaurar nele, pela §5 **da §5.2 à §5.6**. A §5.1 fica de
+   fora: ela fecha o banco de **produção** para escrita, e o controle 2 acabou de tirar
+   produção do shell justamente para que nenhum passo a alcance. Ela é medida à parte (§7.6),
+   e o que só o gerenciado decide dela está no fim desta lista.
 3. Verificação da §6 completa, incluindo os quatro itens à mão.
 4. **Mutação controlada, no projeto de ensaio** — nunca em produção: criar uma tabela
    descartável, alterar um grant e inserir uma linha marcada.
 5. **Apagar o projeto de ensaio e restaurar o mesmo snapshot num projeto novo.** A mutação
    do passo 4 não vai estar lá, e é isso que prova que a restauração *desfaz*, e não só que
-   carrega. Nada de novo a rodar: é a §5 inteira outra vez, contra um alvo novo, com os
-   mesmos arquivos do mesmo `$DATA`.
+   carrega. Nada de novo a rodar: é a §5.2 à §5.5 outra vez, contra um alvo novo, com os
+   mesmos arquivos do mesmo `$DATA` — o cofre fica, e só sai no fim.
 
    **Apagar, não pausar.** Pausar também devolveria a vaga — projeto pausado não conta na
    cota de dois projetos gratuitos ativos —, e é exatamente por isso que a cota não é o
@@ -1601,23 +1725,43 @@ como as de produção (§3.2). Com os dados carregados, elas abrem uma cópia de
    O `scripts/trava.sh recarga` era o portão desse caminho, e ficou **sem nenhum chamador**.
    A Fase G decidiu mantê-lo, marcado como tal no cabeçalho do script: não é aval para
    recarregar, e o motivo de ele existir está escrito lá.
-6. **Apagar cada projeto de ensaio, e conferir que apagou** — no passo 5 e no fim. Apagar
-   pelo painel ou pela CLI, e a conferência é o ref ausente da lista de projetos da conta,
-   com status nenhum — nem pausado.
+6. **Apagar cada projeto de ensaio, e conferir que apagou** — no passo 5 e no fim. É o único
+   comando deste documento que apaga um projeto, e apagar leva os backups diários junto, sem
+   volta; o ref de produção está na mesma lista, a um copiar-e-colar. Por isso ele vem atrás
+   de uma trava, e a conferência é outra trava:
 
    ```bash
    read -r REF_ENSAIO                              # o ref do projeto de ensaio, do painel
-   npx supabase projects delete "${REF_ENSAIO:?}"
-   npx supabase projects list | grep -ci -- "$REF_ENSAIO"   # tem de ser 0
+   scripts/trava.sh descartavel "$REF_ENSAIO" &&
+   npx supabase projects delete "$REF_ENSAIO"
+   scripts/trava.sh apagado "$REF_ENSAIO"
    ```
 
-   E o cofre pela §5.6, com o `$DATA` do ensaio: dumps, cópias de carga, retratos, carimbo,
-   exceções e manifesto, conferidos por contagem.
+   A `descartavel` recusa o ref de produção e os proibidos, e exige o ref na lista de
+   projetos. A `apagado` exige o ref **fora** da lista — com status nenhum, nem pausado — e só
+   aceita a lista se ela funcionou: a CLI com código 0 e o ref de produção aparecendo nela uma
+   vez. Sem isso, uma CLI deslogada devolveria lista vazia, e "não está na lista" leria como
+   "apagado".
 
-   **Nada deste passo rodou contra a nuvem.** Os comandos de projeto existem na CLI 2.111.0
-   (`projects delete`, `projects list`). Se a lista da CLI mostra projeto pausado não foi
-   conferido: até ser, confira também no painel que o ref não aparece. O comando do cofre foi
-   medido no local (§5.6).
+   **O cofre sai só no fim**, pela §5.6, com o `$DATA` do ensaio: dumps, cópias de carga,
+   retratos, carimbo, exceções e manifesto, conferidos por contagem. No passo 5 ele ainda é o
+   snapshot que o alvo novo vai receber.
+
+   **Nada deste passo rodou contra a nuvem.** As duas travas foram medidas no local contra uma
+   CLI simulada (§7.7): recusaram produção, ref proibido, ref fora da lista, CLI com erro e
+   lista vazia. Os comandos de projeto existem na CLI 2.111.0 (`projects delete`,
+   `projects list`), e se a lista dela mostra projeto pausado não foi conferido: até ser,
+   confira também no painel que o ref não aparece.
+
+**E o que da §5.1 só o gerenciado decide**, medido à parte, num projeto de ensaio e nunca
+em produção:
+
+- a consulta do passo 3 da §5.1 — nenhuma role do app com `default_transaction_read_only`
+  próprio, e a configuração de banco que o gerenciado já traz;
+- o fechamento pelo `ALTER DATABASE`, conferido pelo cadastro que tem de responder 500, e a
+  renovação de sessão que também;
+- se desligar a Data API no painel fecha o PostgREST na hora;
+- se o pooler segura conexão do GoTrue, e se ela segue fechada depois da volta.
 
 O que fica registrado aqui quando ela correr: data, versão da CLI, ref do projeto de
 ensaio, duração, a saída do `diff`, e **as correções que o próprio ensaio impuser a este
@@ -1686,7 +1830,9 @@ scripts/trava.sh manifesto "$COFRE/retrato-$DATA-antes.txt"
 # vem encadeada com a carga, e acrescenta a linha do carimbo: se ela fechar, nada carrega.
 # Uma transação para papéis, defaults, schema e dados (M3). Com a linha de papéis que a §5.4
 # admite tirar, o arquivo é a cópia conferida de lá, `dump-$DATA-papeis-carga.sql`.
-PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$DATA-antes.txt" &&
+R="${COFRE:?}/retrato-$DATA-antes.txt"
+PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo --carga "$URL_DO_ALVO" "$R" &&
+scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-papeis.sql" "$COFRE/dump-$DATA-schema.sql" "$COFRE/dump-$DATA-dados.sql" &&
 PGPASSWORD="$SENHA_ALVO" psql \
   --no-psqlrc \
   --single-transaction \
@@ -1699,6 +1845,7 @@ PGPASSWORD="$SENHA_ALVO" psql \
   --dbname "${URL_DO_ALVO:?}"
 
 # O histórico, numa transação própria (M6).
+scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-historico-schema.sql" "$COFRE/dump-$DATA-historico-dados.sql" &&
 PGPASSWORD="$SENHA_ALVO" psql \
   --no-psqlrc \
   --single-transaction \
@@ -2025,8 +2172,9 @@ da plataforma, e o projeto novo nasce com elas dos dois lados.
 Três recusas pelo portão novo contra o alvo do ensaio, com código 1 e nomeando o arquivo
 ausente: um dump faltando, dois faltando, e um dump de zero byte. Um quarto cenário, com os
 cinco presentes, recusou pela conferência 4, por alvo já carregado — aí não há arquivo a
-nomear. O aceite não foi um cenário à parte: é o das passagens 2 e 5. É a checagem mais
-barata das cinco, e a única que não abre conexão.
+nomear. O aceite não foi um cenário à parte: é o das passagens 2 e 5. É a única das cinco
+que não abre conexão — e, desde a revisão da fase, com o `sha256` do manifesto, deixou de
+ser a mais barata.
 
 #### O que o `--use-migra` disse
 
@@ -2078,8 +2226,8 @@ contagem.
   (M10), os defaults de um projeto novo da nuvem (M12), o pooler (M14), a direção das
   versões, e se projeto novo da nuvem tem linha própria em `auth`/`storage` (`C1.2`).
 - **O `C3.4` deixou de ter caso de uso**, em vez de ter sido resolvido: ninguém mais
-  recarrega alvo carregado neste documento. O `scripts/trava.sh recarga` ficou sem chamador,
-  e se ele fica ou sai é decisão da Fase G.
+  recarrega alvo carregado neste documento. O `scripts/trava.sh recarga` ficou sem chamador;
+  a Fase G decidiu mantê-lo, marcado como tal.
 - **O alvo local não é projeto novo da nuvem.** Ele nasce com o `supabase start`, não com o
   provisionamento da Supabase. Que os defaults de `public` sejam os mesmos nos dois é
   hipótese, e está na lista da Fase H.
@@ -2113,7 +2261,7 @@ PostgREST foi medido de novo no passo 16, com as cinco aplicadas.
 `bypassrls`, membro de `pg_signal_backend`. Nenhuma role do app tem
 `default_transaction_read_only` própria em `pg_db_role_setting` — só
 `supabase_read_only_user`, com `on`. É o que torna o `ALTER DATABASE` a configuração que
-vale para elas, e é o que a §5.1 manda conferir no gerenciado, porque configuração de role
+vale para elas, e é o que a §5.1 manda conferir antes de fechar (passo 3), porque configuração de role
 passa por cima da de banco. O PostgREST tinha duas conexões abertas, e o GoTrue, nenhuma.
 
 | # | O que rodou | Resultado |
@@ -2134,6 +2282,7 @@ passa por cima da de banco. O PostgREST tinha duas conexões abertas, e o GoTrue
 | **14** | Três cadastros logo depois da volta, sem reciclar o GoTrue | 200 nos três |
 | **15** | Sessão aberta com o banco aberto; banco fechado; renovação pelo refresh token, `PATCH` com o JWT já emitido, logout | Renovação **500** (`error finding refresh token for update`); `PATCH` **204**; logout **500**. Depois da volta, a mesma renovação deu 200 |
 | **16** | As cinco migrations aplicadas. Sessão aberta; banco fechado; conexões de `authenticator` e `supabase_auth_admin` derrubadas; `PATCH` na coluna que a `005` libera, `INSERT` em `quiz_submissions`, `DELETE` anônimo em `profiles`, renovação e cadastro | `PATCH` **204** e `INSERT` **201**, os dois gravados no banco; `DELETE` anônimo **401**; renovação **500**; cadastro **500** |
+| **17** | Depois da revisão da Fase G, com as cinco aplicadas: a consulta de configuração de role do passo 3 da §5.1; banco fechado; `BEGIN READ WRITE; delete ...; delete ...; COMMIT;` num `-c` só, e na mesma sessão um `delete` sem transação; a volta com `BEGIN READ WRITE; ALTER DATABASE ... RESET ...; COMMIT;` | Só `supabase_read_only_user` com configuração própria, fora da lista do app. A transação gravou (`DELETE 0` duas vezes, `COMMIT`); o `delete` seguinte foi **recusado**, então a sessão não ficou gravável. A volta passou, e um `psql` novo respondeu `off` |
 
 **Os quatro riscos que a issue listou, contra o que se mediu:**
 
@@ -2145,7 +2294,7 @@ passa por cima da de banco. O PostgREST tinha duas conexões abertas, e o GoTrue
 3. **Conexão aberta durante o fechamento segue fechada depois** — não apareceu no GoTrue
    (passo 14), pelo mesmo motivo. Não medido no gerenciado.
 4. **Configuração de role tem precedência** — não se aplica a nenhuma role do app no local.
-   Conferir no gerenciado é passo da §7.2.
+   A conferência é o passo 3 da §5.1, e lê-la no gerenciado é item da §7.2.
 
 **O que isso mudou na §5.1:** a Vercel sozinha deixou de ser o passo; o `ALTER` entrou, com a
 conferência por conexão nova e a volta que funciona; a janela do JWT passou a ser a hora que
@@ -2156,6 +2305,51 @@ Limpeza: as contas de fixture apagadas pelo `ensaio-local.sh origem limpa`, o ba
 o `default_transaction_read_only` em `pg_db_role_setting`, e o log de auditoria em zero, como
 estava. As migrations `003` a `005`, que faltavam no banco local, ficaram aplicadas — é o
 estado que o repositório descreve.
+
+### 7.7. A revisão da Fase G, e o que ela mudou
+
+A Fase G fechou com duas lanes de revisão independentes, uma de correção e uma de segurança,
+sobre ela e sobre a revisão da Fase F que veio antes. Nenhuma achou bloqueador. Quatro
+achados mudaram desenho, com as decisões do mantenedor; o resto foi correção de texto e de
+comando.
+
+| Achado | O que estava errado | O que passou a valer |
+| --- | --- | --- |
+| **Apagar projeto sem trava** | O `projects delete` da §7.2 era o único comando que ainda alcançava produção, e apagar leva os backups junto. A conferência `grep -c` dava 0 com a CLI deslogada | `trava.sh descartavel` antes, `trava.sh apagado` depois, esta só com a lista comprovadamente inteira (§7.2, passo 6) |
+| **Alvo abandonado queimava o prazo** | A trava avulsa da §5.3 contra um alvo que nunca carregou fixava o prazo das exceções, e o alvo seguinte as recusava sem saída | A trava da corrente escreve linha marcada `carga`, e só ela fixa prazo (§5.3, §6.2) |
+| **Manifesto gerável tarde** | A trava do manifesto aceitava um snapshot antigo, e a mensagem de recusa apontava para ela. Os retratos ficavam fora do hash | Janela de tempo dos dumps, conferência com menos de meia hora, os dois retratos no hash, escrita atômica e `--strict` (§3.3) |
+| **Nada reconferia na hora da carga** | Entre a trava do alvo e cada `psql`, um dump podia ser trocado, e a cópia de papéis, editada de novo. As exceções vinham de qualquer caminho | `trava.sh carga` antes de cada `psql` que lê do cofre, aceitando só os dumps do manifesto ou a cópia com as linhas admitidas (§5.4); o comparador exige `excecoes-$DATA.txt` ao lado do retrato (§6.2) |
+
+As correções sem escolha de desenho: a §5.1 ganhou a conferência de configuração de role que o
+texto citava e não tinha, o cadastro de teste que prova o GoTrue fechado, a contenção e a
+volta numa transação `READ WRITE` num `-c` só, e a janela condicionada ao que vazou; a §7.2
+deixou de mandar rodar "a §5 inteira", que agora fecharia produção, e de apagar o cofre no
+meio do ensaio; a §5.6 conta antes de apagar; a linha da `001` da §4 deixou de trazer comando.
+
+**Medido em 16 de setembro de 2026**, com a CLI 2.111.0, contra a origem semeada e dois
+alvos novos, com as imagens da origem. Snapshot `$DATA = 20260916153526`, `cmp` idêntico,
+`vault.secrets` = 0, tabelas de vetor = 0, manifesto com sete linhas.
+
+| # | O que rodou | Resultado |
+| --- | --- | --- |
+| **1** | Alvo 1: só a trava avulsa, e o alvo derrubado. Exceção escrita depois disso | Linha sem marca no carimbo |
+| **2** | Alvo 2: a **§5.4 como está escrita**, um `psql` por arquivo, com `alvo --carga` e `carga` antes de cada um, e o arquivo de papéis original | `carga ok` no original; o `psql` parou em `permission denied for parameter log_min_messages` |
+| **3** | A cópia por `grep -vxF`, e a mesma corrente com ela, até os dados; o histórico com a `carga` dos dois; a §5.5 | `carga ok` na cópia (uma linha admitida) e nos dumps. **A §5.4 literal completou**, pela primeira vez |
+| **4** | O comparador, com as exceções escritas depois do alvo abandonado | **Código 0**, com a exceção como aviso de não usada. O carimbo tinha uma linha avulsa do alvo 1 e duas de carga do alvo 2 |
+| **5** | §6.4 no alvo 2 | Login da conta restaurada **200**; `DELETE` anônimo **401** |
+| **6** | A §5.6: contagem antes, `-delete`, contagem depois | 12, 12 apagados, 0 |
+
+**Fora do banco, num diretório temporário e com a CLI simulada**, no mesmo dia: a trava do
+manifesto recusou regravar, snapshot com duas horas, dump modificado fora da janela, e deixou
+nada para trás quando o hash falhou; a `carga` recusou manifesto com linha sem
+hash e retrato de antes alterado; a `carga` recusou cópia que tira o `statement_timeout` de
+`anon`, cópia com linha acrescentada, cópia igual ao original e arquivo fora do cofre; a
+`descartavel` recusou o ref de produção, o proibido e um ref fora da lista; a `apagado`
+recusou ref ainda listado, CLI com erro e lista vazia com código 0. O comparador ganhou
+testes para linha avulsa, carimbo sem carga, `touch` no carimbo e exceções fora do nome.
+
+Limpeza: os dois alvos derrubados, sem container nem volume; a origem de volta a zero
+contas, perfis e submissões; o cofre apagado pela §5.6.
 
 ---
 

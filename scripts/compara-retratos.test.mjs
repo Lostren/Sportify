@@ -38,8 +38,8 @@ const retrato = ({
   ].join('\n')
 
 /** Uma linha do registro que a trava do alvo acrescenta a cada vez que abre. */
-const entrada = (identidade = ALVO, em = '2026-09-12T20:00:00Z') =>
-  `${identidade.replace('|banco=postgres', '')}|em=${em}`
+const entrada = (identidade = ALVO, em = '2026-09-12T20:00:00Z', carga = true) =>
+  `${identidade.replace('|banco=postgres', '')}|em=${em}${carga ? '|carga' : ''}`
 
 const carimbo = (...entradas) => `${(entradas.length > 0 ? entradas : [entrada()]).join('\n')}\n`
 
@@ -211,7 +211,7 @@ describe('compara', () => {
 
   it('não reabre o prazo com alvo novo: exceção escrita olhando a recusa do primeiro não vale no segundo', () => {
     const registro = carimbo(
-      entrada(ALVO, '2026-09-12T20:00:00Z'),
+      entrada(ALVO, '2026-09-12T20:00:00Z', false),
       entrada(ALVO, '2026-09-12T20:05:00Z'),
       entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z'),
     )
@@ -225,6 +225,27 @@ describe('compara', () => {
     expect(
       compara({ ...segundo, excecoes: umaExcecao, excecoesModificadasEm: entreAsTravas }).ok,
     ).toBe(true)
+  })
+
+  it('não fixa prazo num alvo abandonado antes da carga: linha avulsa não conta', () => {
+    const registro = carimbo(
+      entrada(ALVO, '2026-09-12T20:00:00Z', false),
+      entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z', false),
+      entrada(OUTRO_ALVO, '2026-09-12T21:05:00Z'),
+    )
+    const r = compara({
+      ...base,
+      depois: retrato({ identidade: OUTRO_ALVO }),
+      carimbo: registro,
+      excecoes: umaExcecao,
+      excecoesModificadasEm: Date.parse('2026-09-12T20:30:00Z'),
+    })
+    expect(r.falhas).toEqual([])
+  })
+
+  it('recusa carimbo sem linha de carga: a trava da corrente não abriu', () => {
+    const avulsa = carimbo(entrada(ALVO, '2026-09-12T20:00:00Z', false))
+    expect(() => compara({ ...base, carimbo: avulsa })).toThrow(/linha de carga/)
   })
 
   it('exige o retrato de depois do banco da última linha do carimbo', () => {
@@ -340,11 +361,11 @@ describe('linha de comando', () => {
     ).toBe(1)
     expect(roda(cenario(), ['retrato-X-antes.txt'])).toBe(2)
     expect(
-      roda(cenario({ e: { texto: 'lixo', mtime: t } }), [
+      roda(cenario({ 'excecoes-X.txt': { texto: 'lixo', mtime: t } }), [
         'retrato-X-antes.txt',
         'retrato-X-depois.txt',
         '--excecoes',
-        'e',
+        'excecoes-X.txt',
       ]),
     ).toBe(2)
   })
@@ -361,14 +382,48 @@ describe('linha de comando', () => {
   it('mede a exceção contra o carimbo: tirar o retrato de depois de novo não a torna antiga', () => {
     const comExcecao = (mtimeExcecoes, mtimeDepois, texto = '+ 1-extensao|x|extensions|dono=y') =>
       cenario({
-        e: { texto, mtime: mtimeExcecoes },
+        'excecoes-X.txt': { texto, mtime: mtimeExcecoes },
         'retrato-X-depois.txt': { texto: depois, mtime: mtimeDepois },
       })
-    const args = ['retrato-X-antes.txt', 'retrato-X-depois.txt', '--excecoes', 'e']
+    const args = ['retrato-X-antes.txt', 'retrato-X-depois.txt', '--excecoes', 'excecoes-X.txt']
     expect(roda(comExcecao(t + 30, t + 120), args)).toBe(0)
     expect(roda(comExcecao(t + 90, t + 120), args)).toBe(1)
     expect(roda(comExcecao(t + 90, t + 600), args)).toBe(1)
     // O `touch` da §6.2 depois da carga: arquivo vazio, mais novo que o carimbo, não recusa.
     expect(roda(comExcecao(t + 90, t + 120, ''), args)).toBe(0)
+  })
+
+  it('mede o prazo pela hora escrita no carimbo, não pela data de modificação dele', () => {
+    const args = ['retrato-X-antes.txt', 'retrato-X-depois.txt', '--excecoes', 'excecoes-X.txt']
+    const carimboTocado = (mtimeCarimbo) =>
+      cenario({
+        'carimbo-X-alvo.txt': {
+          texto: carimbo(entrada(ALVO, new Date((t + 60) * 1000).toISOString())),
+          mtime: mtimeCarimbo,
+        },
+        'excecoes-X.txt': { texto: '+ 1-extensao|x|extensions|dono=y', mtime: t + 90 },
+      })
+    // Um `touch` no carimbo depois das exceções não as torna antigas.
+    expect(roda(carimboTocado(t + 600), args)).toBe(1)
+  })
+
+  it('exige as exceções no nome e no lugar do snapshot', () => {
+    const vazio = { texto: '', mtime: t }
+    expect(
+      roda(cenario({ 'outro.txt': vazio }), [
+        'retrato-X-antes.txt',
+        'retrato-X-depois.txt',
+        '--excecoes',
+        'outro.txt',
+      ]),
+    ).toBe(2)
+    expect(
+      roda(cenario({ 'excecoes-Y.txt': vazio }), [
+        'retrato-X-antes.txt',
+        'retrato-X-depois.txt',
+        '--excecoes',
+        'excecoes-Y.txt',
+      ]),
+    ).toBe(2)
   })
 })

@@ -4,8 +4,12 @@
 #   scripts/trava.sh cofre                                     # §3.1, antes do primeiro dump
 #   scripts/trava.sh origem    <url-sem-senha> <ref|local>     # §3.3, antes de ler a origem
 #   scripts/trava.sh manifesto <retrato-antes>                 # §3.3, depois do cmp dos dois retratos
-#   scripts/trava.sh alvo      <url-sem-senha> <retrato-antes> # §5.3, antes de carregar o alvo
+#   scripts/trava.sh alvo      <url-sem-senha> <retrato-antes> # §5.3, avulsa, antes de preparar a carga
+#   scripts/trava.sh alvo --carga <url> <retrato-antes>        # §5.4, encadeada na corrente da carga
+#   scripts/trava.sh carga     <retrato-antes> <arquivo>...    # §5.4, logo antes de cada psql da carga
 #   scripts/trava.sh recarga   <url-sem-senha> <retrato-antes> # sem chamador desde a Fase F (§7.2)
+#   scripts/trava.sh descartavel <ref>                         # §7.2, antes de apagar um projeto de ensaio
+#   scripts/trava.sh apagado     <ref>                         # §7.2, depois de apagar
 #
 # O `recarga` é órfão, e fica de propósito. Era o portão do passo 5 antigo da §7.2, que
 # esvaziava o alvo do ensaio e recarregava; a Fase F trocou esse passo por alvo novo, e
@@ -155,9 +159,25 @@ le_retrato_antes() {
 }
 
 readonly PARTES_DO_SNAPSHOT=(papeis schema dados historico-schema historico-dados)
+# Quanto a conferência da §3.3 pode ter de idade quando o manifesto é escrito. O manifesto é o
+# passo seguinte ao `cmp`; meia hora é folga para ler a saída, não para voltar a um snapshot
+# de ontem.
+readonly MANIFESTO_IDADE_MAXIMA=1800
 
 sha256() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi
+}
+
+mtime() {
+  stat -c %Y -- "$1" 2>/dev/null || stat -f %m -- "$1"
+}
+
+# Os sete arquivos que o manifesto amarra: os cinco dumps e os dois retratos que os cercam. O
+# retrato de antes é a base do comparador, e fora do hash ele podia ser trocado sem aviso.
+nomes_do_manifesto() {
+  local parte
+  for parte in "${PARTES_DO_SNAPSHOT[@]}"; do printf 'dump-%s-%s.sql\n' "$DATA_DO_SNAPSHOT" "$parte"; done
+  printf 'retrato-%s-antes.txt\nretrato-%s-conferencia.txt\n' "$DATA_DO_SNAPSHOT" "$DATA_DO_SNAPSHOT"
 }
 
 # Os cinco dumps que a carga vai ler têm de ser deste snapshot, e estar todos no cofre.
@@ -181,36 +201,129 @@ confere_snapshot_completo() {
 # ele. Um dump de outro snapshot copiado com o nome certo passa pelo nome e não passa aqui.
 #
 # O que o manifesto prova é que os arquivos não mudaram desde que ele foi escrito — não que
-# vieram do mesmo instante. Por isso ele só se escreve com o `cmp` dos retratos limpo, e nunca
-# por cima de um que já existe: gerado tarde, ele congelaria o que estiver no cofre naquela hora.
+# vieram do mesmo instante. Por isso ele só se escreve na hora: com o `cmp` dos retratos
+# limpo, com todo dump modificado entre o retrato de antes e o de conferência, com a
+# conferência recente, e nunca por cima de um que já existe. Gerado tarde para um snapshot
+# antigo, ele congelaria o que estiver no cofre naquela hora — e é esse o engano que as
+# conferências de tempo pegam. Elas não pegam quem ajusta as datas dos arquivos.
 trava_manifesto() {
   (($# == 1)) || pare 'uso: scripts/trava.sh manifesto <retrato-de-antes>'
   local retrato=$1
   le_retrato_antes "$retrato"
-  local conferencia="$COFRE_DO_RETRATO/retrato-$DATA_DO_SNAPSHOT-conferencia.txt"
-  [[ -f "$conferencia" && -s "$conferencia" ]] || pare "falta o retrato de conferência '$conferencia' (§3.3, passo 5)."
-  cmp -s -- "$retrato" "$conferencia" ||
-    pare 'os retratos de antes e de conferência diferem: entrou escrita ou DDL durante os dumps. Apague este $DATA e repita (§3.3).'
-  confere_snapshot_completo
   [[ ! -e "$MANIFESTO" ]] ||
     pare "o manifesto '$MANIFESTO' já existe. Ele não se regrava: um manifesto novo congelaria o que estiver no cofre agora, não o snapshot."
-  local nomes=() parte
-  for parte in "${PARTES_DO_SNAPSHOT[@]}"; do nomes+=("dump-$DATA_DO_SNAPSHOT-$parte.sql"); done
-  (cd -- "$COFRE_DO_RETRATO" && sha256 "${nomes[@]}") >"$MANIFESTO" ||
+  local conferencia="$COFRE_DO_RETRATO/retrato-$DATA_DO_SNAPSHOT-conferencia.txt"
+  [[ -f "$conferencia" && -s "$conferencia" ]] || pare "falta o retrato de conferência '$conferencia'."
+  cmp -s -- "$retrato" "$conferencia" ||
+    pare 'os retratos de antes e de conferência diferem: entrou escrita ou DDL durante os dumps. Apague este $DATA e tire outro snapshot.'
+  confere_snapshot_completo
+
+  local inicio fim agora parte arquivo quando
+  inicio=$(mtime "$retrato")
+  fim=$(mtime "$conferencia")
+  agora=$(date +%s)
+  ((agora - fim <= MANIFESTO_IDADE_MAXIMA)) ||
+    pare "o retrato de conferência tem $(((agora - fim) / 60)) minutos. O manifesto se escreve logo depois dele, e não para um snapshot antigo: gerado agora, ele congelaria o que está no cofre hoje."
+  for parte in "${PARTES_DO_SNAPSHOT[@]}"; do
+    arquivo="$COFRE_DO_RETRATO/dump-$DATA_DO_SNAPSHOT-$parte.sql"
+    quando=$(mtime "$arquivo")
+    ((quando >= inicio && quando <= fim)) ||
+      pare "'$(basename -- "$arquivo")' não foi escrito entre o retrato de antes e o de conferência: não é dump deste snapshot, ou foi mexido depois."
+  done
+
+  # Num temporário primeiro: um hash que falhe no meio não pode deixar um manifesto parcial,
+  # que esta trava depois se recusaria a regravar.
+  local temporario="$COFRE_DO_RETRATO/.manifesto-$DATA_DO_SNAPSHOT.$$"
+  local nomes=()
+  mapfile -t nomes < <(nomes_do_manifesto)
+  if ! (cd -- "$COFRE_DO_RETRATO" && sha256 "${nomes[@]}") >"$temporario"; then
+    rm -f -- "$temporario"
     pare 'não consegui calcular os hashes do snapshot.'
+  fi
+  mv -n -- "$temporario" "$MANIFESTO"
+  if [[ -e "$temporario" ]]; then
+    rm -f -- "$temporario"
+    pare "o manifesto '$MANIFESTO' apareceu enquanto este era calculado. Não regravo."
+  fi
   printf 'manifesto ok: %s\n' "$MANIFESTO"
 }
 
 confere_manifesto() {
   [[ -f "$MANIFESTO" && -s "$MANIFESTO" ]] ||
-    pare "falta o manifesto '$MANIFESTO' (§3.3). Sem ele, nada liga o conteúdo destes dumps ao snapshot, e este snapshot não é restaurável por este procedimento (§5.3)."
-  local esperado listado parte
-  esperado=$(for parte in "${PARTES_DO_SNAPSHOT[@]}"; do printf 'dump-%s-%s.sql\n' "$DATA_DO_SNAPSHOT" "$parte"; done | sort)
+    pare "falta o manifesto '$MANIFESTO'. Sem ele, nada liga o conteúdo destes arquivos ao snapshot, e este snapshot não é restaurável por este procedimento (§5.3). Não gere um agora."
+  local esperado listado
+  esperado=$(nomes_do_manifesto | sort)
+  # Toda linha com hash e nome: uma linha só com o nome passaria na lista e ficaria sem
+  # conferência, porque o `-c` sem `--strict` só avisa de linha malformada.
+  if tr -d '\r' <"$MANIFESTO" | grep -qvE '^[0-9a-f]{64} [ *][^/]+$'; then
+    pare "o manifesto '$MANIFESTO' tem linha fora do formato <hash> <nome>."
+  fi
   listado=$(tr -d '\r' <"$MANIFESTO" | sed -E 's/^[0-9a-f]{64} [ *]//' | sort)
   [[ "$listado" == "$esperado" ]] ||
-    pare "o manifesto '$MANIFESTO' não lista exatamente os cinco dumps deste snapshot."
-  (cd -- "$COFRE_DO_RETRATO" && tr -d '\r' <"$MANIFESTO" | sha256 -c --quiet -) >&2 ||
-    pare "um dump do snapshot $DATA_DO_SNAPSHOT não bate com o manifesto (acima): o arquivo mudou, ou é de outro snapshot com o mesmo nome."
+    pare "o manifesto '$MANIFESTO' não lista exatamente os cinco dumps e os dois retratos deste snapshot."
+  (cd -- "$COFRE_DO_RETRATO" && tr -d '\r' <"$MANIFESTO" | sha256 -c --quiet --strict -) >&2 ||
+    pare "um arquivo do snapshot $DATA_DO_SNAPSHOT não bate com o manifesto (acima): ele mudou, ou é de outro snapshot com o mesmo nome."
+}
+
+# Linhas que a §5.4 admite tirar de uma cópia de carga. Cada uma é um caso escrito lá; nada
+# mais pode faltar na cópia.
+linha_admitida() {
+  local parte=$1 linha=$2
+  case "$parte" in
+    papeis)
+      [[ "$linha" == 'GRANT SET ON PARAMETER "log_min_messages" TO "supabase_realtime_admin";' ]] ||
+        [[ "$linha" =~ ^GRANT\ \"postgres\"\ TO\ \"cli_login_postgres\"( .*)?\;$ ]]
+      ;;
+    schema)
+      [[ "$linha" =~ ^ALTER\ [A-Z\ ]+\ .+\ OWNER\ TO\ \"supabase_admin\"\;$ ]]
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# Logo antes de cada `psql` da carga: o arquivo que ele vai ler é do snapshot, agora — e não
+# no instante em que a trava do alvo abriu, minutos antes. Aceita um dos cinco dumps, que tem
+# de bater com o manifesto, ou a cópia de carga da §5.4, que tem de ser o original menos só as
+# linhas admitidas.
+trava_carga() {
+  (($# >= 2)) || pare 'uso: scripts/trava.sh carga <retrato-de-antes> <arquivo>...'
+  local retrato=$1
+  shift
+  le_retrato_antes "$retrato"
+  confere_manifesto
+  local arquivo nome pasta parte original saida linha removidas
+  for arquivo in "$@"; do
+    nome=$(basename -- "$arquivo")
+    [[ -f "$arquivo" && -s "$arquivo" ]] || pare "'$arquivo' não existe ou está vazio."
+    pasta=$(cd -P -- "$(dirname -- "$arquivo")" && pwd -P)
+    [[ "$pasta" == "$COFRE_DO_RETRATO" ]] || pare "'$arquivo' não está no cofre '$COFRE_DO_RETRATO'."
+    if [[ "$nome" =~ ^dump-${DATA_DO_SNAPSHOT}-(papeis|schema|dados|historico-schema|historico-dados)\.sql$ ]]; then
+      printf 'carga ok: %s (no manifesto)\n' "$nome"
+      continue
+    fi
+    [[ "$nome" =~ ^dump-${DATA_DO_SNAPSHOT}-(papeis|schema)-carga\.sql$ ]] ||
+      pare "'$nome' não é dump do snapshot $DATA_DO_SNAPSHOT nem cópia de carga da §5.4."
+    parte=${BASH_REMATCH[1]}
+    original="$COFRE_DO_RETRATO/dump-$DATA_DO_SNAPSHOT-$parte.sql"
+    # A cópia é o original com linhas a menos, e só isso: no `diff`, só cabeçalho de remoção
+    # (`12d11`, `3,4d2`) e linha removida (`< ...`).
+    saida=$(diff -- <(tr -d '\r' <"$original") <(tr -d '\r' <"$arquivo")) &&
+      pare "'$nome' é igual ao original. Carregue o original, que está no manifesto."
+    removidas=0
+    while IFS= read -r linha; do
+      if [[ "$linha" =~ ^[0-9]+(,[0-9]+)?d[0-9]+$ ]]; then
+        continue
+      elif [[ "$linha" == '< '* ]]; then
+        linha_admitida "$parte" "${linha#< }" ||
+          pare "'$nome' tira do original uma linha que a §5.4 não admite: '${linha#< }'."
+        removidas=$((removidas + 1))
+      else
+        pare "'$nome' não é só o original com linhas a menos: '$linha'."
+      fi
+    done <<<"$saida"
+    ((removidas > 0)) || pare "'$nome' não difere do original por linha removida."
+    printf 'carga ok: %s (original menos %d linha(s) admitida(s))\n' "$nome" "$removidas"
+  done
 }
 
 sincronizada_por_nome() {
@@ -330,9 +443,13 @@ trava_origem() {
 
 # `alvo` e `recarga` compartilham tudo, menos a exigência de alvo vazio e o carimbo.
 trava_alvo() {
-  local modo=$1
+  local modo=$1 marca=
   shift
-  (($# == 2)) || pare "uso: scripts/trava.sh $modo <url-sem-senha> <retrato-de-antes>"
+  if [[ "$modo" == alvo && "${1:-}" == --carga ]]; then
+    marca='|carga'
+    shift
+  fi
+  (($# == 2)) || pare "uso: scripts/trava.sh $modo [--carga] <url-sem-senha> <retrato-de-antes>"
   local url=$1 retrato=$2
   valida_url "$url"
   recusa_proibidos "$url" "$REF_PRODUCAO" "${REFS_PROIBIDOS[@]}"
@@ -367,16 +484,70 @@ trava_alvo() {
 
   # O carimbo: de qual banco a carga vai partir, e quando. É um registro, e a trava só
   # acrescenta: o comparador exige o retrato de depois do banco da última linha, e exceções
-  # mais antigas que a última linha do PRIMEIRO alvo deste snapshot. Regravar o arquivo
-  # apagaria esse prazo, e um alvo novo depois de uma recusa reabriria as exceções (§6.2).
+  # mais antigas que a última linha de carga do PRIMEIRO alvo carregado deste snapshot.
+  # Regravar o arquivo apagaria esse prazo, e um alvo novo depois de uma recusa reabriria as
+  # exceções (§6.2). A marca `carga` é da trava encadeada na corrente da §5.4: a avulsa da
+  # §5.3 não a leva, e por isso um alvo abandonado antes de carregar não fixa prazo nenhum.
   local em
   em=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)
   # Sem milissegundos (o `date` do macOS não tem `%N`), o prazo arredonda para baixo: o erro
   # possível é recusar exceção escrita no mesmo segundo, nunca aceitar uma escrita depois.
   [[ "$em" =~ \.[0-9]{3}Z$ ]] || em=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  printf '0-identidade|cluster=%s|oid=%s|em=%s\n' "$cluster" "$oid" "$em" >>"$CARIMBO"
+  printf '0-identidade|cluster=%s|oid=%s|em=%s%s\n' "$cluster" "$oid" "$em" "$marca" >>"$CARIMBO"
   printf 'alvo ok: %s, cluster=%s, oid=%s — vazio, e diferente da origem do retrato\n' "$(host_de "$url")" "$cluster" "$oid"
   printf 'carimbo: %s\n' "$CARIMBO"
+}
+
+# A lista de projetos da conta, e quantas vezes cada ref aparece nela. A conferência só vale
+# se a lista funcionou: com a CLI deslogada ou sem rede, a saída vem vazia, e "o ref não está
+# na lista" viraria "apagado" sem ter conferido nada. Por isso o código 0 é exigido, e o ref
+# de produção tem de aparecer — uma vez.
+conta_na_lista() {
+  local ref=$1 lista=$2
+  { grep -oi -- "$ref" <<<"$lista" || true; } | wc -l | tr -d ' '
+}
+
+lista_de_projetos() {
+  local lista
+  lista=$(npx supabase projects list 2>&1) ||
+    pare "a CLI não listou os projetos da conta (acima: $(tail -n 1 <<<"$lista")). Sem a lista, nada se confere."
+  [[ "$(conta_na_lista "$REF_PRODUCAO" "$lista")" == 1 ]] ||
+    pare "o ref de produção ($REF_PRODUCAO) não aparece uma vez na lista: ela não é desta conta, ou não veio inteira."
+  printf '%s' "$lista"
+}
+
+ref_de_ensaio() {
+  local ref=${1,,}
+  [[ "$ref" =~ ^[a-z0-9]{20}$ ]] || pare "'$1' não é ref de projeto Supabase."
+  [[ "$ref" != "$REF_PRODUCAO" ]] || pare "o ref $ref é o de produção. Ele nunca é descartável."
+  local proibido
+  for proibido in "${REFS_PROIBIDOS[@]}"; do
+    [[ "$ref" != "$proibido" ]] || pare "o ref $ref está na lista de proibidos desta trava."
+  done
+  printf '%s' "$ref"
+}
+
+# Antes de apagar um projeto de ensaio (§7.2, passo 6). Apagar um projeto leva os backups
+# diários junto, sem volta — e o ref de produção está na mesma lista, a um copiar-e-colar.
+trava_descartavel() {
+  (($# == 1)) || pare 'uso: scripts/trava.sh descartavel <ref>'
+  local ref lista
+  ref=$(ref_de_ensaio "$1")
+  lista=$(lista_de_projetos)
+  [[ "$(conta_na_lista "$ref" "$lista")" == 1 ]] ||
+    pare "o ref $ref não aparece uma vez na lista de projetos. Confira o ref no painel."
+  printf 'descartável ok: %s — não é produção nem ref proibido, e está na lista\n' "$ref"
+}
+
+# Depois de apagar (§7.2, passo 6): o ref some da lista, com a lista comprovadamente inteira.
+trava_apagado() {
+  (($# == 1)) || pare 'uso: scripts/trava.sh apagado <ref>'
+  local ref lista
+  ref=$(ref_de_ensaio "$1")
+  lista=$(lista_de_projetos)
+  [[ "$(conta_na_lista "$ref" "$lista")" == 0 ]] ||
+    pare "o ref $ref continua na lista de projetos — pausado não é apagado."
+  printf 'apagado ok: %s não está na lista, e produção está\n' "$ref"
 }
 
 case "${1:-}" in
@@ -384,6 +555,9 @@ case "${1:-}" in
   origem) shift && trava_origem "$@" ;;
   manifesto) shift && trava_manifesto "$@" ;;
   alvo) shift && trava_alvo alvo "$@" ;;
+  carga) shift && trava_carga "$@" ;;
   recarga) shift && trava_alvo recarga "$@" ;;
-  *) pare 'uso: scripts/trava.sh {cofre | origem <url> <ref|local> | manifesto <retrato-antes> | alvo <url> <retrato-antes> | recarga <url> <retrato-antes>}' ;;
+  descartavel) shift && trava_descartavel "$@" ;;
+  apagado) shift && trava_apagado "$@" ;;
+  *) pare 'uso: scripts/trava.sh {cofre | origem <url> <ref|local> | manifesto <retrato-antes> | alvo [--carga] <url> <retrato-antes> | carga <retrato-antes> <arquivo>... | recarga <url> <retrato-antes> | descartavel <ref> | apagado <ref>}' ;;
 esac

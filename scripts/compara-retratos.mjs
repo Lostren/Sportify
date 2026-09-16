@@ -19,8 +19,9 @@
  * acrescenta uma linha com o banco e a hora, e nunca apaga as anteriores. O retrato de depois
  * tem de vir do banco da última linha.
  *
- * O prazo das exceções é a última linha do PRIMEIRO alvo daquele snapshot — o instante antes
- * da primeira carga, porque a trava recusa alvo já carregado. Não é o carimbo mais recente:
+ * O prazo das exceções é a última linha de carga do PRIMEIRO alvo carregado daquele snapshot —
+ * o instante antes da primeira carga, porque a trava recusa alvo já carregado. Linha da trava
+ * avulsa, sem a marca de carga, não conta. Não é o carimbo mais recente:
  * alvo novo com o mesmo `$DATA` é o caminho normal depois de uma recusa (§6.4, §7.2), e a
  * trava o carimba de novo. Se o prazo andasse junto, uma exceção escrita olhando a recusa
  * passaria como prevista na passagem seguinte.
@@ -30,7 +31,7 @@
  * vale para seção estrutural — identidade, contagem e órfão não aceitam exceção nenhuma.
  */
 import { readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const PRIMEIRA = '0-identidade'
@@ -142,8 +143,13 @@ export function leExcecoes(texto) {
 
 /**
  * Lê o registro da trava do alvo: `identidade` é o banco da última linha, e `prazo` (em ms)
- * é a hora da última linha do primeiro banco carimbado. Lança erro em linha ilegível: um
- * registro que não se lê inteiro não diz nem de onde a carga partiu, nem quando.
+ * é a hora da última linha de carga do primeiro banco que recebeu carga. Lança erro em linha
+ * ilegível, e em registro sem linha de carga: um registro que não se lê inteiro não diz nem
+ * de onde a carga partiu, nem quando.
+ *
+ * A linha de carga (`|carga`) é a que a trava escreve encadeada na corrente da §5.4. A trava
+ * avulsa da §5.3 escreve linha sem a marca, e ela não fixa prazo: um alvo abandonado antes de
+ * carregar não queima as exceções do alvo seguinte.
  */
 export function leCarimbo(texto) {
   const entradas = linhasDe(texto).map((linha, i) => {
@@ -152,13 +158,19 @@ export function leCarimbo(texto) {
     if (identidade === null || Number.isNaN(em)) {
       throw new Error(`o carimbo da trava do alvo tem linha ilegível (${i + 1}): \`${linha}\`.`)
     }
-    return { identidade, em }
+    return { identidade, em, carga: linha.split('|').includes('carga') }
   })
   if (entradas.length === 0) throw new Error('o carimbo da trava do alvo está vazio.')
 
-  const primeiro = entradas[0].identidade
-  const outro = entradas.findIndex((entrada) => entrada.identidade !== primeiro)
-  const prazo = entradas[(outro === -1 ? entradas.length : outro) - 1].em
+  const primeiraCarga = entradas.find((entrada) => entrada.carga)
+  if (primeiraCarga === undefined) {
+    throw new Error(
+      'o carimbo não tem linha de carga: a trava da corrente da §5.4 (`alvo --carga`) não abriu, e não houve carga que valha comparar.',
+    )
+  }
+  const prazo = entradas
+    .filter((entrada) => entrada.carga && entrada.identidade === primeiraCarga.identidade)
+    .at(-1).em
   return { identidade: entradas[entradas.length - 1].identidade, prazo }
 }
 
@@ -266,15 +278,33 @@ export function compara({ antes, depois, carimbo, excecoes = null, excecoesModif
   return { ok: falhas.length === 0, falhas, avisos, leitura, usadas }
 }
 
-/** Onde a trava do alvo grava o carimbo, a partir do nome do retrato de antes (§3.3). */
-export function caminhoDoCarimbo(caminhoAntes) {
+const dataDoRetrato = (caminhoAntes) => {
   const casou = /^retrato-(.+)-antes\.txt$/.exec(basename(caminhoAntes))
   if (!casou) {
     throw new Error(
       `o retrato de antes tem de se chamar retrato-<DATA>-antes.txt (§3.3), e é \`${caminhoAntes}\`.`,
     )
   }
-  return join(dirname(caminhoAntes), `carimbo-${casou[1]}-alvo.txt`)
+  return casou[1]
+}
+
+/** Onde a trava do alvo escreve o carimbo, a partir do nome do retrato de antes (§3.3). */
+export function caminhoDoCarimbo(caminhoAntes) {
+  return join(dirname(caminhoAntes), `carimbo-${dataDoRetrato(caminhoAntes)}-alvo.txt`)
+}
+
+/**
+ * O arquivo de exceções tem nome e lugar: `excecoes-<DATA>.txt`, ao lado do retrato de antes.
+ * Um arquivo antigo de outro snapshot, trazido de outro lugar com a data preservada, passaria
+ * pela regra do prazo sem ter sido escrito para esta carga.
+ */
+export function confereCaminhoDasExcecoes(caminhoAntes, caminhoExcecoes) {
+  const esperado = join(dirname(caminhoAntes), `excecoes-${dataDoRetrato(caminhoAntes)}.txt`)
+  if (resolve(caminhoExcecoes) !== resolve(esperado)) {
+    throw new Error(
+      `as exceções deste snapshot são \`${esperado}\` (§6.2), e veio \`${caminhoExcecoes}\`.`,
+    )
+  }
 }
 
 function principal(argv) {
@@ -295,6 +325,7 @@ function principal(argv) {
   let caminhoCarimbo
   try {
     caminhoCarimbo = caminhoDoCarimbo(caminhoAntes)
+    if (caminhoExcecoes !== null) confereCaminhoDasExcecoes(caminhoAntes, caminhoExcecoes)
     const excecoes = caminhoExcecoes === null ? null : readFileSync(caminhoExcecoes, 'utf8')
     resultado = compara({
       antes: readFileSync(caminhoAntes, 'utf8'),
