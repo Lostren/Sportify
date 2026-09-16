@@ -37,8 +37,14 @@ const retrato = ({
     '',
   ].join('\n')
 
-const carimbo = (identidade = ALVO) =>
-  `${identidade.replace('|banco=postgres', '')}\nconfirmado-em|2026-09-12T20:00:00Z\n`
+/** Uma linha do registro que a trava do alvo acrescenta a cada vez que abre. */
+const entrada = (identidade = ALVO, em = '2026-09-12T20:00:00Z') =>
+  `${identidade.replace('|banco=postgres', '')}|em=${em}`
+
+const carimbo = (...entradas) => `${(entradas.length > 0 ? entradas : [entrada()]).join('\n')}\n`
+
+const PRAZO = Date.parse('2026-09-12T20:00:00Z')
+const OUTRO_ALVO = '0-identidade|cluster=333|banco=postgres|oid=5'
 
 const antes = retrato()
 const depois = retrato({ identidade: ALVO })
@@ -52,7 +58,7 @@ describe('compara', () => {
   })
 
   it('recusa dois retratos do mesmo banco, que é o diff limpo que não prova nada', () => {
-    const r = compara({ ...base, depois: antes, carimbo: carimbo(ORIGEM) })
+    const r = compara({ ...base, depois: antes, carimbo: carimbo(entrada(ORIGEM)) })
     expect(r.ok).toBe(false)
     expect(r.falhas.join()).toMatch(/mesmo banco/)
   })
@@ -62,7 +68,7 @@ describe('compara', () => {
     const r = compara({
       antes,
       depois: retrato({ identidade: outro }),
-      carimbo: '0-identidade|cluster=111|oid=16384\n',
+      carimbo: carimbo(entrada(outro)),
     })
     expect(r.ok).toBe(true)
   })
@@ -184,21 +190,47 @@ describe('compara', () => {
     expect(r.usadas).toHaveLength(2)
   })
 
+  const umaExcecao = '+ 1-extensao|pg_graphql|graphql|dono=supabase_admin'
+
   it('recusa exceção modificada depois do carimbo', () => {
-    const r = compara({
-      ...base,
-      excecoes: '+ 1-extensao|pg_graphql|graphql|dono=supabase_admin',
-      excecoesPosteriores: true,
-    })
+    const r = compara({ ...base, excecoes: umaExcecao, excecoesModificadasEm: PRAZO + 1 })
     expect(r.ok).toBe(false)
-    expect(r.falhas.join()).toMatch(/depois do carimbo/)
+    expect(r.falhas.join()).toMatch(/depois da primeira carga/)
+    expect(compara({ ...base, excecoes: umaExcecao, excecoesModificadasEm: PRAZO - 1 }).ok).toBe(
+      true,
+    )
   })
 
   it('aceita arquivo de exceções vazio criado depois do carimbo: ele não declara nada', () => {
-    expect(compara({ ...base, excecoes: '', excecoesPosteriores: true }).ok).toBe(true)
-    expect(compara({ ...base, excecoes: '# nada previsto', excecoesPosteriores: true }).ok).toBe(
+    const tarde = PRAZO + 60_000
+    expect(compara({ ...base, excecoes: '', excecoesModificadasEm: tarde }).ok).toBe(true)
+    expect(compara({ ...base, excecoes: '# nada previsto', excecoesModificadasEm: tarde }).ok).toBe(
       true,
     )
+  })
+
+  it('não reabre o prazo com alvo novo: exceção escrita olhando a recusa do primeiro não vale no segundo', () => {
+    const registro = carimbo(
+      entrada(ALVO, '2026-09-12T20:00:00Z'),
+      entrada(ALVO, '2026-09-12T20:05:00Z'),
+      entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z'),
+    )
+    const segundo = { ...base, depois: retrato({ identidade: OUTRO_ALVO }), carimbo: registro }
+    const entreOsAlvos = Date.parse('2026-09-12T20:30:00Z')
+    const r = compara({ ...segundo, excecoes: umaExcecao, excecoesModificadasEm: entreOsAlvos })
+    expect(r.ok).toBe(false)
+    expect(r.falhas.join()).toMatch(/depois da primeira carga/)
+    // Entre a trava avulsa da §5.3 e a da corrente da §5.4, no primeiro alvo, ainda vale.
+    const entreAsTravas = Date.parse('2026-09-12T20:02:00Z')
+    expect(
+      compara({ ...segundo, excecoes: umaExcecao, excecoesModificadasEm: entreAsTravas }).ok,
+    ).toBe(true)
+  })
+
+  it('exige o retrato de depois do banco da última linha do carimbo', () => {
+    const r = compara({ ...base, carimbo: carimbo(entrada(ALVO), entrada(OUTRO_ALVO)) })
+    expect(r.ok).toBe(false)
+    expect(r.falhas.join()).toMatch(/não vem do banco que a trava do alvo carimbou/)
   })
 
   it('avisa exceção que não cobriu nada, sem mudar o veredito', () => {
@@ -213,6 +245,9 @@ describe('compara', () => {
   it('valida as exceções e o carimbo antes de qualquer veredito', () => {
     expect(() => compara({ ...base, antes: '', excecoes: 'lixo' })).toThrow(/esperado/)
     expect(() => compara({ ...base, carimbo: 'confirmado-em|ontem' })).toThrow(/carimbo/)
+    expect(() => compara({ ...base, carimbo: '' })).toThrow(/vazio/)
+    const semHora = `${entrada()}\n0-identidade|cluster=222|oid=5\n`
+    expect(() => compara({ ...base, carimbo: semHora })).toThrow(/ilegível/)
   })
 
   it('não depende da ordem das linhas nem do fim de linha', () => {
@@ -239,8 +274,17 @@ describe('leExcecoes', () => {
 })
 
 describe('leCarimbo e caminhoDoCarimbo', () => {
-  it('lê a identidade que a trava grava', () => {
-    expect(leCarimbo(carimbo())).toBe('222|5')
+  it('lê a identidade da última linha e o prazo da última linha do primeiro alvo', () => {
+    expect(leCarimbo(carimbo())).toEqual({ identidade: '222|5', prazo: PRAZO })
+    const registro = carimbo(
+      entrada(ALVO, '2026-09-12T20:00:00Z'),
+      entrada(ALVO, '2026-09-12T20:05:00.250Z'),
+      entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z'),
+    )
+    expect(leCarimbo(registro)).toEqual({
+      identidade: '333|5',
+      prazo: Date.parse('2026-09-12T20:05:00.250Z'),
+    })
   })
 
   it('deriva o carimbo do nome do retrato de antes, e recusa outro nome', () => {
@@ -278,7 +322,10 @@ describe('linha de comando', () => {
 
   const cenario = (extra = {}) => ({
     'retrato-X-antes.txt': { texto: antes, mtime: t },
-    'carimbo-X-alvo.txt': { texto: carimbo(), mtime: t + 60 },
+    'carimbo-X-alvo.txt': {
+      texto: carimbo(entrada(ALVO, new Date((t + 60) * 1000).toISOString())),
+      mtime: t + 60,
+    },
     'retrato-X-depois.txt': { texto: depois, mtime: t + 120 },
     ...extra,
   })

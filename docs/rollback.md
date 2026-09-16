@@ -392,9 +392,10 @@ authenticated, service_role` da `004`. É como o `pg_dump` escreve default privi
 um schema específico — a diferença contra uma ACL vazia, e não contra o que o alvo já
 tem. O projeto de produção nasceu com os defaults que a `004` teve de revogar
 (`status.md` §4), e um projeto novo deve nascer igual — carregar `GRANT` por cima não tira
-nada deles. Por isso a §5.5 manda rodar de novo o final da `004` depois de toda carga, e a
-prova é a linha abaixo no retrato do alvo — só o dono dentro dos colchetes —, não a
-presença do comando no arquivo.
+nada deles. Por isso o final da `004` roda **antes do schema** (§5.4), que é o que impede as
+tabelas carregadas de herdar esses defaults, e de novo depois da carga (§5.5), para tabela
+criada fora do dump. A prova é a linha abaixo no retrato do alvo — só o dono dentro dos
+colchetes —, não a presença do comando no arquivo.
 
 O estado correto, medido no banco local em 11 de setembro de 2026, é este:
 
@@ -517,9 +518,9 @@ herda só o usuário; uma entrada explícita para `Users` na pasta faz a trava r
 arquivo que já estava lá sai. Rode `umask` e a trava de novo a cada janela de terminal nova,
 porque o `umask` não passa de uma para outra.
 
-O `.gitignore` também passou a cobrir `dump-*.sql`, `retrato-*.txt`, `excecoes-*.txt` e
-`carimbo-*.txt` — em qualquer profundidade, porque o padrão não tem barra —, como segunda
-linha de defesa. Ela
+O `.gitignore` também passou a cobrir `dump-*.sql`, `retrato-*.txt`, `excecoes-*.txt`,
+`carimbo-*.txt` e `manifesto-*.sha256` — em qualquer profundidade, porque o padrão não tem
+barra —, como segunda linha de defesa. Ela
 existe para o caso de alguém esquecer o `$COFRE` — não para tornar aceitável escrever ali.
 
 **O que esses arquivos contêm.** O dump de dados traz e-mail, nome, ano de nascimento e
@@ -592,8 +593,8 @@ npx supabase db dump -f "${COFRE:?}/dump-$DATA-dados.sql" --data-only \
   --use-copy -x "storage.buckets_vectors" -x "storage.vector_indexes"     # linhas de public, auth, storage... (§2)
 
 # 3b. O histórico de migrations, que nenhum dos três leva (§5.5). Comandos do guia oficial
-#     da Supabase: gerados contra o banco local, nunca carregados (§7.3, M6). Sem dado de
-#     usuário, mas do mesmo $DATA.
+#     da Supabase, carregados no ensaio local (§7.4, §7.5; M6). Sem dado de usuário, mas do
+#     mesmo $DATA.
 npx supabase db dump -f "${COFRE:?}/dump-$DATA-historico-schema.sql" --schema supabase_migrations
 npx supabase db dump -f "${COFRE:?}/dump-$DATA-historico-dados.sql"  --schema supabase_migrations --data-only --use-copy
 
@@ -601,11 +602,20 @@ npx supabase db dump -f "${COFRE:?}/dump-$DATA-historico-dados.sql"  --schema su
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
 #    Tem de ser 0. Se não for, ou se der erro, o snapshot não basta sozinho: leia a §7.3,
 #    M10, antes de apagar ou pausar qualquer projeto.
+#
+#    E as duas tabelas de vetor que o -x do passo 3 deixa de fora (§8). Tem de ser 0: com
+#    linha nelas, este snapshot perde dado sem erro nenhum, e o caminho é o backup do painel.
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "select (select count(*) from storage.buckets_vectors) + (select count(*) from storage.vector_indexes)"
 
 # 5. O retrato de conferência, e ele tem de ser idêntico ao de antes. Se não for, entrou
 #    escrita ou DDL durante os dumps: apague os arquivos deste $DATA e repita do passo 2.
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-conferencia.txt"
 cmp "$COFRE/retrato-$DATA-antes.txt" "$COFRE/retrato-$DATA-conferencia.txt" && echo "snapshot coerente"
+
+# 6. O manifesto: o hash de cada um dos cinco dumps, gravado agora, com os retratos
+#    idênticos. É contra ele que a trava do alvo confere o que vai ser carregado (§5.3). A
+#    trava recusa se os retratos diferirem, se faltar dump, e se o manifesto já existir.
+scripts/trava.sh manifesto "$COFRE/retrato-$DATA-antes.txt"
 
 echo "$DATA"   # anote: é o sufixo de todos os arquivos deste snapshot
 ```
@@ -624,6 +634,15 @@ aprovação falsa. Os cinco `db dump` e o retrato não saem do mesmo snapshot do
 esta conferência reduz esse risco sem eliminá-lo. Ela compara também `0-servidor`: se o
 pooler responder por outro endereço entre as duas conexões, os retratos nunca vão coincidir.
 Isso não foi medido.
+
+**Por que o manifesto.** Os dois retratos provam que o banco não mudou durante os dumps; não
+dizem nada sobre os arquivos depois. O único elo entre os cinco era o `$DATA` do nome, e um
+dump de outro snapshot copiado com o nome certo passava por qualquer conferência de nome
+(`S4`, §5.3). O manifesto amarra o conteúdo: é o `sha256` dos cinco, escrito no instante em
+que os retratos saíram idênticos. **O que ele prova** é que os arquivos não mudaram desde
+então — não que vieram de um instante só, que continua sendo o que os retratos cercam, com
+os limites do parágrafo acima. E ele só vale escrito aqui: por isso a trava não o regrava.
+Gerado depois, ele congelaria o que estivesse no cofre naquela hora.
 
 ---
 
@@ -737,29 +756,37 @@ PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$D
    não ler como "vazio" o zero de uma role que não vê nada.
 4. **O alvo está vazio:** nenhuma relação em `public`, nenhuma conta em `auth.users`,
    nenhuma migration no histórico.
-5. **O snapshot está inteiro:** os cinco `dump-$DATA-*.sql` da §3.3 existem no cofre, ao
-   lado do retrato, e nenhum deles está vazio. É o `S4`, e é a única das cinco que não olha
-   para o banco. Com a checagem de FK desligada (§5.4), uma carga que misture `public` de um
-   instante com `auth` de outro **entra limpa**: cada perfil casa com uma conta, não sobra
-   órfão para o retrato contar, e o diff estrutural fecha. O único elo entre os arquivos é o
-   `$DATA` do nome, que este documento admite ser fácil de perder — e arquivo faltando é a
-   forma mais provável de alguém completar a carga à mão com o de outro snapshot. A trava
-   confere presença e nome, não conteúdo: quem cerca escrita durante os dumps são os dois
-   retratos da §3.3.
+5. **O snapshot está inteiro, e é o mesmo que saiu da §3.3:** o retrato está no `$COFRE`, os
+   cinco `dump-$DATA-*.sql` existem ao lado dele e não estão vazios, e cada um bate com o
+   `manifesto-$DATA.sha256` que a §3.3 gravou — que tem de listar exatamente esses cinco. É o
+   `S4`, e é a única das cinco conferências que não olha para o banco. Com a checagem de FK
+   desligada (§5.4), uma carga que misture `public` de um instante com `auth` de outro
+   **entra limpa**: cada perfil casa com uma conta, não sobra órfão para o retrato contar, e
+   o diff estrutural fecha. Um arquivo que falta é a forma mais provável de alguém completar
+   a carga à mão com o de outro snapshot, e um arquivo de outro snapshot com o nome certo
+   passaria por qualquer conferência de nome: quem o recusa é o hash. **O que o hash não
+   prova** é que os cinco saíram de um instante só — isso cercam os dois retratos da §3.3 —,
+   nem que o manifesto foi escrito lá, e não depois por alguém: a trava só se recusa a
+   regravar um que já existe.
 
-   **Um snapshot antigo pode não ter os cinco**, porque os dois arquivos de histórico só
-   entraram na §3.3 na Fase C. A trava vai recusá-lo, e isso está certo: sem o histórico, o
-   `db push` seguinte reaplica as cinco migrations no banco restaurado e o caminho normal da
-   §4 fica fechado (§5.5). A saída **não** é contornar a trava. Se a origem ainda estiver de
-   pé, gere os dois que faltam contra ela — o ledger é metadado estrutural, não muda com as
-   escritas do app, e os comandos estão no passo 3b. Se a origem não existir mais, restaurar
-   sem o histórico é decisão de quem responde pela recuperação (§1), e o que se perde vai
-   escrito no `status.md` antes da carga, não depois.
+   **Snapshot que não passe aqui não é restaurável por este procedimento.** Isso inclui todo
+   snapshot tirado antes desta conferência existir: os de antes da Fase D nem chegam a ela,
+   porque o retrato deles não tem a identidade que a conferência 2 lê, e os de antes do
+   manifesto param nele. A saída **não** é contornar a trava, nem gerar o arquivo que falta:
+   um histórico gerado hoje contra a origem traria as migrations aplicadas depois do
+   snapshot — num incidente de migration ruim, justamente a ruim —, com o `$DATA` antigo no
+   nome; e um manifesto gerado hoje congelaria o que estiver no cofre hoje. Se a origem ainda
+   estiver de pé e o incidente permitir, tire um snapshot novo. Se não, a recuperação sai
+   deste documento: é decisão de quem responde por ela (§1), escrita no `status.md` antes de
+   qualquer carga, com o caminho escolhido — e o backup do painel (§8) é o candidato natural.
 
 As quatro primeiras saem de uma consulta só, numa conexão só. Com código 0 a trava
-imprime `alvo ok` e **grava o carimbo** `$COFRE/carimbo-$DATA-alvo.txt`, com a identidade do
-alvo e a hora. É contra esse carimbo que o comparador da §6.2 mede as exceções e confere de
-onde veio o retrato de depois. Com código 1 ela imprime `PARE` e não grava nada.
+imprime `alvo ok` e **acrescenta uma linha ao carimbo** `$COFRE/carimbo-$DATA-alvo.txt`, com
+a identidade do alvo e a hora. O carimbo é um registro: a trava nunca o regrava, e uma
+passagem contra alvo novo, com o mesmo `$DATA`, fica escrita embaixo da anterior. É contra
+ele que o comparador da §6.2 confere de onde veio o retrato de depois (a última linha) e mede
+as exceções (a última linha do **primeiro** alvo). Com código 1 ela imprime `PARE` e não
+escreve nada.
 
 **Medido** em 12 de setembro de 2026, com um banco descartável no cluster local. A trava
 recusou:
@@ -776,8 +803,12 @@ mudou o destino.
 
 A quinta conferência é da Fase F, e foi **medida** em 16 de setembro de 2026, contra o alvo
 do ensaio local (§7.5): a trava recusou o snapshot com um dump faltando, com dois faltando,
-e com um dump de zero byte — nomeando cada arquivo ausente na mensagem —, e passou quando os
-cinco estavam lá.
+e com um dump de zero byte — nomeando cada arquivo ausente na mensagem. Com os cinco
+presentes, abriu nas passagens 2 e 5. O manifesto e a pasta vieram depois, na revisão da
+fase, e foram **medidos** no mesmo dia (§7.5, "A revisão independente"): a trava recusou o
+snapshot sem manifesto, com manifesto de quatro linhas, com uma linha acrescentada ao dump de
+dados, com o retrato copiado para fora do cofre e com `COFRE` vazia; e recusou regravar o
+manifesto.
 
 **O que a trava não fecha:** entre ela e a carga há outra conexão. Uma URL que caia em
 servidores diferentes a cada conexão já é recusada por ter dois hosts. Um DNS que troque de
@@ -802,8 +833,11 @@ origem não tem, e que o comparador recusa, com razão. Rodar as mesmas linhas *
 carga, como a §5.5 fazia sozinha, não alcança tabela que já existe: `ALTER DEFAULT
 PRIVILEGES` muda o que as próximas tabelas herdam, e nada do que já foi criado. A §5.5
 continua rodando o mesmo arquivo no fim — as linhas são idempotentes, e lá elas valem para
-tabela criada fora do dump. Com o passo aqui, medido em 16 de setembro de 2026 (§7.5), o
+tabela criada fora do dump. Com o passo nesta posição, medido em 16 de setembro de 2026 na
+variante da §7.3 (§7.5), que roda os mesmos arquivos na mesma ordem numa transação só, o
 alvo sai com os mesmos cinco grants da origem, e o default de tabela volta a ter só o dono.
+**A §5.4 como está escrita aqui, com um `psql` por arquivo, nunca completou uma carga**: na
+§7.4 ela parou nos papéis, e a §7.5 rodou a variante.
 
 O arquivo é cópia do fim de uma migration, e cópia diverge: o
 `scripts/defaults-004.test.mjs` recusa qualquer diferença entre os dois, e roda no
@@ -812,7 +846,7 @@ O arquivo é cópia do fim de uma migration, e cópia diverge: o
 A trava vem de novo, encadeada com `&&`, porque um bloco colado inteiro não para num
 comando que falhou, e só o `&&` impede a carga de passar por cima de uma trava fechada. Ela
 fica só na primeira linha: depois do schema, o alvo já não está vazio, e a trava recusaria
-com razão. É esta execução que deixa o carimbo mais recente, logo antes da carga. O
+com razão. É esta execução que escreve a última linha do carimbo, logo antes da carga. O
 `"${URL_DO_ALVO:?}"` protege todo comando daqui em diante: com a variável vazia, o shell
 recusa em vez de entregar `psql ""`, que conecta no banco local sem avisar. E o `-X` impede
 que um `~/.psqlrc` com `\set ON_ERROR_STOP off` desfaça o `-v` e deixe a corrente seguir.
@@ -831,13 +865,39 @@ nuvem não foi lido, e deve ser diferente: o guia oficial da Supabase documenta 
 erro na linha `GRANT "postgres" TO "cli_login_postgres"`, o que sugere que a role vem
 junto (§7.3, M4). O que pode falhar, então, é privilégio para executar essas linhas no alvo.
 
-**Se qualquer carga falhar — papéis, schema, dados ou histórico —, a decisão segura é
-parar.** Com `ON_ERROR_STOP=1` e `--single-transaction`, nada daquele arquivo foi gravado —
-os carregados antes dele, sim, porque cada `psql` desta seção e da §5.5 é uma transação
-própria (§7.3, M3). Não tire o
+**Se qualquer carga falhar — papéis, `defaults-004.sql`, schema, dados ou histórico —, a
+decisão segura é parar.** Com `ON_ERROR_STOP=1` e `--single-transaction`, nada daquele
+arquivo foi gravado — os carregados antes dele, sim, porque cada `psql` desta seção e da
+§5.5 é uma transação própria (§7.3, M3). Não tire o
 `ON_ERROR_STOP` e não rode o resto do arquivo à mão. Comentar linha só é admitido em três
 casos — dois que o guia oficial documenta, e um que o ensaio mediu —, e cada linha comentada
-vai anotada para o `status.md`:
+vai anotada para o `status.md`.
+
+**Comentar é tirar a linha numa cópia, nunca editar o arquivo do cofre.** O original tem de
+continuar batendo com o manifesto (§5.3), e a diferença entre os dois tem de ser só a linha
+admitida — por igualdade exata, e não por um editor, onde apagar uma linha a mais passa
+despercebido. Para o arquivo de papéis:
+
+```bash
+LINHA='GRANT SET ON PARAMETER "log_min_messages" TO "supabase_realtime_admin";'
+grep -vxF -- "$LINHA" "${COFRE:?}/dump-$DATA-papeis.sql" > "$COFRE/dump-$DATA-papeis-carga.sql"
+diff "$COFRE/dump-$DATA-papeis.sql" "$COFRE/dump-$DATA-papeis-carga.sql"
+```
+
+O `diff` tem de imprimir **uma** linha removida, a do `$LINHA`, e nada mais. Qualquer outra
+coisa — nenhuma linha removida, porque o texto do arquivo é outro, ou mais de uma — é caso de
+parar. Com a cópia conferida, a corrente acima roda de novo com `dump-$DATA-papeis-carga.sql`
+no lugar do original: a transação anterior voltou, o alvo continua vazio, e a trava abre.
+Para uma linha de `OWNER TO` no schema, o mesmo, com `dump-$DATA-schema-carga.sql`. **Medido**
+em 16 de setembro de 2026 (§7.5, "A revisão independente"): o `diff` imprimiu exatamente a
+linha, e a carga com a cópia completou.
+
+**Por que a disciplina, e não confiança.** O retrato não lê nada do que o arquivo de papéis
+carrega (§6.5): uma linha a mais tirada dele não apareceria em veredito nenhum. E a linha mais
+fácil de tirar por analogia, sob pressão, é um `ALTER ROLE "anon" SET "statement_timeout"` —
+o limite de tempo de consulta do papel que o PostgREST expõe a qualquer um.
+
+Os três casos:
 
 - **A linha `GRANT "postgres" TO "cli_login_postgres"`**, no arquivo de papéis, e só ela,
   quando o erro for o que o guia documenta para ela: `permission denied to grant role
@@ -861,8 +921,9 @@ vai anotada para o `status.md`:
   (§7.4, §7.5), e no local ele é **determinístico** — o `postgres` do alvo nunca consegue
   executar essa linha, e ela aborta a carga inteira antes de qualquer schema. O que fica sem
   carregar é um `GRANT` de parâmetro para uma role da plataforma, que o projeto novo local
-  já tem; o retrato não lê isso (§6.5), então a linha comentada não vira exceção no
-  comparador — vira anotação no `status.md`. **O arquivo da nuvem não foi lido** (§7.3, M4):
+  já tem — e sem ele `supabase_realtime_admin` fica com menos privilégio, não com mais. O
+  retrato não lê isso (§6.5), então a linha comentada não vira exceção no comparador — vira
+  anotação no `status.md`. **O arquivo da nuvem não foi lido** (§7.3, M4):
   se ele trouxer mais linhas recusadas, elas não estão cobertas aqui, e a decisão segura
   continua sendo parar.
 
@@ -926,8 +987,14 @@ nenhuma, e nenhum dos cinco dumps o traz. Quem o enxerga é o `db diff` com o mo
 ```bash
 # Contra a ORIGEM, e é leitura. Sobe um banco-sombra e aplica as migrations do
 # repositório nele, então precisa do Docker no ar e leva alguns minutos.
-npx supabase db diff --db-url "${URL_PRODUCAO:?}" --schema auth,storage --use-migra
+PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db diff --db-url "${URL_PRODUCAO:?}" --schema auth,storage --use-migra
 ```
+
+A trava vem de novo porque a esta altura a janela de terminal costuma ser outra, e a URL e a
+senha foram lidas outra vez (§3.2). A senha vai em `PGPASSWORD`, como em todo comando deste
+documento: se o `db diff` falhar em autenticação, a saída **não** é pô-la na URL, onde ela
+fica na lista de processos enquanto o banco-sombra sobe.
 
 **Saída vazia — `No schema changes found` — é o esperado hoje, e foi o que saiu** em 16 de
 setembro de 2026, contra o banco local (§7.5). Saída com conteúdo quer dizer que existe em
@@ -1025,10 +1092,11 @@ reproduziu o estrago fielmente. E rodar o retrato duas vezes contra a mesma URL 
 igualdade perfeita, que o comparador recusa pela identidade.
 
 **O carimbo amarra o retrato de depois à carga.** O comparador lê o
-`$COFRE/carimbo-$DATA-alvo.txt` que a trava da §5.3 gravou, e exige duas coisas: que o
-retrato de depois venha do banco carimbado, e que o arquivo de exceções seja mais antigo
-que o carimbo. Sem carimbo, ele sai com código 2: se a trava não abriu o portão, não houve
-carga que valha comparar.
+`$COFRE/carimbo-$DATA-alvo.txt` que a trava da §5.3 escreve, e exige duas coisas: que o
+retrato de depois venha do banco da última linha, e que o arquivo de exceções seja mais
+antigo que a última linha do **primeiro** banco carimbado — o instante logo antes da
+primeira carga deste snapshot. Sem carimbo, ou com linha ilegível nele, ele sai com código
+2: se a trava não abriu o portão, não houve carga que valha comparar.
 
 Os caminhos são absolutos, no cofre, e os nomes casam com os padrões do `.gitignore`. O
 `-q` não é opcional: sem ele, o `psql` injeta `SET` na saída. E o `-X` impede que um
@@ -1055,14 +1123,20 @@ deixa o objeto com quem carregou o dump:
 numa linha só, porque em toda ACL do retrato o dono sai como `(dono)`, e não pelo nome
 (§6.3). Quem aplica as regras é o comparador, não o operador:
 
-- **Exceção gravada depois do carimbo é recusada.** A regra só pesa quando o arquivo declara
-  alguma exceção: vazio, ou só com comentário, ele não aprova nada, e o `touch` do bloco
-  acima pode rodar depois da carga sem problema. Escrita olhando o resultado, a exceção
-  não prevê nada: é a declaração arbitrária de sucesso que esta seção existe para impedir.
-  O critério é a data de modificação dos dois arquivos, e tirar o retrato de depois de novo
-  não muda nada, porque a medida é o carimbo. Refazer o carimbo também não dá, porque a
-  trava do alvo recusa banco já carregado. Um `touch` no carimbo contorna a regra, então
-  ela pega o engano e o atalho, não a má-fé.
+- **Exceção gravada depois da primeira carga é recusada — inclusive num alvo novo.** A regra
+  só pesa quando o arquivo declara alguma exceção: vazio, ou só com comentário, ele não
+  aprova nada, e o `touch` do bloco acima pode rodar depois da carga sem problema. Escrita
+  olhando o resultado, a exceção não prevê nada: é a declaração arbitrária de sucesso que
+  esta seção existe para impedir. O critério é a data de modificação do arquivo contra a
+  hora escrita no carimbo, e tirar o retrato de depois de novo não muda nada. Carimbar de
+  novo também não: a trava recusa banco já carregado, e contra um **alvo novo** — que é o
+  caminho normal depois de uma recusa (§6.4, §7.2) — ela acrescenta uma linha sem mexer no
+  prazo, que continua sendo o do primeiro alvo. Enquanto o primeiro alvo não carregou, o
+  prazo anda com ele: entre a trava avulsa da §5.3 e a da corrente da §5.4, ou depois de uma
+  carga que voltou inteira, ainda dá para declarar. Editar o carimbo à mão contorna a
+  regra, então ela pega o engano e o atalho, não a má-fé. **Medido** em 16 de setembro de
+  2026 (§7.5, "A revisão independente"): exceção escrita entre dois alvos do mesmo `$DATA`,
+  recusada no segundo; o mesmo arquivo só esvaziado, aprovado.
 - **Identidade, contagem e órfão não aceitam exceção.** Uma exceção nessas seções é erro de
   entrada (código 2).
 - **Exceção que não cobriu nada vira aviso, não falha.** Quase sempre é erro de digitação,
@@ -1142,40 +1216,63 @@ Quatro coisas, e elas fecham a verificação à mão:
    role que não contornasse a RLS as três voltavam zero: não havia como distinguir "nenhum
    órfão" de "não enxerguei nada". **Órfão zero, porém, não prova que houve um snapshot
    só.** Um `public` de um instante carregado com o `auth` de outro entra sem órfão nenhum
-   (§1, linha 2), e o que prova o snapshot único é o mesmo `$DATA` em todos os arquivos —
-   que desde a Fase F é a quinta conferência da trava do alvo (§5.3), e não confiança.
+   (§1, linha 2). Quem reduz esse risco é a quinta conferência da trava do alvo (§5.3): os
+   cinco arquivos presentes e batendo com o manifesto que a §3.3 escreveu. Ela fecha o caso
+   mais provável — arquivo faltando, completado com o de outro snapshot —, e não prova que
+   os cinco saíram de um instante só (§6.5).
 
    **E se a contagem não for zero: descarte o alvo e refaça a carga.** Esta é a remediação,
-   e ela é a única. Não apague as linhas órfãs:
+   e é a única que este documento admite. Não apague as linhas órfãs:
 
    - **Órfão é sintoma, não sujeira.** Ele é o único sinal que sobra de uma carga que
      misturou instantes ou perdeu linhas de `auth`. Apagá-lo produz um banco que passa no
      retrato e continua errado — que é a falha silenciosa que este documento inteiro existe
      para caçar.
-   - **Não há caminho de exclusão, e isso é de propósito.** A `004` não dá `delete` em
-     `profiles` a papel nenhum do app, porque o perfil some por cascade com a conta; sem
+   - **Não há caminho de exclusão pelo app, e isso é de propósito.** A `004` não dá `delete`
+     em `profiles` a papel nenhum do app, porque o perfil some por cascade com a conta; sem
      pai, o cascade não dispara. **Medido** em 16 de setembro de 2026 (§7.5): como
      `authenticated`, o `delete` de um órfão plantado é recusado com `permission denied for
-     table profiles`. Abrir esse caminho para limpar um alvo defeituoso trocaria um alvo
-     que se descarta de graça por uma mudança permanente no schema de produção.
+     table profiles`. Quem faz a restauração conecta como `postgres`, que é dono das tabelas
+     e apaga a linha sem obstáculo nenhum — e é exatamente por isso que a regra está escrita:
+     o que impede a limpeza à mão é esta seção, não o banco. Abrir um caminho de exclusão
+     no schema para limpar um alvo defeituoso trocaria um alvo que se descarta de graça por
+     uma mudança permanente em produção.
    - **Um órfão de `profiles` é PII viva.** A RLS casa em `auth.uid() = id`, então o dia em
      que nascer uma conta com aquele UUID, o perfil velho volta a ser legível por ela.
    - **O alvo é descartável, e por construção.** A §5.2 manda restaurar em projeto novo, e
      toda passagem parte de um alvo novo (§7.2, passo 5). Refazer custa um projeto; limpar à
      mão custa a confiança no veredito.
 
-   **Órfão na origem trava toda restauração, e é preciso saber disso antes.** A regra do
-   comparador para `B-orfao` é **zero no depois**, e não igualdade entre os dois lados: a
-   seção fica fora da comparação, porque as FKs de `auth` e `storage` são da plataforma e
-   mudam de versão (§6.5). Então um órfão que já exista em produção é restaurado fielmente,
-   aparece no retrato de depois, e o comparador **recusa** — corretamente pela regra, e sem
-   que a carga tenha defeito nenhum. Descartar o alvo e refazer não resolve esse caso: a
-   segunda passagem recusa igual. Se o retrato de **antes** já acusar órfão, o defeito é de
-   dado em produção, vai para o `backlog.md` com o caminho de exclusão a decidir lá, e a
-   restauração fica bloqueada até alguém decidir — ou corrigir a origem, ou declarar o órfão
-   como exceção prevista, o que **o comparador hoje não aceita** para `B-orfao` (§6.2).
-   Nenhum órfão existe na origem hoje: o retrato de antes da §7.5 saiu com zero em todas as
-   29 FKs.
+   **Se a segunda passagem recusar igual, pare: refazer não é mais remediação.** Descartar o
+   alvo resolve órfão que nasce de algo que muda entre uma passagem e outra. Com os mesmos
+   arquivos, o mesmo órfão de novo diz que a causa **não está na carga** — está nos
+   arquivos ou na plataforma —, e uma terceira passagem só gasta um projeto. Três causas
+   possíveis, e nenhuma delas se resolve neste documento:
+
+   - **Órfão que já existe na origem.** A regra do comparador para `B-orfao` é **zero no
+     depois**, e não igualdade entre os dois lados: a seção fica fora da comparação, porque
+     as FKs de `auth` e `storage` são da plataforma e mudam de versão (§6.5). Um órfão de
+     produção é restaurado fielmente e recusado sempre, sem defeito nenhum na carga — e o
+     comparador **não aceita** exceção em `B-orfao` (§6.2). Confira no retrato de antes: se
+     ele já acusa, é isto.
+   - **FK nova na plataforma do alvo**, que o dado antigo viola, sem órfão nenhum no retrato
+     de antes porque a FK não existia na origem.
+   - **Arquivos que passaram pela trava e não são de um instante só** (§5.3, o que o hash
+     não prova).
+
+   Nos três, o caminho é o da §1: a recuperação para, e quem responde por ela decide —
+   corrigir a origem, aceitar outra forma de recuperação, ou o backup do painel (§8) —, com
+   a decisão escrita no `status.md` antes de qualquer outra carga. **O que não é caminho**
+   é mexer no retrato de depois: o comparador o lê como texto, e apagar dele uma linha
+   `B-orfao` é mais fácil do que apagar a linha órfã do banco. É a mesma declaração
+   arbitrária de sucesso que a §6.2 existe para impedir, feita um passo adiante.
+
+   **Confira antes do incidente.** Se o retrato de antes da §3.3 acusar órfão em qualquer
+   linha `B-orfao`, toda restauração daquele snapshot vai parar aqui. É defeito de dado em
+   produção, e vai para o `backlog.md` no dia em que aparecer, não no dia em que se precisar
+   restaurar. **Em produção isso não foi medido:** o único retrato que existe com zero nas
+   29 FKs é o da origem do ensaio local (§7.5), que é o Supabase deste repositório semeado
+   com três contas.
 
 4. **A mutação indesejada sumiu?** Se a restauração existe para desfazer algo, confirme
    que aquilo não está mais lá.
@@ -1187,7 +1284,10 @@ nada disto:
 
 - **O conteúdo das linhas.** A seção A conta, não compara. Um e-mail trocado, um `answers`
   corrompido ou um `recovery_token` ressuscitado mantêm a contagem, e o retrato aprova.
-- **Que houve um snapshot só**, pelo motivo do item 3 da §6.4.
+- **Que houve um snapshot só**, pelo motivo do item 3 da §6.4. O manifesto que a trava confere
+  (§5.3) diz que os arquivos não mudaram desde a §3.3; os dois retratos de lá dizem que o
+  banco não mudou de contagem nem de estrutura durante os dumps. Nenhum dos dois é snapshot
+  único do Postgres.
 - **O que é da plataforma.** A estrutura de `auth` e `storage` — tabela, coluna, política,
   grant, trigger do próprio Supabase —, a ACL e o dono dos schemas `auth`, `storage`,
   `extensions`, `vault`, `realtime` e `graphql_public`, os privilégios padrão desses
@@ -1203,8 +1303,12 @@ nada disto:
   `GRANT SET ON PARAMETER` concede) e **as configurações de role** (`ALTER ROLE ... SET`).
   O retrato não lê nenhum dos dois, e o arquivo de papéis é feito quase só disso. É o que
   torna aceitável comentar a linha de `log_min_messages` na §5.4 — e também o que faz essa
-  linha comentada **não aparecer em lugar nenhum** do veredito. Quem responde por ela é a
-  anotação no `status.md`, não o comparador.
+  linha comentada **não aparecer em lugar nenhum** do veredito, nem qualquer outra que se
+  tirasse junto. Quem responde por ela é a cópia conferida por `diff` da §5.4 e a anotação no
+  `status.md`, não o comparador. **Pendente:** ler `pg_db_role_setting` de `anon`,
+  `authenticated` e `authenticator` no retrato — o `statement_timeout` deles é proteção do
+  PostgREST público. Não entrou ainda porque o valor de um projeto novo da nuvem não foi
+  medido, e comparar o que a plataforma define recusaria restauração correta (Fase H).
 - **Definição de view, tipo e domínio de `public`, collation de coluna, comentário,
   publicação e event trigger.** Hoje o projeto não cria nenhum desses.
 - **O que não mora no banco:** a configuração de auth do painel (§1), a chave-raiz do Vault
@@ -1384,13 +1488,18 @@ PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -
   --use-copy --data-only --schema supabase_migrations
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
 #    M10: tem de ser 0. Diferente de zero, ou erro: pare antes de qualquer carga.
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "select (select count(*) from storage.buckets_vectors) + (select count(*) from storage.vector_indexes)"
+#    As tabelas que o -x deixa de fora (§8): tem de ser 0, pelo mesmo motivo.
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-conferencia.txt"
 cmp "$COFRE/retrato-$DATA-antes.txt" "$COFRE/retrato-$DATA-conferencia.txt" && echo "snapshot coerente"
 #    Diferentes: entrou escrita ou DDL durante os dumps. Apague os arquivos deste $DATA e repita.
+scripts/trava.sh manifesto "$COFRE/retrato-$DATA-antes.txt"
+#    O hash dos cinco, que a trava do alvo confere (§3.3, passo 6; §5.3).
 
 # Alvo: projeto novo. As exceções previstas vão escritas antes daqui (§6.2). A trava da §5.3
-# vem encadeada com a carga, e grava o carimbo: se ela fechar, nada carrega. Uma transação
-# para papéis, schema e dados (M3).
+# vem encadeada com a carga, e acrescenta a linha do carimbo: se ela fechar, nada carrega.
+# Uma transação para papéis, defaults, schema e dados (M3). Com a linha de papéis que a §5.4
+# admite tirar, o arquivo é a cópia conferida de lá, `dump-$DATA-papeis-carga.sql`.
 PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$DATA-antes.txt" &&
 PGPASSWORD="$SENHA_ALVO" psql \
   --no-psqlrc \
@@ -1727,10 +1836,11 @@ da plataforma, e o projeto novo nasce com elas dos dois lados.
 
 #### O portão novo da trava, pelo lado da recusa
 
-Quatro cenários contra o alvo do ensaio, todos com código 1 e nomeando o arquivo ausente:
-um dump faltando, dois faltando, um dump de zero byte, e — com os cinco presentes — a recusa
-normal por alvo já carregado. É a checagem mais barata das cinco, e a única que não abre
-conexão.
+Três recusas pelo portão novo contra o alvo do ensaio, com código 1 e nomeando o arquivo
+ausente: um dump faltando, dois faltando, e um dump de zero byte. Um quarto cenário, com os
+cinco presentes, recusou pela conferência 4, por alvo já carregado — aí não há arquivo a
+nomear. O aceite não foi um cenário à parte: é o das passagens 2 e 5. É a checagem mais
+barata das cinco, e a única que não abre conexão.
 
 #### O que o `--use-migra` disse
 
@@ -1738,6 +1848,42 @@ conexão.
 esperada hoje: nenhum objeto de `auth` ou `storage` foi criado fora de migration neste
 banco. O passo sobe um banco-sombra e aplica as cinco migrations nele, então **custa alguns
 minutos e exige Docker no ar** — o que importa para quem o rodar durante um incidente.
+
+#### A revisão independente, depois
+
+A Fase F fechou revisada só por quem a executou. Duas lanes independentes, uma de correção
+e uma de segurança, leram o commit dela no mesmo dia, 16 de setembro de 2026, e nenhuma
+achou bloqueador. **Quatro achados mudaram o procedimento**, com as
+decisões do mantenedor:
+
+| Achado | O que estava errado | O que passou a valer |
+| --- | --- | --- |
+| **O carimbo se refazia** | Com "alvo novo, mesmo `$DATA`" virando o caminho normal, a trava regravava o carimbo, e uma exceção escrita olhando a recusa do primeiro alvo passava como prevista no segundo | O carimbo virou registro, e o prazo das exceções é a última linha do primeiro alvo (§5.3, §6.2) |
+| **A quinta conferência lia o nome** | Um dump de outro snapshot copiado com o nome certo passava. E o parágrafo sobre snapshot antigo mandava gerar o histórico tarde, com o `$DATA` antigo — o próprio padrão do `S4` —, num cenário que nem chegava àquela conferência | Manifesto `sha256` gravado na §3.3 e conferido pela trava; retrato exigido no `$COFRE`; snapshot que não passe não é restaurável por este procedimento (§5.3) |
+| **O arquivo de papéis sem disciplina** | "Comentar a linha" não dizia onde, e tirar qualquer outra linha do arquivo não apareceria em veredito nenhum | Cópia por igualdade exata, conferida por `diff`, com o original intacto (§5.4) |
+| **Órfão sem saída** | Com causa nos arquivos ou na plataforma, a segunda passagem recusa igual, e o incentivo passava a ser editar o retrato de depois | Segunda recusa igual é caso de parar e decidir pela §1 (§6.4) |
+
+O resto foi texto: uma frase sobre a origem local escrita como se fosse produção (§6.4), a
+§5.4 creditada por uma carga que só a variante fez, o `db diff` da §5.5 sem `PGPASSWORD` nem
+trava, as tabelas de vetor sem contagem na §3.3, e referências que a Fase F deixou velhas.
+
+**Medido em 16 de setembro de 2026**, com a CLI 2.111.0, contra a origem semeada (3 contas, 3
+perfis, 3 submissões) e dois alvos novos, um por vez, com as imagens da origem. Snapshot
+`$DATA = 20260916150040`, `cmp` idêntico, `vault.secrets` = 0 e as tabelas de vetor = 0.
+
+| # | O que rodou | Resultado |
+| --- | --- | --- |
+| **1** | `trava.sh manifesto`, e de novo | Gravou os cinco hashes; a segunda vez recusou regravar |
+| **2** | Trava do alvo sem manifesto; com o manifesto de quatro linhas; com uma linha acrescentada ao dump de dados; com o retrato copiado para fora do cofre; com `COFRE` vazia | Cinco recusas, cada uma pelo motivo certo. A do dump alterado nomeou o arquivo (`FAILED`). Nenhuma escreveu carimbo |
+| **3** | Alvo 1: a variante com o arquivo de papéis original | Parou em `permission denied for parameter log_min_messages`, como na §7.5 |
+| **4** | A cópia da §5.4 por `grep -vxF`, e o `diff` | O `diff` imprimiu **uma** linha, a admitida. A carga com a cópia completou, e o histórico também. **Comparador: código 0** |
+| **5** | Exceção escrita depois da carga do alvo 1; alvo 1 derrubado, alvo 2 novo, a mesma carga | **Comparador: código 1**, pela exceção posterior à primeira carga. O carimbo tinha quatro linhas: três do alvo 1 e uma do alvo 2 |
+| **6** | O mesmo arquivo de exceções, só esvaziado | **Comparador: código 0** |
+| **7** | §6.4 no alvo 2 | Login da conta restaurada com a senha da origem: **200**. `DELETE` anônimo em `profiles`: **401** |
+
+Limpeza: os dois alvos derrubados, sem container nem volume; a origem de volta a zero
+contas, perfis e submissões; o cofre apagado com os 12 arquivos do snapshot, conferido por
+contagem.
 
 #### O que esta fase não decidiu, e por quê
 

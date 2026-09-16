@@ -2,9 +2,18 @@
 # As travas do docs/rollback.md, como portões e não como notas.
 #
 #   scripts/trava.sh cofre                                     # §3.1, antes do primeiro dump
-#   scripts/trava.sh origem  <url-sem-senha> <ref|local>       # §3.3, antes de ler a origem
-#   scripts/trava.sh alvo    <url-sem-senha> <retrato-antes>   # §5.3, antes de carregar o alvo
-#   scripts/trava.sh recarga <url-sem-senha> <retrato-antes>   # §7.2, antes de esvaziar o alvo do ensaio
+#   scripts/trava.sh origem    <url-sem-senha> <ref|local>     # §3.3, antes de ler a origem
+#   scripts/trava.sh manifesto <retrato-antes>                 # §3.3, depois do cmp dos dois retratos
+#   scripts/trava.sh alvo      <url-sem-senha> <retrato-antes> # §5.3, antes de carregar o alvo
+#   scripts/trava.sh recarga   <url-sem-senha> <retrato-antes> # sem chamador desde a Fase F (§7.2)
+#
+# O `recarga` é órfão, e fica de propósito. Era o portão do passo 5 antigo da §7.2, que
+# esvaziava o alvo do ensaio e recarregava; a Fase F trocou esse passo por alvo novo, e
+# nenhum procedimento do docs/rollback.md o chama mais. Ele continua aqui porque recarga é o
+# atalho que alguém vai querer de novo, e um portão que já recusa a origem do retrato e os
+# refs proibidos é melhor ponto de partida que nenhum. Não é aval para recarregar: a §7.4
+# mediu que a recarga não completa (`23505` em `auth`), e o que a tornaria possível — esvaziar
+# `auth` — o contrato da §1 não admite.
 #
 # Sai com 0 quando o portão abre e com 1 quando fecha, e diz por quê. Existe porque a
 # trava anterior era um `echo PARE` que não interrompia nada, e uma consulta a
@@ -117,15 +126,24 @@ select $SQL_IDENTIDADE
     || '|' || (select coalesce(bloqueio, (xpath('/row/n/text()', query_to_xml(consulta, false, true, '')))[1]::text)
                from avaliada where chave = 'historico')"
 
-# O retrato de antes, e o carimbo que a trava do alvo deixa ao lado dele. O nome é o da §3.3.
+# O retrato de antes, e o carimbo que a trava do alvo deixa ao lado dele. O nome é o da §3.3,
+# e a pasta é o $COFRE: as cargas leem `${COFRE}/dump-...`, e uma conferência feita noutra
+# pasta — uma cópia do retrato, um caminho relativo — valeria para arquivos que não são os
+# que carregam.
 le_retrato_antes() {
   local retrato=$1
   [[ "$(basename -- "$retrato")" =~ ^retrato-(.+)-antes\.txt$ ]] ||
     pare "o retrato de antes tem de se chamar retrato-<DATA>-antes.txt (§3.3), e é '$retrato'."
   DATA_DO_SNAPSHOT=${BASH_REMATCH[1]}
-  COFRE_DO_RETRATO=$(dirname -- "$retrato")
+  [[ -f "$retrato" && -s "$retrato" ]] || pare "o retrato de antes '$retrato' não existe ou está vazio."
+  [[ -n "${COFRE:-}" ]] || pare 'COFRE vazia. As cargas leem do cofre, e a trava confere o mesmo lugar (§3.1).'
+  local pasta cofre
+  pasta=$(cd -P -- "$(dirname -- "$retrato")" && pwd -P)
+  cofre=$(cd -P -- "$COFRE" 2>/dev/null && pwd -P) || pare "COFRE '$COFRE' não existe."
+  [[ "$pasta" == "$cofre" ]] || pare "o retrato de antes está em '$pasta', e o cofre é '$cofre'. Confira o que vai ser carregado, não uma cópia."
+  COFRE_DO_RETRATO=$pasta
   CARIMBO="$COFRE_DO_RETRATO/carimbo-$DATA_DO_SNAPSHOT-alvo.txt"
-  [[ -s "$retrato" ]] || pare "o retrato de antes '$retrato' não existe ou está vazio."
+  MANIFESTO="$COFRE_DO_RETRATO/manifesto-$DATA_DO_SNAPSHOT.sha256"
   local primeira ultima
   primeira=$(head -n 1 -- "$retrato" | tr -d '\r')
   ultima=$(tail -n 1 -- "$retrato" | tr -d '\r')
@@ -136,25 +154,63 @@ le_retrato_antes() {
   OID_ORIGEM=${BASH_REMATCH[2]}
 }
 
+readonly PARTES_DO_SNAPSHOT=(papeis schema dados historico-schema historico-dados)
+
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi
+}
+
 # Os cinco dumps que a carga vai ler têm de ser deste snapshot, e estar todos no cofre.
 #
 # É o `S4`. Com a checagem de FK desligada (§5.4), uma carga que misture `public` de um
 # instante com `auth` de outro entra limpa: cada perfil casa com uma conta, então não sobra
-# órfão para o retrato contar, e o `diff` estrutural fecha. O único elo entre os arquivos é
-# o `$DATA` do nome — e o próprio documento admite que ele é fácil de perder (§3.3). Um
-# arquivo que falta é a forma mais provável de alguém completar a carga com o de outro
-# snapshot, à mão. Aqui isso vira recusa, antes do carimbo.
-#
-# Confere presença e nome, não conteúdo: dois arquivos do mesmo `$DATA` podem ter saído de
-# `db dump` diferentes, e quem cerca isso são os dois retratos da §3.3.
+# órfão para o retrato contar, e o `diff` estrutural fecha. O único elo entre os arquivos era
+# o `$DATA` do nome — e o próprio documento admite que ele é fácil de perder (§3.3).
 confere_snapshot_completo() {
   local parte faltando=()
-  for parte in papeis schema dados historico-schema historico-dados; do
-    [[ -s "$COFRE_DO_RETRATO/dump-$DATA_DO_SNAPSHOT-$parte.sql" ]] ||
+  for parte in "${PARTES_DO_SNAPSHOT[@]}"; do
+    [[ -f "$COFRE_DO_RETRATO/dump-$DATA_DO_SNAPSHOT-$parte.sql" && -s "$COFRE_DO_RETRATO/dump-$DATA_DO_SNAPSHOT-$parte.sql" ]] ||
       faltando+=("dump-$DATA_DO_SNAPSHOT-$parte.sql")
   done
   ((${#faltando[@]} == 0)) ||
-    pare "faltam arquivos do snapshot $DATA_DO_SNAPSHOT no cofre: ${faltando[*]}. Carregar o que sobrou, completando com arquivo de outro snapshot, entra sem órfão e passa no retrato (§6.4, item 3)."
+    pare "faltam arquivos do snapshot $DATA_DO_SNAPSHOT no cofre: ${faltando[*]}. Este snapshot não é restaurável por este procedimento (§5.3): não complete com arquivo de outro."
+}
+
+# O manifesto amarra o conteúdo, não só o nome. Ele sai na §3.3, logo depois de os dois
+# retratos que cercam os dumps saírem idênticos, e a trava do alvo confere cada hash contra
+# ele. Um dump de outro snapshot copiado com o nome certo passa pelo nome e não passa aqui.
+#
+# O que o manifesto prova é que os arquivos não mudaram desde que ele foi escrito — não que
+# vieram do mesmo instante. Por isso ele só se escreve com o `cmp` dos retratos limpo, e nunca
+# por cima de um que já existe: gerado tarde, ele congelaria o que estiver no cofre naquela hora.
+trava_manifesto() {
+  (($# == 1)) || pare 'uso: scripts/trava.sh manifesto <retrato-de-antes>'
+  local retrato=$1
+  le_retrato_antes "$retrato"
+  local conferencia="$COFRE_DO_RETRATO/retrato-$DATA_DO_SNAPSHOT-conferencia.txt"
+  [[ -f "$conferencia" && -s "$conferencia" ]] || pare "falta o retrato de conferência '$conferencia' (§3.3, passo 5)."
+  cmp -s -- "$retrato" "$conferencia" ||
+    pare 'os retratos de antes e de conferência diferem: entrou escrita ou DDL durante os dumps. Apague este $DATA e repita (§3.3).'
+  confere_snapshot_completo
+  [[ ! -e "$MANIFESTO" ]] ||
+    pare "o manifesto '$MANIFESTO' já existe. Ele não se regrava: um manifesto novo congelaria o que estiver no cofre agora, não o snapshot."
+  local nomes=() parte
+  for parte in "${PARTES_DO_SNAPSHOT[@]}"; do nomes+=("dump-$DATA_DO_SNAPSHOT-$parte.sql"); done
+  (cd -- "$COFRE_DO_RETRATO" && sha256 "${nomes[@]}") >"$MANIFESTO" ||
+    pare 'não consegui calcular os hashes do snapshot.'
+  printf 'manifesto ok: %s\n' "$MANIFESTO"
+}
+
+confere_manifesto() {
+  [[ -f "$MANIFESTO" && -s "$MANIFESTO" ]] ||
+    pare "falta o manifesto '$MANIFESTO' (§3.3). Sem ele, nada liga o conteúdo destes dumps ao snapshot, e este snapshot não é restaurável por este procedimento (§5.3)."
+  local esperado listado parte
+  esperado=$(for parte in "${PARTES_DO_SNAPSHOT[@]}"; do printf 'dump-%s-%s.sql\n' "$DATA_DO_SNAPSHOT" "$parte"; done | sort)
+  listado=$(tr -d '\r' <"$MANIFESTO" | sed -E 's/^[0-9a-f]{64} [ *]//' | sort)
+  [[ "$listado" == "$esperado" ]] ||
+    pare "o manifesto '$MANIFESTO' não lista exatamente os cinco dumps deste snapshot."
+  (cd -- "$COFRE_DO_RETRATO" && tr -d '\r' <"$MANIFESTO" | sha256 -c --quiet -) >&2 ||
+    pare "um dump do snapshot $DATA_DO_SNAPSHOT não bate com o manifesto (acima): o arquivo mudou, ou é de outro snapshot com o mesmo nome."
 }
 
 sincronizada_por_nome() {
@@ -301,6 +357,7 @@ trava_alvo() {
 
   # O snapshot inteiro, antes do carimbo: a carga que vem a seguir lê os cinco (§5.4, S4).
   confere_snapshot_completo
+  confere_manifesto
 
   # Alvo limpo: é o que um projeto novo é, e é o que produção nunca é.
   [[ "$relacoes" == 0 ]] || pare "o alvo tem $relacoes relações em public. Alvo de restauração é projeto novo, vazio (§5.2)."
@@ -308,10 +365,16 @@ trava_alvo() {
   [[ "$historico" == ausente || "$historico" == 0 ]] ||
     pare "o histórico de migrations do alvo não está vazio ($historico): alguém já rodou db push ou db reset nele."
 
-  # O carimbo: de qual banco a carga vai partir, e quando. O comparador exige que o retrato
-  # de depois venha deste banco, e que as exceções sejam mais antigas que este arquivo.
-  # Como esta trava recusa alvo carregado, ele não se refaz depois da carga.
-  printf '0-identidade|cluster=%s|oid=%s\nconfirmado-em|%s\n' "$cluster" "$oid" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$CARIMBO"
+  # O carimbo: de qual banco a carga vai partir, e quando. É um registro, e a trava só
+  # acrescenta: o comparador exige o retrato de depois do banco da última linha, e exceções
+  # mais antigas que a última linha do PRIMEIRO alvo deste snapshot. Regravar o arquivo
+  # apagaria esse prazo, e um alvo novo depois de uma recusa reabriria as exceções (§6.2).
+  local em
+  em=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)
+  # Sem milissegundos (o `date` do macOS não tem `%N`), o prazo arredonda para baixo: o erro
+  # possível é recusar exceção escrita no mesmo segundo, nunca aceitar uma escrita depois.
+  [[ "$em" =~ \.[0-9]{3}Z$ ]] || em=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  printf '0-identidade|cluster=%s|oid=%s|em=%s\n' "$cluster" "$oid" "$em" >>"$CARIMBO"
   printf 'alvo ok: %s, cluster=%s, oid=%s — vazio, e diferente da origem do retrato\n' "$(host_de "$url")" "$cluster" "$oid"
   printf 'carimbo: %s\n' "$CARIMBO"
 }
@@ -319,7 +382,8 @@ trava_alvo() {
 case "${1:-}" in
   cofre) shift && trava_cofre "$@" ;;
   origem) shift && trava_origem "$@" ;;
+  manifesto) shift && trava_manifesto "$@" ;;
   alvo) shift && trava_alvo alvo "$@" ;;
   recarga) shift && trava_alvo recarga "$@" ;;
-  *) pare 'uso: scripts/trava.sh {cofre | origem <url> <ref|local> | alvo <url> <retrato-antes> | recarga <url> <retrato-antes>}' ;;
+  *) pare 'uso: scripts/trava.sh {cofre | origem <url> <ref|local> | manifesto <retrato-antes> | alvo <url> <retrato-antes> | recarga <url> <retrato-antes>}' ;;
 esac

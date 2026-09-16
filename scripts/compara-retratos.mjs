@@ -14,11 +14,16 @@
  * serve (arquivo ilegível, exceção mal escrita, carimbo ausente). Zero não é "restauração
  * verificada": a §6.4 continua valendo, e a §6.5 diz o que o retrato não vê.
  *
- * O carimbo é o `carimbo-<DATA>-alvo.txt` que `scripts/trava.sh alvo` grava ao lado do
- * retrato de antes, logo antes da carga. Ele diz de qual banco a carga partiu, e quando. O
- * retrato de depois tem de vir desse banco, e as exceções têm de ser mais antigas que ele.
- * Como a trava recusa alvo já carregado, o carimbo não se refaz depois de ver o resultado —
- * e tirar o retrato de depois de novo não torna antiga uma exceção nova.
+ * O carimbo é o `carimbo-<DATA>-alvo.txt` que `scripts/trava.sh alvo` escreve ao lado do
+ * retrato de antes, logo antes da carga. É um registro: cada vez que a trava abre, ela
+ * acrescenta uma linha com o banco e a hora, e nunca apaga as anteriores. O retrato de depois
+ * tem de vir do banco da última linha.
+ *
+ * O prazo das exceções é a última linha do PRIMEIRO alvo daquele snapshot — o instante antes
+ * da primeira carga, porque a trava recusa alvo já carregado. Não é o carimbo mais recente:
+ * alvo novo com o mesmo `$DATA` é o caminho normal depois de uma recusa (§6.4, §7.2), e a
+ * trava o carimba de novo. Se o prazo andasse junto, uma exceção escrita olhando a recusa
+ * passaria como prevista na passagem seguinte.
  *
  * O arquivo de exceções é declarado ANTES da carga. Cada linha é `- <linha do antes>` ou
  * `+ <linha do depois>`, exatamente como sai no retrato; `#` começa comentário. Exceção só
@@ -136,24 +141,34 @@ export function leExcecoes(texto) {
 }
 
 /**
- * Lê o carimbo da trava do alvo. Lança erro se não tiver a identidade: sem ela não há como
- * saber de qual banco a carga partiu.
+ * Lê o registro da trava do alvo: `identidade` é o banco da última linha, e `prazo` (em ms)
+ * é a hora da última linha do primeiro banco carimbado. Lança erro em linha ilegível: um
+ * registro que não se lê inteiro não diz nem de onde a carga partiu, nem quando.
  */
 export function leCarimbo(texto) {
-  const linha = linhasDe(texto).find((l) => l.startsWith(`${PRIMEIRA}|`))
-  const identidade = linha === undefined ? null : identidadeDe(linha)
-  if (identidade === null)
-    throw new Error('o carimbo da trava do alvo não traz identidade legível.')
-  return identidade
+  const entradas = linhasDe(texto).map((linha, i) => {
+    const identidade = linha.startsWith(`${PRIMEIRA}|`) ? identidadeDe(linha) : null
+    const em = identidade === null ? NaN : Date.parse(campo(linha, 'em') ?? '')
+    if (identidade === null || Number.isNaN(em)) {
+      throw new Error(`o carimbo da trava do alvo tem linha ilegível (${i + 1}): \`${linha}\`.`)
+    }
+    return { identidade, em }
+  })
+  if (entradas.length === 0) throw new Error('o carimbo da trava do alvo está vazio.')
+
+  const primeiro = entradas[0].identidade
+  const outro = entradas.findIndex((entrada) => entrada.identidade !== primeiro)
+  const prazo = entradas[(outro === -1 ? entradas.length : outro) - 1].em
+  return { identidade: entradas[entradas.length - 1].identidade, prazo }
 }
 
 /**
  * O veredito. Recebe os textos, não caminhos, para ser testável sem disco.
  *
- * `excecoesPosteriores` diz se o arquivo de exceções foi modificado depois do carimbo —
- * isto é, depois de a trava do alvo abrir o portão para a carga.
+ * `excecoesModificadasEm` é a data de modificação do arquivo de exceções, em ms, e se mede
+ * contra o prazo do carimbo.
  */
-export function compara({ antes, depois, carimbo, excecoes = null, excecoesPosteriores = false }) {
+export function compara({ antes, depois, carimbo, excecoes = null, excecoesModificadasEm = null }) {
   const falhas = []
   const avisos = []
   const leitura = []
@@ -161,7 +176,7 @@ export function compara({ antes, depois, carimbo, excecoes = null, excecoesPoste
 
   // Entrada que não serve lança erro antes de qualquer veredito: é código 2, não 1.
   const declaradas = excecoes === null ? [] : leExcecoes(excecoes)
-  const carimbada = leCarimbo(carimbo)
+  const { identidade: carimbada, prazo } = leCarimbo(carimbo)
 
   const la = linhasDe(antes)
   const ld = linhasDe(depois)
@@ -171,9 +186,9 @@ export function compara({ antes, depois, carimbo, excecoes = null, excecoesPoste
 
   // Só pesa quando há exceção declarada: arquivo vazio, ou só de comentário, não aprova
   // divergência nenhuma, e criá-lo depois do carimbo não esconde nada.
-  if (declaradas.length > 0 && excecoesPosteriores) {
+  if (declaradas.length > 0 && excecoesModificadasEm !== null && excecoesModificadasEm >= prazo) {
     falhas.push(
-      'o arquivo de exceções foi modificado depois do carimbo da trava do alvo. Exceção se declara antes da carga; escrita olhando o resultado, ela não prevê nada.',
+      `o arquivo de exceções foi modificado depois da primeira carga deste snapshot (${new Date(prazo).toISOString()}). Exceção se declara antes da carga; escrita olhando o resultado — inclusive o de um alvo anterior —, ela não prevê nada.`,
     )
   }
 
@@ -286,9 +301,7 @@ function principal(argv) {
       depois: readFileSync(caminhoDepois, 'utf8'),
       carimbo: readFileSync(caminhoCarimbo, 'utf8'),
       excecoes,
-      excecoesPosteriores:
-        caminhoExcecoes !== null &&
-        statSync(caminhoExcecoes).mtimeMs >= statSync(caminhoCarimbo).mtimeMs,
+      excecoesModificadasEm: caminhoExcecoes === null ? null : statSync(caminhoExcecoes).mtimeMs,
     })
   } catch (erro) {
     console.error(`compara-retratos: ${erro.message}`)
