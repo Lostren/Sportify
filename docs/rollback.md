@@ -1038,8 +1038,9 @@ continua rodando o mesmo arquivo no fim — as linhas são idempotentes, e lá e
 tabela criada fora do dump. Com o passo nesta posição, medido em 16 de setembro de 2026 na
 variante da §7.3 (§7.5), que roda os mesmos arquivos na mesma ordem numa transação só, o
 alvo sai com os mesmos cinco grants da origem, e o default de tabela volta a ter só o dono.
-**A §5.4 como está escrita aqui, com um `psql` por arquivo, nunca completou uma carga**: na
-§7.4 ela parou nos papéis, e a §7.5 rodou a variante.
+**A §5.4 como está escrita aqui, com um `psql` por arquivo, só completou uma carga na
+revisão da Fase G** (§7.7), com as travas `carga` e a cópia de papéis: na §7.4 ela parou nos
+papéis, e a §7.5 rodou a variante.
 
 O arquivo é cópia do fim de uma migration, e cópia diverge: o
 `scripts/defaults-004.test.mjs` recusa qualquer diferença entre os dois, e roda no
@@ -1762,6 +1763,14 @@ em produção:
   renovação de sessão que também;
 - se desligar a Data API no painel fecha o PostgREST na hora;
 - se o pooler segura conexão do GoTrue, e se ela segue fechada depois da volta.
+
+Os comandos da §5.1 trazem a URL, a senha, a chave e o ref **de produção**. No ensaio, cada um
+leva os do projeto de ensaio: `URL_DO_ALVO` e `SENHA_ALVO` no lugar de `URL_PRODUCAO` e
+`SENHA_PRODUCAO`, a chave pública do projeto de ensaio no lugar de `ANON_PRODUCAO`, o host
+`<ref-do-ensaio>.supabase.co` no `curl`, e a trava como
+`scripts/trava.sh origem "$URL_DO_ALVO" "$REF_ENSAIO"` — que confere a URL contra o ref do
+ensaio. Copiada sem trocar, a trava da origem recusa, porque produção saiu do shell no
+controle 2; é essa recusa que impede o fechamento de cair em produção.
 
 O que fica registrado aqui quando ela correr: data, versão da CLI, ref do projeto de
 ensaio, duração, a saída do `diff`, e **as correções que o próprio ensaio impuser a este
