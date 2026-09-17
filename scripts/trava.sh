@@ -498,19 +498,36 @@ trava_alvo() {
   printf 'carimbo: %s\n' "$CARIMBO"
 }
 
-# A lista de projetos da conta, e quantas vezes cada ref aparece nela. A conferência só vale
-# se a lista funcionou: com a CLI deslogada ou sem rede, a saída vem vazia, e "o ref não está
-# na lista" viraria "apagado" sem ter conferido nada. Por isso o código 0 é exigido, e o ref
-# de produção tem de aparecer — uma vez.
+# A lista de projetos da conta, um ref por linha, e quantas vezes cada ref aparece nela. A
+# conferência só vale se a lista funcionou: com a CLI deslogada ou sem rede, a saída vem vazia,
+# e "o ref não está na lista" viraria "apagado" sem ter conferido nada. Por isso o código 0 é
+# exigido, e o ref de produção tem de aparecer — uma vez.
+#
+# A lista é lida campo a campo, do JSON, e não como texto. Medido na Fase H, com a CLI 2.111.0
+# de verdade: fora de um terminal ela imprime JSON sem pedir, e o ref de produção sai três
+# vezes (`id`, `ref` e o host do banco); na tabela, o protótipo tem o ref também como nome. A
+# contagem por texto recusava toda conferência. Os dois formatos listam projeto pausado.
 conta_na_lista() {
   local ref=$1 lista=$2
-  { grep -oi -- "$ref" <<<"$lista" || true; } | wc -l | tr -d ' '
+  { grep -xF -- "$ref" <<<"$lista" || true; } | wc -l | tr -d ' '
 }
 
 lista_de_projetos() {
-  local lista
-  lista=$(npx supabase projects list 2>&1) ||
-    pare "a CLI não listou os projetos da conta (acima: $(tail -n 1 <<<"$lista")). Sem a lista, nada se confere."
+  local json lista
+  command -v node >/dev/null 2>&1 || pare 'não há node no PATH, e é ele que lê a lista de projetos. Sem a lista, nada se confere.'
+  json=$(npx supabase projects list -o json 2>/dev/null) ||
+    pare 'a CLI não listou os projetos da conta (rode "npx supabase projects list" e leia o erro). Sem a lista, nada se confere.'
+  # Cada ref tem de ter a forma de um ref. Um ref com espaço ou caractere invisível não casaria
+  # com o pedido, contaria zero, e a `apagado` diria "apagado" com o projeto de pé.
+  lista=$(node -e '
+    let dados; try { dados = JSON.parse(require("fs").readFileSync(0, "utf8")); } catch { process.exit(2); }
+    const projetos = Array.isArray(dados) ? dados : dados && dados.projects;
+    if (!Array.isArray(projetos)) process.exit(2);
+    for (const p of projetos) {
+      if (!p || typeof p.ref !== "string" || !/^[a-z0-9]{20}$/i.test(p.ref)) process.exit(2);
+      console.log(p.ref.toLowerCase());
+    }
+  ' <<<"$json") || pare 'a lista de projetos da CLI não veio como JSON com um "ref" válido por projeto. Sem a lista, nada se confere.'
   [[ "$(conta_na_lista "$REF_PRODUCAO" "$lista")" == 1 ]] ||
     pare "o ref de produção ($REF_PRODUCAO) não aparece uma vez na lista: ela não é desta conta, ou não veio inteira."
   printf '%s' "$lista"
