@@ -5,10 +5,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { caminhoDoCarimbo, compara, leCarimbo, leExcecoes } from './compara-retratos.mjs'
+import { caminhoDoCarimbo, compara, hashDe, leCarimbo, leExcecoes } from './compara-retratos.mjs'
 
-const ORIGEM = '0-identidade|cluster=111|banco=postgres|oid=5'
-const ALVO = '0-identidade|cluster=222|banco=postgres|oid=5'
+const ORIGEM = '0-identidade|cluster=111|banco=postgres|oid=5|servidor=2600:1f1e::a'
+const ALVO = '0-identidade|cluster=222|banco=postgres|oid=5|servidor=2600:1f1e::b'
 
 /** Um retrato mínimo, na forma que o verifica-banco.sql imprime. */
 const retrato = ({
@@ -37,14 +37,16 @@ const retrato = ({
     '',
   ].join('\n')
 
-/** Uma linha do registro que a trava do alvo acrescenta a cada vez que abre. */
-const entrada = (identidade = ALVO, em = '2026-09-12T20:00:00Z', carga = true) =>
-  `${identidade.replace('|banco=postgres', '')}|em=${em}${carga ? '|carga' : ''}`
+/**
+ * Uma linha do registro que a trava do alvo acrescenta a cada vez que abre. `excecoes` é o
+ * conteúdo do arquivo naquele instante, ou `null` quando ele não existia.
+ */
+const entrada = (identidade = ALVO, em = '2026-09-12T20:00:00Z', carga = true, excecoes = null) =>
+  `${identidade.replace('|banco=postgres', '')}|excecoes=${excecoes === null ? '-' : hashDe(excecoes)}|em=${em}${carga ? '|carga' : ''}`
 
 const carimbo = (...entradas) => `${(entradas.length > 0 ? entradas : [entrada()]).join('\n')}\n`
 
-const PRAZO = Date.parse('2026-09-12T20:00:00Z')
-const OUTRO_ALVO = '0-identidade|cluster=333|banco=postgres|oid=5'
+const OUTRO_ALVO = '0-identidade|cluster=333|banco=postgres|oid=5|servidor=2600:1f1e::c'
 
 const antes = retrato()
 const depois = retrato({ identidade: ALVO })
@@ -64,7 +66,7 @@ describe('compara', () => {
   })
 
   it('aceita o mesmo cluster quando o banco é outro', () => {
-    const outro = '0-identidade|cluster=111|banco=alvo|oid=16384'
+    const outro = '0-identidade|cluster=111|banco=alvo|oid=16384|servidor=2600:1f1e::a'
     const r = compara({
       antes,
       depois: retrato({ identidade: outro }),
@@ -76,7 +78,9 @@ describe('compara', () => {
   it('recusa retrato de depois que não vem do banco carimbado', () => {
     const r = compara({
       ...base,
-      depois: retrato({ identidade: '0-identidade|cluster=333|banco=postgres|oid=5' }),
+      depois: retrato({
+        identidade: '0-identidade|cluster=333|banco=postgres|oid=5|servidor=2600:1f1e::c',
+      }),
     })
     expect(r.ok).toBe(false)
     expect(r.falhas.join()).toMatch(/não vem do banco que a trava do alvo carimbou/)
@@ -85,10 +89,48 @@ describe('compara', () => {
   it('recusa identidade que não se pode ler', () => {
     const r = compara({
       ...base,
-      depois: retrato({ identidade: '0-identidade|cluster=?|banco=postgres|oid=5' }),
+      depois: retrato({
+        identidade: '0-identidade|cluster=?|banco=postgres|oid=5|servidor=2600:1f1e::b',
+      }),
     })
     expect(r.ok).toBe(false)
     expect(r.falhas.join()).toMatch(/não comprovável/)
+  })
+
+  // A leva da §7.8: produção e um projeto novo com o mesmo `system_identifier` e o mesmo oid.
+  const MESMA_LEVA = '0-identidade|cluster=111|banco=postgres|oid=5|servidor=2600:1f1e::d'
+
+  it('aceita alvo da mesma leva que a origem quando o servidor é outro', () => {
+    const r = compara({
+      antes,
+      depois: retrato({ identidade: MESMA_LEVA }),
+      carimbo: carimbo(entrada(MESMA_LEVA)),
+    })
+    expect(r.falhas).toEqual([])
+  })
+
+  it('distingue dois alvos da mesma leva no carimbo pelo servidor', () => {
+    const r = compara({
+      ...base,
+      depois: retrato({ identidade: MESMA_LEVA }),
+      carimbo: carimbo(entrada(MESMA_LEVA.replace('::d', '::e'))),
+    })
+    expect(r.ok).toBe(false)
+    expect(r.falhas.join()).toMatch(/não vem do banco que a trava do alvo carimbou/)
+  })
+
+  it('recusa quando o servidor do banco carimbado mudou antes do retrato de depois', () => {
+    const r = compara({ ...base, depois: retrato({ identidade: ALVO.replace('::b', '::f') }) })
+    expect(r.ok).toBe(false)
+    expect(r.falhas.join()).toMatch(/não vem do banco que a trava do alvo carimbou/)
+  })
+
+  it('recusa retrato sem servidor na identidade, que é o formato de antes da Fase I.1', () => {
+    const antigo = '0-identidade|cluster=222|banco=postgres|oid=5'
+    const r = compara({ ...base, depois: retrato({ identidade: antigo }) })
+    expect(r.ok).toBe(false)
+    expect(r.falhas.join()).toMatch(/não comprovável/)
+    expect(() => compara({ ...base, carimbo: carimbo(entrada(antigo)) })).toThrow(/ilegível/)
   })
 
   it('recusa arquivo vazio, truncado ou que não é retrato', () => {
@@ -185,60 +227,67 @@ describe('compara', () => {
       '- 2-relacao|public.profiles|tipo=r|rls=on|forcada=off|opcoes=-|dono=supabase_admin',
       '+ 2-relacao|public.profiles|tipo=r|rls=on|forcada=off|opcoes=-|dono=postgres',
     ].join('\n')
-    const r = compara({ ...base, depois: trocaDeDono, excecoes })
+    const r = compara({
+      ...base,
+      depois: trocaDeDono,
+      excecoes,
+      carimbo: carimbo(entrada(ALVO, undefined, true, excecoes)),
+    })
     expect(r.falhas).toEqual([])
     expect(r.usadas).toHaveLength(2)
   })
 
   const umaExcecao = '+ 1-extensao|pg_graphql|graphql|dono=supabase_admin'
 
-  it('recusa exceção modificada depois do carimbo', () => {
-    const r = compara({ ...base, excecoes: umaExcecao, excecoesModificadasEm: PRAZO + 1 })
-    expect(r.ok).toBe(false)
-    expect(r.falhas.join()).toMatch(/depois da primeira carga/)
-    expect(compara({ ...base, excecoes: umaExcecao, excecoesModificadasEm: PRAZO - 1 }).ok).toBe(
-      true,
-    )
+  it('recusa exceção que não é a registrada na carga', () => {
+    const naCarga = (conteudo) => carimbo(entrada(ALVO, undefined, true, conteudo))
+    expect(compara({ ...base, excecoes: umaExcecao, carimbo: naCarga(umaExcecao) }).ok).toBe(true)
+    const inexistente = compara({ ...base, excecoes: umaExcecao, carimbo: naCarga(null) })
+    expect(inexistente.ok).toBe(false)
+    expect(inexistente.falhas.join()).toMatch(/ele não existia/)
+    const mudou = compara({ ...base, excecoes: umaExcecao, carimbo: naCarga('') })
+    expect(mudou.ok).toBe(false)
+    expect(mudou.falhas.join()).toMatch(/o conteúdo mudou/)
+    // O hash é dos bytes: um espaço a mais no fim da linha já é outro arquivo.
+    const comEspaco = { ...base, excecoes: `${umaExcecao} `, carimbo: naCarga(umaExcecao) }
+    expect(compara(comEspaco).ok).toBe(false)
   })
 
-  it('aceita arquivo de exceções vazio criado depois do carimbo: ele não declara nada', () => {
-    const tarde = PRAZO + 60_000
-    expect(compara({ ...base, excecoes: '', excecoesModificadasEm: tarde }).ok).toBe(true)
-    expect(compara({ ...base, excecoes: '# nada previsto', excecoesModificadasEm: tarde }).ok).toBe(
-      true,
-    )
+  it('aceita arquivo de exceções vazio criado depois da carga: ele não declara nada', () => {
+    expect(compara({ ...base, excecoes: '' }).ok).toBe(true)
+    expect(compara({ ...base, excecoes: '# nada previsto' }).ok).toBe(true)
   })
 
-  it('não reabre o prazo com alvo novo: exceção escrita olhando a recusa do primeiro não vale no segundo', () => {
+  it('não reabre as exceções com alvo novo: escritas olhando a recusa do primeiro não valem no segundo', () => {
     const registro = carimbo(
       entrada(ALVO, '2026-09-12T20:00:00Z', false),
       entrada(ALVO, '2026-09-12T20:05:00Z'),
-      entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z'),
+      entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z', true, umaExcecao),
     )
     const segundo = { ...base, depois: retrato({ identidade: OUTRO_ALVO }), carimbo: registro }
-    const entreOsAlvos = Date.parse('2026-09-12T20:30:00Z')
-    const r = compara({ ...segundo, excecoes: umaExcecao, excecoesModificadasEm: entreOsAlvos })
+    const r = compara({ ...segundo, excecoes: umaExcecao })
     expect(r.ok).toBe(false)
-    expect(r.falhas.join()).toMatch(/depois da primeira carga/)
+    expect(r.falhas.join()).toMatch(/ele não existia/)
     // Entre a trava avulsa da §5.3 e a da corrente da §5.4, no primeiro alvo, ainda vale.
-    const entreAsTravas = Date.parse('2026-09-12T20:02:00Z')
-    expect(
-      compara({ ...segundo, excecoes: umaExcecao, excecoesModificadasEm: entreAsTravas }).ok,
-    ).toBe(true)
+    const entreAsTravas = carimbo(
+      entrada(ALVO, '2026-09-12T20:00:00Z', false),
+      entrada(ALVO, '2026-09-12T20:05:00Z', true, umaExcecao),
+      entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z', true, umaExcecao),
+    )
+    expect(compara({ ...segundo, carimbo: entreAsTravas, excecoes: umaExcecao }).ok).toBe(true)
   })
 
-  it('não fixa prazo num alvo abandonado antes da carga: linha avulsa não conta', () => {
+  it('não fixa as exceções num alvo abandonado antes da carga: linha avulsa não conta', () => {
     const registro = carimbo(
       entrada(ALVO, '2026-09-12T20:00:00Z', false),
       entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z', false),
-      entrada(OUTRO_ALVO, '2026-09-12T21:05:00Z'),
+      entrada(OUTRO_ALVO, '2026-09-12T21:05:00Z', true, umaExcecao),
     )
     const r = compara({
       ...base,
       depois: retrato({ identidade: OUTRO_ALVO }),
       carimbo: registro,
       excecoes: umaExcecao,
-      excecoesModificadasEm: Date.parse('2026-09-12T20:30:00Z'),
     })
     expect(r.falhas).toEqual([])
   })
@@ -257,7 +306,8 @@ describe('compara', () => {
   it('avisa exceção que não cobriu nada, sem mudar o veredito', () => {
     const r = compara({
       ...base,
-      excecoes: '+ 1-extensao|pg_graphql|graphql|dono=supabase_admin',
+      excecoes: umaExcecao,
+      carimbo: carimbo(entrada(ALVO, undefined, true, umaExcecao)),
     })
     expect(r.ok).toBe(true)
     expect(r.avisos).toHaveLength(1)
@@ -267,8 +317,12 @@ describe('compara', () => {
     expect(() => compara({ ...base, antes: '', excecoes: 'lixo' })).toThrow(/esperado/)
     expect(() => compara({ ...base, carimbo: 'confirmado-em|ontem' })).toThrow(/carimbo/)
     expect(() => compara({ ...base, carimbo: '' })).toThrow(/vazio/)
-    const semHora = `${entrada()}\n0-identidade|cluster=222|oid=5\n`
+    const semHora = `${entrada()}\n0-identidade|cluster=222|oid=5|servidor=2600:1f1e::b|excecoes=-\n`
     expect(() => compara({ ...base, carimbo: semHora })).toThrow(/ilegível/)
+    // O formato de antes da Fase I.1, sem o hash das exceções.
+    const semHash =
+      '0-identidade|cluster=222|oid=5|servidor=2600:1f1e::b|em=2026-09-12T20:00:00Z|carga\n'
+    expect(() => compara({ ...base, carimbo: semHash })).toThrow(/ilegível/)
   })
 
   it('não depende da ordem das linhas nem do fim de linha', () => {
@@ -284,7 +338,7 @@ describe('leExcecoes', () => {
   })
 
   it.each([
-    '0-identidade|cluster=1|banco=postgres|oid=5',
+    '0-identidade|cluster=1|banco=postgres|oid=5|servidor=127.0.0.1',
     '1-extensao-versao|postgis|3.3.7',
     'A-contagem|auth.users|3',
     'B-orfao|x|y|1',
@@ -295,16 +349,21 @@ describe('leExcecoes', () => {
 })
 
 describe('leCarimbo e caminhoDoCarimbo', () => {
-  it('lê a identidade da última linha e o prazo da última linha do primeiro alvo', () => {
-    expect(leCarimbo(carimbo())).toEqual({ identidade: '222|5', prazo: PRAZO })
+  it('lê a identidade da última linha e as exceções da última linha do primeiro alvo', () => {
+    expect(leCarimbo(carimbo())).toEqual({
+      identidade: '222|5|2600:1f1e::b',
+      excecoes: '-',
+      em: Date.parse('2026-09-12T20:00:00Z'),
+    })
     const registro = carimbo(
       entrada(ALVO, '2026-09-12T20:00:00Z'),
-      entrada(ALVO, '2026-09-12T20:05:00.250Z'),
-      entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z'),
+      entrada(ALVO, '2026-09-12T20:05:00.250Z', true, 'a'),
+      entrada(OUTRO_ALVO, '2026-09-12T21:00:00Z', true, 'b'),
     )
     expect(leCarimbo(registro)).toEqual({
-      identidade: '333|5',
-      prazo: Date.parse('2026-09-12T20:05:00.250Z'),
+      identidade: '333|5|2600:1f1e::c',
+      excecoes: hashDe('a'),
+      em: Date.parse('2026-09-12T20:05:00.250Z'),
     })
   })
 
@@ -379,32 +438,30 @@ describe('linha de comando', () => {
     ).toBe(2)
   })
 
-  it('mede a exceção contra o carimbo: tirar o retrato de depois de novo não a torna antiga', () => {
-    const comExcecao = (mtimeExcecoes, mtimeDepois, texto = '+ 1-extensao|x|extensions|dono=y') =>
-      cenario({
-        'excecoes-X.txt': { texto, mtime: mtimeExcecoes },
-        'retrato-X-depois.txt': { texto: depois, mtime: mtimeDepois },
-      })
+  it('mede as exceções pelo hash do carimbo, não pela data de modificação', () => {
+    const texto = '+ 1-extensao|x|extensions|dono=y'
     const args = ['retrato-X-antes.txt', 'retrato-X-depois.txt', '--excecoes', 'excecoes-X.txt']
-    expect(roda(comExcecao(t + 30, t + 120), args)).toBe(0)
-    expect(roda(comExcecao(t + 90, t + 120), args)).toBe(1)
-    expect(roda(comExcecao(t + 90, t + 600), args)).toBe(1)
-    // O `touch` da §6.2 depois da carga: arquivo vazio, mais novo que o carimbo, não recusa.
-    expect(roda(comExcecao(t + 90, t + 120, ''), args)).toBe(0)
-  })
-
-  it('mede o prazo pela hora escrita no carimbo, não pela data de modificação dele', () => {
-    const args = ['retrato-X-antes.txt', 'retrato-X-depois.txt', '--excecoes', 'excecoes-X.txt']
-    const carimboTocado = (mtimeCarimbo) =>
+    const comExcecao = ({ naCarga, noDisco, mtimeExcecoes, mtimeCarimbo = t + 60 }) =>
       cenario({
         'carimbo-X-alvo.txt': {
-          texto: carimbo(entrada(ALVO, new Date((t + 60) * 1000).toISOString())),
+          texto: carimbo(entrada(ALVO, new Date((t + 60) * 1000).toISOString(), true, naCarga)),
           mtime: mtimeCarimbo,
         },
-        'excecoes-X.txt': { texto: '+ 1-extensao|x|extensions|dono=y', mtime: t + 90 },
+        'excecoes-X.txt': { texto: noDisco, mtime: mtimeExcecoes },
       })
-    // Um `touch` no carimbo depois das exceções não as torna antigas.
-    expect(roda(carimboTocado(t + 600), args)).toBe(1)
+    expect(roda(comExcecao({ naCarga: texto, noDisco: texto, mtimeExcecoes: t + 30 }), args)).toBe(
+      0,
+    )
+    // Um `touch` nas exceções depois da carga não muda o conteúdo, e não recusa.
+    expect(roda(comExcecao({ naCarga: texto, noDisco: texto, mtimeExcecoes: t + 600 }), args)).toBe(
+      0,
+    )
+    // Uma data antiga forjada, ou um `touch` no carimbo, não faz passar conteúdo novo.
+    expect(roda(comExcecao({ naCarga: null, noDisco: texto, mtimeExcecoes: t }), args)).toBe(1)
+    const carimboTocado = { naCarga: '', noDisco: texto, mtimeExcecoes: t, mtimeCarimbo: t + 600 }
+    expect(roda(comExcecao(carimboTocado), args)).toBe(1)
+    // O `touch` da §6.2 depois da carga: arquivo vazio, que não existia na carga, não recusa.
+    expect(roda(comExcecao({ naCarga: null, noDisco: '', mtimeExcecoes: t + 90 }), args)).toBe(0)
   })
 
   it('exige as exceções no nome e no lugar do snapshot', () => {

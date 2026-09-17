@@ -140,18 +140,25 @@ bloqueio as (
 retrato as (
 
   -- 0. De qual banco veio o retrato. `current_database()` e `current_user` são `postgres`
-  --    em todo projeto Supabase, e o endereço pode ser o do pooler; o que distingue um
-  --    banco de outro é o identificador do cluster, gravado no `initdb`, junto com o oid
-  --    do banco dentro dele. Sem privilégio para lê-lo, sai `?` — e o comparador recusa,
-  --    porque identidade que não se prova diferente não é diferente.
+  --    em todo projeto Supabase. A identidade são três campos, e um banco é o mesmo só quando
+  --    os três coincidem:
+  --      - `cluster`, o identificador gravado no `initdb`. Sem privilégio para lê-lo, sai `?`
+  --        — e o comparador recusa, porque identidade que não se prova diferente não é;
+  --      - `oid` do banco dentro do cluster (5 em todo projeto Supabase);
+  --      - `servidor`, o endereço da instância. Entrou na Fase I.1, porque os projetos do
+  --        gerenciado nascem de imagens já inicializadas, e produção tem o `cluster` de
+  --        outros projetos da mesma leva (§7.8). Pelo pooler, `inet_server_addr()` é o da
+  --        instância, e não o do pooler: diferiu entre projetos e ficou estável entre conexões.
+  --        Só o session pooler foi medido; loopback ou `socket` num alvo remoto a trava recusa.
+  --        Se ele mudar para o mesmo banco, o comparador recusa — recusa falsa, não aprovação.
   --
-  --    Um clone físico (restauração de backup do painel para projeto novo) herda o
-  --    identificador. Por este caminho, o de dump lógico, o alvo nasce de outro `initdb`.
+  --    Um clone físico (restauração de backup do painel para projeto novo) herda o `cluster`.
   select '0-identidade|cluster='
        || coalesce(case when has_function_privilege('pg_catalog.pg_control_system()', 'execute')
                         then (select s.system_identifier::text from pg_control_system() s) end, '?')
        || '|banco=' || current_database()
        || '|oid=' || coalesce((select d.oid::text from pg_database d where d.datname = current_database()), '?')
+       || '|servidor=' || coalesce(host(inet_server_addr()), 'socket')
        as linha
 
   union all
@@ -346,6 +353,23 @@ retrato as (
   from pg_default_acl d
   left join pg_namespace n on n.oid = d.defaclnamespace
   where d.defaclnamespace = 0 or n.nspname = 'public'
+
+  union all
+
+  -- 6b. Configuração das roles por onde o PostgREST atende (`ALTER ROLE ... SET`), um
+  --     parâmetro por linha. O `statement_timeout` de `anon`, `authenticated` e
+  --     `authenticator` é proteção da API pública, e vem no arquivo de papéis, em que a §5.4
+  --     comenta linha. Só essas três: as outras roles são da plataforma. Na Fase H, produção
+  --     e um projeto novo da nuvem tinham os mesmos valores. `escopo` diz se vale para todo
+  --     banco (`todos`) ou só para este.
+  select '6b-config-role|' || r.rolname
+       || '|escopo=' || case when s.setdatabase = 0 then 'todos' else 'este' end
+       || '|' || c.parametro
+  from pg_db_role_setting s
+  join pg_roles r on r.oid = s.setrole
+  cross join lateral unnest(s.setconfig) as c(parametro)
+  where r.rolname in ('anon', 'authenticated', 'authenticator')
+    and s.setdatabase in (0, (select d.oid from pg_database d where d.datname = current_database()))
 
   union all
 

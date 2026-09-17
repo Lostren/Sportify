@@ -19,18 +19,20 @@
  * acrescenta uma linha com o banco e a hora, e nunca apaga as anteriores. O retrato de depois
  * tem de vir do banco da última linha.
  *
- * O prazo das exceções é a última linha de carga do PRIMEIRO alvo carregado daquele snapshot —
- * o instante antes da primeira carga, porque a trava recusa alvo já carregado. Linha da trava
- * avulsa, sem a marca de carga, não conta. Não é o carimbo mais recente:
- * alvo novo com o mesmo `$DATA` é o caminho normal depois de uma recusa (§6.4, §7.2), e a
- * trava o carimba de novo. Se o prazo andasse junto, uma exceção escrita olhando a recusa
- * passaria como prevista na passagem seguinte.
+ * As exceções valem com o conteúdo que tinham na última linha de carga do PRIMEIRO alvo
+ * carregado daquele snapshot — o instante antes da primeira carga, porque a trava recusa alvo
+ * já carregado. A trava grava ali o sha256 do arquivo. Linha da trava avulsa, sem a marca de
+ * carga, não conta. Não é o carimbo mais recente: alvo novo com o mesmo `$DATA` é o caminho
+ * normal depois de uma recusa (§6.4, §7.2), e a trava o carimba de novo. Se a referência
+ * andasse junto, uma exceção escrita olhando a recusa passaria como prevista na passagem
+ * seguinte. Até a Fase I.1 a regra era a data de modificação, e um `touch` a contornava.
  *
  * O arquivo de exceções é declarado ANTES da carga. Cada linha é `- <linha do antes>` ou
  * `+ <linha do depois>`, exatamente como sai no retrato; `#` começa comentário. Exceção só
  * vale para seção estrutural — identidade, contagem e órfão não aceitam exceção nenhuma.
  */
-import { readFileSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -109,12 +111,22 @@ const campo = (linha, chave) => {
   return achado === undefined ? undefined : achado.slice(chave.length + 1)
 }
 
-/** `cluster|oid` de uma linha de identidade, ou `null` se algum dos dois não se lê. */
+/**
+ * `cluster|oid|servidor` de uma linha de identidade, ou `null` se algum dos três não se lê.
+ *
+ * Os três juntos, porque nenhum basta sozinho no gerenciado: os projetos nascem de imagens já
+ * inicializadas, e produção tem o `system_identifier` de outros projetos da mesma leva (§7.8).
+ * O que distinguiu as instâncias foi o endereço do servidor. Dois bancos são o mesmo só quando
+ * os três coincidem. Se o endereço de um mesmo banco mudar entre o carimbo e o retrato de
+ * depois, o comparador recusa: o erro possível é recusa falsa, nunca aprovação falsa.
+ */
 const identidadeDe = (linha) => {
   const cluster = campo(linha, 'cluster')
   const oid = campo(linha, 'oid')
+  const servidor = campo(linha, 'servidor')
   if (!cluster || !oid || !/^\d+$/.test(cluster) || !/^\d+$/.test(oid)) return null
-  return `${cluster}|${oid}`
+  if (!servidor || !/^([0-9a-f:.]+|socket)$/i.test(servidor)) return null
+  return `${cluster}|${oid}|${servidor.toLowerCase()}`
 }
 
 /**
@@ -142,23 +154,29 @@ export function leExcecoes(texto) {
 }
 
 /**
- * Lê o registro da trava do alvo: `identidade` é o banco da última linha, e `prazo` (em ms)
- * é a hora da última linha de carga do primeiro banco que recebeu carga. Lança erro em linha
- * ilegível, e em registro sem linha de carga: um registro que não se lê inteiro não diz nem
- * de onde a carga partiu, nem quando.
+ * Lê o registro da trava do alvo: `identidade` é o banco da última linha, e `excecoes` é o
+ * hash (ou `-`, sem arquivo) da última linha de carga do primeiro banco que recebeu carga, e
+ * `em`, a hora dela. Lança erro em linha ilegível, e em registro sem linha de carga: um
+ * registro que não se lê inteiro não diz nem de onde a carga partiu, nem com que exceções.
  *
  * A linha de carga (`|carga`) é a que a trava escreve encadeada na corrente da §5.4. A trava
- * avulsa da §5.3 escreve linha sem a marca, e ela não fixa prazo: um alvo abandonado antes de
- * carregar não queima as exceções do alvo seguinte.
+ * avulsa da §5.3 escreve linha sem a marca, e ela não fixa referência: um alvo abandonado
+ * antes de carregar não queima as exceções do alvo seguinte.
  */
 export function leCarimbo(texto) {
   const entradas = linhasDe(texto).map((linha, i) => {
     const identidade = linha.startsWith(`${PRIMEIRA}|`) ? identidadeDe(linha) : null
     const em = identidade === null ? NaN : Date.parse(campo(linha, 'em') ?? '')
-    if (identidade === null || Number.isNaN(em)) {
+    const excecoes = campo(linha, 'excecoes')
+    if (
+      identidade === null ||
+      Number.isNaN(em) ||
+      excecoes === undefined ||
+      !/^([0-9a-f]{64}|-)$/.test(excecoes)
+    ) {
       throw new Error(`o carimbo da trava do alvo tem linha ilegível (${i + 1}): \`${linha}\`.`)
     }
-    return { identidade, em, carga: linha.split('|').includes('carga') }
+    return { identidade, em, excecoes, carga: linha.split('|').includes('carga') }
   })
   if (entradas.length === 0) throw new Error('o carimbo da trava do alvo está vazio.')
 
@@ -168,27 +186,32 @@ export function leCarimbo(texto) {
       'o carimbo não tem linha de carga: a trava da corrente da §5.4 (`alvo --carga`) não abriu, e não houve carga que valha comparar.',
     )
   }
-  const prazo = entradas
+  const referencia = entradas
     .filter((entrada) => entrada.carga && entrada.identidade === primeiraCarga.identidade)
-    .at(-1).em
-  return { identidade: entradas[entradas.length - 1].identidade, prazo }
+    .at(-1)
+  return {
+    identidade: entradas[entradas.length - 1].identidade,
+    excecoes: referencia.excecoes,
+    em: referencia.em,
+  }
 }
 
+/** sha256 em hex, dos bytes como estão no disco. */
+export const hashDe = (conteudo) => createHash('sha256').update(conteudo).digest('hex')
+
 /**
- * O veredito. Recebe os textos, não caminhos, para ser testável sem disco.
- *
- * `excecoesModificadasEm` é a data de modificação do arquivo de exceções, em ms, e se mede
- * contra o prazo do carimbo.
+ * O veredito. Recebe os conteúdos, não caminhos, para ser testável sem disco. `excecoes` pode
+ * vir em `Buffer`, para o hash ser dos bytes do arquivo.
  */
-export function compara({ antes, depois, carimbo, excecoes = null, excecoesModificadasEm = null }) {
+export function compara({ antes, depois, carimbo, excecoes = null }) {
   const falhas = []
   const avisos = []
   const leitura = []
   const usadas = []
 
   // Entrada que não serve lança erro antes de qualquer veredito: é código 2, não 1.
-  const declaradas = excecoes === null ? [] : leExcecoes(excecoes)
-  const { identidade: carimbada, prazo } = leCarimbo(carimbo)
+  const declaradas = excecoes === null ? [] : leExcecoes(excecoes.toString('utf8'))
+  const { identidade: carimbada, excecoes: hashNaCarga, em: primeiraCarga } = leCarimbo(carimbo)
 
   const la = linhasDe(antes)
   const ld = linhasDe(depois)
@@ -197,10 +220,10 @@ export function compara({ antes, depois, carimbo, excecoes = null, excecoesModif
   if (falhas.length > 0) return { ok: false, falhas, avisos, leitura, usadas }
 
   // Só pesa quando há exceção declarada: arquivo vazio, ou só de comentário, não aprova
-  // divergência nenhuma, e criá-lo depois do carimbo não esconde nada.
-  if (declaradas.length > 0 && excecoesModificadasEm !== null && excecoesModificadasEm >= prazo) {
+  // divergência nenhuma, e criá-lo ou esvaziá-lo depois da carga não esconde nada.
+  if (declaradas.length > 0 && hashDe(excecoes) !== hashNaCarga) {
     falhas.push(
-      `o arquivo de exceções foi modificado depois da primeira carga deste snapshot (${new Date(prazo).toISOString()}). Exceção se declara antes da carga; escrita olhando o resultado — inclusive o de um alvo anterior —, ela não prevê nada.`,
+      `o arquivo de exceções não é o que existia na primeira carga deste snapshot (${new Date(primeiraCarga).toISOString()}): ${hashNaCarga === '-' ? 'ele não existia' : 'o conteúdo mudou'}. Exceção se declara antes da carga; escrita olhando o resultado — inclusive o de um alvo anterior —, ela não prevê nada.`,
     )
   }
 
@@ -209,7 +232,7 @@ export function compara({ antes, depois, carimbo, excecoes = null, excecoesModif
   const id = identidadeDe(ld[0])
   if (ia === null || id === null) {
     falhas.push(
-      `identidade não comprovável (sem \`cluster\` ou \`oid\` legível): antes \`${la[0]}\`, depois \`${ld[0]}\`.`,
+      `identidade não comprovável (sem \`cluster\`, \`oid\` ou \`servidor\` legível): antes \`${la[0]}\`, depois \`${ld[0]}\`.`,
     )
   } else {
     if (ia === id) {
@@ -295,8 +318,8 @@ export function caminhoDoCarimbo(caminhoAntes) {
 
 /**
  * O arquivo de exceções tem nome e lugar: `excecoes-<DATA>.txt`, ao lado do retrato de antes.
- * Um arquivo antigo de outro snapshot, trazido de outro lugar com a data preservada, passaria
- * pela regra do prazo sem ter sido escrito para esta carga.
+ * A trava do alvo só calcula o hash desse caminho, e um arquivo passado de outro lugar não é
+ * o que ela registrou.
  */
 export function confereCaminhoDasExcecoes(caminhoAntes, caminhoExcecoes) {
   const esperado = join(dirname(caminhoAntes), `excecoes-${dataDoRetrato(caminhoAntes)}.txt`)
@@ -326,13 +349,11 @@ function principal(argv) {
   try {
     caminhoCarimbo = caminhoDoCarimbo(caminhoAntes)
     if (caminhoExcecoes !== null) confereCaminhoDasExcecoes(caminhoAntes, caminhoExcecoes)
-    const excecoes = caminhoExcecoes === null ? null : readFileSync(caminhoExcecoes, 'utf8')
     resultado = compara({
       antes: readFileSync(caminhoAntes, 'utf8'),
       depois: readFileSync(caminhoDepois, 'utf8'),
       carimbo: readFileSync(caminhoCarimbo, 'utf8'),
-      excecoes,
-      excecoesModificadasEm: caminhoExcecoes === null ? null : statSync(caminhoExcecoes).mtimeMs,
+      excecoes: caminhoExcecoes === null ? null : readFileSync(caminhoExcecoes),
     })
   } catch (erro) {
     console.error(`compara-retratos: ${erro.message}`)

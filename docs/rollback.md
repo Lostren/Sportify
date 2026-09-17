@@ -11,8 +11,10 @@ Escrito em 11 de setembro de 2026.
 > carregava em aberto, e que derrubaram quatro afirmações dele. A §7.2, que depende do
 > Postgres gerenciado, correu em 16 de setembro de 2026 com origem sintética (§7.8): a carga
 > completou e a restauração desfez, mas o comparador não aprovou, e a execução derrubou uma
-> premissa da identidade do retrato (§6.1) e partes da §5.1. A redação que absorve isso é da
-> Fase I; até lá, leia a §7.8 antes da §5.
+> premissa da identidade do retrato (§6.1) e partes da §5.1. Em 17 de setembro de 2026 a Fase
+> I.1 trocou a identidade, reensaiou e o comparador **aprovou no gerenciado**, duas vezes, e a
+> §5.1 foi percorrida inteira num projeto de ensaio (§7.9). A redação que absorve isso é da
+> Fase I.2; até lá, leia a §7.8 e a §7.9 antes da §5.
 
 ---
 
@@ -853,7 +855,8 @@ desde a `004`, então fora dessa janela não sobra caminho do app.
    > `authenticator`, do `auth_query` do Supavisor e do `pg_net`, e conferir pela API de admin
    > com a chave `service_role` — criar conta respondeu 500. O `psql` só respondeu `on` depois
    > de derrubar também o backend da própria sessão, numa conexão seguinte. O PostgREST só fechou com a **Data
-   > API desligada no painel** (503). Até a Fase I reescrever este passo, trate o projeto como
+   > API desligada no painel** (503). A sequência inteira, com o fechamento e a volta, foi
+   > percorrida na Fase I.1 (§7.9). Até a Fase I.2 reescrever este passo, trate o projeto como
    > **aberto** enquanto essas três coisas não estiverem feitas e conferidas.
 6. **Anote as duas horas no `status.md`:** a do `ALTER`, e ela mais o `JWT expiry`. Até a
    segunda, escrita pelo PostgREST com sessão já aberta continuou possível. **Daí em diante o
@@ -989,7 +992,8 @@ PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo "$URL_DO_ALVO" "$COFRE/retrato-$D
 
 As quatro primeiras saem de uma consulta só, numa conexão só. Com código 0 a trava
 imprime `alvo ok` e **acrescenta uma linha ao carimbo** `$COFRE/carimbo-$DATA-alvo.txt`, com
-a identidade do alvo e a hora. O carimbo é um registro: a trava nunca o regrava, e uma
+a identidade do alvo, o sha256 do `excecoes-$DATA.txt` naquele instante (`-` se ele não
+existe) e a hora. O carimbo é um registro: a trava nunca o regrava, e uma
 passagem contra alvo novo, com o mesmo `$DATA`, fica escrita embaixo da anterior. Com código
 1 ela imprime `PARE` e não escreve nada.
 
@@ -997,8 +1001,8 @@ passagem contra alvo novo, com o mesmo `$DATA`, fica escrita embaixo da anterior
 a carga: confere o alvo e escreve linha sem marca. Encadeada na corrente da §5.4, com
 `--carga`: a mesma conferência, e a linha leva a marca `carga`. É contra o carimbo que o
 comparador da §6.2 confere de onde veio o retrato de depois (a última linha) e mede as
-exceções (a última linha de carga do **primeiro** alvo que recebeu carga). Linha sem a
-marca não fixa prazo: um alvo que passou pela trava avulsa e foi abandonado antes de
+exceções (pelo hash da última linha de carga do **primeiro** alvo que recebeu carga). Linha
+sem a marca não fixa nada: um alvo que passou pela trava avulsa e foi abandonado antes de
 carregar — região errada, projeto recriado — não queima as exceções do alvo seguinte.
 
 **Medido** em 12 de setembro de 2026, com um banco descartável no cluster local. A trava
@@ -1272,9 +1276,16 @@ carga.
 preservada e o alvo, verificado. Num incidente só de dados, ele fica fechado (§5.1) e com
 todo o PII, inclusive o posterior ao snapshot: apague-o quando o app estiver no projeto novo
 há tempo bastante para ninguém precisar voltar, com a data da decisão escrita no
-`status.md`. **Pendente, e da Fase I:** o ref de produção está fixo neste documento e no
-`scripts/trava.sh`, e depois de uma restauração produção passa a ter outro — as travas
-continuariam protegendo o ref velho, e recusando apagá-lo.
+`status.md`. **O ref de produção, depois de uma restauração.** Desde a Fase I.1 a
+`scripts/trava.sh` tem uma lista, `REFS_DE_PRODUCAO`, com todo ref que já foi produção, e
+nenhum deles é alvo nem descartável. O ref de hoje sai do `project_id` de `[remotes.producao]`
+no `supabase/config.toml`, e a trava para se ele não estiver na lista. **A ordem importa:** só
+depois da carga, do comparador, da §6.4 e do reaponte, um commit só acrescenta o ref novo à
+lista e troca o `project_id` — antes disso, a trava do alvo recusaria o próprio alvo. O ref
+velho **fica** na lista: é ele que impede a `descartavel` de abrir para o projeto velho, com
+o PII e os backups. Apagá-lo é tirar o ref da lista num commit com a decisão da §1 escrita, e
+só então a §7.2, passo 6. Os refs escritos neste documento continuam os de hoje, e o passo que
+os troca é da Fase I.2.
 
 **O que o `-delete` não alcança**, e é preciso saber: apagar não sobrescreve — em SSD, o
 bloco continua no disco até ser reaproveitado —, e uma cópia de segurança da máquina (Histórico
@@ -1315,7 +1326,7 @@ Nos três o retrato foi até o fim.
 **E o retrato diz de qual banco veio.** As primeiras linhas:
 
 ```
-0-identidade|cluster=7683658533009788967|banco=postgres|oid=5
+0-identidade|cluster=7683658533009788967|banco=postgres|oid=5|servidor=127.0.0.1
 0-leitor|role=postgres|superuser=false|bypassrls=true
 0-servidor|127.0.0.1:5432
 0-versao|PostgreSQL 17.6
@@ -1353,6 +1364,23 @@ como o projeto que você acabou de criar. Só então a saída é apagar o alvo, 
 6** — com as travas `descartavel` e `apagado`, que recusam o ref de produção —, e criar outro.
 Não mexa na trava.
 
+**Redesenhada na Fase I.1 (§7.9).** A identidade passou a ter três campos: `cluster`, `oid` e
+`servidor`, o `inet_server_addr()` — que, pelo pooler, é o endereço da instância, e não o do
+pooler. Dois bancos são o mesmo só quando os três coincidem. No reensaio, os dois projetos
+saíram com o mesmo `cluster` e servidores diferentes, e a trava e o comparador os distinguiram;
+o retrato de produção saiu com o mesmo servidor em duas conexões. **Só o session pooler foi
+medido.** Por outro caminho — um pooler na máquina do banco, por exemplo — todo projeto poderia
+responder `127.0.0.1`, e a identidade voltaria a ser só o `cluster` da leva; por isso a trava
+do alvo recusa `servidor` de loopback ou `socket` quando o host da URL não é local. **O que o
+servidor não garante:** que ele não muda para o mesmo banco num reinício ou troca de instância
+— não medido. Se mudar entre o carimbo e o retrato de depois, o comparador recusa (recusa
+falsa, não aprovação); se mudar na origem, a trava do alvo deixa de reconhecê-la como a origem,
+e o que segura é o resto dela — a lista de refs e o alvo vazio. A `recarga`, que não exige
+alvo vazio, passa a exigir `cluster` ou `oid` diferente — e, como o `oid` é sempre 5, recusa
+alvo da mesma leva e clone físico; ela segue sem chamador. Retrato de antes da I.1, sem
+`servidor`, é recusado: o snapshot se tira de novo. A recusa por "o mesmo banco" descrita acima
+passa a valer só quando os três campos coincidem.
+
 ### 6.2. Como rodar
 
 Da raiz do repositório, com o mesmo `$DATA` dos dumps, e tudo no cofre:
@@ -1376,13 +1404,12 @@ igualdade perfeita, que o comparador recusa pela identidade.
 
 **O carimbo amarra o retrato de depois à carga.** O comparador lê o
 `$COFRE/carimbo-$DATA-alvo.txt` que a trava da §5.3 escreve, e exige duas coisas: que o
-retrato de depois venha do banco da última linha, e que o arquivo de exceções seja mais
-antigo que a última linha de carga do **primeiro** banco que recebeu carga — o instante logo
+retrato de depois venha do banco da última linha, e que o arquivo de exceções tenha o hash
+gravado na última linha de carga do **primeiro** banco que recebeu carga — o instante logo
 antes da primeira carga deste snapshot. Sem carimbo, sem linha de carga, ou com linha
 ilegível, ele sai com código 2: se a trava da corrente não abriu o portão, não houve carga
 que valha comparar. E o arquivo de exceções tem nome e lugar — `excecoes-$DATA.txt`, ao lado
-do retrato de antes —, ou sai com código 2 também: um arquivo trazido de outro lugar, com a
-data preservada, passaria pela regra do prazo sem ter sido escrito para esta carga.
+do retrato de antes —, ou sai com código 2 também: a trava só calcula o hash desse caminho.
 
 Os caminhos são absolutos, no cofre, e os nomes casam com os padrões do `.gitignore`. O
 `-q` não é opcional: sem ele, o `psql` injeta `SET` na saída. E o `-X` impede que um
@@ -1413,18 +1440,19 @@ numa linha só, porque em toda ACL do retrato o dono sai como `(dono)`, e não p
   só pesa quando o arquivo declara alguma exceção: vazio, ou só com comentário, ele não
   aprova nada, e o `touch` do bloco acima pode rodar depois da carga sem problema. Escrita
   olhando o resultado, a exceção não prevê nada: é a declaração arbitrária de sucesso que
-  esta seção existe para impedir. O critério é a data de modificação do arquivo contra a
-  hora escrita no carimbo, e tirar o retrato de depois de novo não muda nada. Carimbar de
+  esta seção existe para impedir. O critério é o sha256 do arquivo contra o gravado no
+  carimbo — até a Fase I.1 era a data de modificação, que um `touch` contornava —, e tirar o
+  retrato de depois de novo não muda nada. Carimbar de
   novo também não: a trava recusa banco já carregado, e contra um **alvo novo** — que é o
-  caminho normal depois de uma recusa (§6.4, §7.2) — ela acrescenta uma linha sem mexer no
-  prazo, que continua sendo o do primeiro alvo carregado. Antes da primeira carga, o prazo
-  ainda não existe: entre a trava avulsa da §5.3 e a da corrente da §5.4, com um alvo
+  caminho normal depois de uma recusa (§6.4, §7.2) — ela acrescenta uma linha sem mexer na
+  referência, que continua sendo a do primeiro alvo carregado. Antes da primeira carga, a
+  referência ainda não existe: entre a trava avulsa da §5.3 e a da corrente da §5.4, com um alvo
   abandonado antes de carregar, ou depois de uma carga que voltou inteira — a trava da
   corrente escreve uma linha de carga nova, mais tarde —, ainda dá para declarar. **Mudar
   as exceções depois da primeira carga não tem saída honesta**, e é de propósito: o que se
   viu no retrato de depois não vira previsão. A saída é o snapshot novo ou a decisão da §1,
   como no órfão da §6.4. Editar o carimbo à mão contorna a regra, então ela pega o engano e
-  o atalho, não a má-fé. **Medido** em 16 de setembro de 2026 (§7.5, "A revisão
+  o atalho, não a má-fé; o hash tirou do caminho o `touch` com data forjada. **Medido** em 16 de setembro de 2026 (§7.5, "A revisão
   independente"): exceção escrita entre dois alvos do mesmo `$DATA`, recusada no segundo; o
   mesmo arquivo só esvaziado, aprovado.
 - **Identidade, contagem e órfão não aceitam exceção.** Uma exceção nessas seções é erro de
@@ -1448,7 +1476,7 @@ A regra de agora:
 
 | Categoria | Linhas | Regra |
 | --- | --- | --- |
-| **Tem de divergir** | `0-identidade`: o par `cluster` e `oid` | Igualdade é o mesmo banco dos dois lados: **falha**. `?` também é falha. E o depois tem de ser o banco do carimbo |
+| **Tem de divergir** | `0-identidade`: o trio `cluster`, `oid` e `servidor` | Igualdade dos três é o mesmo banco dos dois lados: **falha**. `?` também é falha. E o depois tem de ser o banco do carimbo |
 | **Para ler** | `0-leitor`, `0-servidor`, `0-versao`, `1-extensao-versao` | Fora do veredito. Em `0-leitor`, os dois retratos devem vir da mesma role. A versão de extensão é do projeto de destino, porque o dump traz `create extension` sem versão |
 | **Tem de coincidir, sem exceção** | `A-contagem`, `B-reverso` | Qualquer diferença é defeito, e nenhuma pode ter saído `?` |
 | **Tem de ser zero** | `B-orfao` | Órfão no depois é defeito, mesmo que o antes tivesse o mesmo. Não se compara com o antes: há uma linha por FK, e as de `auth` e `storage` mudam com a plataforma |
@@ -1472,6 +1500,7 @@ correta sem saída (§6.5):
 | `3-politica` | Políticas verbo a verbo, com modo e expressão inteira | `RESTRICTIVE` virando `PERMISSIVE` troca um AND por OR, com a mesma expressão |
 | `4-grant`, `5-grant-coluna` | Privilégio por papel, e **por coluna**, com o dono como `(dono)` | É onde a `004` e a `005` vivem. O dono sai sem nome para que a troca de dono apareça só em `2-relacao` |
 | `6-default-acl` | Privilégios padrão de `public` e os globais | §2.2 |
+| `6b-config-role` | Configuração (`ALTER ROLE ... SET`) de `anon`, `authenticated` e `authenticator`, um parâmetro por linha | O `statement_timeout` deles protege a API pública, e vem no arquivo de papéis, em que a §5.4 comenta linha. Iguais no local, num projeto novo da nuvem e em produção (§7.9) |
 | `7-trigger` | Triggers do projeto — em tabela de `public`, ou que chamam função de `public` —, com a definição | O `on_auth_user_created` (§2.1), que mora em `auth.users` e chama `public.handle_new_user` |
 | `8-funcao` | Funções de `public` pela assinatura, com `security definer`, `search_path`, ACL (dono como `(dono)`), dono e hash da definição | `handle_new_user` roda como o dono |
 | `9-constraint` | Toda constraint de `public` pela definição (colunas, `check`, referência, `on delete`) e se foi validada | FK `not valid` não garante as linhas que já estavam lá |
@@ -1590,15 +1619,13 @@ nada disto:
 - **O dono de objetos fora das seções 1, 1b, 2 e 8:** tabela e função de `auth`, `storage` e
   `extensions`, tipo e sequence fora de `public`.
 - **Privilégio sobre parâmetro de configuração** (`pg_parameter_acl`, o que um
-  `GRANT SET ON PARAMETER` concede) e **as configurações de role** (`ALTER ROLE ... SET`).
-  O retrato não lê nenhum dos dois, e o arquivo de papéis é feito quase só disso. É o que
+  `GRANT SET ON PARAMETER` concede) e **as configurações de role** (`ALTER ROLE ... SET`)
+  fora de `anon`, `authenticated` e `authenticator`. O retrato lê só essas três (seção
+  `6b-config-role`, desde a Fase I.1), e o arquivo de papéis é feito quase só disso. É o que
   torna aceitável comentar a linha de `log_min_messages` na §5.4 — e também o que faz essa
   linha comentada **não aparecer em lugar nenhum** do veredito, nem qualquer outra que se
   tirasse junto. Quem responde por ela é a cópia conferida por `diff` da §5.4 e a anotação no
-  `status.md`, não o comparador. **Pendente:** ler `pg_db_role_setting` de `anon`,
-  `authenticated` e `authenticator` no retrato — o `statement_timeout` deles é proteção do
-  PostgREST público. Não entrou ainda porque o valor de um projeto novo da nuvem não foi
-  medido, e comparar o que a plataforma define recusaria restauração correta (Fase H).
+  `status.md`, não o comparador.
 - **Definição de view, tipo e domínio de `public`, collation de coluna, comentário,
   publicação e event trigger.** Hoje o projeto não cria nenhum desses.
 - **O que não mora no banco:** a configuração de auth do painel (§1), a chave-raiz do Vault
@@ -1691,8 +1718,10 @@ gerenciado. O banco local é justamente o que a §2.4 diz não servir para isso.
 > §7.8. A carga completou no gerenciado, a §6.4 passou, e a restauração desfez a mutação; o
 > comparador **não aprovou**, porque os privilégios padrão da origem local diferem dos de
 > produção e dos de um projeto novo da nuvem — que coincidem entre si —, e a
-> execução derrubou uma premissa da identidade (§6.1). O texto abaixo é o plano como a Fase G
-> o deixou; onde ele e a §7.8 discordarem, vale a §7.8, e a redação é da Fase I.
+> execução derrubou uma premissa da identidade (§6.1). **Reexecutada na Fase I.1** (§7.9), com
+> a origem alinhada e a identidade nova: o comparador aprovou duas vezes. O texto abaixo é o
+> plano como a Fase G o deixou; onde ele e a §7.8 ou a §7.9 discordarem, valem elas, e a
+> redação é da Fase I.2.
 
 Ela corre contra um projeto Supabase **descartável e gerenciado**. De onde vêm os dados é
 decisão da Fase H — a issue #30 prevê dados sintéticos, e produção entrando só com metadado
@@ -2470,7 +2499,9 @@ mostrou `pg_stat_statements`, `pgcrypto` e `uuid-ossp` já instaladas, com dono 
 `supabase_admin`. Em produção o dono das três também é `postgres`. **O que essas exceções não
 cobrem, numa carga de produção:** lá o `postgis` tem dono `supabase_admin`, e no ensaio a carga
 o criou com dono `postgres` — uma restauração de produção num projeto novo deve acusar essa
-linha, e não há exceção escrita para ela. É da Fase I.
+linha, e não há exceção escrita para ela. É da Fase I. **Não se sustentou (§7.9):** nas duas
+cargas da I.1, `postgis` e `pg_net` saíram com dono `supabase_admin`, e a exceção declarada
+para eles não foi usada.
 
 #### O que a §5.1 fecha no gerenciado
 
@@ -2589,7 +2620,181 @@ ensaios apagadas.
 - um `ALTER ... OWNER TO "supabase_admin"` recusado (o dump local não tem nenhum, M9);
 - um `CREATE EXTENSION` recusado — `postgis` e `pg_net` passaram como `postgres` (M8);
 - uma carga de produção de verdade;
-- o comparador dando código 0 no gerenciado.
+- o comparador dando código 0 no gerenciado — medido na Fase I.1 (§7.9).
+
+### 7.9. A metade gerenciada outra vez — o que a Fase I.1 mediu
+
+> **O comparador aprovou no gerenciado**, em 17 de setembro de 2026, duas vezes, com a identidade
+> nova e a origem sintética alinhada aos privilégios padrão da nuvem. A §5.1 foi percorrida
+> inteira num projeto de ensaio, do fechamento à volta. Produção entrou só por uma leitura de
+> catálogo, rodada pelo mantenedor. Esta subseção é registro: a redação da §5 é da Fase I.2.
+
+**Ambiente.** CLI 2.111.0; dois projetos free em `sa-east-1`, na org de produção, um por vez:
+`sportify-ensaio-i1a` e `sportify-ensaio-i1b`. Conexão, `psql` e senha no argv do
+`projects create`, como na §7.8 — desvio aceito só porque os dados eram sintéticos: com
+produção como origem, o projeto novo se cria pelo painel ou deixando a CLI pedir a senha.
+**O classificador de permissões da sessão bloqueou o
+`projects create`**, como transação real; o mantenedor criou os dois projetos por um script
+rodado no próprio terminal. Conexão aos projetos de ensaio e o `projects delete` passaram.
+
+#### O instrumento, antes do reensaio
+
+Quatro mudanças de código, com testes, cada uma de uma decisão do mantenedor:
+
+- **A identidade é `cluster`, `oid` e `servidor`** (§6.1). As alternativas eram uma marca
+  gravada no alvo pela trava — prova mais forte, mas a trava passaria a escrever, e produção,
+  como origem, não teria marca — ou as duas juntas.
+- **O carimbo grava o sha256 das exceções**, e o comparador confere o hash no lugar da data de
+  modificação (§6.2).
+- **O retrato lê a configuração de `anon`, `authenticated` e `authenticator`** (seção
+  `6b-config-role`, §6.3).
+- **O ref de produção sai do `supabase/config.toml`** (§5.6). As alternativas eram mantê-lo
+  fixo com um passo escrito, ou uma variável de ambiente obrigatória.
+
+#### A leitura de produção
+
+Rodada pelo mantenedor, porque o classificador bloqueia conexão a produção vinda da sessão.
+Tudo dentro de `BEGIN TRANSACTION READ ONLY` (conferido: o `CREATE TEMP TABLE` de prova foi
+recusado), com a `trava.sh origem` antes, conferindo a URL contra o ref passado à mão. A
+`origem` não lê o ref do `config.toml`: ela serve também ao ensaio, com o ref dele.
+
+- **`cli_login_postgres`:** `LOGIN`, com senha, e membro de `postgres` com `SET` — sem
+  `INHERIT` nem `ADMIN`, concedido por `supabase_admin` —, dono de nada. **A validade venceu em
+  8 de setembro de 2026, às 19:31:45 UTC**, o dia em que produção foi criada. Com a validade
+  vencida, o Postgres recusa o login por senha — **inferido da validade, não testado**: ninguém
+  tentou entrar com ela. Se um `supabase link` novo renova a validade também não foi medido.
+  Até lá, trate-a como credencial em potencial, e confira `rolvaliduntil` depois de cada link.
+- **O arquivo de papéis de produção** (`--role-only`): 15 linhas, sem senha nenhuma, com os três
+  `statement_timeout` e o `GRANT SET ON PARAMETER "log_min_messages"` do local. **Não traz
+  `cli_login_postgres`:** o `--dry-run` mostra que a CLI roda `pg_dumpall --roles-only
+  --no-role-passwords` e apaga as linhas das roles reservadas, `cli_login_*` entre elas. O
+  `GRANT "postgres" TO "cli_login_postgres"` que a §7.8 esperava nesse arquivo não vem.
+- **Extensões:** `postgis` com dono `supabase_admin`; `pg_stat_statements`, `pgcrypto` e
+  `uuid-ossp` com dono `postgres`; `pg_net` não instalado.
+- **O retrato novo, duas vezes:** idênticos no `cmp`, com o mesmo `servidor`. A configuração de
+  role é a mesma do local e do projeto novo.
+
+#### A origem alinhada
+
+As dez falhas da §7.8 vinham dos privilégios padrão de `public` do Supabase local. Antes do
+snapshot, a origem local recebeu três comandos: `GRANT USAGE, SELECT, UPDATE ON SEQUENCES` e
+`GRANT EXECUTE ON FUNCTIONS` nos defaults de `postgres` em `public`, e `GRANT EXECUTE` explícito
+nas três funções, os três para `anon`, `authenticated` e `service_role`. Depois deles, as linhas
+`6-default-acl` e `8-funcao` do local saíram iguais às do projeto `i1a` vazio e às de produção.
+No fim, os três foram revogados; as funções ficaram com a ACL explícita equivalente à padrão,
+em vez de nula, com o aval do mantenedor.
+
+O snapshot saiu pela variante (§3.3), com o `-x` da §7.8: `vault.secrets` e vetores em zero,
+os dois retratos idênticos, manifesto gravado. As exceções foram escritas antes da carga, a
+partir do retrato do `i1a` vazio: donos de `pg_stat_statements`, `pgcrypto` e `uuid-ossp`
+(`supabase_admin` na origem, `postgres` no projeto novo), e de `postgis` e `pg_net`, pela
+previsão da §7.8.
+
+#### As passagens
+
+| # | Alvo | O que rodou | Resultado |
+| --- | --- | --- | --- |
+| **1** | `i1a` | Retrato vazio, trava avulsa, cópia de papéis, a corrente da §5.4 e a §5.5 | **Carga completa em 19 s. Comparador: código 0.** Seis exceções usadas, as de `pg_stat_statements`, `pgcrypto` e `uuid-ossp`; as de `postgis` e `pg_net` sobraram como aviso, porque a carga criou as duas com dono `supabase_admin` |
+| **2** | `i1a` | §6.4 | Conta criada pela API de admin: **200**, com perfil. `DELETE` anônimo em `profiles`: **401**. Login da conta restaurada: **200** |
+| **3** | `i1a` | A §5.1 inteira (abaixo) | Fechou e abriu |
+| **4** | `i1a` | Mutação: tabela nova, `INSERT` em `cities` concedido a `anon`, submissão marcada, e as duas contas criadas depois da carga | Plantada. `i1a` apagado pela §7.2, passo 6, com as duas travas |
+| **5** | `i1b` | O **mesmo** snapshot, as mesmas exceções, a mesma corrente | **Carga completa em 23 s. Comparador: código 0.** A mutação não está lá: tabela, grant, submissão e contas. §6.4 igual à passagem 2 |
+| **6** | — | O retrato de depois do `i1a` contra o carimbo, cuja última linha é o `i1b` | **Código 1:** "o retrato de depois não vem do banco que a trava do alvo carimbou" |
+
+**A identidade nova, onde a antiga falhava.** Os dois projetos saíram com o mesmo `cluster`,
+`7678071634733212629` — o de `h1` e `h4` na §7.8 —, e servidores diferentes. Com a identidade
+antiga, o carimbo não distinguiria os dois, e a passagem 6 aprovaria o retrato do projeto
+apagado. Nenhum dos dois caiu na leva de produção, então a recusa da trava do alvo contra ela
+não foi reexercitada: o que a cobre é a trava rodada nesta fase com um `psql` simulado — mesmo
+`cluster` e outro servidor abre, os três iguais recusam —, e esse teste não está versionado.
+
+#### A §5.1, percorrida inteira
+
+No `i1a`, carregado. A Data API foi desligada e religada pelo mantenedor, no painel; o resto,
+pela sessão, com a URL, a senha e as chaves do ensaio, e a `trava.sh origem` com o ref dele.
+"Derrubar" é `pg_terminate_backend` em toda conexão cliente do banco, menos as de
+`supabase_admin` (o `postgres_exporter`), e por último a própria.
+
+| Hora (UTC) | Passo | Resultado |
+| --- | --- | --- |
+| 15:08:54 | Data API desligada | — |
+| — | Passo 3 da §5.1 | Primeira consulta vazia; banco com `app.settings.jwt_exp=3600` |
+| 15:08:58 | `ALTER DATABASE ... = true` | Passou |
+| logo depois | Conferência, sem derrubar | `show`: **`off`**, num backend de 15:08:53, anterior ao `ALTER`. Admin cria conta: **500**. Login: **500**. Renovação: **500**. `PATCH` com JWT: **503** |
+| 15:09:03 | Derrubar | Seis backends: dois `authenticator`, dois do Supavisor (`pgbouncer`), `supabase_auth_admin` e `supabase_storage_admin`, todos `true` |
+| logo depois | Conferência | `show`: **`on`**. 500, 500, 500 e 503 |
+| 15:09:21 | Volta: `BEGIN READ WRITE; ... RESET ...; COMMIT;` | Passou |
+| logo depois | Conferência, sem derrubar | `show`: **`on`**, no backend de 15:09:03. Admin, login e renovação: **500**. `PATCH`: 503 |
+| 15:09:27 | Derrubar | Três backends: os dois do Supavisor e `supabase_auth_admin` |
+| logo depois | Conferência | `show`: `off`. Login e renovação: **200**. Admin cria conta: **500** na primeira chamada, **200** na seguinte, segundos depois. `PATCH`: 503 |
+| 15:15:12 | Data API religada | `PATCH`: **204**; o resto, 200 |
+
+Nenhuma conta das tentativas com o banco fechado ficou gravada.
+
+**O que muda em relação à §7.8:**
+
+- **O GoTrue respondeu 500 logo depois do `ALTER`, sem derrubar nada.** Na Fase H, login e
+  renovação responderam 200 pela conexão aberta antes. O backend de `supabase_auth_admin`
+  desta vez tinha nascido um segundo antes do `ALTER` terminar. Os dois comportamentos
+  existem, e derrubar continua sendo passo, não precaução.
+- **Depois da volta, o GoTrue continuou fechado até derrubar as conexões.** É o risco 3 da
+  issue #30 — conexão aberta durante o fechamento segue fechada depois — medido agora também
+  no GoTrue, e não só no backend do pooler. Sem derrubar, o app voltaria sem login.
+- **A primeira chamada depois de derrubar pode falhar.** A conferência se repete antes de
+  concluir que não abriu.
+
+**A sequência, como a Fase I.2 deve escrevê-la** — medida aqui, num projeto de ensaio:
+Vercel fora; Data API desligada; passo 3; `ALTER`; derrubar; conferir por conexão nova com
+`backend_start` posterior ao `ALTER`, pela API de admin com a chave `service_role`, e por login,
+renovação e `PATCH`. A volta: `RESET` numa transação `READ WRITE`; derrubar; conferir `show` e
+a API de admin, repetindo; religar a Data API; conferir o `PATCH`. **A Vercel e o painel não
+foram exercitados juntos**, e o tempo entre o clique na Data API e o efeito não foi medido.
+
+#### O que o reensaio respondeu, e o que não
+
+- **O critério de aceitação 2, no gerenciado:** comparador com código 0, restauração que
+  desfaz, e a identidade distinguindo dois projetos do mesmo `cluster`.
+- **`postgis`:** a exceção fixa que o mantenedor aprovou antes do reensaio não se mostrou
+  necessária — a carga cria a extensão com o dono de produção. Fica para a Fase I.2 decidir se
+  a §6.2 a traz como exceção prevista ou não.
+- **Um resíduo do ensaio anterior.** O worktree tinha `supabase/.temp/linked-project.json`
+  apontando para o `h1`, já apagado, sem `project-ref`. O controle 1 da §7.2 confere só o
+  `project-ref`, e passou. Nenhum comando desta fase usou o link.
+
+#### A revisão independente
+
+Correção e segurança rodaram em paralelo sobre o código e este registro. Nenhum bloqueador;
+cinco achados mudaram o que está acima:
+
+| Achado | Correção |
+| --- | --- |
+| Trocar o `project_id` desprotegia o ref velho: a `descartavel` abriria para o projeto velho, com o PII e os backups | `REFS_DE_PRODUCAO`, que só cresce; o ref do config tem de estar nela; a ordem escrita na §5.6 |
+| Um `servidor` de loopback ou `socket` num alvo remoto faria a identidade voltar a ser só o `cluster` da leva, e o comparador aprovaria o retrato do projeto errado | A trava do alvo recusa os dois quando o host da URL não é local; §6.1 diz que só o session pooler foi medido |
+| A `recarga` não exige alvo vazio: com o servidor da origem mudado, abriria para ela | A `recarga` exige `cluster` ou `oid` diferente |
+| O texto dizia que a `trava.sh origem` lê o ref do `config.toml` | Corrigido acima: ela confere a URL contra o ref passado |
+| "Não é credencial viva" era inferência | Marcado como inferido, com a conferência depois de cada link |
+
+Exercitadas com `psql` simulado: loopback, `::1` e `socket` recusados em alvo remoto, e
+`127.0.0.1` aceito em alvo local; `recarga` da mesma leva recusada; `project_id` fora da lista
+recusado; ref de produção recusado na URL do alvo e na `descartavel`. **Esses testes da trava
+não estão versionados**. A revisão de fechamento deixou três resíduos baixos, fora do fluxo
+documentado: a recusa de loopback vale só para o alvo, e um retrato de antes de origem remota
+com `servidor` de loopback tira a camada "o mesmo banco" (sobram a lista de refs e o alvo
+vazio); um túnel SSH local até o banco dá host e servidor locais e passa por ela; e um alvo
+local escrito como `[::1]` é recusado em falso.
+
+**Limpeza:** os dois projetos apagados e conferidos pela `apagado`; o cofre destruído pela §5.6
+(13 arquivos, zero depois) e a pasta removida; a origem de volta a zero contas, perfis e
+submissões, com as 155 linhas de auditoria; os privilégios revogados; as credenciais de ensaio
+apagadas.
+
+**Não medido:**
+
+- uma carga de produção de verdade, e o comparador contra ela;
+- um alvo da mesma leva de produção, contra a trava do alvo;
+- se o `servidor` muda num reinício ou troca de instância;
+- as conexões de `supabase_admin`, que ninguém derrubou;
+- a Vercel no fechamento.
 
 ---
 

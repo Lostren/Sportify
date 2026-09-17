@@ -34,16 +34,41 @@ set -euo pipefail
 # trocar o host inteiro. A trava confere a URL; nada de fora dela entra na conexão.
 unset PGHOST PGHOSTADDR PGPORT PGDATABASE PGUSER PGSERVICE PGSERVICEFILE PGOPTIONS
 
-# Nunca alvo. Produção é origem numa restauração de verdade, e nunca destino de carga.
-readonly REF_PRODUCAO='fwveqgtatklrgfaeamfx'
-# Nunca nada. O protótipo pausado segue com dados de gente real, e ref colável é acidente
-# esperando (backlog P0 #2): pausado não é apagado.
-readonly REFS_PROIBIDOS=('incxtmuqqdrsfdpqygoo')
-
 pare() {
   printf 'PARE: %s\n' "$*" >&2
   exit 1
 }
+
+# Nunca alvo. Produção é origem numa restauração de verdade, e nunca destino de carga.
+#
+# Todo ref que já foi produção, o de hoje e os de antes de cada restauração. Nenhum deles é
+# alvo nem descartável: o projeto velho de uma restauração guarda o PII e os backups diários,
+# e só sai desta lista por decisão escrita da §1 (§5.6). Uma lista que só cresce, porque trocar
+# o ref de produção não pode desproteger o anterior.
+readonly REFS_DE_PRODUCAO=('fwveqgtatklrgfaeamfx')
+#
+# O ref de HOJE vem do `project_id` de `[remotes.producao]` no supabase/config.toml (Fase I.1),
+# que tem de mudar depois de uma restauração de qualquer jeito: sem ele, a CLI não aplica o
+# bloco de produção do config. Ele tem de estar na lista acima: um config trocado por engano,
+# ou apontando para um projeto de ensaio, para a trava em vez de mudar o que ela protege.
+config_toml="$(dirname -- "${BASH_SOURCE[0]}")/../supabase/config.toml"
+[[ -f "$config_toml" ]] || pare "não achei '$config_toml', de onde sai o ref de produção."
+REF_PRODUCAO=$(awk '
+  /^[[:space:]]*\[/ { secao = ($0 ~ /^[[:space:]]*\[remotes\.producao\][[:space:]]*$/) }
+  secao && /^[[:space:]]*project_id[[:space:]]*=/ {
+    sub(/^[^=]*=[[:space:]]*"/, ""); sub(/".*$/, ""); print; n++
+  }
+  END { if (n != 1) exit 1 }
+' "$config_toml" | tr -d '\r') || pare "o [remotes.producao] do config.toml não tem exatamente um project_id."
+[[ "$REF_PRODUCAO" =~ ^[a-z0-9]{20}$ ]] || pare "o project_id de produção no config.toml não é ref de projeto: '$REF_PRODUCAO'."
+ref_conhecido=0
+for ref_da_lista in "${REFS_DE_PRODUCAO[@]}"; do [[ "$REF_PRODUCAO" != "$ref_da_lista" ]] || ref_conhecido=1; done
+((ref_conhecido)) || pare "o project_id de produção no config.toml ($REF_PRODUCAO) não está em REFS_DE_PRODUCAO. Depois de uma restauração, os dois mudam no mesmo commit (§5.6)."
+readonly REF_PRODUCAO
+unset config_toml ref_conhecido ref_da_lista
+# Nunca nada. O protótipo pausado segue com dados de gente real, e ref colável é acidente
+# esperando (backlog P0 #2): pausado não é apagado.
+readonly REFS_PROIBIDOS=('incxtmuqqdrsfdpqygoo')
 
 # A URL é conferida como texto, e o libpq a reinterpreta: decodifica percent-encoding no
 # host e nas chaves, e deixa `?host=`, `?user=` e `?password=` sobrescreverem a autoridade
@@ -98,8 +123,10 @@ consulta() {
     pare "a consulta ao banco de $(host_de "$url") falhou (acima). Sem resposta, nada se confirma."
 }
 
-# Identidade de cluster e oid do banco, pela mesma expressão do verifica-banco.sql.
-readonly SQL_IDENTIDADE="coalesce(case when has_function_privilege('pg_catalog.pg_control_system()', 'execute') then (select s.system_identifier::text from pg_control_system() s) end, '?') || '|' || coalesce((select d.oid::text from pg_database d where d.datname = current_database()), '?')"
+# Identidade de cluster, oid do banco e endereço do servidor, pela mesma expressão do
+# verifica-banco.sql. O endereço entrou na Fase I.1: produção tem o `system_identifier` de
+# outros projetos da mesma leva (§7.8), e cluster e oid sozinhos recusavam alvo novo dela.
+readonly SQL_IDENTIDADE="coalesce(case when has_function_privilege('pg_catalog.pg_control_system()', 'execute') then (select s.system_identifier::text from pg_control_system() s) end, '?') || '|' || coalesce((select d.oid::text from pg_database d where d.datname = current_database()), '?') || '|' || coalesce(host(inet_server_addr()), 'socket')"
 
 # Tudo que a trava do alvo precisa saber, numa conexão só: identidade, relações em public,
 # e as contagens de auth.users e do histórico — com a mesma conferência de acesso e RLS
@@ -152,10 +179,11 @@ le_retrato_antes() {
   primeira=$(head -n 1 -- "$retrato" | tr -d '\r')
   ultima=$(tail -n 1 -- "$retrato" | tr -d '\r')
   [[ "$ultima" == 'Z-fim|retrato completo' ]] || pare "o retrato de antes '$retrato' está truncado."
-  [[ "$primeira" =~ ^0-identidade\|cluster=([0-9]+)\|banco=[^|]*\|oid=([0-9]+)$ ]] ||
-    pare "o retrato de antes não traz identidade de cluster legível: '$primeira'."
+  [[ "$primeira" =~ ^0-identidade\|cluster=([0-9]+)\|banco=[^|]*\|oid=([0-9]+)\|servidor=([0-9A-Fa-f:.]+|socket)$ ]] ||
+    pare "o retrato de antes não traz identidade legível (cluster, oid e servidor): '$primeira'. Retrato de antes da Fase I.1 não serve: tire o snapshot de novo (§3.3)."
   CLUSTER_ORIGEM=${BASH_REMATCH[1]}
   OID_ORIGEM=${BASH_REMATCH[2]}
+  SERVIDOR_ORIGEM=${BASH_REMATCH[3],,}
 }
 
 readonly PARTES_DO_SNAPSHOT=(papeis schema dados historico-schema historico-dados)
@@ -437,7 +465,9 @@ trava_origem() {
 
   local identidade
   identidade=$(consulta "$url" "select $SQL_IDENTIDADE")
-  printf 'origem ok: %s, cluster=%s, oid=%s\n' "$(host_de "$url")" "${identidade%%|*}" "${identidade#*|}"
+  local cluster oid servidor
+  IFS='|' read -r cluster oid servidor <<<"$identidade"
+  printf 'origem ok: %s, cluster=%s, oid=%s, servidor=%s\n' "$(host_de "$url")" "$cluster" "$oid" "$servidor"
   printf 'A trava confere a URL, não o projeto: nenhuma consulta diz o ref de dentro do banco.\n'
 }
 
@@ -452,23 +482,42 @@ trava_alvo() {
   (($# == 2)) || pare "uso: scripts/trava.sh $modo [--carga] <url-sem-senha> <retrato-de-antes>"
   local url=$1 retrato=$2
   valida_url "$url"
-  recusa_proibidos "$url" "$REF_PRODUCAO" "${REFS_PROIBIDOS[@]}"
+  recusa_proibidos "$url" "${REFS_DE_PRODUCAO[@]}" "${REFS_PROIBIDOS[@]}"
 
   # O alvo se prova diferente contra a origem registrada no retrato de antes, e não contra
   # uma URL que pode apontar para o mesmo banco com outra grafia.
   le_retrato_antes "$retrato"
 
-  local estado cluster oid relacoes usuarios historico
+  local estado cluster oid servidor relacoes usuarios historico
   estado=$(consulta "$url" "$SQL_ALVO")
-  IFS='|' read -r cluster oid relacoes usuarios historico <<<"$estado"
-  [[ "$cluster" =~ ^[0-9]+$ && "$oid" =~ ^[0-9]+$ ]] || pare "não deu para ler a identidade do alvo ('$estado')."
-  [[ "$cluster" != "$CLUSTER_ORIGEM" || "$oid" != "$OID_ORIGEM" ]] ||
-    pare "o alvo é o mesmo banco da origem do retrato (cluster=$cluster, oid=$oid)."
+  IFS='|' read -r cluster oid servidor relacoes usuarios historico <<<"$estado"
+  [[ "$cluster" =~ ^[0-9]+$ && "$oid" =~ ^[0-9]+$ && "$servidor" =~ ^([0-9A-Fa-f:.]+|socket)$ ]] ||
+    pare "não deu para ler a identidade do alvo ('$estado')."
+  servidor=${servidor,,}
+  # Loopback ou socket não distinguem instância: medido só pelo session pooler, o endereço é o
+  # da instância, mas por outro caminho (um pooler na máquina do banco) todo projeto poderia
+  # responder 127.0.0.1, e a identidade voltaria a ser só o cluster da leva. Num alvo remoto,
+  # isso para a trava — e, como o carimbo nunca o recebe, um retrato de depois assim não casa.
+  local host_alvo
+  host_alvo=$(host_de "${url,,}")
+  if [[ "$host_alvo" != 127.0.0.1 && "$host_alvo" != localhost ]]; then
+    [[ "$servidor" != socket && ! "$servidor" =~ ^(127\.|::1$|::ffff:127\.) ]] ||
+      pare "o alvo remoto respondeu servidor=$servidor, que não distingue instância. Conecte pelo session pooler (§3.2)."
+  fi
+  # O mesmo banco só quando os três coincidem. Se o endereço da origem mudou desde o retrato,
+  # ela passa aqui por outro banco; o que a segura é o resto da trava — a lista de refs e o
+  # alvo vazio, que produção nunca é.
+  [[ "$cluster" != "$CLUSTER_ORIGEM" || "$oid" != "$OID_ORIGEM" || "$servidor" != "$SERVIDOR_ORIGEM" ]] ||
+    pare "o alvo é o mesmo banco da origem do retrato (cluster=$cluster, oid=$oid, servidor=$servidor)."
   [[ "$usuarios" != ausente ]] || pare 'o alvo não tem auth.users: não é projeto Supabase, e a carga de auth abortaria (§2.4).'
   [[ "$usuarios" =~ ^[0-9]+$ ]] || pare "a role não enxerga auth.users ($usuarios): uma contagem assim diria zero sem ser."
 
   if [[ "$modo" == recarga ]]; then
-    printf 'recarga ok: %s, cluster=%s, oid=%s — não é a origem do retrato nem ref proibido\n' "$(host_de "$url")" "$cluster" "$oid"
+    # A recarga não exige alvo vazio, então o servidor não pode ser a única diferença: se o
+    # endereço da origem mudou, só o cluster e o oid a reconhecem. Recusa alvo da mesma leva.
+    [[ "$cluster" != "$CLUSTER_ORIGEM" || "$oid" != "$OID_ORIGEM" ]] ||
+      pare "a recarga exige cluster ou oid diferente da origem do retrato (cluster=$cluster, oid=$oid)."
+    printf 'recarga ok: %s, cluster=%s, oid=%s, servidor=%s — não é a origem do retrato nem ref proibido\n' "$(host_de "$url")" "$cluster" "$oid" "$servidor"
     return
   fi
 
@@ -482,19 +531,27 @@ trava_alvo() {
   [[ "$historico" == ausente || "$historico" == 0 ]] ||
     pare "o histórico de migrations do alvo não está vazio ($historico): alguém já rodou db push ou db reset nele."
 
-  # O carimbo: de qual banco a carga vai partir, e quando. É um registro, e a trava só
-  # acrescenta: o comparador exige o retrato de depois do banco da última linha, e exceções
-  # mais antigas que a última linha de carga do PRIMEIRO alvo carregado deste snapshot.
-  # Regravar o arquivo apagaria esse prazo, e um alvo novo depois de uma recusa reabriria as
-  # exceções (§6.2). A marca `carga` é da trava encadeada na corrente da §5.4: a avulsa da
-  # §5.3 não a leva, e por isso um alvo abandonado antes de carregar não fixa prazo nenhum.
-  local em
+  # O carimbo: de qual banco a carga vai partir, quando, e o hash das exceções naquele
+  # instante. É um registro, e a trava só acrescenta: o comparador exige o retrato de depois
+  # do banco da última linha, e as exceções com o hash da última linha de carga do PRIMEIRO
+  # alvo carregado deste snapshot. Regravar o arquivo apagaria essa referência, e um alvo novo
+  # depois de uma recusa reabriria as exceções (§6.2). A marca `carga` é da trava encadeada na
+  # corrente da §5.4: a avulsa da §5.3 não a leva, e por isso um alvo abandonado antes de
+  # carregar não fixa nada.
+  #
+  # O hash entrou na Fase I.1, no lugar da data de modificação: um `touch` no carimbo ou nas
+  # exceções mudava a data, e o conteúdo não. `-` quando o arquivo ainda não existe.
+  local em excecoes="$COFRE_DO_RETRATO/excecoes-$DATA_DO_SNAPSHOT.txt" hash_excecoes=-
   em=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)
-  # Sem milissegundos (o `date` do macOS não tem `%N`), o prazo arredonda para baixo: o erro
-  # possível é recusar exceção escrita no mesmo segundo, nunca aceitar uma escrita depois.
   [[ "$em" =~ \.[0-9]{3}Z$ ]] || em=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  printf '0-identidade|cluster=%s|oid=%s|em=%s%s\n' "$cluster" "$oid" "$em" "$marca" >>"$CARIMBO"
-  printf 'alvo ok: %s, cluster=%s, oid=%s — vazio, e diferente da origem do retrato\n' "$(host_de "$url")" "$cluster" "$oid"
+  if [[ -e "$excecoes" ]]; then
+    [[ -f "$excecoes" ]] || pare "'$excecoes' existe e não é arquivo."
+    hash_excecoes=$(sha256 "$excecoes")
+    hash_excecoes=${hash_excecoes%% *}
+    [[ "$hash_excecoes" =~ ^[0-9a-f]{64}$ ]] || pare "não deu para calcular o hash de '$excecoes'."
+  fi
+  printf '0-identidade|cluster=%s|oid=%s|servidor=%s|excecoes=%s|em=%s%s\n' "$cluster" "$oid" "$servidor" "$hash_excecoes" "$em" "$marca" >>"$CARIMBO"
+  printf 'alvo ok: %s, cluster=%s, oid=%s, servidor=%s — vazio, e diferente da origem do retrato\n' "$(host_de "$url")" "$cluster" "$oid" "$servidor"
   printf 'carimbo: %s\n' "$CARIMBO"
 }
 
@@ -536,8 +593,10 @@ lista_de_projetos() {
 ref_de_ensaio() {
   local ref=${1,,}
   [[ "$ref" =~ ^[a-z0-9]{20}$ ]] || pare "'$1' não é ref de projeto Supabase."
-  [[ "$ref" != "$REF_PRODUCAO" ]] || pare "o ref $ref é o de produção. Ele nunca é descartável."
   local proibido
+  for proibido in "${REFS_DE_PRODUCAO[@]}"; do
+    [[ "$ref" != "$proibido" ]] || pare "o ref $ref é, ou já foi, o de produção. Ele nunca é descartável."
+  done
   for proibido in "${REFS_PROIBIDOS[@]}"; do
     [[ "$ref" != "$proibido" ]] || pare "o ref $ref está na lista de proibidos desta trava."
   done
