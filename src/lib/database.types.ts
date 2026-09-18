@@ -182,6 +182,7 @@ export type Database = {
           city_id: string
           created_at: string
           id: string
+          kind: string
           location: unknown
           name: string
           opening_hours: string | null
@@ -197,6 +198,7 @@ export type Database = {
           city_id: string
           created_at?: string
           id?: string
+          kind: string
           location: unknown
           name: string
           opening_hours?: string | null
@@ -212,6 +214,7 @@ export type Database = {
           city_id?: string
           created_at?: string
           id?: string
+          kind?: string
           location?: unknown
           name?: string
           opening_hours?: string | null
@@ -268,6 +271,7 @@ export type Database = {
           city_name: string
           distance_meters: number
           id: string
+          kind: string
           latitude: number
           longitude: number
           name: string

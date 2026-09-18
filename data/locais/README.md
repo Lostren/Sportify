@@ -32,6 +32,7 @@ Exemplo: `data/locais/vitoria/surf.json`.
     {
       "id": "vitoria-surf-escola-exemplo",
       "nome": "Escola de Surf Exemplo",
+      "ramo": "estabelecimento",
       "latitude": -20.2896,
       "longitude": -40.2923,
       "endereco": "Av. Exemplo, 100 — Camburi",
@@ -63,6 +64,7 @@ O exemplo é inventado. Não copie os dados dele.
 | --- | --- | --- |
 | `id` | sim | `source_external_id` |
 | `nome` | sim | `name` |
+| `ramo` | sim | `kind` — `estabelecimento` ou `publico`, ver abaixo |
 | `latitude`, `longitude` | sim | `location` |
 | `endereco` | não | `address` |
 | `telefone` | não | `phone` |
@@ -92,6 +94,16 @@ uma linha por esporte.
 
 **O local fica no arquivo da cidade onde ele está**, não da cidade mais perto de quem
 pesquisou.
+
+### Ramo
+
+A base tem dois ramos, pesquisados com fontes diferentes, e o app mostra a diferença:
+para quem vai começar um esporte, importa se é de graça.
+
+| Valor | O que é |
+| --- | --- |
+| `estabelecimento` | Empresa: academia, estúdio, dojo, escola, arena, clube |
+| `publico` | Equipamento ou programa público: quadra de praça, pista de skate, orla, academia popular, núcleo de programa municipal |
 
 ### Cobertura
 
