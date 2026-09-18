@@ -40,6 +40,12 @@ const local = z
     ramo: z.enum(['estabelecimento', 'publico']),
     latitude: z.number().min(-90).max(90),
     longitude: z.number().min(-180).max(180),
+    coordenada_origem: z.enum(['cnefe', 'cnefe-aproximada', 'fonte-oficial', 'manual']),
+    percurso: z.literal(true).optional(),
+    cnpj: z
+      .string()
+      .regex(/^\d{14}$/, 'CNPJ com 14 dígitos, sem pontuação')
+      .optional(),
     endereco: texto.optional(),
     telefone: texto.optional(),
     site: url.optional(),
