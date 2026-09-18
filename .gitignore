@@ -41,3 +41,6 @@ retrato-*.txt
 excecoes-*.txt
 carimbo-*.txt
 manifesto-*.sha256
+
+# Arquivos de trabalho locais
+/temp/
