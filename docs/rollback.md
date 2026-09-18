@@ -6,15 +6,20 @@ verdade em produção, e porque rede de segurança escrita depois da queda não 
 
 Escrito em 11 de setembro de 2026.
 
-> **Ensaiado pela metade.** A §7.1 correu em 12 de setembro de 2026 e fechou tudo que
-> depende do que o `supabase db dump` emite — inclusive três perguntas que este documento
-> carregava em aberto, e que derrubaram quatro afirmações dele. A §7.2, que depende do
-> Postgres gerenciado, correu em 16 de setembro de 2026 com origem sintética (§7.8): a carga
-> completou e a restauração desfez, mas o comparador não aprovou, e a execução derrubou uma
-> premissa da identidade do retrato (§6.1) e partes da §5.1. Em 17 de setembro de 2026 a Fase
-> I.1 trocou a identidade, reensaiou e o comparador **aprovou no gerenciado**, duas vezes, e a
-> §5.1 foi percorrida inteira num projeto de ensaio (§7.9). A redação que absorve isso é da
-> Fase I.2; até lá, leia a §7.8 e a §7.9 antes da §5.
+> **Ensaiado nos dois ambientes, com origem sintética.** A §7.1 correu em 12 de setembro de
+> 2026 e fechou tudo que depende do que o `supabase db dump` emite — inclusive três perguntas
+> que este documento carregava em aberto, e que derrubaram quatro afirmações dele. A §7.2, que
+> depende do Postgres gerenciado, correu em 16 de setembro contra quatro projetos da nuvem
+> (§7.8) e outra vez em 17 de setembro, contra dois (§7.9). Nas duas últimas passagens a carga
+> completou, a restauração desfez a mutação plantada e **o comparador aprovou**; a §5.1 foi
+> percorrida inteira, do fechamento à volta, num projeto de ensaio. O que está escrito daqui
+> para baixo foi exercitado, e onde não foi, está dito na própria linha.
+>
+> **O que continua sem prova, e não tem como ter fora de um incidente:** uma carga de
+> **produção** de verdade — toda origem de ensaio foi sintética —, um alvo da mesma leva de
+> identificador que produção contra a trava do alvo, e o fechamento da §5.1 com a Vercel no
+> caminho. A lista do que o retrato não vê está na §6.5; a do que o ensaio não alcançou, no fim
+> da §7.9.
 
 ---
 
@@ -397,8 +402,12 @@ seis comandos do arquivo são todos `GRANT`, e nenhum é o `REVOKE ... FROM anon
 authenticated, service_role` da `004`. É como o `pg_dump` escreve default privilege de
 um schema específico — a diferença contra uma ACL vazia, e não contra o que o alvo já
 tem. O projeto de produção nasceu com os defaults que a `004` teve de revogar
-(`status.md` §4), e um projeto novo deve nascer igual — carregar `GRANT` por cima não tira
-nada deles. Por isso o final da `004` roda **antes do schema** (§5.4), que é o que impede as
+(`status.md` §4), e **um projeto novo da nuvem nasce com eles abertos** — era inferência até a
+Fase H, e hoje é medição (§7.8). Em `public`, para `postgres`, o projeto novo nasce com
+`arwdDxtm` para `anon`, `authenticated` e `service_role` no default de **tabela**; produção tem
+só o dono, porque a `004` revogou. Nas regras de **sequence** e de **função** os dois coincidem,
+e foi por o **Supabase local** diferir deles nessas duas que a primeira passagem gerenciada
+reprovou dez linhas no comparador. Carregar `GRANT` por cima não tira nada de nenhuma delas. Por isso o final da `004` roda **antes do schema** (§5.4), que é o que impede as
 tabelas carregadas de herdar esses defaults, e de novo depois da carga (§5.5), para tabela
 criada fora do dump. A prova é a linha abaixo no retrato do alvo — só o dono dentro dos
 colchetes —, não a presença do comando no arquivo.
@@ -423,6 +432,23 @@ dentro dos colchetes, não a ausência da linha.
 
 A `001` instala `postgis with schema extensions`. A v2 depende dela. Um projeto novo do
 Supabase já traz o schema `extensions`, mas não a extensão instalada nele.
+
+**Ela volta pelo dump, e o que resta aqui é conferir.** O dump de schema **do banco local**
+traz `CREATE EXTENSION IF NOT EXISTS` para `postgis`, `pg_net`, `pg_stat_statements`,
+`pgcrypto`, `supabase_vault` e `uuid-ossp` (§7.3, M8). **O dump de schema de produção nunca
+foi tirado**, então o que segue é inferência do catálogo lido em 17 de setembro (§7.9): o
+`pg_dump` só emite `CREATE EXTENSION` do que está instalado, e `pg_net` não está instalado em
+produção — logo ele não vem. Das que vêm, a que um projeto novo da nuvem não tem é o `postgis`;
+das outras, o retrato do alvo vazio é quem diz (§6.2). Então não se habilita extensão antes da
+carga, como o guia oficial sugere (§7.3, M8).
+
+**E o dono dela não é determinístico — as duas passagens gerenciadas mediram diferente.** Na
+Fase H a carga criou o `postgis` com dono `postgres` (§7.8); na Fase I.1, com `supabase_admin`,
+que é o de produção (§7.9). Nada no instrumento explica a diferença, e não dá para escolher
+qual se terá. Por isso a §6.2 traz uma **exceção fixa** para essa linha, declarada antes de
+toda carga de produção: quando o caso for o da I.1 ela sobra como aviso, e quando for o da H
+ela é a diferença entre o comparador aprovar e o snapshot ter de ser refeito. O que fica aqui é
+a linha da §5.5: o retrato mostra a extensão e o dono dela, e é lá que se confere.
 
 ### 2.4. As roles `anon`, `authenticated` e `service_role`
 
@@ -493,9 +519,9 @@ Regra: **nenhum `db push` em produção sem um dump imediatamente antes.** Não 
 
 ### 3.1. Onde os arquivos podem cair
 
-**Fora da árvore do git, sempre.** O `supabase link` e o `db dump` exigem que você esteja
-na raiz do repositório, onde vive o `supabase/config.toml` — então um nome relativo põe o
-dump exatamente onde ele não pode estar: ao lado dos `.sql` versionados, a um `git add -A`
+**Fora da árvore do git, sempre.** O `db dump` exige que você esteja na raiz do repositório,
+onde vive o `supabase/config.toml` — então um nome relativo põe o dump exatamente onde ele não
+pode estar: ao lado dos `.sql` versionados, a um `git add -A`
 de distância de um commit com dados de gente real, num repositório com remote no GitHub.
 
 **E fora de pasta sincronizada, com permissão só sua.** O `db dump -f` cria o arquivo com
@@ -578,8 +604,20 @@ completariam a conexão por fora da URL. A URL do painel passa por todas essas r
 # 1. Confirme o projeto. Este é o passo que evita o acidente irreversível.
 npx supabase projects list
 #    O ref de produção é fwveqgtatklrgfaeamfx. Qualquer outro, pare.
-
-npx supabase link --project-ref fwveqgtatklrgfaeamfx
+#
+#    E NÃO LINKE. Até a Fase I.2 este passo terminava em
+#    `npx supabase link --project-ref fwveqgtatklrgfaeamfx`, e o link fazia as vezes de
+#    trava de projeto. Ele escreve em produção: a CLI linkada cria a role
+#    `cli_login_postgres` lá — hipótese na §7.3 (M1), confirmada na §7.8 —, e deixa todo
+#    comando mediado pela CLI sem --db-url apontado para produção pelo resto do
+#    procedimento, que é o quase-acidente da §7.1 e o `S8`. Quem confere o ref é a trava do
+#    passo 1b, sobre a própria URL, e os dumps abaixo levam a URL explicitamente. Se algo
+#    já linkou, desfaça e confira, como no controle 1 da §7.2. E depois de cada link, confira
+#    a validade da role que ele cria — em produção ela existe, com LOGIN e senha, e a validade
+#    venceu em 8 de setembro de 2026 (§7.9). Vencida, o Postgres recusa o login por senha;
+#    renovada, ela é credencial viva com os privilégios de `postgres`:
+#      PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -At \
+#        -c "select rolcanlogin, rolvaliduntil from pg_roles where rolname = 'cli_login_postgres'" 
 
 # 1b. A mesma conferência, para a URL que os psql abaixo usam: o ref de produção, e nenhum
 #     proibido. Sai com código 1 e PARE, mas um bloco colado inteiro segue para a linha
@@ -593,22 +631,23 @@ PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatkl
 DATA=$(date +%Y%m%d%H%M%S)
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -q -At -f scripts/verifica-banco.sql > "${COFRE:?}/retrato-$DATA-antes.txt"
 
-# 3. Três dumps, porque um só não cobre o que a §2 descreve.
-npx supabase db dump -f "${COFRE:?}/dump-$DATA-schema.sql"                 # estrutura de public
-npx supabase db dump -f "${COFRE:?}/dump-$DATA-papeis.sql"  --role-only    # roles e privilégios
+# 3. Três dumps, porque um só não cobre o que a §2 descreve. Cada um leva a URL explicitamente,
+#    porque o passo 1 não linka, e a senha vai em PGPASSWORD, fora do argv (§3.2; §7.3, M1).
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-schema.sql"                 # estrutura de public
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-papeis.sql"  --role-only    # roles e privilégios
 #    O de dados sai como o da variante (§7.3, M2), e não em `INSERT` sem exclusões. As duas
 #    tabelas de vetor de `storage` pertencem a `supabase_storage_admin`, e `postgres` só tem
 #    `select` nelas: medido em 13/09/2026 (§7.4), a carga delas é recusada por privilégio —
 #    no `COPY` até com a tabela vazia. Não são restauráveis por este caminho com `-x` ou sem
 #    ele, então ficam fora do arquivo, e a perda está escrita na §8.
-npx supabase db dump -f "${COFRE:?}/dump-$DATA-dados.sql" --data-only \
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-dados.sql" --data-only \
   --use-copy -x "storage.buckets_vectors" -x "storage.vector_indexes"     # linhas de public, auth, storage... (§2)
 
 # 3b. O histórico de migrations, que nenhum dos três leva (§5.5). Comandos do guia oficial
 #     da Supabase, carregados no ensaio local (§7.4, §7.5; M6). Sem dado de usuário, mas do
 #     mesmo $DATA.
-npx supabase db dump -f "${COFRE:?}/dump-$DATA-historico-schema.sql" --schema supabase_migrations
-npx supabase db dump -f "${COFRE:?}/dump-$DATA-historico-dados.sql"  --schema supabase_migrations --data-only --use-copy
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-historico-schema.sql" --schema supabase_migrations
+PGPASSWORD="$SENHA_PRODUCAO" npx supabase db dump --db-url "${URL_PRODUCAO:?}" -f "${COFRE:?}/dump-$DATA-historico-dados.sql"  --schema supabase_migrations --data-only --use-copy
 
 # 4. Segredo no Vault? A chave-raiz não vem em dump nenhum e some com o projeto (§7.3, M10).
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "select count(*) from vault.secrets"
@@ -647,7 +686,11 @@ dados pode ter pegado o estado do meio. Esse caso sobra como recusa falsa, nunca
 aprovação falsa. Os cinco `db dump` e o retrato não saem do mesmo snapshot do Postgres, e
 esta conferência reduz esse risco sem eliminá-lo. Ela compara também `0-servidor`: se o
 pooler responder por outro endereço entre as duas conexões, os retratos nunca vão coincidir.
-Isso não foi medido.
+**Medido contra produção**, em 16 e 17 de setembro de 2026, pelo session pooler (§7.8, §7.9):
+dois retratos seguidos saíram com o mesmo `servidor`, e idênticos no `cmp`. Num projeto de
+ensaio isso não foi medido, e no local o `cmp` só foi exercitado por conexão direta (§7.4). O
+que continua sem medição é se o servidor muda num reinício ou numa troca de instância — e aí a
+recusa é falsa, nunca aprovação falsa (§6.1).
 
 **Por que o manifesto.** Os dois retratos provam que o banco não mudou durante os dumps; não
 dizem nada sobre os arquivos depois. O único elo entre os cinco era o `$DATA` do nome, e um
@@ -775,11 +818,19 @@ que parece. Medido no Supabase local em 16 de setembro de 2026 (§7.6):
 | **PostgREST, com JWT já emitido** | **Não fecha.** `PATCH` em `profiles` (204) continuou gravando com as conexões derrubadas e com o PostgREST reiniciado; `INSERT` em `quiz_submissions` (201), com as conexões derrubadas. Um `psql` que abre a transação com `BEGIN ... READ WRITE` explícito grava do mesmo jeito, e é a explicação mais provável; o código do PostgREST não foi lido |
 | O `authenticator`, que é quem o PostgREST usa | **Intocável pelo banco:** `ALTER ROLE authenticator` é recusado para `postgres` (`reserved role`, do `supautils`) |
 
-Então o que para as escritas é a **soma**, e ela deixa uma janela com tamanho conhecido: com
-a renovação recusada, cada JWT já emitido morre no `exp`, e o PostgREST para de aceitar
-escrita no máximo um `JWT expiry` depois do `ALTER` — o do painel, *Authentication →
-Sessions*; o `config.toml` deste projeto traz 3600, uma hora. `anon` não escreve em nada
-desde a `004`, então fora dessa janela não sobra caminho do app.
+Então o que para as escritas é a **soma**, e no gerenciado ela tem uma peça a mais que o
+local não tinha: **a Data API desligada no painel**, que é o que fecha o PostgREST — medido em
+16 e 17 de setembro de 2026 (§7.8, §7.9), o `PATCH` passou a responder 503. Com ela, a janela
+que o local mediu vai a zero para o app. Sem ela, a janela é o `JWT expiry`: com a renovação
+recusada, cada JWT já emitido morre no `exp`, e o PostgREST para de aceitar escrita no máximo
+um deles depois do `ALTER` — o do painel, *Authentication → Sessions*; o `config.toml` deste
+projeto traz 3600, uma hora. `anon` não escreve em nada desde a `004`, então fora dessa janela
+não sobra caminho do app.
+
+**E o `ALTER` sozinho não alcança quem já está conectado.** O GoTrue gerenciado segura a
+conexão dele, e um backend aberto antes do `ALTER` continua gravável — nas duas passagens
+gerenciadas o comportamento logo depois do `ALTER` foi diferente, 200 numa e 500 na outra
+(§7.8, §7.9). Derrubar as conexões é o terceiro pedaço da soma, e está no passo 4.
 
 **A ordem, e cada passo com o seu porquê:**
 
@@ -802,8 +853,15 @@ desde a `004`, então fora dessa janela não sobra caminho do app.
    O `delete` pelo `psql` foi medido; o `banned_until` escrito direto no banco não foi — o
    banimento medido na §7.1 foi pela API. Confira depois, pela API, que a conta recusa
    entrar.
-2. **Tire o app do ar na Vercel** — despublicar o deploy ou pôr o projeto em manutenção. Não
-   fecha nada sozinho, mas para de emitir sessão nova para quem chega.
+2. **Tire o app do ar na Vercel, e desligue a Data API no painel.** Despublicar o deploy ou
+   pôr o projeto em manutenção não fecha nada sozinho — só para de emitir sessão nova para
+   quem chega. Quem fecha o PostgREST é a Data API desligada, em *Settings → API*, e nada
+   mais: com ela ligada, o `PATCH` continuou gravando com o banco em read-only e as conexões
+   derrubadas (§7.6, §7.8). O painel é o único caminho — este documento não tem comando de CLI
+   para isso —, e **o tempo entre o clique e o efeito não foi medido** (§7.9). Ela volta no
+   fim, em "Quando abrir de novo"; numa restauração pela §5 ela não volta neste projeto, que
+   fica fechado até ser apagado (§5.6). **A Vercel e o painel não foram exercitados juntos**:
+   o ensaio da §7.9 correu num projeto que não tinha app apontado para ele.
 3. **Confira que nenhuma role do app tem configuração própria.** Configuração de role passa
    por cima da de banco: um `authenticator` ou `supabase_auth_admin` com
    `default_transaction_read_only` próprio continuaria gravando, e a janela do passo 6 deixaria
@@ -818,9 +876,12 @@ desde a `004`, então fora dessa janela não sobra caminho do app.
 
    No local, a primeira saiu vazia (a única role com configuração própria é
    `supabase_read_only_user`, que é `on` de propósito), e a segunda trouxe só as duas
-   `app.settings`. **No gerenciado, não foi lida.** Se a primeira não sair vazia, o
-   fechamento não fecha aquela role: pare, e anote.
-4. **Feche o banco, e anote a hora:**
+   `app.settings`. **No gerenciado, o mesmo** — e em produção também, medido em 16 de setembro
+   de 2026 (§7.8): primeira vazia, segunda com `app.settings.jwt_exp=3600`. Se a primeira não
+   sair vazia, o fechamento não fecha aquela role: pare, e anote. **Parar aqui deixa o passo 2
+   feito** — Vercel fora e Data API desligada —, e o banco ainda gravável: religue as duas, ou
+   escreva no `status.md` que o projeto ficou assim, e por quê.
+4. **Feche o banco, anote a hora, e derrube as conexões.**
 
    ```bash
    PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
@@ -829,84 +890,277 @@ desde a `004`, então fora dessa janela não sobra caminho do app.
    date -u +%Y-%m-%dT%H:%M:%SZ
    ```
 
-5. **Confira, por conexão nova e pelo GoTrue.** Nunca pela conexão que executou o `ALTER`:
-   ela não muda sozinha. Um `psql` novo tem de responder `on`. E um cadastro com endereço que
-   não existe tem de responder **500**, porque é o GoTrue — e não o `psql` — que prova que o
-   serviço fechou:
+   **Derrubar é passo, não precaução.** A configuração de banco só vale para conexão nova, e
+   no gerenciado o GoTrue segura a dele: nas duas passagens medidas o comportamento logo
+   depois do `ALTER` foi diferente — 200 em login e renovação na Fase H, 500 na I.1, porque
+   ali o backend do GoTrue tinha nascido um segundo antes do `ALTER` terminar (§7.8, §7.9).
+   Os dois existem, e não dá para escolher qual se terá.
+
+   **A trava vem na frente, e as duas linhas vão encadeadas.** Este é o comando mais
+   disruptivo da seção — tira o app inteiro do banco de uma vez —, e um bloco colado não para
+   num comando que falhou: sem o `&&`, uma trava fechada não impediria nada.
 
    ```bash
-   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -At -c "show default_transaction_read_only"   # on
-   curl -s -o /dev/null -w '%{http_code}\n' -X POST "https://fwveqgtatklrgfaeamfx.supabase.co/auth/v1/signup" \
-     -H "apikey: $ANON_PRODUCAO" -H 'Content-Type: application/json' \
-     -d '{"email":"fechamento@ensaio.invalid","password":"fechamento-de-teste"}'   # 500
+   date -u +%Y-%m-%dT%H:%M:%SZ   # a hora que define o que se perdeu (passo 6); vem antes,
+                                 # porque a última linha do bloco sai com erro de propósito
+   PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
+   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "
+     select usename || ' ' || backend_start || ' ' || pg_terminate_backend(pid)
+       from pg_stat_activity
+      where datname = current_database()
+        and backend_type = 'client backend'
+        and usename is distinct from 'supabase_admin'
+        and pid <> pg_backend_pid()
+      order by backend_start" &&
+   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -At \
+     -c "select pg_terminate_backend(pg_backend_pid())"
    ```
 
-   O `$ANON_PRODUCAO` é a chave pública do projeto, a mesma do `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   da Vercel, lida com `read -r`. Com **200**, o fechamento não fechou o GoTrue: a conta de teste existe, e a escrita segue
-   aberta. Pare, apague a conta pelo `psql` (como no passo 1) e anote. O domínio `.invalid`
-   é reservado, e nenhum e-mail chega a ninguém.
+   No projeto de ensaio saíram seis na primeira consulta (§7.9): dois `authenticator`, dois do
+   Supavisor (`pgbouncer`), `supabase_auth_admin` e `supabase_storage_admin`. **As de
+   `supabase_admin` ficam de fora** — é o `postgres_exporter` da plataforma, e `postgres` não
+   consegue derrubá-las; o que elas fazem com o banco fechado segue não medido.
 
-   > **No gerenciado, este passo não prova o fechamento (Fase H, §7.8).** O cadastro público
-   > recusa `.invalid` com **400** antes de tocar o banco — 400 não é 200, e não é prova de
-   > nada. O `psql` novo pelo pooler pode cair num backend aberto antes do `ALTER` e responder
-   > `off`. E o GoTrue segura a conexão dele: logo depois do `ALTER`, login e renovação de
-   > sessão responderam 200. O que fechou o GoTrue, medido num projeto de ensaio: derrubar como
-   > `postgres` (`pg_terminate_backend`) os backends de `supabase_auth_admin`, dos
-   > `authenticator`, do `auth_query` do Supavisor e do `pg_net`, e conferir pela API de admin
-   > com a chave `service_role` — criar conta respondeu 500. O `psql` só respondeu `on` depois
-   > de derrubar também o backend da própria sessão, numa conexão seguinte. O PostgREST só fechou com a **Data
-   > API desligada no painel** (503). A sequência inteira, com o fechamento e a volta, foi
-   > percorrida na Fase I.1 (§7.9). Até a Fase I.2 reescrever este passo, trate o projeto como
-   > **aberto** enquanto essas três coisas não estiverem feitas e conferidas.
-6. **Anote as duas horas no `status.md`:** a do `ALTER`, e ela mais o `JWT expiry`. Até a
-   segunda, escrita pelo PostgREST com sessão já aberta continuou possível. **Daí em diante o
-   estado está parado para o app — e só para o app:** num incidente em que a senha do banco ou
-   o `service_role` vazaram, não está parado para ninguém que os tenha (ver abaixo), e a
-   anotação diz isso. Se o `JWT expiry` do painel foi reduzido há menos tempo que o valor
-   antigo, a janela é a do valor antigo, porque os tokens já emitidos levam o `exp` de quando
-   saíram. O dump do estado atual, quando o incidente pedir um, é mais fiel tirado depois da
-   segunda hora.
+   **A segunda linha não é zelo, e é ela que o pooler exige.** Pelo session pooler o backend
+   não morre quando o `psql` sai: ele volta para o pool, e o Supavisor em modo session o
+   devolve à conexão seguinte. **Medido na Fase H** (§7.8): logo depois do `ALTER`, quatro
+   conexões novas responderam `off`, todas com o mesmo `backend_start`, anterior ao `ALTER`;
+   só depois de derrubar o próprio backend uma conexão respondeu `on`. Esse último `psql` sai
+   com erro de conexão perdida, e **é o esperado** — o comando mata quem o executa.
+
+5. **Confira, e confira pelo que prova.** São cinco conferências, e nenhuma delas é a
+   conexão que executou o `ALTER`, que não muda sozinha.
+
+   **A primeira é o `psql`, e ela só vale com o `backend_start` junto.** Pelo pooler, uma
+   conexão nova pode cair num backend aberto **antes** do `ALTER` e responder `off` — medido
+   (§7.8). O valor tem de ser `on` num backend posterior à hora do passo 4:
+
+   ```bash
+   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -At -c "
+     select current_setting('default_transaction_read_only') || ' desde '
+            || (select backend_start from pg_stat_activity where pid = pg_backend_pid())"
+   # on, com backend_start depois da hora do ALTER
+   ```
+
+   Se sair `off`, ou `on` num backend anterior ao `ALTER`, é o pooler devolvendo um backend que
+   sobreviveu: repita a **terceira** linha do passo 4 — a que derruba a própria conexão — e
+   confira de novo. Só depois de duas voltas dessas é que a resposta diz alguma coisa sobre o
+   banco.
+
+   **As outras quatro são pelo serviço, porque é ele que prova que fechou** — e não pelo
+   cadastro público, que no gerenciado recusa `.invalid` com **400** antes de tocar o banco
+   (§7.8): 400 não é 200, e não é prova de nada. Três têm de responder **500** — a API de
+   admin, o login e a renovação —, e o `PATCH` do PostgREST, **503**, que é a Data API
+   desligada do passo 2.
+
+   **Prepare a conta de teste antes do passo 4, com o banco ainda aberto.** Três das quatro
+   precisam de credenciais que não se obtêm com o banco fechado. Use uma conta **descartável**,
+   criada para isto, e nunca a de um usuário real: a senha e o refresh token dele iriam para o
+   argv e para o histórico do shell, e refresh token restaurado volta a valer depois de uma
+   restauração (§5.2). O `PATCH` da quarta conferência **grava**, e o que ele grava é o perfil
+   dessa conta.
+
+   As três primeiras linhas abaixo vão **uma a uma**, e não coladas com o resto: `read` lê da
+   entrada, e num bloco colado ele consumiria a linha seguinte do próprio bloco como valor —
+   em silêncio, no caso do `-s`. O `set +o history` é do `bash`; em `zsh`, a linha equivalente
+   é `unsetopt appendhistory`, e sem uma das duas as chaves vão para o histórico.
+
+   ```bash
+   set +o history                   # nesta janela, nada daqui vai para o histórico do shell
+   read -rs SERVICE_ROLE_PRODUCAO   # painel: Project Settings → API → chave service_role
+   read -r  ANON_PRODUCAO           # a chave pública, a mesma do NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+   U="https://fwveqgtatklrgfaeamfx.supabase.co"
+   EMAIL_TESTE="fechamento-$(date -u +%Y%m%d%H%M%S)@ensaio.invalid"
+   SENHA_TESTE=$(openssl rand -base64 24)
+   ```
+
+   A `service_role` ignora a RLS e cria conta já confirmada: é a credencial mais forte do
+   projeto. **Ela não vai no argv**, pela mesma razão que a senha do banco vai em `PGPASSWORD`
+   (§3.2) — argv é legível em `ps` por quem tiver a máquina. Vai pelo `stdin`, num `-K -`:
+
+   A chave vai pelo `stdin` num `printf`, e **não** num heredoc: o bloco está indentado, e um
+   terminador de heredoc com espaço à esquerda não termina nada — o shell engoliria as linhas
+   seguintes e ficaria esperando.
+
+   ```bash
+   # A conta de teste, e a sessão dela. Ainda com o banco aberto.
+   printf 'header = "apikey: %s"\nheader = "Authorization: Bearer %s"\n' \
+     "$SERVICE_ROLE_PRODUCAO" "$SERVICE_ROLE_PRODUCAO" |
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST "$U/auth/v1/admin/users" \
+     -H 'Content-Type: application/json' \
+     -d "{\"email\":\"$EMAIL_TESTE\",\"password\":\"$SENHA_TESTE\",\"email_confirm\":true}" \
+     -K -
+   # 200. O trigger da 002 cria o perfil junto.
+
+   SESSAO=$(curl -s -X POST "$U/auth/v1/token?grant_type=password" \
+     -H "apikey: $ANON_PRODUCAO" -H 'Content-Type: application/json' \
+     -d "{\"email\":\"$EMAIL_TESTE\",\"password\":\"$SENHA_TESTE\"}")
+   JWT_TESTE=$(printf '%s' "$SESSAO" | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).access_token ?? ""')
+   RT_TESTE=$(printf '%s' "$SESSAO" | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).refresh_token ?? ""')
+   UUID_TESTE=$(printf '%s' "$SESSAO" | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).user?.id ?? ""')
+   [ -n "$JWT_TESTE" ] && [ -n "$RT_TESTE" ] && [ -n "$UUID_TESTE" ] &&
+     echo "conta de teste pronta" || { printf '%s\n' "$SESSAO"; echo "PARE: a conta de teste não saiu"; }
+   unset SESSAO
+   ```
+
+   **O portão da última linha não é zelo.** A API de admin aceita o domínio `.invalid` — medido
+   (§7.8) —, mas **o login com um endereço `.invalid` no gerenciado não foi medido**: no local
+   ele funciona (§7.5), e o cadastro público da nuvem recusa o domínio com 400. Se o
+   `/token?grant_type=password` também recusar, os três `node -pe` saem vazios e as
+   conferências 2, 3 e 4 ficariam sem como ser feitas — e o portão pega isso **com o banco
+   ainda aberto**, que é onde ainda dá para consertar. Se pegar, use um endereço de um domínio
+   que o projeto aceite, sabendo que aí um e-mail pode sair.
+
+   Agora, **depois** do passo 4, as quatro:
+
+   ```bash
+   # 1. API de admin, criar outra conta. 500.
+   printf 'header = "apikey: %s"\nheader = "Authorization: Bearer %s"\n' \
+     "$SERVICE_ROLE_PRODUCAO" "$SERVICE_ROLE_PRODUCAO" |
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST "$U/auth/v1/admin/users" \
+     -H 'Content-Type: application/json' \
+     -d "{\"email\":\"fechado-$(date -u +%H%M%S)@ensaio.invalid\",\"password\":\"$(openssl rand -base64 24)\",\"email_confirm\":true}" \
+     -K -
+
+   # 2. Login da conta de teste, e 3. renovação da sessão dela. 500 nas duas.
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST "$U/auth/v1/token?grant_type=password" \
+     -H "apikey: $ANON_PRODUCAO" -H 'Content-Type: application/json' \
+     -d "{\"email\":\"$EMAIL_TESTE\",\"password\":\"$SENHA_TESTE\"}"
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST "$U/auth/v1/token?grant_type=refresh_token" \
+     -H "apikey: $ANON_PRODUCAO" -H 'Content-Type: application/json' \
+     -d "{\"refresh_token\":\"$RT_TESTE\"}"
+
+   # 4. PostgREST, no perfil da própria conta de teste. 503.
+   curl -s -o /dev/null -w '%{http_code}\n' -X PATCH "$U/rest/v1/profiles?id=eq.$UUID_TESTE" \
+     -H "apikey: $ANON_PRODUCAO" -H "Authorization: Bearer $JWT_TESTE" \
+     -H 'Content-Type: application/json' -H 'Prefer: return=minimal' \
+     -d '{"display_name":"fechamento"}'
+   ```
+
+   O domínio `.invalid` é reservado, e nenhum e-mail chega a ninguém.
+
+   **Qualquer 200 aqui quer dizer que o fechamento não fechou.** Pare, anote, e apague o que
+   entrou — a conta que a conferência 1 criou. Com o banco fechado o `DELETE` precisa de uma
+   transação que se declare gravável, como no passo 1, e a saída do `delete` tem de ser **1**:
+
+   ```bash
+   PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
+   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "
+     BEGIN READ WRITE;
+     DELETE FROM auth.users WHERE email LIKE 'fechado-%@ensaio.invalid' RETURNING 1;
+     COMMIT;"
+   ```
+
+   O `profiles` dela sai junto, por cascade (§2.5). **Filtre pelo endereço, nunca por um
+   `<uuid>` digitado na hora** — é o `DELETE` mais destrutivo deste documento, e ele está aqui
+   escrito inteiro justamente para ninguém improvisá-lo às três da manhã.
+
+   **Parar aqui deixa o projeto meio fechado:** Vercel fora, Data API desligada, e o banco no
+   estado em que a conferência o pegou. Religue as duas, ou escreva no `status.md` que ele
+   ficou assim, e por quê.
+
+   **E apague a conta de teste assim que as quatro conferências terminarem.** Ela tem sessão
+   viva, e o refresh token dela **sobrevive a uma restauração**: as linhas de `auth.sessions` e
+   `auth.refresh_tokens` voltam na carga (§5.2), e um token restaurado foi trocado por sessão,
+   com 200, na §7.4. **No caminho da §5 ela sai agora, antes do dump da §3.3** — deixada para
+   depois, ela entra no snapshot e viaja para o projeto novo, e a volta desta seção nunca
+   acontece nesse caminho (§5.6: o projeto velho fica fechado até ser apagado). Só se a
+   restauração for abandonada é que ela fica, porque serve à conferência da volta, e sai lá.
+
+   ```bash
+   PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
+   PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At -c "
+     BEGIN READ WRITE;
+     DELETE FROM auth.users WHERE email = '${EMAIL_TESTE:?}' RETURNING 1;
+     COMMIT;"
+   unset SERVICE_ROLE_PRODUCAO ANON_PRODUCAO SENHA_TESTE JWT_TESTE RT_TESTE EMAIL_TESTE UUID_TESTE
+   set -o history
+   ```
+
+   O `RETURNING` tem de imprimir **1**, e o `profiles` sai junto, por cascade (§2.5). Com o
+   banco fechado o `DELETE` precisa da transação gravável, como no passo 1.
+
+   **E a primeira chamada depois de derrubar pode falhar por conta própria**, sem dizer nada
+   sobre o banco: na volta, a API de admin respondeu 500 uma vez e 200 segundos depois (§7.9).
+   Aqui, na ida, isso não confunde — 500 é o que se espera. Na volta, repita antes de concluir.
+   **O projeto só é "fechado" com as três coisas feitas e conferidas:** Data API desligada,
+   `ALTER` e conexões derrubadas. Faltando uma, quem tem senha ou refresh token de uma conta
+   continua obtendo sessão, e o PostgREST continua gravando.
+6. **Anote as três horas no `status.md`:** a do desligamento da Data API (passo 2), a do
+   `ALTER` (passo 4) e a do derrubar conferido pelo passo 5. **A que define o que se perdeu é
+   a última**, e não a do `ALTER`: até derrubar, o GoTrue de uma conexão aberta antes ainda
+   emitia sessão e gravava em `auth.sessions` — medido na Fase H, onde login e renovação
+   responderam 200 depois do `ALTER` (§7.8).
+
+   **Se a Data API não foi desligada**, some a isso a janela do `JWT expiry` contada do
+   `ALTER`: cada token já emitido morre no `exp`, e até lá escrita pelo PostgREST com sessão já
+   aberta continuou possível (§7.6). E se o `JWT expiry` do painel foi reduzido há menos tempo
+   que o valor antigo, a janela é a do valor antigo, porque os tokens já emitidos levam o `exp`
+   de quando saíram.
+
+   **Daí em diante o estado está parado para o app — e só para o app:** num incidente em que a
+   senha do banco ou o `service_role` vazaram, não está parado para ninguém que os tenha (ver
+   abaixo), e a anotação diz isso. O dump do estado atual, quando o incidente pedir um, é mais
+   fiel tirado depois da última dessas horas.
 
 **Não é trava de segurança.** Qualquer sessão desliga o read-only para si mesma, como o passo
 1 faz: quem tiver a senha do banco ou o `service_role` passa por cima. O que ele para é o
 app. Contra quem tem credencial, quem responde é a linha 4 da §1.
 
-**O que o gerenciado decidiu (Fase H, §7.8), e que esta seção ainda não absorveu — é da Fase
-I:** com a Data API desligada no painel, o PostgREST respondeu 503 na primeira chamada
-medida, e somado ao GoTrue com as conexões derrubadas a janela pode ir a zero para o app; o
-GoTrue gerenciado **segura** conexão, e só fecha depois de derrubá-la; a
-conferência do passo 5 não funciona como está escrita na nuvem — o cadastro público recusa
-`.invalid` com 400, e um `psql` novo pelo pooler pode cair num backend aberto antes do
-`ALTER` e responder `off`; e esse backend continua `on` depois da volta. O que fazem as
-conexões de superusuário da plataforma, que `postgres` não consegue derrubar, segue não
-medido.
-
 **Quando abrir de novo, e como.** Numa restauração pela §5, **não abra**: o app vai para o
-projeto novo, e o velho fica fechado até ser apagado (§5.6), o que também é o que se quer
-num comprometimento — **fechado só se a ressalva do passo 5 foi cumprida**: no gerenciado,
-sem as conexões derrubadas e a Data API desligada, quem tem senha ou refresh token de uma
-conta continua obtendo sessão, e o PostgREST continua gravando (§7.8). Abra só se a restauração for abandonada e o app ficar neste projeto —
-incidente reclassificado para a linha 1, ou a linha 2 quando o procedimento dela existir. E
-não do jeito ingênuo: numa conexão nova, **o próprio `ALTER` de volta é recusado**
-(`cannot execute ALTER DATABASE in a read-only transaction`, medido). Ele vai numa transação
-que se declara gravável, num `-c` só (medido):
+projeto novo, e o velho fica fechado até ser apagado (§5.6), o que também é o que se quer num
+comprometimento. Abra só se a restauração for abandonada e o app ficar neste projeto —
+incidente reclassificado para a linha 1, ou a linha 2 quando o procedimento dela existir.
+
+**A volta tem os mesmos três passos da ida, na ordem inversa, e o do meio é o que se esquece.**
+Primeiro o `RESET`, e não do jeito ingênuo: numa conexão nova, **o próprio `ALTER` de volta é
+recusado** (`cannot execute ALTER DATABASE in a read-only transaction`, medido). Ele vai numa
+transação que se declara gravável, num `-c` só:
 
 ```bash
 PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
 PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 \
   -c "BEGIN READ WRITE; ALTER DATABASE postgres RESET default_transaction_read_only; COMMIT;"
-PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -At -c "show default_transaction_read_only"   # off
+```
+
+**Depois derrube as conexões de novo — com as mesmas três linhas do passo 4, trava inclusa —,
+e só então confira.**
+É o passo que o local não pedia: lá o GoTrue voltou a aceitar cadastro sem reciclar conexão,
+porque não guardava nenhuma. No gerenciado ele guarda, e **a conexão aberta durante o
+fechamento continua fechada depois**: medido em 17 de setembro de 2026 (§7.9), depois do
+`RESET` e sem derrubar, o `show` respondeu `on` no backend antigo e a API de admin, o login e a
+renovação responderam 500. Sem derrubar, o app voltaria sem login. Na passagem medida saíram
+três backends: os dois do Supavisor e o `supabase_auth_admin`.
+
+A conferência é a do passo 5, com os valores invertidos — `off` num backend novo, e 200 em
+login e renovação —, **e ela se repete**: a primeira chamada depois de derrubar pode falhar por
+conta própria, e a API de admin respondeu 500 antes de responder 200, segundos depois. Só
+concluir que não abriu depois da segunda.
+
+**Por último, religue a Data API no painel**, e confira o `PATCH`: ele tem de sair de 503 para
+**204** (medido). Enquanto ela estiver desligada, o login volta e o PostgREST não, e o app fica
+de pé sem conseguir gravar. Só depois disso a Vercel volta.
+
+**E apague a conta de teste do passo 5**, com o banco já aberto — ela tem sessão viva, e o
+refresh token dela sobrevive a uma restauração (§5.2). O `RETURNING` tem de imprimir 1, e as
+credenciais saem do shell junto:
+
+```bash
+PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx &&
+PGPASSWORD="$SENHA_PRODUCAO" psql "${URL_PRODUCAO:?}" -X -v ON_ERROR_STOP=1 -At \
+  -c "DELETE FROM auth.users WHERE email = '${EMAIL_TESTE:?}' RETURNING 1"
+unset SERVICE_ROLE_PRODUCAO ANON_PRODUCAO SENHA_TESTE JWT_TESTE RT_TESTE EMAIL_TESTE UUID_TESTE
+set -o history
 ```
 
 O `RESET` tira só esta configuração; se o passo 3 registrou um `default_transaction_read_only`
 de banco que já existia antes do incidente, ele volta à mão, com o valor anotado.
 
-No local, o GoTrue voltou a aceitar cadastro logo depois, sem reciclar conexão: o risco de
-conexão aberta durante o fechamento continuar fechada depois não apareceu, porque ele não
-guardava nenhuma. No gerenciado, confira com um cadastro de teste antes de religar a Vercel.
 **Se o procedimento abortar no meio, o banco continua fechado** — o `ALTER` é persistente, e
-não volta sozinho. Um banco de produção em read-only que ninguém anotou é um incidente
-novo: se ele ficar fechado, isso vai escrito no `status.md` com o motivo.
+não volta sozinho, e a Data API desligada também não se religa sozinha. Um banco de produção
+em read-only que ninguém anotou é um incidente novo: se ele ficar fechado, isso vai escrito no
+`status.md` com o motivo.
 
 ### 5.2. Restaure num projeto novo, não por cima do estragado
 
@@ -919,7 +1173,11 @@ estava lá. O alvo de uma restauração precisa estar **vazio**.
 
 Então o caminho é:
 
-1. Crie um projeto Supabase novo.
+1. Crie um projeto Supabase novo — **pelo painel, ou deixando a CLI pedir a senha**. O
+   `supabase projects create` aceita `--db-password` no argv, e foi assim nos ensaios (§7.8,
+   §7.9), com senha descartável e dados sintéticos. Numa restauração de verdade a senha do
+   banco novo não vai para a lista de processos nem para o histórico do shell — é a regra da
+   §3.2, e vale para o projeto que vai receber `auth.users` inteiro.
 2. Restaure nele.
 3. Verifique (§6).
 4. **Só então** reaponte o app: troque `NEXT_PUBLIC_SUPABASE_URL` e
@@ -931,8 +1189,13 @@ não ter. **Isso protege contra restauração malsucedida, não contra quem aind
 conta:** num incidente de comprometimento, a §1 manda apagá-lo depois que o alvo estiver
 verificado e a evidência, preservada — e anotar antes o que só existe no painel dele.
 
-> **Preço a saber antes:** o projeto novo tem URL e chaves novas, e as sessões ativas
-> morrem — todo mundo precisa entrar de novo. E o dump de dados carrega `auth.users`
+> **Preço a saber antes:** o projeto novo tem URL e chaves novas, e **o JWT de acesso de todo
+> mundo morre** com a chave de assinatura nova — a tela vai pedir para entrar de novo. **A
+> sessão, não necessariamente:** as linhas de `auth.sessions` e `auth.refresh_tokens` voltam na
+> carga, e o refresh token **não é JWT** — é valor opaco, conferido contra o banco (§7.1).
+> Depois do reaponte, quem ainda tiver um deles volta a trocá-lo por sessão sem digitar senha,
+> medido na §7.4. É o que a §1 já registra, e é a razão de a linha 4 do contrato valer aqui
+> inteira. E o dump de dados carrega `auth.users`
 > (§2, pergunta 1), então a carga tenta levar `auth` junto. E a linha 4 do contrato da
 > §1 vale aqui inteira — num incidente de comprometimento, `auth` não se restaura
 > **para conter**, nem por este caminho nem pelo backup automático do painel (§8). Se houver perda de dados junto, o caminho é o do incidente de duas linhas, na §1.
@@ -1036,18 +1299,53 @@ destino no meio, não.
 ```bash
 R="${COFRE:?}/retrato-$DATA-antes.txt"
 PGPASSWORD="$SENHA_ALVO" scripts/trava.sh alvo --carga "$URL_DO_ALVO" "$R" &&
-scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-papeis.sql" &&
-PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-papeis.sql" &&
-PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f scripts/defaults-004.sql &&
-scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-schema.sql" &&
-PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "$COFRE/dump-$DATA-schema.sql"
+scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-papeis.sql" "$COFRE/dump-$DATA-schema.sql" "$COFRE/dump-$DATA-dados.sql" &&
+PGPASSWORD="$SENHA_ALVO" psql \
+  --no-psqlrc \
+  --single-transaction \
+  --variable ON_ERROR_STOP=1 \
+  --file "${COFRE:?}/dump-$DATA-papeis.sql" \
+  --file scripts/defaults-004.sql \
+  --file "${COFRE:?}/dump-$DATA-schema.sql" \
+  --command 'SET session_replication_role = replica' \
+  --file "${COFRE:?}/dump-$DATA-dados.sql" \
+  --dbname "${URL_DO_ALVO:?}"
 ```
 
-**A `trava.sh carga` vem antes de cada `psql` que lê do cofre.** A trava do alvo conferiu o
-manifesto minutos antes; entre ela e cada carga, um arquivo pode ter sido trocado, ou uma cópia
-de carga, editada de novo. A `carga` confere o manifesto inteiro outra vez e o arquivo que o
-`psql` seguinte vai ler: tem de ser um dos cinco dumps, ou a cópia de carga admitida logo
-abaixo. Ela não abre conexão.
+**É uma transação só, e é a mudança da Fase I.2.** Até aqui esta seção mandava um `psql` por
+arquivo, cada um com a transação dele. A forma acima é a do guia oficial da Supabase (§7.3,
+M3), e quem a exercitou foi a **Fase F, no local** (§7.5): uma falha nos papéis voltou a
+transação inteira, o alvo continuou vazio, e a segunda tentativa correu contra o mesmo alvo,
+sem limpeza.
+
+**No gerenciado ela não foi exercitada nesta forma, e isso fica escrito.** As passagens da §7.8
+e da §7.9 carregaram pela forma **por arquivo**, que era a §5.4 daquele dia — a §7.8 diz "a
+§5.4 literal" na passagem 1, e ali o schema ficou confirmado enquanto os dados falhavam, que é
+o comportamento por arquivo. O que a nuvem exercitou foi a **ordem** dos arquivos, o
+`defaults-004.sql` antes do schema, e o conteúdo de cada um; o que muda aqui é a contagem de
+transações. A troca vem do guia oficial e do que o local mediu, não da nuvem. **O que se
+ganha é a segunda tentativa:** com um `psql` por arquivo, uma falha na carga de dados deixa
+papéis e schema já confirmados no alvo, e repetir exige projeto novo ou limpeza — e limpeza é
+o `C3.4`, que não tem caminho seguro. Aqui, qualquer falha sob `ON_ERROR_STOP` manda
+`ROLLBACK` no lugar do `COMMIT`, o alvo continua vazio, e a segunda tentativa é rodar a mesma
+corrente de novo. **O que se perde** é a carga parcial: não há como aproveitar o que passou.
+Pelo manual do `psql`, `--single-transaction` com vários `--file` e `--command` abre um
+`BEGIN` antes do primeiro e desfaz tudo quando um deles falha.
+
+**A `trava.sh carga` vem antes do `psql`, com todos os arquivos que ele vai ler.** A trava do
+alvo conferiu o manifesto minutos antes; entre ela e a carga, um arquivo pode ter sido trocado,
+ou uma cópia de carga, editada de novo. A `carga` confere o manifesto inteiro outra vez e cada
+arquivo nomeado: tem de ser um dos cinco dumps, ou a cópia de carga admitida logo abaixo. Ela
+não abre conexão. O `scripts/defaults-004.sql` não vai nela porque não sai do cofre — é
+versionado, e quem responde por ele é o `defaults-004.test.mjs`.
+
+**E a conferência vale para o instante do portão, não para a carga inteira.** Com um `psql` por
+arquivo, a trava rodava segundos antes de cada leitura. Com a corrente única, os três são
+conferidos de uma vez e o de **dados** — o que carrega `auth.users`, com hash de senha e
+refresh token — só é lido depois de papéis, `defaults-004.sql` e schema: dezenas de segundos,
+e muito mais com uma origem de produção. (As cargas da §7.9 levaram 19 e 23 segundos **no
+total**, e na forma por arquivo; o intervalo desta corrente não foi medido.) Nesse intervalo
+quem responde pelos arquivos é a ACL do cofre (§3.1), não a trava.
 
 **O `defaults-004.sql` vem entre os papéis e o schema, e a ordem é o ponto.** Ele carrega as
 duas últimas linhas da migration `004`, que revogam os privilégios padrão de tabela em
@@ -1062,21 +1360,22 @@ continua rodando o mesmo arquivo no fim — as linhas são idempotentes, e lá e
 tabela criada fora do dump. Com o passo nesta posição, medido em 16 de setembro de 2026 na
 variante da §7.3 (§7.5), que roda os mesmos arquivos na mesma ordem numa transação só, o
 alvo sai com os mesmos cinco grants da origem, e o default de tabela volta a ter só o dono.
-**A §5.4 como está escrita aqui, com um `psql` por arquivo, só completou uma carga na
-revisão da Fase G** (§7.7), com as travas `carga` e a cópia de papéis: na §7.4 ela parou nos
-papéis, e a §7.5 rodou a variante.
+**Confirmado no gerenciado** em 17 de setembro de 2026 (§7.9): com o arquivo nesta posição, o
+comparador aprovou as duas passagens. Na Fase H ele recusou (§7.8), mas por privilégio padrão
+de **sequence** e de **função** da origem local — a linha de tabela já saía com só o dono.
 
 O arquivo é cópia do fim de uma migration, e cópia diverge: o
 `scripts/defaults-004.test.mjs` recusa qualquer diferença entre os dois, e roda no
 `npm run verify`.
 
-A trava vem de novo, encadeada com `&&`, porque um bloco colado inteiro não para num
-comando que falhou, e só o `&&` impede a carga de passar por cima de uma trava fechada. Ela
-fica só na primeira linha: depois do schema, o alvo já não está vazio, e a trava recusaria
-com razão. É esta execução que escreve a última linha do carimbo, logo antes da carga. O
-`"${URL_DO_ALVO:?}"` protege todo comando daqui em diante: com a variável vazia, o shell
-recusa em vez de entregar `psql ""`, que conecta no banco local sem avisar. E o `-X` impede
-que um `~/.psqlrc` com `\set ON_ERROR_STOP off` desfaça o `-v` e deixe a corrente seguir.
+As duas travas vêm encadeadas com `&&`, porque um bloco colado inteiro não para num comando
+que falhou, e só o `&&` impede a carga de passar por cima de uma trava fechada. A do alvo roda
+uma vez: é esta execução que escreve a última linha do carimbo, logo antes da carga, e depois
+dela o alvo já não está vazio — rodada de novo, ela recusaria com razão. O
+`"${URL_DO_ALVO:?}"` protege o `--dbname`: com a variável vazia, o shell recusa em vez de
+entregar `psql ""`, que conecta no banco local sem avisar. E o `--no-psqlrc` impede que um
+`~/.psqlrc` com `\set ON_ERROR_STOP off` desfaça o `--variable` e deixe a carga seguir depois
+de um erro.
 
 O `-v ON_ERROR_STOP=1` não é enfeite: **sem ele o `psql` sai com código 0 mesmo tendo
 falhado em todas as linhas.** Isso não é teoria — foi medido ao escrever este documento,
@@ -1092,11 +1391,11 @@ nuvem não foi lido, e deve ser diferente: o guia oficial da Supabase documenta 
 erro na linha `GRANT "postgres" TO "cli_login_postgres"`, o que sugere que a role vem
 junto (§7.3, M4). O que pode falhar, então, é privilégio para executar essas linhas no alvo.
 
-**Se qualquer carga falhar — papéis, `defaults-004.sql`, schema, dados ou histórico —, a
-decisão segura é parar.** Com `ON_ERROR_STOP=1` e `--single-transaction`, nada daquele
-arquivo foi gravado — os carregados antes dele, sim, porque cada `psql` desta seção e da
-§5.5 é uma transação própria (§7.3, M3). Não tire o
-`ON_ERROR_STOP` e não rode o resto do arquivo à mão. Comentar linha só é admitido em três
+**Se qualquer carga falhar — papéis, `defaults-004.sql`, schema ou dados —, a decisão segura
+é parar.** Com `ON_ERROR_STOP=1` e `--single-transaction`, **nada dos quatro arquivos foi
+gravado**: o alvo continua vazio, e a segunda tentativa não precisa de limpeza. O histórico da
+§5.5 é a exceção, porque roda numa transação própria (§7.3, M6) — uma falha lá deixa de pé o
+que esta seção carregou. Não tire o `ON_ERROR_STOP` e não rode o resto do arquivo à mão. Comentar linha só é admitido em três
 casos — dois que o guia oficial documenta, e um que o ensaio mediu —, e cada linha comentada
 vai anotada para o `status.md`.
 
@@ -1114,8 +1413,8 @@ diff "$COFRE/dump-$DATA-papeis.sql" "$COFRE/dump-$DATA-papeis-carga.sql"
 O `diff` tem de imprimir **uma** linha removida, a do `$LINHA`, e nada mais. Qualquer outra
 coisa — nenhuma linha removida, porque o texto do arquivo é outro, ou mais de uma — é caso de
 parar. Com a cópia conferida, a corrente acima roda de novo com `dump-$DATA-papeis-carga.sql`
-no lugar do original, nas duas linhas que o citam: a transação anterior voltou, o alvo
-continua vazio, e a trava abre. Para uma linha de `OWNER TO` no schema, o mesmo, com
+no lugar do original, nas duas linhas que o citam — a da `trava.sh carga` e o `--file`: a
+transação inteira voltou, o alvo continua vazio, e a trava do alvo abre. Para uma linha de `OWNER TO` no schema, o mesmo, com
 `dump-$DATA-schema-carga.sql`.
 
 **O `diff` é para quem lê; quem decide é a `trava.sh carga`.** Ela aceita a cópia só se ela
@@ -1164,17 +1463,18 @@ Os três casos:
 Qualquer outro erro diz que o procedimento está errado, e a resposta é voltar a este
 documento, não contornar o erro.
 
-Agora a carga de dados. O preparo dela já aconteceu — é o `defaults-004.sql` antes do
-schema —, e ela própria não pede nada a mais: a primeira linha do arquivo já traz o
-`SET session_replication_role = replica` de que precisa. **No local**, medido em 13 e 16 de
-setembro de 2026 (§7.4, §7.5), nada colidiu: o dump não traz `auth.schema_migrations` nem
-`storage.migrations`, que era a colisão que o `C1.2` previa. **Se um projeto novo da nuvem
-tem linha própria que colida, ninguém sabe** — está na lista da §7.2.
+**A carga de dados é a última linha da mesma corrente**, e não pede preparo nenhum a mais: o
+preparo foi o `defaults-004.sql` antes do schema, e a primeira linha do próprio arquivo de
+dados já traz o `SET session_replication_role = replica` de que ela precisa. O `--command` que
+o bloco acima põe entre o schema e os dados é o do guia oficial (§7.3, M5) — redundante com o
+arquivo, e de graça; o que ele muda é o ponto de falha, se um dia o `SET` for recusado.
 
-```bash
-scripts/trava.sh carga "$R" "$COFRE/dump-$DATA-dados.sql" &&
-PGPASSWORD="$SENHA_ALVO" psql "${URL_DO_ALVO:?}" -X -v ON_ERROR_STOP=1 --single-transaction -f "${COFRE:?}/dump-$DATA-dados.sql"
-```
+**Nada colidiu, nos dois ambientes.** No local, medido em 13 e 16 de setembro de 2026 (§7.4,
+§7.5); contra projeto novo da nuvem, em 16 e 17 de setembro (§7.8, §7.9). O dump não traz
+`auth.schema_migrations` nem `storage.migrations`, que era a colisão que o `C1.2` previa, e o
+bookkeeping que um projeto novo já tem não bateu com nada do arquivo. **O `C1.2` cai** — com a
+ressalva de que toda origem de ensaio foi sintética, e de que projeto novo de outra versão da
+plataforma pode nascer com linha que o de hoje não tem.
 
 **Não desligue triggers à mão.** A primeira linha do dump já é
 `SET session_replication_role = replica`, e o `RESET ALL` no fim a religa — medido em 12
@@ -1204,8 +1504,8 @@ próprio da §3.3:
 | O que | De onde copiar | Situação |
 | --- | --- | --- |
 | Trigger `on_auth_user_created` em `auth.users` | `20260804000002_profiles.sql` | **Obrigatório.** Medido em 12/09/2026: não está no dump de schema |
-| `alter default privileges` do schema | `scripts/defaults-004.sql`, que é o final de `20260908000004_grants_explicitos.sql` | **Rode sempre** — é idempotente. O dump de schema traz `ALTER DEFAULT PRIVILEGES`, mas só `GRANT`: o `REVOKE` da `004` não viaja (§2.2). E **quantos comandos vêm depende de onde o dump saiu**: seis no do banco local, medido em 12 de setembro de 2026; nove no de produção (`status.md` §4, lido de `db dump --linked`). Nenhum dos dois números é valor esperado. Depois, confira no retrato (§6.3, seção 6) pelo critério da §2.2: na linha `public\|postgres\|tipo=r`, só o dono dentro dos colchetes, sem `anon`, `authenticated` ou `service_role` — exigido também com o retrato aprovado pelo comparador (§6.2), e não no lugar dele. **Este passo sozinho não bastava** (§7.4): as tabelas que a carga cria herdavam os defaults do projeto novo, e ele não as alcança. Por isso o mesmo arquivo passou a rodar **antes do schema** (§5.4) — aqui ele fica valendo para tabela criada fora do dump |
-| Extensão `postgis` em `extensions` | `20260804000001_extensions_and_cities.sql` | Confira no retrato (seção 1) |
+| `alter default privileges` do schema | `scripts/defaults-004.sql`, que é o final de `20260908000004_grants_explicitos.sql` | **Rode sempre** — é idempotente. O dump de schema traz `ALTER DEFAULT PRIVILEGES`, mas só `GRANT`: o `REVOKE` da `004` não viaja (§2.2). E **contagem de comando não é estado**: seis comandos no dump do banco local, medido em 12 de setembro de 2026, e nove no de produção (`status.md` §4, lido de `db dump --linked`) — nenhum dos dois números é valor esperado, e nenhum dos dois prova que o default está fechado. O estado foi lido direto de `pg_default_acl` em produção, em 16 de setembro de 2026 (§7.8): em `public`, para `postgres`, a regra de tabela tem só o dono — fechada, como a `004` quis — e as de sequence e função ainda abrem para `anon`, `authenticated` e `service_role` (issue #31), o que este passo não trata. Depois, confira no retrato (§6.3, seção 6) pelo critério da §2.2: na linha `public\|postgres\|tipo=r`, só o dono dentro dos colchetes, sem `anon`, `authenticated` ou `service_role` — exigido também com o retrato aprovado pelo comparador (§6.2), e não no lugar dele. **Este passo sozinho não bastava** (§7.4): as tabelas que a carga cria herdavam os defaults do projeto novo, e ele não as alcança. Por isso o mesmo arquivo passou a rodar **antes do schema** (§5.4) — aqui ele fica valendo para tabela criada fora do dump |
+| Extensão `postgis` em `extensions` | Nada a copiar — o dump de schema a traz (§2.3) | **Só conferir.** No retrato, seção 1: a extensão e o dono. **O dono não é determinístico:** a Fase H mediu a carga criando-a com `postgres` e a Fase I.1 com `supabase_admin`, que é o de produção (§7.8, §7.9). Por isso a §6.2 declara a exceção dessa linha em toda carga de produção — sobrando como aviso, ou cobrindo a divergência |
 | Histórico de migrations (`supabase_migrations.schema_migrations`) | Os dois arquivos `historico` da §3.3, num `psql` próprio, pelo comando do guia oficial (§7.3, M6), precedido da `trava.sh carga` com os dois (§5.4) | **Obrigatório.** Medido em 12/09/2026: o ledger não está em nenhum dos três dumps de sempre. Sem ele, o próximo `db push` reaplica as cinco migrations no banco restaurado e bate `42P07` — e o caminho normal da §4 fica fechado depois de restaurar. Confira no retrato: `A-contagem\|supabase_migrations.schema_migrations` igual à de antes. Sem a carga, ela sai `?ausente`, e o comparador recusa. **Percorrido** em 16/09/2026 (§7.5): num alvo novo, os dois arquivos carregam, e o ledger sai com as cinco versões. Num alvo que já tenha o ledger, o `ADD CONSTRAINT` falha (§7.3, M6) |
 
 As roles (§2.4) o projeto Supabase já traz — não se recriam.
@@ -1284,8 +1584,26 @@ depois da carga, do comparador, da §6.4 e do reaponte, um commit só acrescenta
 lista e troca o `project_id` — antes disso, a trava do alvo recusaria o próprio alvo. O ref
 velho **fica** na lista: é ele que impede a `descartavel` de abrir para o projeto velho, com
 o PII e os backups. Apagá-lo é tirar o ref da lista num commit com a decisão da §1 escrita, e
-só então a §7.2, passo 6. Os refs escritos neste documento continuam os de hoje, e o passo que
-os troca é da Fase I.2.
+só então a §7.2, passo 6.
+
+**E os refs escritos neste documento.** O `fwveqgtatklrgfaeamfx` aparece literal nos blocos e
+no texto da §3.3, da §4, da §5.1, da §5.3, da §5.5, desta §5.6 e da §7.3, e isso é de propósito:
+num incidente o operador confere o ref com os olhos antes de colar, e um bloco que só diz
+`$REF_PRODUCAO` não deixa conferir nada. Quem **decide** é a trava, que lê o `project_id`; o
+texto é para quem lê. Então a troca é um passo escrito, no mesmo commit da lista e depois de
+tudo o que está acima:
+
+1. acrescentar o ref novo ao `REFS_DE_PRODUCAO` do `scripts/trava.sh`, **sem tirar o velho**;
+2. só então trocar o `project_id` de `[remotes.producao]` no `supabase/config.toml`. **A ordem
+   é esta, e não a inversa:** a trava lê o `project_id` ao carregar e para se ele não estiver
+   na lista — feito o contrário, toda trava morre no intervalo, inclusive a `origem` e a
+   `apagado`;
+3. substituir neste documento todas as ocorrências do ref velho pelo novo, inclusive as dos
+   hosts `https://<ref>.supabase.co` da §5.1, e a linha do `docs/backlog.md` P0 #2, que nomeia
+   o projeto de produção **atual**;
+4. conferir com `grep -rF <ref-velho>` no repositório: só devem sobrar a linha do
+   `REFS_DE_PRODUCAO` e os registros históricos — o `deploy.md` e o `status.md` contam o que
+   foi feito naquele projeto, e reescrevê-los seria apagar história.
 
 **O que o `-delete` não alcança**, e é preciso saber: apagar não sobrescreve — em SSD, o
 bloco continua no disco até ser reaproveitado —, e uma cópia de segurança da máquina (Histórico
@@ -1333,53 +1651,54 @@ Nos três o retrato foi até o fim.
 ```
 
 `current_database()` e `current_user` são `postgres` em todo projeto Supabase, e o endereço
-pode ser o do pooler (§7.3, M14): nenhum dos três distingue produção do alvo. O que
-distingue é o `cluster`, o identificador gravado no `initdb` e lido de
-`pg_control_system()`, junto com o `oid` do banco dentro dele. O que conta é o par: dois
-bancos do mesmo cluster são bancos diferentes. No local, até `authenticated` o lê.
+pode ser o do pooler (§7.3, M14): nenhum dos três distingue produção do alvo. Quem distingue
+são **três campos, e os três são necessários**:
 
-**Duas premissas desta identidade não foram verificadas no gerenciado**, e as duas falham
-para o lado seguro, mas no pior momento:
+- **`cluster`**, o identificador gravado no `initdb` e lido de `pg_control_system()`. No
+  local, até `authenticated` o lê; no gerenciado, a `postgres` o lê pelo session pooler
+  (§7.8). Se a leitura falhar, sai `cluster=?`, e a trava da §5.3 e o comparador recusam:
+  identidade que não se prova diferente não é diferente.
+- **`oid`**, o do banco dentro do cluster. Dois bancos do mesmo cluster são bancos diferentes.
+- **`servidor`**, o `inet_server_addr()` — que, pelo session pooler, é o endereço da
+  **instância**, e não o do pooler.
 
-- **Que a role do gerenciado lê `pg_control_system()`.** Se não ler, sai `cluster=?`, e o
-  comparador e a trava da §5.3 recusam, porque identidade que não se prova diferente não é
-  diferente.
-- **Que dois projetos têm identificadores diferentes.** O `oid` do banco `postgres` é 5 em
-  todo cluster do PostgreSQL 15 em diante (medido no local: `oid=5`), então entre projetos
-  quem distingue é só o `cluster`. Se a Supabase criar projetos a partir de uma imagem com
-  o diretório de dados já inicializado, todo projeto terá o mesmo identificador, e a trava e
-  o comparador recusarão toda restauração real, sem exceção possível.
+**O `servidor` entrou porque os dois primeiros não bastavam, e isso foi medido, não suposto.**
+Os projetos da nuvem nascem de imagens com o diretório de dados já inicializado: na Fase H,
+quatro projetos de ensaio tiveram dois identificadores de cluster, e **produção tem o mesmo de
+dois deles** (§7.8). O `oid` do banco `postgres` é 5 em todo cluster do PostgreSQL 15 em
+diante, então, sozinhos, `cluster` e `oid` não distinguem nada dentro de uma leva — e o
+estrago tem dois lados: a trava recusaria toda restauração real num alvo da leva de produção,
+e o comparador aprovaria o retrato de um projeto contra o carimbo de outro. Com o `servidor`,
+os dois projetos do reensaio, que saíram com o mesmo `cluster`, foram distinguidos, e a
+passagem 6 da §7.9 recusou o retrato do projeto apagado.
 
-Quem mede as duas é o ensaio gerenciado da §7.2 (§7.3, M14). Um clone físico, como a
-restauração do backup do painel para projeto novo, também herdaria o identificador.
+**Retrato tirado antes da Fase I.1 não tem `servidor`, e é recusado.** Um snapshot daquela
+época não serve de retrato de antes: tira-se outro.
 
-**Medidas na Fase H (§7.8), e a segunda caiu.** A `postgres` do gerenciado lê
-`pg_control_system()` pelo pooler. Mas os projetos nascem de imagens já inicializadas: quatro
-projetos de ensaio tiveram dois identificadores, e **produção tem o mesmo de dois deles**. Até
-a Fase I redesenhar a identidade, a trava da §5.3 recusa todo alvo da mesma leva que produção.
-**A mensagem é a mesma do caso perigoso de verdade** — o alvo ser produção —, e a trava só
-reconhece produção pelo ref quando ele está na URL. Antes de tratar a recusa como a da leva,
-confira que a URL do alvo traz o ref do projeto **novo**, e que esse ref aparece no painel
-como o projeto que você acabou de criar. Só então a saída é apagar o alvo, **pela §7.2, passo
-6** — com as travas `descartavel` e `apagado`, que recusam o ref de produção —, e criar outro.
-Não mexa na trava.
+**Só o session pooler foi medido.** Por outro caminho — um pooler na máquina do banco, por
+exemplo — todo projeto poderia responder `127.0.0.1`, e a identidade voltaria a ser só o
+`cluster` da leva. Por isso a trava do alvo **recusa `servidor` de loopback ou `socket` quando
+o host da URL não é local**. Três resíduos conhecidos dessa regra (§7.9): um túnel SSH até o
+banco dá host e servidor locais e passa por ela; um alvo local escrito como `[::1]` é recusado
+em falso; e um retrato de antes de origem remota que saísse com `servidor` de loopback perderia
+a camada "o mesmo banco", sobrando a lista de refs e o alvo vazio.
 
-**Redesenhada na Fase I.1 (§7.9).** A identidade passou a ter três campos: `cluster`, `oid` e
-`servidor`, o `inet_server_addr()` — que, pelo pooler, é o endereço da instância, e não o do
-pooler. Dois bancos são o mesmo só quando os três coincidem. No reensaio, os dois projetos
-saíram com o mesmo `cluster` e servidores diferentes, e a trava e o comparador os distinguiram;
-o retrato de produção saiu com o mesmo servidor em duas conexões. **Só o session pooler foi
-medido.** Por outro caminho — um pooler na máquina do banco, por exemplo — todo projeto poderia
-responder `127.0.0.1`, e a identidade voltaria a ser só o `cluster` da leva; por isso a trava
-do alvo recusa `servidor` de loopback ou `socket` quando o host da URL não é local. **O que o
-servidor não garante:** que ele não muda para o mesmo banco num reinício ou troca de instância
-— não medido. Se mudar entre o carimbo e o retrato de depois, o comparador recusa (recusa
-falsa, não aprovação); se mudar na origem, a trava do alvo deixa de reconhecê-la como a origem,
-e o que segura é o resto dela — a lista de refs e o alvo vazio. A `recarga`, que não exige
-alvo vazio, passa a exigir `cluster` ou `oid` diferente — e, como o `oid` é sempre 5, recusa
-alvo da mesma leva e clone físico; ela segue sem chamador. Retrato de antes da I.1, sem
-`servidor`, é recusado: o snapshot se tira de novo. A recusa por "o mesmo banco" descrita acima
-passa a valer só quando os três campos coincidem.
+**O que o `servidor` não garante:** que ele não muda para o mesmo banco num reinício ou numa
+troca de instância — não medido. Se mudar entre o carimbo e o retrato de depois, o comparador
+recusa; se mudar na origem, a trava do alvo deixa de reconhecê-la como a origem. Nos dois
+casos a falha é **recusa**, nunca aprovação falsa.
+
+**E um clone físico herda o `cluster`.** A restauração do backup do painel para um projeto novo
+é um deles. A `recarga`, que não exige alvo vazio, exige `cluster` **ou** `oid` diferente — e,
+como o `oid` é sempre 5, ela recusa alvo da mesma leva e clone físico. Ela segue sem chamador
+(§7.2).
+
+**Quando a trava recusar por "o mesmo banco", leia antes de reagir.** A mensagem é a mesma do
+caso perigoso de verdade — o alvo ser a origem —, e a trava só reconhece produção pelo ref
+quando ele está na URL. Confira que a URL do alvo traz o ref do projeto **novo**, e que esse
+ref aparece no painel como o projeto que você acabou de criar. Só então a saída é apagar o alvo,
+**pela §7.2, passo 6**, com as travas `descartavel` e `apagado`, que recusam o ref de produção,
+e criar outro. Não mexa na trava.
 
 ### 6.2. Como rodar
 
@@ -1466,6 +1785,28 @@ alvo ainda vazio, tire um retrato dele (`retrato-$DATA-alvo-vazio.txt`). As linh
 conta própria, e viram exceções `+`. **Não copie dali nenhuma linha `-`:** o que falta no
 alvo vazio é justamente o que a carga e a §5.5 têm de trazer, e o trigger
 `on_auth_user_created` estaria entre elas.
+
+**Uma exceção é fixa, e vai declarada em toda carga de produção: a do dono do `postgis`.**
+
+```
+# o postgis: produção o tem com dono supabase_admin; a carga do dump já o criou no alvo com
+# dono postgres (§7.8) e com supabase_admin (§7.9). A exceção cobre o primeiro caso e, no
+# segundo, sobra como aviso — que é o preço certo a pagar (§2.3)
+- 1-extensao|postgis|extensions|dono=supabase_admin
++ 1-extensao|postgis|extensions|dono=postgres
+```
+
+**O motivo é a assimetria de custo, e ela é grande.** Exceção que não cobre nada vira **aviso**,
+pela regra acima. Exceção que falta, quando o caso da Fase H acontece, não tem conserto dentro
+desta seção: a regra recusa exceção gravada depois da primeira carga, e a saída passa a ser
+snapshot novo e carga inteira de novo — no meio de um incidente de produção. Um aviso por carga
+contra uma carga refeita não é troca difícil.
+
+**As outras extensões não entram.** As três que o ensaio da §7.9 precisou declarar —
+`pg_stat_statements`, `pgcrypto` e `uuid-ossp` — só divergiram porque a origem era o Supabase
+**local**, onde elas pertencem a `supabase_admin`; num projeto novo da nuvem elas pertencem a
+`postgres`, e **em produção também** (§7.9). Numa carga de produção os dois lados coincidem.
+Com origem local, elas se preveem pelo retrato do alvo vazio, como o resto.
 
 ### 6.3. Como ler: o oráculo
 
@@ -1635,21 +1976,33 @@ nada disto:
 - **O comportamento.** O retrato mostra que o trigger existe, não que ele dispara, e que a
   política está lá, não que ela barra. Para isso existem os itens 1 e 2 da §6.4.
 
-Esta é a lista de hoje. A definitiva sai depois do ensaio da §7.2.
+**Esta é a lista final** — o `C2.3` da issue #30 —, fechada depois do ensaio gerenciado. Ela
+mudou duas vezes desde que foi escrita: o `pg_db_role_setting` de `anon`, `authenticated` e
+`authenticator` saiu dela e entrou no retrato (§6.3, `6b-config-role`, Fase I.1), e o
+ownership no gerenciado — que era justamente o que a §7.2 existia para provar — ficou provado:
+o retrato o lê nas seções 1, 1b, 2 e 8, e o comparador o recusa quando diverge sem exceção
+declarada antes (§7.9). O resto continua fora **por escolha**: cada item acima diverge
+legitimamente entre dois projetos Supabase, e compará-lo recusaria restauração correta.
+
+**E a lista não é o veredito.** O que este documento chama de restauração verificada é o
+retrato aprovado **mais** os quatro itens à mão da §6.4. O retrato sozinho, não.
 
 ---
 
 ## 7. O ensaio — registro
 
 O ensaio tem duas metades, e elas se separam por uma linha clara: **o que depende do que
-o CLI emite** corre no local e já correu; **o que depende do Postgres gerenciado** precisa
-de um projeto na nuvem, e correu na Fase H, com origem sintética (§7.8). A §7.3 não é metade nenhuma: é o que o ensaio vai
-executar, escrito antes de ele correr. A §7.4 é a primeira execução dela, no local, e registra
-onde ela quebra; a §7.5 é a mesma variante corrigida a partir daquilo, repetida até o
-comparador aprovar — no local, e só no local. A §7.6 é outra coisa: o que parar as escritas
-(§5.1) fecha e não fecha, medido no local. A §7.7 é a revisão da Fase G, e as travas que ela
-acrescentou, exercitadas. A §7.8 é a §7.2 executada contra projetos da nuvem, e a leitura de
-produção que a acompanhou.
+o CLI emite** corre no local, e é a §7.1; **o que depende do Postgres gerenciado** precisa de
+um projeto na nuvem, é a §7.2, e correu duas vezes, com origem sintética — na Fase H (§7.8) e,
+depois de corrigida a origem e a identidade, na Fase I.1 (§7.9), onde o comparador aprovou.
+As duas metades estão executadas.
+
+As outras subseções são o caminho entre uma e outra. A §7.3 não é metade nenhuma: é o que o
+ensaio ia executar, escrito antes de ele correr, com a matriz de divergências contra o guia
+oficial. A §7.4 é a primeira execução dela, no local, e registra onde ela quebra; a §7.5 é a
+mesma variante corrigida a partir daquilo, repetida até o comparador aprovar — no local, e só
+no local. A §7.6 é outra coisa: o que parar as escritas (§5.1) fecha e não fecha, medido no
+local. A §7.7 é a revisão da Fase G, e as travas que ela acrescentou, exercitadas.
 
 ### 7.1. A metade do CLI — feita em 12 de setembro de 2026
 
@@ -1712,37 +2065,56 @@ os dumps e as caixas de e-mail foram apagados; o banco local voltou a zero.
 **O que esta metade não prova:** nada sobre privilégio, ownership ou role no ambiente
 gerenciado. O banco local é justamente o que a §2.4 diz não servir para isso.
 
-### 7.2. A metade gerenciada — executada, sem aprovação
+**E uma afirmação desta subseção estava errada pela raiz.** Ela dizia que as três perguntas
+eram sobre o que o CLI emite, "não sobre o ambiente" — e não é verdade: o que o `pg_dump`
+emite de um schema de `supabase_auth_admin` depende do privilégio de quem conecta. Pior, o
+que se fez aqui foi **ler** três arquivos `.sql`, e a §5 foi reescrita como se um restore
+tivesse acontecido. Ler um arquivo e executá-lo contra um banco são coisas diferentes, e a
+conclusão "exclusão em massa é recuperável" (§2.5) saiu da primeira. Era o `C1.1` da issue
+#30, e ele tinha propagado daqui para o `backlog.md` e para o `status.md`.
 
-> **Executada na Fase H**, em 16 de setembro de 2026, com origem sintética, e registrada na
-> §7.8. A carga completou no gerenciado, a §6.4 passou, e a restauração desfez a mutação; o
-> comparador **não aprovou**, porque os privilégios padrão da origem local diferem dos de
-> produção e dos de um projeto novo da nuvem — que coincidem entre si —, e a
-> execução derrubou uma premissa da identidade (§6.1). **Reexecutada na Fase I.1** (§7.9), com
-> a origem alinhada e a identidade nova: o comparador aprovou duas vezes. O texto abaixo é o
-> plano como a Fase G o deixou; onde ele e a §7.8 ou a §7.9 discordarem, valem elas, e a
-> redação é da Fase I.2.
+**Fechado por execução, não por redação.** Nas passagens gerenciadas de 16 e 17 de setembro de
+2026 (§7.8, §7.9) o dump de dados carregou `auth` inteiro num projeto Supabase novo, a §6.4
+criou conta pela API de admin e ela nasceu com perfil, e **a conta restaurada entrou com a
+senha de antes** — 200 no login. A recuperação de contas está provada no ambiente que importa,
+com a ressalva que vale para tudo neste documento: a origem era sintética, e uma carga de
+produção de verdade nunca foi feita.
 
-Ela corre contra um projeto Supabase **descartável e gerenciado**. De onde vêm os dados é
-decisão da Fase H — a issue #30 prevê dados sintéticos, e produção entrando só com metadado
-estrutural. Os controles abaixo valem para qualquer origem, e mais ainda se ela for um dump
-de produção, com hash de senha e refresh token dentro.
+### 7.2. A metade gerenciada — o procedimento, executado duas vezes
+
+> **Executada duas vezes, e aprovada na segunda.** Na Fase H, em 16 de setembro de 2026,
+> contra quatro projetos da nuvem (§7.8): a carga completou, a §6.4 passou e a restauração
+> desfez a mutação, mas o comparador **não aprovou** — os privilégios padrão do Supabase local,
+> que era a origem, diferem dos de produção e dos de um projeto novo da nuvem, que coincidem
+> entre si —, e a execução derrubou uma premissa da identidade do retrato (§6.1). Na Fase I.1,
+> em 17 de setembro, com a origem alinhada e a identidade redesenhada, **o comparador aprovou
+> as duas passagens** (§7.9). O que está escrito abaixo é o procedimento do ensaio, e é o que
+> foi percorrido nas duas; o que cada uma mediu está na subseção dela.
+
+Ela corre contra um projeto Supabase **descartável e gerenciado**. De onde vêm os dados foi
+decisão da Fase H, e a decisão foi **origem sintética**: o Supabase local semeado, com produção
+entrando só por leitura de catálogo. Os controles abaixo valem para qualquer origem, e mais
+ainda no dia em que ela for um dump de produção, com hash de senha e refresh token dentro — o
+que nunca foi feito.
 
 **"Nenhum passo altera produção" era asserção, e precisa ser controle (`S8`).** Três coisas
 antes do passo 2, e nenhum passo mutante roda sem elas:
 
 ```bash
-# 1. Nada linkado. A §3.3 termina em `supabase link` na produção, e aí todo comando
-#    mediado pela CLI sem --db-url — db push, db reset --linked — vai para lá. O ensaio usa
-#    a variante da §7.3, que não linka (M1); e se algo linkou, desfaça e confira.
+# 1. Nada linkado. Desde a Fase I.2 a §3.3 não linka (M1), mas um link de outra sessão ou de
+#    outro trabalho continua valendo: com ele, todo comando mediado pela CLI sem --db-url —
+#    db push, db reset --linked — vai para o projeto linkado. Se algo linkou, desfaça e
+#    confira. E confira a validade da `cli_login_postgres` depois de cada link (§7.9).
 RAIZ=$(git rev-parse --show-toplevel)   # o link mora na raiz do repositório, não na pasta atual
 [ ! -e "${RAIZ:?}/supabase/.temp/project-ref" ] || npx supabase --workdir "$RAIZ" unlink
 [ ! -e "$RAIZ/supabase/.temp/project-ref" ] && echo "sem link"
 
-# 2. Produção sai do shell depois do dump. Nenhum passo mutante roda numa janela que ainda
-#    tenha a URL e a senha de produção.
-unset URL_PRODUCAO SENHA_PRODUCAO
-[ -z "${URL_PRODUCAO+x}${SENHA_PRODUCAO+x}" ] && echo "produção fora do shell"
+# 2. Produção sai do shell depois do dump — a URL, a senha e as duas chaves da API, que a
+#    §5.1 lê para conferir o fechamento. Nenhum passo mutante roda numa janela que ainda
+#    tenha qualquer uma delas: a service_role abre uma cópia de auth.users e apaga projeto.
+unset URL_PRODUCAO SENHA_PRODUCAO SERVICE_ROLE_PRODUCAO ANON_PRODUCAO
+unset EMAIL_TESTE SENHA_TESTE JWT_TESTE RT_TESTE UUID_TESTE   # a conta de teste da §5.1
+[ -z "${URL_PRODUCAO+x}${SENHA_PRODUCAO+x}${SERVICE_ROLE_PRODUCAO+x}${ANON_PRODUCAO+x}${RT_TESTE+x}" ] && echo "produção fora do shell"
 ```
 
 O `unset` vale só para esta janela. Outra janela aberta com a §3.3 continua com a URL e a
@@ -1756,8 +2128,9 @@ como as de produção (§3.2). Com os dados carregados, elas abrem uma cópia de
    `--use-migra` da §5.5 é contra a origem: roda aqui, antes de a produção sair do shell.
 2. Criar o projeto de ensaio e restaurar nele, pela §5 **da §5.2 à §5.6**. A §5.1 fica de
    fora: ela fecha o banco de **produção** para escrita, e o controle 2 acabou de tirar
-   produção do shell justamente para que nenhum passo a alcance. Ela é medida à parte (§7.6),
-   e o que só o gerenciado decide dela está no fim desta lista.
+   produção do shell justamente para que nenhum passo a alcance. Ela é medida à parte — no
+   local, na §7.6, e no gerenciado, percorrida inteira num projeto de ensaio na §7.9, com os
+   valores trocados como diz o fim desta lista.
 3. Verificação da §6 completa, incluindo os quatro itens à mão.
 4. **Mutação controlada, no projeto de ensaio** — nunca em produção: criar uma tabela
    descartável, alterar um grant e inserir uma linha marcada.
@@ -1819,43 +2192,51 @@ como as de produção (§3.2). Com os dados carregados, elas abrem uma cópia de
    pausado. Sem terminal, o `projects delete` cancela sem `--yes` — a `apagado` pega isso,
    porque o projeto continua listado.
 
-**E o que da §5.1 só o gerenciado decide**, medido à parte, num projeto de ensaio e nunca
-em produção:
+**E o que da §5.1 só o gerenciado decidia** foi medido à parte, num projeto de ensaio e nunca
+em produção — na Fase H em pedaços, e na Fase I.1 como sequência inteira (§7.9). As quatro
+perguntas que estavam aqui, e o que elas responderam:
 
-- a consulta do passo 3 da §5.1 — nenhuma role do app com `default_transaction_read_only`
-  próprio, e a configuração de banco que o gerenciado já traz;
-- o fechamento pelo `ALTER DATABASE`, conferido pelo cadastro que tem de responder 500, e a
-  renovação de sessão que também;
-- se desligar a Data API no painel fecha o PostgREST na hora;
-- se o pooler segura conexão do GoTrue, e se ela segue fechada depois da volta.
+- **a consulta do passo 3** — no ensaio, nenhuma role do app tem `default_transaction_read_only`
+  próprio, e o banco traz `app.settings.jwt_exp=3600`;
+- **o fechamento pelo `ALTER DATABASE`**, que fecha o GoTrue — mas só depois de derrubar as
+  conexões, e a conferência é pela API de admin, não pelo cadastro público, que recusa
+  `.invalid` com 400 antes de tocar o banco;
+- **a Data API desligada no painel fecha o PostgREST**, com 503, e é a única coisa que fecha;
+- **o pooler e o GoTrue seguram conexão**, e ela segue fechada depois da volta: sem derrubar de
+  novo, o app voltaria sem login.
+
+A §5.1 já está escrita com isso.
 
 Os comandos da §5.1 trazem a URL, a senha, a chave e o ref **de produção**. No ensaio, cada um
 leva os do projeto de ensaio: `URL_DO_ALVO` e `SENHA_ALVO` no lugar de `URL_PRODUCAO` e
-`SENHA_PRODUCAO`, a chave pública do projeto de ensaio no lugar de `ANON_PRODUCAO`, o host
-`<ref-do-ensaio>.supabase.co` no `curl`, e a trava como
+`SENHA_PRODUCAO`, as chaves `anon` e `service_role` **do projeto de ensaio** no lugar de
+`ANON_PRODUCAO` e `SERVICE_ROLE_PRODUCAO`, o host `<ref-do-ensaio>.supabase.co` no `curl`, e a
+trava como
 `scripts/trava.sh origem "$URL_DO_ALVO" "$REF_ENSAIO"` — que confere a URL contra o ref do
 ensaio. Copiada sem trocar, a trava da origem recusa, porque produção saiu do shell no
 controle 2; é essa recusa que impede o fechamento de cair em produção.
 
-O que fica registrado aqui quando ela correr: data, versão da CLI, ref do projeto de
-ensaio, duração, a saída do `diff`, e **as correções que o próprio ensaio impuser a este
-documento** — que são a parte mais valiosa. A §7.1 já mostrou o tamanho disso: quatro
-afirmações caíram numa tarde, e duas delas eram procedimento que alguém teria seguido.
+O que ficou registrado das duas execuções está na §7.8 e na §7.9: data, versão da CLI, refs
+dos projetos de ensaio, duração, o veredito do comparador, e **as correções que o próprio
+ensaio impôs a este documento** — que são a parte mais valiosa. A §7.1 já tinha mostrado o
+tamanho disso, com quatro afirmações caindo numa tarde; as duas passagens gerenciadas
+derrubaram a identidade do retrato, a conferência do fechamento da §5.1 e as duas travas de
+projeto, e cada uma delas era procedimento que alguém teria seguido.
 
 ### 7.3. A variante candidata, e onde a §5 diverge do guia oficial
 
-> **Candidata, não validada.** Os fatos marcados como medidos nesta subseção vêm de **ler os
-> arquivos** que os comandos geram contra o banco local — não de carregá-los num alvo. Foi
-> exatamente a confusão entre as duas coisas que derrubou a §5 da primeira vez. Quem executa
-> esta variante é o ensaio: primeiro no local, para ver onde ela quebra — feito, e registrado
-> na §7.4 —; depois corrigida e repetida até o comparador aprovar, o que está na §7.5; depois
-> no gerenciado, que é a §7.2, executada na Fase H sem aprovação do comparador (§7.8).
+> **Escrita como candidata; hoje é o que a §5 faz.** Os fatos marcados como medidos nesta
+> subseção vêm de **ler os arquivos** que os comandos geram contra o banco local — não de
+> carregá-los num alvo. Foi exatamente a confusão entre as duas coisas que derrubou a §5 da
+> primeira vez, e por isso a distinção continua marcada aqui linha a linha. Quem executou a
+> variante foi o ensaio: no local, para ver onde ela quebra (§7.4); corrigida e repetida até o
+> comparador aprovar (§7.5); e no gerenciado, que é a §7.2, em duas passagens (§7.8, §7.9).
 >
-> **A §5 já mudou, e o que mudou nela está medido.** A Fase F levou para lá as cinco
-> correções da §7.5 — a linha de papéis comentada, os defaults antes do schema, o `-x` no
-> dump de rotina, o passo 5 da §7.2 por alvo novo, e o `--use-migra` como conferência.
-> **A redação definitiva continua sendo da Fase I**, e só depois do gerenciado: corrigir o
-> que o local provou errado não é o mesmo que escrever a §5 como ela vai ficar.
+> **A §5 absorveu tudo.** A Fase F levou para lá as cinco correções da §7.5 — a linha de papéis
+> comentada, os defaults antes do schema, o `-x` no dump de rotina, o passo 5 da §7.2 por alvo
+> novo, e o `--use-migra` como conferência. A Fase I.2 levou o resto: a §3.3 sem `supabase link`
+> (M1), e a §5.4 numa transação só (M3). **A §5.4 e a variante são hoje a mesma corrente**, e
+> onde esta subseção diz "a §5 antes desta subseção", é história, não alternativa viva.
 
 A Supabase publica o procedimento que a §5 construiu à mão: [Backup and Restore using the
 CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore),
@@ -1964,9 +2345,9 @@ derrubar, e **quem decide** diz se o local basta ou se é preciso o gerenciado.
 
 | | Ponto | A §5 antes desta subseção | O guia oficial | Por que a §5 era assim | Previsão | Quem decide |
 | --- | --- | --- | --- | --- | --- | --- |
-| **M1** | Como o dump alcança a origem | §3.3: `supabase link` na produção, dumps pelo projeto linkado | `--db-url` nos dumps, sem link (o guia só linka para o `db diff`, M7) | O link fazia as vezes de trava de projeto (conferir o ref antes) | A §5 deixa o CLI linkado a produção pelo resto do procedimento: foi assim o quase-acidente da §7.1, e é o `S8`. A variante não linka. A conferência do ref da **origem** passa a ser o `scripts/trava.sh origem`, feita sobre a própria URL, e a trava do **alvo** é a da §5.3. A senha, que com `--db-url` iria para o argv, vai em `PGPASSWORD` (§3.2). **Hipótese, não verificada:** o erro do `cli_login_postgres` que o guia documenta sugere que a CLI cria essa role no projeto quando opera por ele — se for assim, o caminho linkado da §3.3 escreve em produção. A frase da §7.2 que dizia "nenhum passo altera o banco de produção" virou, na Fase G, três controles antes do primeiro passo mutante, e o primeiro é não haver link | Adotada sem medir; a hipótese, no gerenciado |
+| **M1** | Como o dump alcança a origem | §3.3: `supabase link` na produção, dumps pelo projeto linkado | `--db-url` nos dumps, sem link (o guia só linka para o `db diff`, M7) | O link fazia as vezes de trava de projeto (conferir o ref antes) | A §5 deixa o CLI linkado a produção pelo resto do procedimento: foi assim o quase-acidente da §7.1, e é o `S8`. A variante não linka. A conferência do ref da **origem** passa a ser o `scripts/trava.sh origem`, feita sobre a própria URL, e a trava do **alvo** é a da §5.3. A senha, que com `--db-url` iria para o argv, vai em `PGPASSWORD` (§3.2). **Hipótese, não verificada:** o erro do `cli_login_postgres` que o guia documenta sugere que a CLI cria essa role no projeto quando opera por ele — se for assim, o caminho linkado da §3.3 escreve em produção. A frase da §7.2 que dizia "nenhum passo altera o banco de produção" virou, na Fase G, três controles antes do primeiro passo mutante, e o primeiro é não haver link. **Confirmada (§7.8):** `cli_login_postgres` existe em produção, criada pela CLI linkada — o caminho linkado escrevia mesmo lá. **Adotada (Fase I.2):** a §3.3 deixou de linkar, e os cinco dumps dela levam `--db-url`, como aqui. A role tem validade vencida em 8 de setembro de 2026 (§7.9), e a consulta de `rolvaliduntil` depois de cada link ficou escrita no passo 1 da §3.3 | Adotada; a hipótese, confirmada no gerenciado |
 | **M2** | Formato e alcance do dump de dados | `INSERT`, sem exclusões | `--use-copy`, com `-x storage.buckets_vectors -x storage.vector_indexes` | Nenhum motivo escrito | **Medido:** as duas tabelas existem no local; o dump `INSERT` as declara, e o `--use-copy` com `-x` não. O guia não diz por que as exclui. No local, o dono das duas é `supabase_storage_admin`, e `postgres` tem `select` mas não `insert` nelas. Previsão: sem `-x`, a carga delas pode colidir ou ser recusada por privilégio, se houver linha (`C1.2`/`S9`). Segunda hipótese: na nuvem a falha pode vir já no **dump**, e aí o dump de rotina da §3.3, que não usa `-x`, também quebra. E `COPY` falha por tabela, não por linha — o que numa transação única dá no mesmo. **Executada (§7.4):** a carga sem `-x` é recusada por privilégio — no `INSERT`, quando há linha; no `COPY`, até com a tabela vazia. **Adotada (Fase F):** o dump de rotina da §3.3, que era `INSERT` sem exclusões, passou a ser `--use-copy` com os dois `-x`, igual a esta linha — um procedimento só. As duas tabelas não são restauráveis por este caminho de jeito nenhum, e a perda foi escrita na §8 | Local para a carga; gerenciado para o dump e para o privilégio |
-| **M3** | Quantas transações | Três `psql`, cada um com a sua | Um `psql` para papéis, schema e dados | Nenhum motivo escrito | Na §5, uma falha na carga de dados (a colisão do `C1.2`) deixa papéis e schema **já confirmados** no alvo, e a segunda tentativa exige projeto novo ou limpeza — e limpeza é o `C3.4`. No guia, qualquer falha desfaz tudo. **Executada (§7.4):** confirmada dos dois lados | Ensaio local |
+| **M3** | Quantas transações | Três `psql`, cada um com a sua | Um `psql` para papéis, schema e dados | Nenhum motivo escrito | Na §5, uma falha na carga de dados (a colisão do `C1.2`) deixa papéis e schema **já confirmados** no alvo, e a segunda tentativa exige projeto novo ou limpeza — e limpeza é o `C3.4`. No guia, qualquer falha desfaz tudo. **Executada (§7.4):** confirmada dos dois lados. **Adotada (Fase I.2):** a §5.4 passou a ser esta corrente, pelo guia oficial e pelo que a Fase F mediu no local (§7.5). **No gerenciado ela não foi exercitada:** a §7.8 e a §7.9 carregaram pela forma por arquivo, que era a §5.4 daquele dia — o que a nuvem exercitou foi a ordem dos arquivos, não a contagem de transações | Ensaio local |
 | **M4** | Papéis | Carga à parte, com previsão de `42710 role already exists` | Carregados junto, com um erro conhecido: `permission denied to grant role "postgres"` na linha `GRANT "postgres" TO "cli_login_postgres" ...`, que o guia manda comentar | A §5 supôs `CREATE ROLE` no dump | **Medido:** zero `CREATE ROLE`. O arquivo local tem `SET default_transaction_read_only = off`, três `ALTER ROLE` (`anon`, `authenticated`, `authenticator` com `statement_timeout`), `GRANT SET ON PARAMETER "log_min_messages" TO "supabase_realtime_admin"` e `RESET ALL`. Não tem a linha do `cli_login_postgres` — a role só existe onde a CLI fez login, então ela deve aparecer no dump da nuvem. Previsão: as linhas candidatas a recusa para `postgres` são o `GRANT SET ON PARAMETER` e a do `cli_login_postgres`. É o `C3.3`: a decisão segura, parar, está na §5.4. **Executada (§7.4):** o `GRANT SET ON PARAMETER` é recusado, e o resto do arquivo o projeto novo local já tem. **Resolvida (Fase F):** comentar essa linha, e só ela, virou o terceiro caso admitido da §5.4 — os outros dois vêm do guia, este veio da medição. Com ela comentada, a carga inteira passa. O arquivo da nuvem continua não lido, e o que ele recusar não está coberto | Local para o arquivo local; gerenciado para o da nuvem |
 | **M5** | `session_replication_role = replica` | Confia na primeira linha do dump de dados | `--command` explícito entre o schema e os dados | Medido que a linha está no dump (§2) | **Medido:** a linha continua sendo a primeira também no dump `--use-copy`, e no de histórico. O `--command` do guia é redundante com o arquivo — a diferença está no ponto de falha, se o `SET` for recusado (`C1.3`): na §5, depois de papéis e schema já confirmados (M3); no guia, antes de qualquer dado, e tudo volta | Gerenciado — `C1.3` só se prova lá |
 | **M6** | Histórico de migrations | Não existia (`C4.1`) | Dump próprio `--schema supabase_migrations`, schema e dados, num `psql` à parte | A §5 não sabia do ledger | **Medido:** zero ocorrência de `supabase_migrations` nos dumps de schema e de dados. O de histórico traz `CREATE SCHEMA IF NOT EXISTS`, `CREATE TABLE IF NOT EXISTS`, e um `ADD CONSTRAINT "schema_migrations_pkey" PRIMARY KEY` **sem** `IF NOT EXISTS`; o de dados traz as cinco versões por `COPY`, e a tabela tem três colunas — `version`, `statements` (o texto das migrations, que já está no repositório) e `name`; nenhuma identifica conta. Os dois arquivos já entraram na §3.3 (3b) e na §5.5. Previsão: num alvo que já tenha o ledger com chave primária, o `ADD CONSTRAINT` falha e a transação volta. Projeto novo da nuvem não tem ledger antes do primeiro `db push`; **o local tem**, porque o `supabase start` aplica as migrations (ver o fim desta subseção). **Executada (§7.4):** confirmada, com `multiple primary keys for table "schema_migrations" are not allowed` | Ensaio local, com alvo sem migrations aplicadas |
@@ -2182,7 +2563,8 @@ foi apagado.
 > itens da §6.4 passaram. Isso quer dizer que o procedimento funciona contra um segundo
 > Supabase local — não que ele funcione contra o gerenciado. `C1.3`, ownership, `CREATE
 > EXTENSION` na carga, Vault, pooler e o arquivo de papéis da nuvem continuam sem prova, e a
-> §7.2 ficou para a Fase H (§7.8). A redação definitiva da §5 é da Fase I.
+> §7.2 ficou para a Fase H (§7.8). A redação definitiva da §5 saiu na Fase I.2, e é o texto
+> de hoje.
 
 Feita em 16 de setembro de 2026, com a CLI 2.111.0 e PostgreSQL 17.6. Nada tocou a nuvem.
 
@@ -2499,9 +2881,9 @@ mostrou `pg_stat_statements`, `pgcrypto` e `uuid-ossp` já instaladas, com dono 
 `supabase_admin`. Em produção o dono das três também é `postgres`. **O que essas exceções não
 cobrem, numa carga de produção:** lá o `postgis` tem dono `supabase_admin`, e no ensaio a carga
 o criou com dono `postgres` — uma restauração de produção num projeto novo deve acusar essa
-linha, e não há exceção escrita para ela. É da Fase I. **Não se sustentou (§7.9):** nas duas
-cargas da I.1, `postgis` e `pg_net` saíram com dono `supabase_admin`, e a exceção declarada
-para eles não foi usada.
+linha, e não há exceção escrita para ela. Era para a Fase I decidir. **Não se sustentou
+(§7.9):** nas duas cargas da I.1, `postgis` e `pg_net` saíram com dono `supabase_admin`, e a
+exceção declarada para eles não foi usada. A §6.2 acabou sem exceção nenhuma de extensão.
 
 #### O que a §5.1 fecha no gerenciado
 
@@ -2518,7 +2900,7 @@ com o ref dele — nunca produção.
 | **Desligar a Data API no painel fecha o PostgREST na hora?** | **Fecha, na primeira chamada medida depois do aviso do mantenedor.** Com a Data API desligada, `PATCH` respondeu **503** (`PGRST002`), e `GET` e GraphQL, **503** — também com o banco já aberto, o que separa a causa do `ALTER`. Religada, o `PATCH` respondeu 204 na primeira tentativa. O intervalo entre o clique e a primeira chamada não foi medido |
 | **A volta** | A ingênua é recusada (`cannot execute ALTER DATABASE in a read-only transaction`), igual ao local. A da §5.1, `BEGIN READ WRITE; ... RESET ...; COMMIT;`, passa, e o GoTrue voltou sem reciclar nada (admin 200, login 200). **Mas o backend do pooler aberto durante o fechamento continuou respondendo `on` depois da volta** — é o risco 3 da issue #30, que no local não apareceu. Reciclado, respondeu `off` |
 
-**O que isso muda na §5.1, e que é da Fase I escrever:** o fechamento pelo `ALTER` só vale
+**O que isso muda na §5.1, e que a Fase I.2 escreveu lá:** o fechamento pelo `ALTER` só vale
 para o GoTrue depois de derrubar as conexões dele; a conferência do passo 5 precisa reciclar o
 próprio backend do pooler e usar a API de admin; e desligar a Data API fecha o PostgREST sem
 esperar o `JWT expiry` — a janela da §5.1 pode ir a zero para o app, somando o painel.
@@ -2550,8 +2932,8 @@ Os projetos saem de imagens com o diretório de dados já inicializado — produ
   `inet_server_addr()` é o IPv6 da instância, diferente em `h1`, `h3`, `h4` e produção (o de
   `h2` não foi anotado), e o `0-servidor` de produção saiu idêntico em dois retratos por duas
   conexões (o `cmp` da §3.3 fica de pé). Nenhuma configuração do banco contém o ref. Se isso
-  vira identidade, e como, é decisão de desenho da Fase I; até lá, **a §5.3 recusa todo alvo
-  da mesma leva que produção** — aqui, dois dos quatro —, e o que fazer está na §6.1: conferir
+  vira identidade, e como, ficou como decisão de desenho da Fase I — e **virou** (§7.9,
+  §6.1). Enquanto não virava, **a §5.3 recusava todo alvo da mesma leva que produção** — aqui, dois dos quatro —, e o que fazer está na §6.1: conferir
   o ref na URL e no painel, e só então apagar pela §7.2, passo 6.
 
 #### O que a leitura de produção respondeu
@@ -2574,8 +2956,8 @@ usuário saiu: catálogo, contagens e retrato.
   o caminho linkado da §3.3 escreve em produção, e o `GRANT "postgres" TO "cli_login_postgres"`
   deve vir no arquivo de papéis de produção, que continua não lido. **Os atributos dela não
   foram lidos** — se tem `LOGIN`, senha ou `rolvaliduntil` —, então não se sabe se ela é uma
-  credencial viva com os privilégios de `postgres`. É a primeira leitura da Fase I, antes de
-  qualquer `supabase link` novo.
+  credencial viva com os privilégios de `postgres`. **Lida na Fase I.1** (§7.9): `LOGIN`,
+  com senha, membro de `postgres` com `SET`, e validade vencida em 8 de setembro de 2026.
 - **Órfãos:** zero nas 32 linhas `B-orfao`, e zero nos dois `B-reverso`. Uma restauração de
   produção não para no item 3 da §6.4 por órfão que já existe.
 - **Plataforma:** as tabelas de `auth` são as do projeto novo; `storage.migrations` vai a 67,
@@ -2627,7 +3009,8 @@ ensaios apagadas.
 > **O comparador aprovou no gerenciado**, em 17 de setembro de 2026, duas vezes, com a identidade
 > nova e a origem sintética alinhada aos privilégios padrão da nuvem. A §5.1 foi percorrida
 > inteira num projeto de ensaio, do fechamento à volta. Produção entrou só por uma leitura de
-> catálogo, rodada pelo mantenedor. Esta subseção é registro: a redação da §5 é da Fase I.2.
+> catálogo, rodada pelo mantenedor. Esta subseção é registro; a §5 de hoje já a absorveu
+(Fase I.2).
 
 **Ambiente.** CLI 2.111.0; dois projetos free em `sa-east-1`, na org de produção, um por vez:
 `sportify-ensaio-i1a` e `sportify-ensaio-i1b`. Conexão, `psql` e senha no argv do
@@ -2743,7 +3126,7 @@ Nenhuma conta das tentativas com o banco fechado ficou gravada.
 - **A primeira chamada depois de derrubar pode falhar.** A conferência se repete antes de
   concluir que não abriu.
 
-**A sequência, como a Fase I.2 deve escrevê-la** — medida aqui, num projeto de ensaio:
+**A sequência, que a §5.1 passou a trazer** — medida aqui, num projeto de ensaio:
 Vercel fora; Data API desligada; passo 3; `ALTER`; derrubar; conferir por conexão nova com
 `backend_start` posterior ao `ALTER`, pela API de admin com a chave `service_role`, e por login,
 renovação e `PATCH`. A volta: `RESET` numa transação `READ WRITE`; derrubar; conferir `show` e
@@ -2755,8 +3138,9 @@ foram exercitados juntos**, e o tempo entre o clique na Data API e o efeito não
 - **O critério de aceitação 2, no gerenciado:** comparador com código 0, restauração que
   desfaz, e a identidade distinguindo dois projetos do mesmo `cluster`.
 - **`postgis`:** a exceção fixa que o mantenedor aprovou antes do reensaio não se mostrou
-  necessária — a carga cria a extensão com o dono de produção. Fica para a Fase I.2 decidir se
-  a §6.2 a traz como exceção prevista ou não.
+  necessária — a carga cria a extensão com o dono de produção. **A Fase I.2 decidiu declará-la
+  assim mesmo** (§6.2), porque a Fase H mediu o contrário e o custo de errar é assimétrico: a
+  leitura das duas medições está lá.
 - **Um resíduo do ensaio anterior.** O worktree tinha `supabase/.temp/linked-project.json`
   apontando para o `h1`, já apagado, sem `project-ref`. O controle 1 da §7.2 confere só o
   `project-ref`, e passou. Nenhum comando desta fase usou o link.
