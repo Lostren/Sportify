@@ -12,7 +12,7 @@ ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as mé
 escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
 depois; preço da tarefa.
 
-Atualizado em 17 de setembro de 2026.
+Atualizado em 18 de setembro de 2026.
 
 ---
 
@@ -201,6 +201,11 @@ Prevista no `data-model.md` §2 e §9: a tabela existe para as tabelas da v2 pod
 chave estrangeira para esporte, e o teste de CI compara a tabela com
 `SPORTS.map(s => s.slug)` para as duas cópias nunca discordarem. Tomou o número `006`
 porque as duas correções da Fase 5 gastaram `004` e `005`.
+
+**Escrita e testada no local em 18 de setembro de 2026**
+(`20260918000006_sports.sql`). Leitura pública, como `cities`; escrita só por migration. A
+verificação é o `e2e/catalogo-no-banco.spec.ts`. **Falta aplicar em produção** — é a primeira
+migration com usuários de verdade no banco, e passa pelo [rollback.md](./rollback.md).
 
 ### 12. `neighborhood` e `avatar_path` são colunas sem feature
 
