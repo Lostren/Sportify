@@ -108,6 +108,7 @@ describe('validarArquivo', () => {
       {
         id: 'vitoria-surf-escola-exemplo',
         nome: 'Escola de Surf Exemplo',
+        ramo: 'estabelecimento',
         latitude: -20.2896,
         longitude: -40.2923,
         site: 'https://exemplo.com.br',
@@ -147,6 +148,15 @@ describe('validarArquivo', () => {
     ],
     ['ausente com locais', (a) => ({ ...a, cobertura: 'ausente' })],
     ['parcial sem locais', (a) => ({ ...a, locais: [] })],
+    ['ramo fora da lista', (a) => ({ ...a, locais: [{ ...a.locais[0]!, ramo: 'privado' }] })],
+    [
+      'local sem ramo',
+      (a) => {
+        const semRamo: Partial<(typeof a.locais)[number]> = { ...a.locais[0]! }
+        delete semRamo.ramo
+        return { ...a, locais: [semRamo] }
+      },
+    ],
     ['cobertura fora da lista', (a) => ({ ...a, cobertura: 'imported' })],
     ['cidade diferente da pasta', (a) => ({ ...a, cidade: 'Serra' })],
     ['esporte diferente do arquivo', (a) => ({ ...a, esporte: 'skate' })],

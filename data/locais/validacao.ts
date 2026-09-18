@@ -37,6 +37,7 @@ const local = z
   .object({
     id: texto,
     nome: texto,
+    ramo: z.enum(['estabelecimento', 'publico']),
     latitude: z.number().min(-90).max(90),
     longitude: z.number().min(-180).max(180),
     endereco: texto.optional(),

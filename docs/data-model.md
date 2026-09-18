@@ -149,6 +149,7 @@ create table sport_locations (
   sport_slug          text not null references sports(slug),
   city_id             uuid not null references cities(id),
   name                text not null,
+  kind                text not null,          -- 'estabelecimento' | 'publico' (migration 008)
   location            geography(point, 4326) not null,
   address             text,
   phone               text,
@@ -528,15 +529,17 @@ para quem divide grupo. Ver §7.
 | `005` | `update` de `profiles` estreitado às três colunas que a edição mexe | 5 |
 | `006` | `sports` + seed do catálogo, verificação no CI — aplicada em produção em 18/09/2026 | v2 |
 | `007` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade (`nearby_locations`) — aplicada em produção em 18/09/2026 | v2 |
-| `008` | `location_reports` | v2 |
-| `009` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
-| `010` | `shares_group_with()`, view `public_profiles` | v3 |
-| `011` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
-| `012` | `events`, `event_rsvps` | v4 |
-| `013` | buckets de storage e policies | v4 |
+| `008` | coluna `kind` em `sport_locations` (estabelecimento ou público) e `nearby_locations` devolvendo-a (issue #37) | v2 |
+| `009` | `location_reports` | v2 |
+| `010` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
+| `011` | `shares_group_with()`, view `public_profiles` | v3 |
+| `012` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
+| `013` | `events`, `event_rsvps` | v4 |
+| `014` | buckets de storage e policies | v4 |
 
 As duas migrations de correção não estavam neste plano, e empurraram tudo abaixo delas
-em dois números. Ficam registradas em vez de renumeradas: migration aplicada não muda de
+em dois números. A `008` também não estava: a pesquisa de locais (issue #37) separou
+estabelecimentos de equipamentos públicos, e empurrou o resto em mais um. Ficam registradas em vez de renumeradas: migration aplicada não muda de
 nome, e a numeração do plano nunca foi promessa — é ordem.
 
 Toda migration cria a tabela **e** habilita RLS com suas políticas, no mesmo arquivo.
