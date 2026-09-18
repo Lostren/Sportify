@@ -19,8 +19,8 @@ export type Cidade = { nome: string; pasta: string; latitude: number; longitude:
  */
 export const RAIO_MAXIMO_KM = 35
 
-const texto = z.string().trim().min(1)
-const data = z
+export const texto = z.string().trim().min(1)
+export const data = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'data no formato AAAA-MM-DD')
   // `Date.parse` aceita 30 de fevereiro e empurra para março; a volta ao texto é que pega.
@@ -28,7 +28,7 @@ const data = z
     const lida = new Date(`${valor}T00:00:00Z`)
     return !Number.isNaN(lida.getTime()) && lida.toISOString().startsWith(valor)
   }, 'data inexistente')
-const url = z
+export const url = z
   .string()
   .url()
   .regex(/^https?:\/\//, 'URL http ou https')
