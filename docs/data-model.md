@@ -529,7 +529,7 @@ para quem divide grupo. Ver §7.
 | `005` | `update` de `profiles` estreitado às três colunas que a edição mexe | 5 |
 | `006` | `sports` + seed do catálogo, verificação no CI — aplicada em produção em 18/09/2026 | v2 |
 | `007` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade (`nearby_locations`) — aplicada em produção em 18/09/2026 | v2 |
-| `008` | coluna `kind` em `sport_locations` (estabelecimento ou público) e `nearby_locations` devolvendo-a (issue #37) | v2 |
+| `008` | coluna `kind` em `sport_locations` (estabelecimento ou público) e `nearby_locations` devolvendo-a (issue #37) — aplicada em produção em 18/09/2026 | v2 |
 | `009` | `location_reports` | v2 |
 | `010` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
 | `011` | `shares_group_with()`, view `public_profiles` | v3 |
