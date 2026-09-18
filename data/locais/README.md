@@ -35,6 +35,8 @@ Exemplo: `data/locais/vitoria/surf.json`.
       "ramo": "estabelecimento",
       "latitude": -20.2896,
       "longitude": -40.2923,
+      "coordenada_origem": "cnefe",
+      "cnpj": "12345678000190",
       "endereco": "Av. Exemplo, 100 — Camburi",
       "telefone": "+55 27 99999-0000",
       "site": "https://exemplo.com.br",
@@ -66,6 +68,9 @@ O exemplo é inventado. Não copie os dados dele.
 | `nome` | sim | `name` |
 | `ramo` | sim | `kind` — `estabelecimento` ou `publico`, ver abaixo |
 | `latitude`, `longitude` | sim | `location` |
+| `coordenada_origem` | sim | Fica só no arquivo — de onde veio a coordenada, ver abaixo |
+| `cnpj` | não | Fica só no arquivo — os 14 dígitos, quando o local é empresa |
+| `percurso` | não | Fica só no arquivo — `true` quando o local é ciclovia, orla ou outro trajeto; ver abaixo |
 | `endereco` | não | `address` |
 | `telefone` | não | `phone` |
 | `site` | não | `website` |
@@ -82,8 +87,19 @@ se o local mudar de nome. É ele que faz a carga atualizar o local em vez de dup
 tabela é única por `(source, source_external_id)`, e sem id os nulos não contam como
 repetidos.
 
-**Nada se deduz.** Campo opcional que a fonte não traz fica de fora. Coordenada vem de
-fonte, não de palpite pelo endereço.
+**Nada se deduz.** Campo opcional que a fonte não traz fica de fora. Coordenada nunca é
+palpite: ela vem de uma das origens abaixo, e o arquivo diz qual.
+
+| `coordenada_origem` | De onde |
+| --- | --- |
+| `cnefe` | Endereço casado no CNEFE do Censo 2022 (`scripts/locais/`). Citar "Fonte: IBGE, Censo Demográfico 2022 – CNEFE" |
+| `cnefe-aproximada` | Número vizinho no CNEFE, ou coordenada que o próprio IBGE estimou. Revisão confere no mapa |
+| `fonte-oficial` | Base pública com coordenada própria, como o GeoWeb de Vitória |
+| `manual` | Marcada à mão sobre o ortofotomosaico IEMA 2012/2015, ou GPS no local. Revisão confere |
+
+**Mapa para marcar coordenada:** só o ortofotomosaico IEMA (WMS do GeoBases), com "Fonte: IEMA
+– Ortofotomosaico 2012/2015". OpenStreetMap, Google, Bing, Esri e MapTiler não servem para
+posicionar ponto — os termos proíbem guardar o que se tira deles (issue #37).
 
 **Todo local tem fonte.** Pelo menos uma URL que mostre que o local existe, com a data em
 que foi consultada. Local sem fonte não entra: o produto nunca promete local que não existe.
@@ -104,6 +120,12 @@ para quem vai começar um esporte, importa se é de graça.
 | --- | --- |
 | `estabelecimento` | Empresa: academia, estúdio, dojo, escola, arena, clube |
 | `publico` | Equipamento ou programa público: quadra de praça, pista de skate, orla, academia popular, núcleo de programa municipal |
+
+### Percurso
+
+Ciclovia, calçadão de orla e outros trajetos entram como **um ponto de referência** — o
+início do percurso ou o acesso principal — com `percurso: true`. O banco guarda só ponto; a
+linha do trajeto é outra issue. O `nome` diz o trecho ("Ciclovia da Av. Dante Michelini").
 
 ### Cobertura
 

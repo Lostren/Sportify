@@ -111,6 +111,8 @@ describe('validarArquivo', () => {
         ramo: 'estabelecimento',
         latitude: -20.2896,
         longitude: -40.2923,
+        coordenada_origem: 'cnefe',
+        cnpj: '12345678000190',
         site: 'https://exemplo.com.br',
         fontes: [{ url: 'https://exemplo.com.br/contato', consultado_em: '2026-09-18' }],
       },
@@ -122,6 +124,11 @@ describe('validarArquivo', () => {
 
   it('aprova o exemplo do README', () => {
     expect(validar(valido())).toEqual([])
+  })
+
+  it('aprova percurso como ponto de referência', () => {
+    const arquivo = valido()
+    expect(validar({ ...arquivo, locais: [{ ...arquivo.locais[0]!, percurso: true }] })).toEqual([])
   })
 
   it('aprova cobertura ausente sem locais', () => {
@@ -156,6 +163,22 @@ describe('validarArquivo', () => {
         delete semRamo.ramo
         return { ...a, locais: [semRamo] }
       },
+    ],
+    [
+      'coordenada sem origem',
+      (a) => {
+        const semOrigem: Partial<(typeof a.locais)[number]> = { ...a.locais[0]! }
+        delete semOrigem.coordenada_origem
+        return { ...a, locais: [semOrigem] }
+      },
+    ],
+    [
+      'coordenada tirada do OpenStreetMap',
+      (a) => ({ ...a, locais: [{ ...a.locais[0]!, coordenada_origem: 'osm' }] }),
+    ],
+    [
+      'CNPJ com pontuação',
+      (a) => ({ ...a, locais: [{ ...a.locais[0]!, cnpj: '12.345.678/0001-90' }] }),
     ],
     ['cobertura fora da lista', (a) => ({ ...a, cobertura: 'imported' })],
     ['cidade diferente da pasta', (a) => ({ ...a, cidade: 'Serra' })],
