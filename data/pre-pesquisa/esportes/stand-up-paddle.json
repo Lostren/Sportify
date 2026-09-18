@@ -1,0 +1,77 @@
+{
+  "esporte": "stand-up-paddle",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "escola-ou-aluguel",
+      "descricao": "Escola ou ponto de aluguel de prancha de SUP na orla",
+      "conta_como_local": true,
+      "motivo": "Quem não tem prancha começa por aqui",
+      "geometria": "ponto",
+      "termos_de_busca": [
+        "stand up paddle",
+        "aluguel de SUP",
+        "aula de stand up",
+        "SUP + nome da praia"
+      ],
+      "fontes": ["osm", "instagram", "cnpj-receita"],
+      "sinais_de_ativo": ["Post no Instagram do local nos últimos 6 meses"],
+      "exemplos": [
+        {
+          "nome": "Renato Guimarães Escola de Surf & Kitesurf (aluguel de stand up)",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.tripadvisor.com/Attraction_Review-g303319-d8621669-Reviews-Renato_Guimaraes_Escola_de_Surf_Kitesurf-Vila_Velha_State_of_Espirito_Santo.html"
+        },
+        {
+          "nome": "Aluguel de caiaque e stand up paddle em Bicanga",
+          "cidade": "Serra",
+          "fonte_url": "https://www.portaltemponovo.com.br/canoa-havaiana-caiaque-e-mais-opcoes-de-lazer-e-aventura-na-serra/"
+        }
+      ]
+    },
+    {
+      "tipo": "area-de-remada",
+      "descricao": "Enseada ou praia de água calma usada para remar",
+      "conta_como_local": true,
+      "motivo": "É o local de prática; o aluguel fica nela",
+      "geometria": "area",
+      "termos_de_busca": ["stand up + praia", "remada", "SUP baía de Vitória"],
+      "fontes": ["osm"],
+      "sinais_de_ativo": ["Aluguel funcionando na orla"],
+      "exemplos": [
+        {
+          "nome": "Curva da Jurema",
+          "cidade": "Vitória",
+          "fonte_url": "https://esbrasil.com.br/curva-da-jurema-e-a-praia-perfeita-para-um-fim-de-semana-em-familia/"
+        }
+      ]
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha",
+      "nota": "Curva da Jurema tem aluguel na orla"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "desconhecido",
+      "nota": "A orla de Cariacica (Porto de Santana) é voltada à baía, mas nenhum aluguel, escola ou clube de remo foi achado"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Aluguel com agendamento em Bicanga; canoa havaiana em Nova Almeida"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (sport=stand_up_paddleboarding, leisure=beach_resort, natural=beach) nas quatro cidades; filtrou cnpj-receita pelo CNAE 7721-7/00 (aluguel de equipamento recreativo) nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Aluguel em quiosque muitas vezes não tem CNPJ nem perfil próprio; conta se só aparecer em notícia?",
+    "A baía (lado de Cariacica) é remável, mas não houve sinal de operação ali.",
+    "Busca por 'Manguinhos' trouxe escola e aluguel de SUP em Manguinhos de Búzios (RJ), homônimo da praia da Serra; na #37, conferir o município no endereço antes de aceitar um resultado."
+  ]
+}

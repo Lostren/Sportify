@@ -1,0 +1,97 @@
+{
+  "esporte": "jiu-jitsu",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "academia",
+      "descricao": "Academia ou CT que dá aula de jiu-jitsu",
+      "conta_como_local": true,
+      "motivo": "É o local de prática",
+      "geometria": "ponto",
+      "termos_de_busca": [
+        "jiu-jitsu",
+        "jiu jitsu",
+        "bjj",
+        "gracie",
+        "artes marciais",
+        "CNAE 8591-1/00"
+      ],
+      "fontes": ["osm", "instagram", "cnpj-receita", "wellhub"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Aparece como parceiro ativo no Wellhub"
+      ],
+      "exemplos": [
+        {
+          "nome": "Titans Combat",
+          "cidade": "Serra",
+          "fonte_url": "https://serraguialocal.com.br/parque-residencial-laranjeiras/titans-combat"
+        },
+        {
+          "nome": "Gracie Barra Laranjeiras",
+          "cidade": "Serra",
+          "fonte_url": "https://www.facebook.com/LaranjeirasFight/"
+        },
+        {
+          "nome": "Global Academia (Jardim Camburi)",
+          "cidade": "Vitória",
+          "fonte_url": "https://wellhub.com/pt-br/search/partners/global-academia-praia-do-canto-vitoria/"
+        },
+        {
+          "nome": "Centro de Lutas Jardim da Penha",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.instagram.com/centrodelutasjdpenha/"
+        },
+        {
+          "nome": "Rsm Bjj Team (Centro de Vila Velha)",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.gympass.com/academias/em/es/cariacica/campo-grande/com-aula-de/jiu-jitsu"
+        }
+      ]
+    },
+    {
+      "tipo": "nucleo-publico",
+      "descricao": "Turma gratuita de programa municipal em espaço público",
+      "conta_como_local": true,
+      "motivo": "Local e horário fixos, aberto à comunidade",
+      "geometria": "ponto",
+      "termos_de_busca": ["jiu-jitsu gratuito", "Cariacica Saudável", "Estação Cidadania"],
+      "fontes": ["osm", "prefeitura-cariacica", "prefeitura-serra"],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Estação Cidadania-Esporte (Nova Brasília)",
+          "cidade": "Cariacica",
+          "fonte_url": "https://www.colinanoticias.com.br/esporte-para-todas-as-idades-50-nucleos-oferecem-atividades-gratuitas-em-cariacica/"
+        },
+        {
+          "nome": "Parque Caminho do Mar (Bicanga)",
+          "cidade": "Serra",
+          "fonte_url": "https://www.serra.es.gov.br/noticias/aberta-a-temporada-de-atividades-esportivas-e-culturais-gratuitas-na-serra"
+        }
+      ]
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha",
+      "nota": "Turma do programa Cariacica Saudável na Estação Cidadania-Esporte"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Laranjeiras concentra academias de luta"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (sport=jiu-jitsu, sport=martial_arts) nas quatro cidades; filtrou cnpj-receita pelo CNAE 8591-1/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu a lista de unidades das equipes grandes (Gracie Barra e outras) por cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": ["Academia de musculação com uma turma de jiu-jitsu entra aqui também?"]
+}

@@ -1,0 +1,72 @@
+{
+  "esporte": "kitesurf",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "escola",
+      "descricao": "Escola de kite com base na praia, com curso e aluguel de equipamento",
+      "conta_como_local": true,
+      "motivo": "Kite exige curso; a escola é o primeiro local de quem começa",
+      "geometria": "ponto",
+      "termos_de_busca": ["escola de kitesurf", "curso de kitesurf", "aula de kite", "kite school"],
+      "fontes": ["osm", "instagram", "cnpj-receita"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Previsão de vento ou turma divulgada na temporada"
+      ],
+      "exemplos": [
+        {
+          "nome": "K27Club",
+          "cidade": "Vila Velha",
+          "fonte_url": "http://www.k27club.com.br/"
+        },
+        {
+          "nome": "Kitesurf Vila Velha",
+          "cidade": "Vila Velha",
+          "fonte_url": "http://www.kitesurfvilavelha.com.br/"
+        }
+      ]
+    },
+    {
+      "tipo": "spot",
+      "descricao": "Praia com vento e faixa de areia usadas para montar, decolar e velejar",
+      "conta_como_local": true,
+      "motivo": "É onde se veleja; as escolas escolhem a praia pelo vento",
+      "geometria": "area",
+      "termos_de_busca": ["kitesurf + nome da praia", "spot de kite", "velejar kite"],
+      "fontes": ["osm"],
+      "sinais_de_ativo": ["Escola ativa operando na praia"],
+      "exemplos": [
+        {
+          "nome": "Praia de Itaparica",
+          "cidade": "Vila Velha",
+          "fonte_url": "http://www.k27club.com.br/"
+        }
+      ]
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "pouco",
+      "nota": "A Kitesurf Vila Velha diz dar aulas também em Vitória; nenhuma base fixa achada na capital"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha",
+      "nota": "Itaparica concentra as escolas"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "nao-ha",
+      "nota": "Sem costa oceânica: o litoral de Cariacica é a Baía de Vitória, sem praia de mar aberto"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "pouco",
+      "nota": "Guia de viagem cita Jacaraípe como praia procurada por kitesurfistas; nenhuma escola ou base achada"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (sport=kitesurfing, natural=beach) nas quatro cidades; filtrou cnpj-receita pelo CNAE 8591-1/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": ["Spot é area sem endereço; mesma questão de coordenada que os picos de surf."]
+}

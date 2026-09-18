@@ -1,0 +1,88 @@
+{
+  "esporte": "skate",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "pista",
+      "descricao": "Pista ou praça de skate pública (street, bowl, mini-rampa)",
+      "conta_como_local": true,
+      "motivo": "É onde se anda; aberta e com endereço",
+      "geometria": "ponto",
+      "termos_de_busca": ["pista de skate", "skatepark", "bowl", "praça de skate"],
+      "fontes": ["osm", "geoweb-vitoria", "wikidata"],
+      "sinais_de_ativo": [
+        "Notícia ou página da prefeitura datada nos últimos 12 meses",
+        "Reforma ou evento recente"
+      ],
+      "exemplos": [
+        {
+          "nome": "Pista da Praça dos Namorados (Praia do Canto)",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.folhavitoria.com.br/esportes/com-apoio-da-rede-vitoria-pista-de-skate-da-praca-dos-namorados-e-reinaugurada/"
+        },
+        {
+          "nome": "Pista de skate do Parque da Cidade",
+          "cidade": "Serra",
+          "fonte_url": "https://esbrasil.com.br/parque-da-cidade-natureza-lazer-e-vista-privilegiada-na-serra/"
+        },
+        {
+          "nome": "Pista de skate da Orla de Cariacica",
+          "cidade": "Cariacica",
+          "fonte_url": "https://cariacica.es.gov.br/noticia/ler/91737/confira-opcoes-de-locais-para-se-exercitar-neste-fim-de-semana-em-cariacica"
+        }
+      ]
+    },
+    {
+      "tipo": "pump-track",
+      "descricao": "Pista ondulada usada por skate e bicicleta",
+      "conta_como_local": true,
+      "motivo": "Serve ao skate e aparece na mesma busca",
+      "geometria": "ponto",
+      "termos_de_busca": ["pump track"],
+      "fontes": ["osm"],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Pump Track da Praia da Baleia (Ponta da Fruta)",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.agazeta.com.br/es/cotidiano/a-beira-mar-vila-velha-ganha-pista-de-pump-track-0921"
+        }
+      ]
+    },
+    {
+      "tipo": "pico-de-rua",
+      "descricao": "Escada, corrimão ou praça usada informalmente",
+      "conta_como_local": false,
+      "motivo": "Não é local esportivo e muda com a fiscalização",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha",
+      "nota": "Orla de Cariacica e rampa de skate na Estação Cidadania-Esporte"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Parque da Cidade, em Laranjeiras; em Jacaraípe os skatistas cobram a pista prometida no projeto da orla"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (leisure=pitch com sport=skateboard, sport=skateboard) nas quatro cidades; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu a camada Equipamento Urbano do geoweb-vitoria. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Pump track entra em skate e em ciclismo — um local em dois esportes é permitido na sport_locations?"
+  ]
+}

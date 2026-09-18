@@ -1,0 +1,82 @@
+{
+  "esporte": "basquete",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "quadra-ou-ginasio",
+      "descricao": "Quadra ou ginásio público com tabela",
+      "conta_como_local": true,
+      "motivo": "É onde se joga",
+      "geometria": "ponto",
+      "termos_de_busca": ["quadra de basquete", "ginásio", "quadra poliesportiva", "basquete 3x3"],
+      "fontes": ["osm", "geoweb-vitoria", "prefeitura-cariacica"],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Ginásio da Estação Cidadania-Esporte (Nova Brasília)",
+          "cidade": "Cariacica",
+          "fonte_url": "https://cariacica.es.gov.br/noticia/ler/89513/descubra-cariacica-roteiro-traz-mais-de-15-lugares-para-conhecer-e-se-aventurar-de-graca"
+        },
+        {
+          "nome": "Ginásio Tartarugão (Coqueiral de Itaparica)",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://en.wikipedia.org/wiki/Centro_de_Treinamento_Arremessando_para_o_Futuro"
+        }
+      ]
+    },
+    {
+      "tipo": "escolinha",
+      "descricao": "Escolinha ou núcleo de projeto com turma regular",
+      "conta_como_local": true,
+      "motivo": "Tem local e horário fixos",
+      "geometria": "ponto",
+      "termos_de_busca": ["escolinha de basquete", "Ídolo Social", "aula de basquete"],
+      "fontes": ["instagram", "prefeitura-serra", "prefeitura-vila-velha"],
+      "sinais_de_ativo": [
+        "Notícia ou página da prefeitura datada nos últimos 12 meses",
+        "Post no Instagram do local nos últimos 6 meses"
+      ],
+      "exemplos": [
+        {
+          "nome": "Arena Jacaraípe",
+          "cidade": "Serra",
+          "fonte_url": "https://www.serra.es.gov.br/noticias/aberta-a-temporada-de-atividades-esportivas-e-culturais-gratuitas-na-serra"
+        }
+      ]
+    },
+    {
+      "tipo": "quadra-de-escola",
+      "descricao": "Quadra de escola pública",
+      "conta_como_local": false,
+      "motivo": "Acesso restrito fora de projeto",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha",
+      "nota": "O Ídolo Social ES anunciou núcleo no município"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha",
+      "nota": "O Ídolo Social ES anunciou núcleo no município"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "O Ídolo Social ES anunciou núcleo no município"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (leisure=pitch com sport=basketball, leisure=sports_centre) nas quatro cidades; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu a camada Equipamento Urbano do geoweb-vitoria e os núcleos do Ídolo Social. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": ["Quadra poliesportiva conta em basquete, vôlei e futebol ao mesmo tempo?"]
+}

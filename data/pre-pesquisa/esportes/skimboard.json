@@ -1,0 +1,70 @@
+{
+  "esporte": "skimboard",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "pico",
+      "descricao": "Praia de tombo onde se pratica e se compete skimboard",
+      "conta_como_local": true,
+      "motivo": "É o único tipo de local do esporte na região",
+      "geometria": "area",
+      "termos_de_busca": ["skimboard + nome da praia", "skim", "campeonato de skimboard"],
+      "fontes": ["osm"],
+      "sinais_de_ativo": ["Etapa ou treino divulgado nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Praia de Carapebus",
+          "cidade": "Serra",
+          "fonte_url": "https://www.agazeta.com.br/mais-esportes/capixaba-romario-de-sousa-conquista-titulo-brasileiro-de-skimboard-0724"
+        },
+        {
+          "nome": "Praia de Camburi",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.agazeta.com.br/mais-esportes/voce-conhece-o-skimboard-capixaba-mira-o-titulo-do-campeonato-brasileiro-0624"
+        },
+        {
+          "nome": "Praia da Costa",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.agazeta.com.br/mais-esportes/voce-conhece-o-skimboard-capixaba-mira-o-titulo-do-campeonato-brasileiro-0624"
+        }
+      ]
+    },
+    {
+      "tipo": "escola",
+      "descricao": "Escola ou instrutor de skimboard",
+      "conta_como_local": false,
+      "motivo": "Nenhuma achada nesta passada; sem exemplo, não conta",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "pouco",
+      "nota": "Citada pelo campeão brasileiro como boa para treinar; sem campeonato nem escola"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "pouco",
+      "nota": "Praia da Costa citada pelo campeão brasileiro como boa para treinar"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "nao-ha",
+      "nota": "Sem costa oceânica: o litoral de Cariacica é a Baía de Vitória, sem praia de mar aberto"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Carapebus recebeu a etapa final do Brasileiro de 2024"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (sport=skimboarding, natural=beach) nas quatro cidades; buscou cada termo de busca no instagram com o nome de cada cidade; buscou notícias de campeonato de skimboard por praia. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Com só um pico conhecido, vale manter skimboard no catálogo ou tratá-lo como variação de surf?"
+  ]
+}

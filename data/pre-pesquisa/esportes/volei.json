@@ -1,0 +1,76 @@
+{
+  "esporte": "volei",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "quadra-de-areia",
+      "descricao": "Quadra de vôlei de praia na orla ou arena",
+      "conta_como_local": true,
+      "motivo": "É onde a maior parte joga na região",
+      "geometria": "ponto",
+      "termos_de_busca": ["vôlei de praia", "quadra de areia", "futevôlei"],
+      "fontes": ["osm", "instagram"],
+      "sinais_de_ativo": ["Rede montada ou aula divulgada"],
+      "exemplos": [
+        {
+          "nome": "Quadras da Praia de Camburi",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.folhavitoria.com.br/cultura/turismo/praia-de-camburi-em-vitoria-es-veja-mapa-e-o-que-fazer-viral/"
+        }
+      ]
+    },
+    {
+      "tipo": "quadra-ou-ginasio",
+      "descricao": "Quadra coberta ou ginásio com vôlei",
+      "conta_como_local": true,
+      "motivo": "Local fixo de prática indoor",
+      "geometria": "ponto",
+      "termos_de_busca": ["vôlei", "voleibol", "quadra poliesportiva"],
+      "fontes": [
+        "osm",
+        "geoweb-vitoria",
+        "prefeitura-vila-velha",
+        "prefeitura-serra",
+        "prefeitura-cariacica"
+      ],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Praça do Bené (Praia das Gaivotas)",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.vilavelha.es.gov.br/noticias/2023/03/abertas-inscricoes-para-aulas-de-beach-tennis-gratuitas-em-vila-velha-40044"
+        },
+        {
+          "nome": "Estação Cidadania-Esporte (Nova Brasília)",
+          "cidade": "Cariacica",
+          "fonte_url": "https://www.colinanoticias.com.br/esporte-para-todas-as-idades-50-nucleos-oferecem-atividades-gratuitas-em-cariacica/"
+        },
+        {
+          "nome": "Parque Caminho do Mar (Bicanga)",
+          "cidade": "Serra",
+          "fonte_url": "https://www.serra.es.gov.br/noticias/aberta-a-temporada-de-atividades-esportivas-e-culturais-gratuitas-na-serra"
+        }
+      ]
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (leisure=pitch com sport=volleyball ou beachvolleyball) nas quatro cidades; buscou cada termo de busca no instagram com o nome de cada cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": ["Vôlei de praia e vôlei de quadra ficam no mesmo esporte?"]
+}

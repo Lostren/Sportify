@@ -1,0 +1,115 @@
+{
+  "esporte": "futebol",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "campo",
+      "descricao": "Campo de várzea, society ou gramado aberto a jogos",
+      "conta_como_local": true,
+      "motivo": "É onde se joga",
+      "geometria": "area",
+      "termos_de_busca": [
+        "campo de futebol",
+        "campo society",
+        "futebol society aluguel",
+        "CNAE 9311-5/00"
+      ],
+      "fontes": ["osm", "geoweb-vitoria", "cnpj-receita", "sesi-es", "prefeitura-cariacica"],
+      "sinais_de_ativo": ["Jogo ou locação divulgado recentemente"],
+      "exemplos": [
+        {
+          "nome": "Campo do Andorinhas",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.agazeta.com.br/mais-esportes/agenda-esportiva-2-confira-as-competicoes-do-fim-de-semana-22-a-2407-no-es-0722"
+        },
+        {
+          "nome": "Campo do São Geraldo",
+          "cidade": "Serra",
+          "fonte_url": "https://www.agazeta.com.br/mais-esportes/agenda-esportiva-2-confira-as-competicoes-do-fim-de-semana-22-a-2407-no-es-0722"
+        },
+        {
+          "nome": "Campo Bom de Bola de Vila Progresso",
+          "cidade": "Cariacica",
+          "fonte_url": "https://www.colinanoticias.com.br/esporte-para-todas-as-idades-50-nucleos-oferecem-atividades-gratuitas-em-cariacica/"
+        },
+        {
+          "nome": "Campos society do Sesi Jardim da Penha",
+          "cidade": "Vitória",
+          "fonte_url": "https://sesies.com.br/paravoce/esporte-e-bem-estar/"
+        }
+      ]
+    },
+    {
+      "tipo": "quadra-de-futsal",
+      "descricao": "Quadra poliesportiva usada para futsal",
+      "conta_como_local": true,
+      "motivo": "Local fixo e comum",
+      "geometria": "ponto",
+      "termos_de_busca": ["quadra de futsal", "quadra poliesportiva"],
+      "fontes": ["osm", "geoweb-vitoria", "prefeitura-vila-velha"],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Quadra poliesportiva de Vila Nova",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.vilavelha.es.gov.br/noticias/2023/03/abertas-inscricoes-para-aulas-de-beach-tennis-gratuitas-em-vila-velha-40044"
+        }
+      ]
+    },
+    {
+      "tipo": "estadio",
+      "descricao": "Estádio de jogos oficiais",
+      "conta_como_local": true,
+      "motivo": "Local do esporte com endereço fixo, ainda que para assistir",
+      "geometria": "area",
+      "termos_de_busca": ["estádio"],
+      "fontes": ["osm", "wikidata"],
+      "sinais_de_ativo": ["Jogo oficial na temporada"],
+      "exemplos": [
+        {
+          "nome": "Estádio Kleber Andrade",
+          "cidade": "Cariacica",
+          "fonte_url": "https://en.wikipedia.org/wiki/2026_Campeonato_Capixaba"
+        },
+        {
+          "nome": "Estádio Salvador Costa",
+          "cidade": "Vitória",
+          "fonte_url": "https://en.wikipedia.org/wiki/2026_Campeonato_Capixaba"
+        },
+        {
+          "nome": "Estádio Municipal Roberto Siqueira Costa",
+          "cidade": "Serra",
+          "fonte_url": "https://en.wikipedia.org/wiki/2026_Campeonato_Capixaba"
+        },
+        {
+          "nome": "Estádio Glória",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://en.wikipedia.org/wiki/Vilavelhense_Futebol_Clube"
+        }
+      ]
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (leisure=pitch com sport=soccer, leisure=stadium) nas quatro cidades; filtrou cnpj-receita pelo CNAE 9311-5/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu estádios no wikidata. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Estádio conta como local de um app de prática? Hoje está true.",
+    "Campo é area; o ponto sai do centroide do polígono do osm?"
+  ]
+}

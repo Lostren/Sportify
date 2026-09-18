@@ -1,0 +1,94 @@
+{
+  "esporte": "musculacao",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "academia",
+      "descricao": "Academia de musculação privada",
+      "conta_como_local": true,
+      "motivo": "É o local do esporte por definição",
+      "geometria": "ponto",
+      "termos_de_busca": ["academia", "academia de musculação", "CNAE 9313-1/00"],
+      "fontes": ["osm", "cnpj-receita", "instagram", "wellhub"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Aparece como parceiro ativo no Wellhub"
+      ],
+      "exemplos": [
+        {
+          "nome": "Vitória Sports Academia",
+          "cidade": "Vitória",
+          "fonte_url": "https://wellhub.com/pt-br/search/partners/vitoria-sports-academia-praia-do-canto-vitoria/"
+        },
+        {
+          "nome": "Academia Ph.D Sports Laranjeiras",
+          "cidade": "Serra",
+          "fonte_url": "https://www.academiaphdsports.com.br/unidade/laranjeiras-serra"
+        }
+      ]
+    },
+    {
+      "tipo": "academia-popular",
+      "descricao": "Academia pública da prefeitura, com ou sem professor",
+      "conta_como_local": true,
+      "motivo": "Gratuita e fixa, com horário publicado",
+      "geometria": "ponto",
+      "termos_de_busca": ["academia popular", "academia ao ar livre", "academia da pessoa idosa"],
+      "fontes": [
+        "osm",
+        "geoweb-vitoria",
+        "prefeitura-vila-velha",
+        "prefeitura-vitoria",
+        "prefeitura-cariacica"
+      ],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Academia Popular de Itararé",
+          "cidade": "Vitória",
+          "fonte_url": "https://m.vitoria.es.gov.br/cidadao/orientacao-ao-exercicios"
+        },
+        {
+          "nome": "Academia popular da Orla de Cariacica",
+          "cidade": "Cariacica",
+          "fonte_url": "https://cariacica.es.gov.br/noticia/ler/91737/confira-opcoes-de-locais-para-se-exercitar-neste-fim-de-semana-em-cariacica"
+        }
+      ]
+    },
+    {
+      "tipo": "academia-de-condominio",
+      "descricao": "Academia dentro de condomínio ou empresa",
+      "conta_como_local": false,
+      "motivo": "Acesso restrito a moradores ou funcionários",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha",
+      "nota": "Academias populares na orla, no Parque Linear de Santa Bárbara e na Estação Cidadania-Esporte"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Parque da Cidade tem academia saudável com professor"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (leisure=fitness_centre, leisure=fitness_station) nas quatro cidades; filtrou cnpj-receita pelo CNAE 9313-1/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Aparelho de ginástica ao ar livre sem professor (leisure=fitness_station) conta como local de musculação?"
+  ]
+}

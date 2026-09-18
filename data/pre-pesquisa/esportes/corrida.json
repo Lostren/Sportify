@@ -1,0 +1,100 @@
+{
+  "esporte": "corrida",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "assessoria",
+      "descricao": "Assessoria com treino coletivo em ponto de encontro fixo",
+      "conta_como_local": true,
+      "motivo": "Tem horário e ponto fixos, e é como muitos começam",
+      "geometria": "ponto",
+      "termos_de_busca": [
+        "assessoria de corrida",
+        "grupo de corrida",
+        "treino de corrida + orla",
+        "CNAE 8591-1/00"
+      ],
+      "fontes": ["instagram", "cnpj-receita"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Horário de treino divulgado"
+      ],
+      "exemplos": [
+        {
+          "nome": "Limiar Assessoria Esportiva (Píer de Iemanjá, Camburi)",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.folhavitoria.com.br/esportes/correr-em-grupo-e-mais-gostoso-veja-opcoes-de-assessorias-de-corrida-na-gv/"
+        }
+      ]
+    },
+    {
+      "tipo": "orla-ou-percurso",
+      "descricao": "Calçadão ou percurso usado para correr",
+      "conta_como_local": true,
+      "motivo": "É onde se corre de fato",
+      "geometria": "linha",
+      "termos_de_busca": ["orla", "calçadão", "percurso de corrida"],
+      "fontes": ["osm"],
+      "sinais_de_ativo": [],
+      "exemplos": [
+        {
+          "nome": "Orla de Camburi",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.folhavitoria.com.br/cultura/turismo/praia-de-camburi-em-vitoria-es-veja-mapa-e-o-que-fazer-viral/"
+        },
+        {
+          "nome": "Orla da Praia da Costa",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.quintoandar.com.br/guias/?p=467138"
+        },
+        {
+          "nome": "Pista de caminhada do Parque da Cidade",
+          "cidade": "Serra",
+          "fonte_url": "https://esbrasil.com.br/parque-da-cidade-natureza-lazer-e-vista-privilegiada-na-serra/"
+        }
+      ]
+    },
+    {
+      "tipo": "pista-de-atletismo",
+      "descricao": "Pista oval de atletismo",
+      "conta_como_local": true,
+      "motivo": "Local fixo de treino",
+      "geometria": "area",
+      "termos_de_busca": ["pista de atletismo"],
+      "fontes": ["osm", "geoweb-vitoria", "prefeitura-cariacica"],
+      "sinais_de_ativo": [],
+      "exemplos": [
+        {
+          "nome": "Pista de atletismo da Estação Cidadania-Esporte (Nova Brasília)",
+          "cidade": "Cariacica",
+          "fonte_url": "https://cariacica.es.gov.br/noticia/ler/89513/descubra-cariacica-roteiro-traz-mais-de-15-lugares-para-conhecer-e-se-aventurar-de-graca"
+        }
+      ]
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha",
+      "nota": "Pista de atletismo na Estação Cidadania-Esporte e calçadão na orla"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Pista de caminhada no Parque da Cidade"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (leisure=track com sport=running ou athletics, calçadão (highway=footway na orla)) nas quatro cidades; filtrou cnpj-receita pelo CNAE 8591-1/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Orla ou percurso é linha e não cabe na sport_locations: listar como ponto (início do calçadão), criar geometria de linha, ou tirar o tipo?",
+    "Assessoria sem sede: o local é o ponto de encontro, que pode mudar — conta?"
+  ]
+}

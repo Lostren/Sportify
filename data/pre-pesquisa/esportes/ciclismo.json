@@ -1,0 +1,85 @@
+{
+  "esporte": "ciclismo",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "ciclovia",
+      "descricao": "Ciclovia ou ciclofaixa usada para pedalar",
+      "conta_como_local": true,
+      "motivo": "É onde a maioria pedala na cidade",
+      "geometria": "linha",
+      "termos_de_busca": ["ciclovia", "ciclofaixa", "orla + ciclovia"],
+      "fontes": ["osm", "geoweb-vitoria"],
+      "sinais_de_ativo": ["Ciclovia existente no osm e sem notícia de interdição"],
+      "exemplos": [
+        {
+          "nome": "Ciclovia da orla de Camburi",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.folhavitoria.com.br/cultura/turismo/praia-de-camburi-em-vitoria-es-veja-mapa-e-o-que-fazer-viral/"
+        },
+        {
+          "nome": "Pista de ciclismo da Orla de Cariacica",
+          "cidade": "Cariacica",
+          "fonte_url": "https://cariacica.es.gov.br/noticia/ler/91737/confira-opcoes-de-locais-para-se-exercitar-neste-fim-de-semana-em-cariacica"
+        },
+        {
+          "nome": "Ciclovia do Parque da Cidade",
+          "cidade": "Serra",
+          "fonte_url": "https://esbrasil.com.br/parque-da-cidade-natureza-lazer-e-vista-privilegiada-na-serra/"
+        }
+      ]
+    },
+    {
+      "tipo": "pump-track",
+      "descricao": "Pista ondulada para bicicleta e skate",
+      "conta_como_local": true,
+      "motivo": "Local fixo e aberto de prática",
+      "geometria": "ponto",
+      "termos_de_busca": ["pump track", "pista de BMX"],
+      "fontes": ["osm"],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Pump Track da Praia da Baleia (Ponta da Fruta)",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.agazeta.com.br/es/cotidiano/a-beira-mar-vila-velha-ganha-pista-de-pump-track-0921"
+        }
+      ]
+    },
+    {
+      "tipo": "grupo-de-pedal",
+      "descricao": "Grupo que sai de um ponto de encontro",
+      "conta_como_local": false,
+      "motivo": "Sem sede; o ponto de encontro muda",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha",
+      "nota": "Prefeitura anunciou ligar ciclovias da Praia da Costa até Nova Ponta da Fruta"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha",
+      "nota": "Orla de Cariacica e Parque da Biquinha têm ciclovia"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (highway=cycleway, cycleway=*, sport=bmx) nas quatro cidades; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu ciclovias na camada do geoweb-vitoria. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Ciclovia é linha e a sport_locations só guarda ponto: guardar um ponto representativo, guardar a linha num campo novo, ou não listar ciclovias?"
+  ]
+}

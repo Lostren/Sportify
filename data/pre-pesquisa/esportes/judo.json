@@ -1,0 +1,74 @@
+{
+  "esporte": "judo",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "dojo",
+      "descricao": "Associação, clube ou academia que ensina judô",
+      "conta_como_local": true,
+      "motivo": "É o local de prática; a federação lista os filiados",
+      "geometria": "ponto",
+      "termos_de_busca": ["judô", "dojo", "associação de judô", "CNAE 8591-1/00"],
+      "fontes": ["osm", "instagram", "cnpj-receita", "fej-es"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Continua na lista de filiados da federação"
+      ],
+      "exemplos": [
+        {
+          "nome": "Associação Serrana de Judô",
+          "cidade": "Serra",
+          "fonte_url": "https://www.fejoficial.com.br/services-7"
+        },
+        {
+          "nome": "Akira Judô",
+          "cidade": "Cariacica",
+          "fonte_url": "https://www.fejoficial.com.br/services-7"
+        },
+        {
+          "nome": "Yatta Dojo Clube",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.fejoficial.com.br/services-7"
+        },
+        {
+          "nome": "Ladies Combat (Jardim da Penha)",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.pocou.com.br/es/vitoria/artes-marciais"
+        }
+      ]
+    },
+    {
+      "tipo": "projeto-em-escola",
+      "descricao": "Aula de judô dentro de escola",
+      "conta_como_local": false,
+      "motivo": "Acesso restrito a alunos",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (sport=judo, leisure=sports_centre) nas quatro cidades; filtrou cnpj-receita pelo CNAE 8591-1/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu cada filiado da federação por cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "A lista da federação é a melhor fonte, mas ficou nao-verificado; pedir autorização de uso à FEJ?"
+  ]
+}

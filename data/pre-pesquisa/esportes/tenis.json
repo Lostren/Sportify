@@ -1,0 +1,94 @@
+{
+  "esporte": "tenis",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "clube",
+      "descricao": "Clube com quadras de tênis",
+      "conta_como_local": true,
+      "motivo": "Sedia os torneios da federação",
+      "geometria": "ponto",
+      "termos_de_busca": ["clube de tênis", "tênis + clube"],
+      "fontes": ["osm", "wikidata"],
+      "sinais_de_ativo": ["Torneio da federação nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Clube Ítalo Brasileiro (Ilha do Boi)",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.folhavitoria.com.br/esportes/conhecidos-os-ultimos-campeoes-do-circuito-rede-vitoria-de-tenis/"
+        }
+      ]
+    },
+    {
+      "tipo": "academia-de-tenis",
+      "descricao": "Escola de tênis com quadras próprias",
+      "conta_como_local": true,
+      "motivo": "Aberta a não sócios, com aula e locação",
+      "geometria": "ponto",
+      "termos_de_busca": [
+        "academia de tênis",
+        "escola de tênis",
+        "aula de tênis",
+        "CNAE 8591-1/00"
+      ],
+      "fontes": ["osm", "instagram", "cnpj-receita"],
+      "sinais_de_ativo": ["Post no Instagram do local nos últimos 6 meses"],
+      "exemplos": [
+        {
+          "nome": "Academia de Tênis Praia da Costa",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.tenispraiadacosta.com.br/"
+        }
+      ]
+    },
+    {
+      "tipo": "quadra-publica",
+      "descricao": "Quadra pública com aula ou uso livre",
+      "conta_como_local": true,
+      "motivo": "Gratuita e aberta",
+      "geometria": "ponto",
+      "termos_de_busca": ["quadra de tênis pública", "tênis gratuito"],
+      "fontes": ["osm", "prefeitura-serra"],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Quadra de tênis do Parque da Cidade",
+          "cidade": "Serra",
+          "fonte_url": "https://esbrasil.com.br/parque-da-cidade-natureza-lazer-e-vista-privilegiada-na-serra/"
+        }
+      ]
+    },
+    {
+      "tipo": "quadra-de-condominio",
+      "descricao": "Quadra de condomínio",
+      "conta_como_local": false,
+      "motivo": "Acesso restrito a moradores, mesmo quando sedia torneio",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "desconhecido",
+      "nota": "As etapas da federação estadual acontecem em Vitória, Vila Velha, Serra e Guarapari; os núcleos municipais de Cariacica só têm tênis de mesa"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (leisure=pitch com sport=tennis) nas quatro cidades; filtrou cnpj-receita pelo CNAE 8591-1/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu os locais dos torneios da federação. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": ["Clube que exige sócio conta como local?"]
+}

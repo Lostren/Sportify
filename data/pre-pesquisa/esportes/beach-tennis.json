@@ -1,0 +1,99 @@
+{
+  "esporte": "beach-tennis",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "arena",
+      "descricao": "Arena privada com quadras de areia para aula e locação",
+      "conta_como_local": true,
+      "motivo": "É onde a maioria joga: tem endereço, horário e reserva",
+      "geometria": "ponto",
+      "termos_de_busca": [
+        "arena beach tennis",
+        "beach tennis + bairro",
+        "quadra de areia aluguel",
+        "CNAE 9311-5/00"
+      ],
+      "fontes": ["osm", "instagram", "cnpj-receita", "wellhub"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Aparece como parceiro ativo no Wellhub"
+      ],
+      "exemplos": [
+        {
+          "nome": "Arena Endorfinado (Praia de Camburi)",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.arenaendorfinado.com.br/"
+        },
+        {
+          "nome": "Royal Beach Tennis Vila Velha",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://wellhub.com/pt-br/search/partners/royal-beach-tennis-vila-velha/"
+        },
+        {
+          "nome": "Arena Solare (Morada de Laranjeiras)",
+          "cidade": "Serra",
+          "fonte_url": "https://wellhub.com/pt-br/search/partners/arena-solare-morada-de-laranjeiras/"
+        },
+        {
+          "nome": "Smash Beach Tennis (Shopping Moxuara)",
+          "cidade": "Cariacica",
+          "fonte_url": "https://smashbeachtennis.com.br/"
+        }
+      ]
+    },
+    {
+      "tipo": "aula-publica",
+      "descricao": "Ponto fixo na praia onde a prefeitura dá aula gratuita",
+      "conta_como_local": true,
+      "motivo": "Tem local e horário fixos e é aberto",
+      "geometria": "ponto",
+      "termos_de_busca": ["beach tennis gratuito", "aula gratuita beach tennis prefeitura"],
+      "fontes": ["osm", "prefeitura-vila-velha"],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Point Mar Dourado (Praia de Itaparica)",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.vilavelha.es.gov.br/noticias/2023/12/vila-velha-oferece-aulas-gratuitas-de-beach-tennis-em-praia-de-itaparica-41432"
+        }
+      ]
+    },
+    {
+      "tipo": "arena-de-verao",
+      "descricao": "Estrutura temporária montada pela prefeitura na temporada",
+      "conta_como_local": false,
+      "motivo": "Só existe no verão; um local no app sumiria metade do ano",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha",
+      "nota": "Várias arenas na orla de Camburi"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha",
+      "nota": "Escola de beach tennis no estacionamento do Shopping Moxuara"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Várias arenas em Laranjeiras, Morada de Laranjeiras e Jacaraípe"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (sport=beachtennis, leisure=pitch com surface=sand) nas quatro cidades; filtrou cnpj-receita pelo CNAE 9311-5/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Arena que também atende vôlei de praia e futevôlei entra em beach-tennis e em volei, ou num só?"
+  ]
+}

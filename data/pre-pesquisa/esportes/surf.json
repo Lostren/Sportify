@@ -1,0 +1,97 @@
+{
+  "esporte": "surf",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "escola",
+      "descricao": "Escola ou instrutor com base fixa na praia que dá aula e aluga prancha",
+      "conta_como_local": true,
+      "motivo": "Tem ponto fixo e é por onde entra quem começa",
+      "geometria": "ponto",
+      "termos_de_busca": [
+        "escola de surf",
+        "aula de surf",
+        "surf school",
+        "escolinha de surf",
+        "CNAE 8591-1/00 com 'surf' no nome"
+      ],
+      "fontes": ["osm", "instagram", "cnpj-receita"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Aula anunciada para a temporada atual"
+      ],
+      "exemplos": [
+        {
+          "nome": "Renato Guimarães Escola de Surf & Kitesurf",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://www.tripadvisor.com/Attraction_Review-g303319-d8621669-Reviews-Renato_Guimaraes_Escola_de_Surf_Kitesurf-Vila_Velha_State_of_Espirito_Santo.html"
+        },
+        {
+          "nome": "Moulin Surf School (Praia do Solemar)",
+          "cidade": "Serra",
+          "fonte_url": "https://serra.camarasempapel.com.br/Arquivo/Documents/PL/103320-202509251430312030558720Y0(9216).pdf"
+        }
+      ]
+    },
+    {
+      "tipo": "pico",
+      "descricao": "Trecho de praia onde a onda quebra e se surfa com regularidade",
+      "conta_como_local": true,
+      "motivo": "É o local de prática em si; quem já surfa procura o pico, não a escola",
+      "geometria": "area",
+      "termos_de_busca": ["pico de surf", "surf spot", "nome da praia + surf", "bodyboard"],
+      "fontes": ["osm", "wikidata"],
+      "sinais_de_ativo": ["Campeonato ou notícia de surf no pico nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Barra do Jucu",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://guia.waves.com.br/waves/guia/picos/barra-do-jucu/"
+        },
+        {
+          "nome": "Jacaraípe — Praia do Solemar",
+          "cidade": "Serra",
+          "fonte_url": "https://www.mondo.surf/surf-spot/jacaraipe-solemar/guide/12614"
+        }
+      ]
+    },
+    {
+      "tipo": "loja-de-surf",
+      "descricao": "Loja que vende ou conserta prancha",
+      "conta_como_local": false,
+      "motivo": "É comércio, não lugar de prática; entra só se também for escola",
+      "geometria": "ponto",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "pouco",
+      "nota": "Camburi é a única praia de mar aberto da capital e fica protegida pela baía; guias citam a Praia de Camburi como pico secundário"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha",
+      "nota": "Barra do Jucu, Itapuã, Itaparica e Ponta da Fruta"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "nao-ha",
+      "nota": "Sem costa oceânica: o litoral de Cariacica é a Baía de Vitória, sem praia de mar aberto"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Jacaraípe é polo de campeonatos; Carapebus também recebe etapas"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (sport=surfing, shop=surf, natural=beach) nas quatro cidades; filtrou cnpj-receita pelo CNAE 8591-1/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu os picos citados em guia de surf contra natural=beach no osm. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Pico é area sem endereço: a coordenada vem do polígono de praia do osm (ODbL) ou de um ponto escolhido à mão? Guias de pico (Waves, mondo.surf) não tiveram termos lidos.",
+    "Bodyboard não está no catálogo; os picos servem aos dois. Listar o pico só em surf?"
+  ]
+}

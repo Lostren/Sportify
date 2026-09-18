@@ -1,0 +1,117 @@
+{
+  "esporte": "natacao",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "escola-ou-academia",
+      "descricao": "Escola de natação ou academia com piscina e aula",
+      "conta_como_local": true,
+      "motivo": "É onde se aprende e treina",
+      "geometria": "ponto",
+      "termos_de_busca": [
+        "escola de natação",
+        "natação infantil",
+        "academia com piscina",
+        "CNAE 8591-1/00"
+      ],
+      "fontes": ["osm", "cnpj-receita", "instagram", "sesi-es"],
+      "sinais_de_ativo": ["Post no Instagram do local nos últimos 6 meses"],
+      "exemplos": [
+        {
+          "nome": "Sesi Jardim da Penha",
+          "cidade": "Vitória",
+          "fonte_url": "https://sesies.com.br/paravoce/esporte-e-bem-estar/"
+        },
+        {
+          "nome": "Sesi Araçás",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://sesies.com.br/paravoce/esporte-e-bem-estar/"
+        },
+        {
+          "nome": "Positiva Acqua (Parque Residencial Laranjeiras)",
+          "cidade": "Serra",
+          "fonte_url": "https://academiapositivaclub.com.br/positiva-acqua/"
+        }
+      ]
+    },
+    {
+      "tipo": "clube",
+      "descricao": "Clube com piscina e natação para sócios",
+      "conta_como_local": true,
+      "motivo": "Concentra a natação competitiva",
+      "geometria": "ponto",
+      "termos_de_busca": ["clube de natação", "clube + piscina"],
+      "fontes": ["osm", "wikidata"],
+      "sinais_de_ativo": ["Competição ou notícia recente"],
+      "exemplos": [
+        {
+          "nome": "Clube de Natação e Regatas Álvares Cabral",
+          "cidade": "Vitória",
+          "fonte_url": "https://www.folhavitoria.com.br/esportes/e-hoje-7-etapa-do-circuito-rede-vitoria-es-open-de-tenis-comeca-com-recorde-de-inscricoes/"
+        }
+      ]
+    },
+    {
+      "tipo": "aguas-abertas",
+      "descricao": "Grupo que nada no mar a partir de um ponto fixo",
+      "conta_como_local": true,
+      "motivo": "Tem horário e ponto fixos",
+      "geometria": "ponto",
+      "termos_de_busca": ["natação em águas abertas", "natação no mar"],
+      "fontes": ["instagram", "wellhub"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Aparece como parceiro ativo no Wellhub"
+      ],
+      "exemplos": [
+        {
+          "nome": "Escola Nativa (Praça dos Namorados)",
+          "cidade": "Vitória",
+          "fonte_url": "https://wellhub.com/pt-br/search/partners/escola-nativa-vitoria-enseada-do-sua/"
+        }
+      ]
+    },
+    {
+      "tipo": "piscina-publica",
+      "descricao": "Piscina pública com aula gratuita da prefeitura",
+      "conta_como_local": true,
+      "motivo": "Gratuita, com horário fixo",
+      "geometria": "ponto",
+      "termos_de_busca": ["natação gratuita", "piscina pública", "hidroginástica gratuita"],
+      "fontes": ["osm", "prefeitura-cariacica"],
+      "sinais_de_ativo": ["Notícia ou página da prefeitura datada nos últimos 12 meses"],
+      "exemplos": [
+        {
+          "nome": "Piscina do Espaço Show (Alzira Ramos)",
+          "cidade": "Cariacica",
+          "fonte_url": "https://www.colinanoticias.com.br/esporte-para-todas-as-idades-50-nucleos-oferecem-atividades-gratuitas-em-cariacica/"
+        }
+      ]
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha",
+      "nota": "Sesi Araçás"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "ha",
+      "nota": "Piscina Espaço Show (prefeitura) e Sesi Campo Grande"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (leisure=sports_centre ou leisure=swimming_pool com sport=swimming) nas quatro cidades; filtrou cnpj-receita pelo CNAE 8591-1/00 nos quatro municípios; buscou cada termo de busca no instagram com o nome de cada cidade. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Clube que exige ser sócio conta como local?",
+    "Piscina de condomínio fica de fora — confirmar."
+  ]
+}

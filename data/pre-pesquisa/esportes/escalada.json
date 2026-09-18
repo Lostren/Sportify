@@ -1,0 +1,100 @@
+{
+  "esporte": "escalada",
+  "pesquisado_em": "2026-09-18",
+  "tipos_de_local": [
+    {
+      "tipo": "rocha",
+      "descricao": "Morro ou falésia com vias de escalada",
+      "conta_como_local": true,
+      "motivo": "É onde se escala na região",
+      "geometria": "area",
+      "termos_de_busca": ["escalada + nome do morro", "via de escalada", "falésia"],
+      "fontes": ["osm"],
+      "sinais_de_ativo": ["Morro aberto à visitação (checar interdição)"],
+      "exemplos": [
+        {
+          "nome": "Morro do Moreno",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://naokiarima.com.br/ess/morro-do-moreno-es/"
+        },
+        {
+          "nome": "Pedra dos Dois Olhos",
+          "cidade": "Vitória",
+          "fonte_url": "https://planetavertical.com.br/escaladas-guiadas-no-espirito-santo/"
+        },
+        {
+          "nome": "Pedra do Recanto (maciço do Mestre Álvaro)",
+          "cidade": "Serra",
+          "fonte_url": "https://planetavertical.com.br/escaladas-guiadas-no-espirito-santo/"
+        },
+        {
+          "nome": "Calogi",
+          "cidade": "Serra",
+          "fonte_url": "https://naokiarima.com.br/escalada-esportiva-no-espirito-santo/"
+        }
+      ]
+    },
+    {
+      "tipo": "ginasio",
+      "descricao": "Ginásio de escalada indoor ou boulder",
+      "conta_como_local": true,
+      "motivo": "Local fixo, aberto todos os dias; é o destino de quase 1/3 dos escaladores no censo de 2025",
+      "geometria": "ponto",
+      "termos_de_busca": ["ginásio de escalada", "boulder", "escalada indoor"],
+      "fontes": ["osm", "instagram", "cnpj-receita", "cbe-ginasios", "wellhub"],
+      "sinais_de_ativo": [
+        "Post no Instagram do local nos últimos 6 meses",
+        "Aparece como parceiro ativo no Wellhub"
+      ],
+      "exemplos": [
+        {
+          "nome": "Toca Escalada Indoor (Bento Ferreira)",
+          "cidade": "Vitória",
+          "fonte_url": "https://gooutside.com.br/mapa-dos-ginasios-de-escalada-indoor-do-brasil/"
+        },
+        {
+          "nome": "Boulder Vix",
+          "cidade": "Vila Velha",
+          "fonte_url": "https://naokiarima.com.br/dica-de-roteiro-para-escalar-no-espirito-santo/"
+        }
+      ]
+    },
+    {
+      "tipo": "parque-de-aventura",
+      "descricao": "Parque de lazer pago com escalada e rapel entre outras atrações",
+      "conta_como_local": false,
+      "motivo": "A escalada é atração recreativa de day use, não local de prática regular; fica para o mantenedor decidir",
+      "geometria": "area",
+      "termos_de_busca": [],
+      "fontes": [],
+      "sinais_de_ativo": [],
+      "exemplos": []
+    }
+  ],
+  "por_cidade": [
+    {
+      "cidade": "Vitória",
+      "expectativa": "ha"
+    },
+    {
+      "cidade": "Vila Velha",
+      "expectativa": "ha",
+      "nota": "Morro do Moreno é o principal ponto; estava fechado para obras a partir de 17/11/2025, por 6 meses"
+    },
+    {
+      "cidade": "Cariacica",
+      "expectativa": "pouco",
+      "nota": "Só como atração do parque Vale do Moxuara; o Monte Mochuara tem trilha com trechos de escalaminhada, sem vias catalogadas achadas"
+    },
+    {
+      "cidade": "Serra",
+      "expectativa": "ha",
+      "nota": "Calogi tem mais de 40 vias esportivas; Pedra do Recanto no Mestre Álvaro"
+    }
+  ],
+  "criterio_de_completo": "Consultou osm (sport=climbing, natural=cliff, leisure=sports_centre com climbing) nas quatro cidades; buscou cada termo de busca no instagram com o nome de cada cidade; conferiu os guias de vias da região. Todo candidato que ficar tem coordenada de fonte utilizável e um sinal de ativo.",
+  "duvidas": [
+    "Morro com vias é area sem endereço: usar o ponto de acesso da trilha?",
+    "Parque de aventura com parede de escalada (ex.: Vale do Moxuara, Cariacica) conta como local de escalada?"
+  ]
+}
