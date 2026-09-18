@@ -11,6 +11,10 @@ servindo `https://sportify-cyan.vercel.app`. O que segue continua valendo como r
 para refazer o ambiente, para criar um segundo, ou para entender por que cada peça está
 como está —, e traz anotado o que só se descobriu executando.
 
+Este documento é o caminho de ida. O de volta — o que fazer quando uma migration sobe
+errada — é o [rollback.md](./rollback.md), e a regra que ele impõe a qualquer `db push`
+daqui em diante é uma só: **dump antes, sempre.**
+
 ## 0. O que muda de local para nuvem
 
 Três divergências, e o que se faz com cada uma:

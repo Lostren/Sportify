@@ -12,7 +12,7 @@ ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as mé
 escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
 depois; preço da tarefa.
 
-Atualizado em 16 de setembro de 2026.
+Atualizado em 17 de setembro de 2026.
 
 ---
 
@@ -63,38 +63,63 @@ teto.
 **Metade feita.** Os dois se chamavam "Sportify". O antigo foi renomeado para o próprio
 ref, `incxtmuqqdrsfdpqygoo`, e a colisão de nome acabou.
 
-**O que falta.** O ref antigo continua colável: renomear tira a confusão no painel, não
-impede um `link --project-ref incxtmuqqdrsfdpqygoo` nem um `--db-url` apontado para lá.
-Falta uma **denylist operacional** — o ref antigo numa lista que a trava de alvo consulta
-antes de qualquer comando destrutivo. Isso vem junto do achado **S2** da issue #30, que
-precisa construir essa trava de qualquer jeito.
+**A outra metade, feita pelo achado `S2` da issue #30.** A denylist operacional existe, no
+`scripts/trava.sh`: o ref do protótipo está em `REFS_PROIBIDOS`, e as cinco travas que recebem
+URL ou ref o recusam — `origem`, `alvo`, `recarga`, `descartavel` e `apagado`. O de produção
+está em `REFS_DE_PRODUCAO`, uma lista que **só cresce**: ref que já foi produção nunca vira
+alvo nem descartável, e é ela que impede um `projects delete` no projeto errado. Exercitadas
+contra a CLI de verdade em 16 e 17 de setembro de 2026 (`rollback.md` §7.8, §7.9), onde
+recusaram produção, o protótipo, ref fora da lista e ref ainda listado.
 
-**A denylist existe, e ainda não está na `main`.** Em 16 de setembro de 2026, o
-`scripts/trava.sh` do branch `feature/plano-de-rollback` (PR #29) tem
-`REFS_PROIBIDOS=('incxtmuqqdrsfdpqygoo')`, e os portões `origem` e `alvo` recusam qualquer
-URL que contenha o ref. Duas ressalvas impedem de dar o item por fechado:
-
-- entra na `main` só com o PR #29, que ainda está em draft;
-- cobre os comandos do `rollback.md`, que passam pela trava. Um `supabase link
-  --project-ref incxtmuqqdrsfdpqygoo` ou um `db push` digitado fora do procedimento não
-  passam por ela.
+**O que ela não cobre, e é por isso que o item não fecha.** A trava vale para os comandos do
+`rollback.md`, que passam por ela. Um `supabase link --project-ref incxtmuqqdrsfdpqygoo`, um
+`db push` ou um `--db-url` digitado fora do procedimento continua passando por fora. O que
+fecha esse caminho de vez é apagar o projeto antigo.
 
 **Apagar, não agora.** Projeto pausado não conta contra a cota de dois projetos gratuitos
 ativos, então apagá-lo não libera nada e não desbloqueia o ensaio da issue #30. Fica para
 depois de inventariar o que tem dentro.
 
-### 3. Não há plano de rollback para as migrations
+### 3. O plano de rollback existe, e o ensaio correu
 
-**O que é.** Cinco migrations aplicadas em produção, e não está escrito como schema e
-dados voltariam de uma ruim.
+**O que é.** Cinco migrations aplicadas em produção. O documento passou a existir em 11
+de setembro de 2026 — [rollback.md](./rollback.md) —, e com ele o
+`scripts/verifica-banco.sql`, que imprime o retrato estrutural do banco para comparar dois
+deles. Hoje são três peças, e nenhuma basta sozinha: o retrato, o
+`scripts/compara-retratos.mjs`, que dá o veredito contra o retrato tirado junto com o dump e
+recusa exceção declarada depois da carga, e o `scripts/trava.sh`, que fecha a carga quando o
+alvo, os arquivos ou o projeto não são os que deviam ser. **A rede foi puxada**, no local e na
+nuvem.
 
 **Por que vem antes de avançar.** A próxima migration é a `006`, e é a primeira desde que
 existem usuários de verdade no banco. Rede de segurança escrita depois da queda não é
-rede.
+rede — e runbook nunca ensaiado está errado em algum ponto que só o ensaio revela.
 
-**O que custa.** Um documento e um ensaio: `db dump` antes, aplicar, restaurar num
-projeto descartável para provar que o caminho de volta existe. Não é teoria — é o mesmo
-tipo de verificação que pegou o problema dos grants.
+**O que já correu.** O ensaio inteiro, em nove fases, conduzido pela issue #30 e registrado
+na §7 do `rollback.md`.
+
+A §7.1, em 12 de setembro de 2026, mediu contra o Supabase local o que depende do que o
+`supabase db dump` emite, e **derrubou quatro afirmações do documento** — duas delas
+procedimento que alguém teria seguido no meio de um incidente. O dump carrega `auth.users`; o
+trigger `on_auth_user_created` não está no dump de schema, e recriá-lo é passo obrigatório; e a
+carga roda com `session_replication_role = replica`, que desliga a checagem de FK — ou seja,
+ela não falha quando falta dado, ela aceita órfão em silêncio. **Mas o que se fez ali foi ler
+arquivo, não restaurar banco**, e o documento tratou uma coisa como a outra: foi esse o erro de
+fundo que gerou a issue #30.
+
+A §7.2 correu na nuvem em 16 e 17 de setembro, contra seis projetos descartáveis, com origem
+sintética. O que ela provou: a carga completa num projeto Supabase novo, `auth` inteiro
+restaurado e **uma conta entrando com a senha de antes**, a mutação plantada num alvo não
+sobrevivendo à restauração noutro, e o comparador **aprovando duas vezes** — o que a primeira
+passagem não conseguiu, por diferença de privilégio padrão entre a origem local e a nuvem. No
+caminho ela derrubou a identidade do retrato, a conferência do fechamento das escritas e as
+duas travas de projeto, cada uma delas procedimento que alguém teria seguido.
+
+**O que falta.** Fechar o PR #29 e a issue #30. Depois disso, o que segue sem prova é o que não
+se prova fora de um incidente: uma carga de **produção** de verdade — toda origem de ensaio foi
+sintética —, um alvo da mesma leva de identificador que produção contra a trava do alvo, e o
+fechamento das escritas com a Vercel no caminho. Está escrito no topo do `rollback.md` e no fim
+da §7.9.
 
 ---
 
