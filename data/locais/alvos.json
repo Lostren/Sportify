@@ -1,0 +1,55 @@
+{
+  "descricao": "O que pesquisar: cada esporte em cada cidade, um arquivo por par (ver README.md). Cidades vêm de public.cities (migration 001); esportes, do catálogo em src/features/sports/catalog/.",
+  "cidades": [
+    {
+      "nome": "Vitória",
+      "pasta": "vitoria",
+      "estado": "ES",
+      "latitude": -20.3155,
+      "longitude": -40.3128
+    },
+    {
+      "nome": "Vila Velha",
+      "pasta": "vila-velha",
+      "estado": "ES",
+      "latitude": -20.3297,
+      "longitude": -40.2925
+    },
+    {
+      "nome": "Cariacica",
+      "pasta": "cariacica",
+      "estado": "ES",
+      "latitude": -20.2634,
+      "longitude": -40.4166
+    },
+    {
+      "nome": "Serra",
+      "pasta": "serra",
+      "estado": "ES",
+      "latitude": -20.1288,
+      "longitude": -40.3078
+    }
+  ],
+  "esportes": [
+    { "slug": "basquete", "nome": "Basquete" },
+    { "slug": "beach-tennis", "nome": "Beach Tennis" },
+    { "slug": "ciclismo", "nome": "Ciclismo" },
+    { "slug": "corrida", "nome": "Corrida" },
+    { "slug": "crossfit", "nome": "CrossFit" },
+    { "slug": "danca", "nome": "Dança" },
+    { "slug": "escalada", "nome": "Escalada" },
+    { "slug": "futebol", "nome": "Futebol" },
+    { "slug": "jiu-jitsu", "nome": "Jiu-Jitsu" },
+    { "slug": "judo", "nome": "Judô" },
+    { "slug": "kitesurf", "nome": "Kitesurf" },
+    { "slug": "musculacao", "nome": "Musculação" },
+    { "slug": "natacao", "nome": "Natação" },
+    { "slug": "skate", "nome": "Skate" },
+    { "slug": "skimboard", "nome": "Skimboard" },
+    { "slug": "stand-up-paddle", "nome": "Stand Up Paddle" },
+    { "slug": "surf", "nome": "Surf" },
+    { "slug": "tenis", "nome": "Tênis" },
+    { "slug": "volei", "nome": "Vôlei" },
+    { "slug": "yoga", "nome": "Yoga" }
+  ]
+}
