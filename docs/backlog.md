@@ -12,7 +12,7 @@ ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as mé
 escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
 depois; preço da tarefa.
 
-Atualizado em 16 de setembro de 2026.
+Atualizado em 17 de setembro de 2026.
 
 ---
 
@@ -63,26 +63,18 @@ teto.
 **Metade feita.** Os dois se chamavam "Sportify". O antigo foi renomeado para o próprio
 ref, `incxtmuqqdrsfdpqygoo`, e a colisão de nome acabou.
 
-**A outra metade, feita pelo achado `S2` da issue #30.** A denylist operacional existe: o
-`scripts/trava.sh` traz o ref do protótipo em `REFS_PROIBIDOS`, e as travas que recebem URL ou
-ref o recusam — `origem`, `alvo`, `recarga`, `descartavel` e `apagado`. O de produção está em
-`REFS_DE_PRODUCAO`, uma lista que **só cresce**: ref que já foi produção nunca vira alvo nem
-descartável, e é ela que impede um `projects delete` no projeto errado. Exercitadas contra a
-CLI de verdade em 16 e 17 de setembro de 2026 (`rollback.md` §7.8, §7.9).
+**A outra metade, feita pelo achado `S2` da issue #30.** A denylist operacional existe, no
+`scripts/trava.sh`: o ref do protótipo está em `REFS_PROIBIDOS`, e as cinco travas que recebem
+URL ou ref o recusam — `origem`, `alvo`, `recarga`, `descartavel` e `apagado`. O de produção
+está em `REFS_DE_PRODUCAO`, uma lista que **só cresce**: ref que já foi produção nunca vira
+alvo nem descartável, e é ela que impede um `projects delete` no projeto errado. Exercitadas
+contra a CLI de verdade em 16 e 17 de setembro de 2026 (`rollback.md` §7.8, §7.9), onde
+recusaram produção, o protótipo, ref fora da lista e ref ainda listado.
 
-**O que ela não cobre.** A trava vale para os comandos do `rollback.md`, não para o shell: um
-`link --project-ref incxtmuqqdrsfdpqygoo` ou um `--db-url` digitado à mão continua passando por
-fora dela. O que fecha esse caminho de vez é apagar o projeto antigo.
-
-**A denylist existe, e ainda não está na `main`.** Em 16 de setembro de 2026, o
-`scripts/trava.sh` do branch `feature/plano-de-rollback` (PR #29) tem
-`REFS_PROIBIDOS=('incxtmuqqdrsfdpqygoo')`, e os portões `origem` e `alvo` recusam qualquer
-URL que contenha o ref. Duas ressalvas impedem de dar o item por fechado:
-
-- entra na `main` só com o PR #29, que ainda está em draft;
-- cobre os comandos do `rollback.md`, que passam pela trava. Um `supabase link
-  --project-ref incxtmuqqdrsfdpqygoo` ou um `db push` digitado fora do procedimento não
-  passam por ela.
+**O que ela não cobre, e é por isso que o item não fecha.** A trava vale para os comandos do
+`rollback.md`, que passam por ela. Um `supabase link --project-ref incxtmuqqdrsfdpqygoo`, um
+`db push` ou um `--db-url` digitado fora do procedimento continua passando por fora. O que
+fecha esse caminho de vez é apagar o projeto antigo.
 
 **Apagar, não agora.** Projeto pausado não conta contra a cota de dois projetos gratuitos
 ativos, então apagá-lo não libera nada e não desbloqueia o ensaio da issue #30. Fica para
