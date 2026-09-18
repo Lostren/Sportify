@@ -12,7 +12,7 @@ ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as mé
 escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
 depois; preço da tarefa.
 
-Atualizado em 12 de setembro de 2026.
+Atualizado em 16 de setembro de 2026.
 
 ---
 
@@ -73,6 +73,16 @@ CLI de verdade em 16 e 17 de setembro de 2026 (`rollback.md` §7.8, §7.9).
 **O que ela não cobre.** A trava vale para os comandos do `rollback.md`, não para o shell: um
 `link --project-ref incxtmuqqdrsfdpqygoo` ou um `--db-url` digitado à mão continua passando por
 fora dela. O que fecha esse caminho de vez é apagar o projeto antigo.
+
+**A denylist existe, e ainda não está na `main`.** Em 16 de setembro de 2026, o
+`scripts/trava.sh` do branch `feature/plano-de-rollback` (PR #29) tem
+`REFS_PROIBIDOS=('incxtmuqqdrsfdpqygoo')`, e os portões `origem` e `alvo` recusam qualquer
+URL que contenha o ref. Duas ressalvas impedem de dar o item por fechado:
+
+- entra na `main` só com o PR #29, que ainda está em draft;
+- cobre os comandos do `rollback.md`, que passam pela trava. Um `supabase link
+  --project-ref incxtmuqqdrsfdpqygoo` ou um `db push` digitado fora do procedimento não
+  passam por ela.
 
 **Apagar, não agora.** Projeto pausado não conta contra a cota de dois projetos gratuitos
 ativos, então apagá-lo não libera nada e não desbloqueia o ensaio da issue #30. Fica para
@@ -212,11 +222,10 @@ não tem data. Até lá são campos mortos que o `select` carrega.
 
 - **A conta de teste da jornada continua em produção**
   (`jornada-nuvem-20260909221845@example.com`). Sai pelo painel, ou pelo item 4.
-- **O `deploy.md` §6 está desatualizado**: dos três itens, dois caíram em 9 de setembro
-  (a renovação de token ganhou teste; o limite de e-mail deixou de ser bloqueador). Só o
-  terceiro continua de pé, e virou o item 6 desta lista.
-- **O diagrama do `rebuild-plan.md` §2 põe `middleware.ts` na raiz.** O Next exige que
-  ele seja irmão de `app/`; está em `src/middleware.ts`.
+- ~~**O `deploy.md` §6 está desatualizado**~~ — corrigido em 16 de setembro de 2026: os
+  dois itens que caíram ficam riscados com o motivo, e o que sobrou aponta para o item 6.
+- ~~**O diagrama do `rebuild-plan.md` §2 põe `middleware.ts` na raiz.**~~ — corrigido em
+  16 de setembro de 2026: está em `src/middleware.ts`, irmão de `app/`.
 
 ---
 

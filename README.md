@@ -14,17 +14,37 @@ Descubra o esporte que combina com você, onde praticá-lo perto de casa e quem 
 
 ## Stack
 
-Next.js (App Router) · TypeScript strict · Tailwind CSS · Vitest · Supabase (a partir da Fase 2)
+Next.js (App Router) · TypeScript strict · Tailwind CSS · Vitest · Playwright · Supabase
 
 ## Rodando
 
+Você vai precisar de **Node** (o CI usa a 22) e do **Docker no ar** — é o Docker que
+sustenta o Supabase local. A CLI do Supabase vem como dependência de desenvolvimento, então
+não há nada para instalar globalmente.
+
 ```bash
-npm install
-npm run dev        # http://localhost:3000
+npm ci                                # respeita o package-lock; use no lugar de npm install
+npm run db:start                      # sobe o Supabase local (Docker)
+node scripts/escreve-env-local.mjs    # escreve o .env.local perguntando à CLI
+npm run dev                           # http://localhost:3000
 ```
 
-Ainda não é preciso configurar variáveis de ambiente: o núcleo do produto — catálogo de
-esportes e cálculo do match — é conteúdo versionado e código puro, sem banco.
+**As variáveis de ambiente são obrigatórias.** O app lê `NEXT_PUBLIC_SUPABASE_URL` e
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`, e o `src/lib/supabase/env.ts` valida as duas na carga do
+módulo — faltando qualquer uma, a aplicação não sobe, e diz qual. O passo do
+`escreve-env-local.mjs` existe para você não copiar chave à mão: ele pergunta ao
+`supabase status` e escreve o arquivo, que é a mesma coisa que o CI faz. O `.env.example`
+documenta o formato, se você preferir preencher manualmente.
+
+Para rodar só os testes de unidade, nada disso é necessário: `npm run verify` não lê
+variável de ambiente nenhuma e não precisa de banco.
+
+Para o e2e, além do Supabase local no ar, os navegadores do Playwright precisam estar
+instalados uma vez:
+
+```bash
+npx playwright install chromium
+```
 
 ## Scripts
 
@@ -37,6 +57,10 @@ esportes e cálculo do match — é conteúdo versionado e código puro, sem ban
 | `npm run e2e` | testes de ponta a ponta (Playwright) — exige o Supabase local no ar |
 | `npm run e2e:ui` | os mesmos, no modo interativo |
 | `npm run verify` | typecheck + lint + formatação + testes — o mesmo que o CI roda |
+| `npm run db:start` | sobe o Supabase local (Docker) |
+| `npm run db:stop` | derruba o Supabase local |
+| `npm run db:reset` | recria o banco local do zero e reaplica as migrations |
+| `npm run db:types` | regenera `src/lib/database.types.ts` a partir do schema local |
 
 ## Como o produto está organizado
 

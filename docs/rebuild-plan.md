@@ -83,11 +83,11 @@ sportify/
 │   ├── lib/
 │   │   ├── supabase/{client,server,middleware}.ts
 │   │   └── database.types.ts         # GERADO — não editar à mão
-│   └── styles/
+│   ├── styles/
+│   └── middleware.ts                 # irmão de app/, onde o Next o procura
 │
 ├── supabase/migrations/              # schema versionado, incluindo RLS
-├── e2e/                              # Playwright
-└── middleware.ts
+└── e2e/                              # Playwright
 ```
 
 **A regra que mais importa:** `features/quiz/domain/` não importa nada de React, do
