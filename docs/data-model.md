@@ -526,7 +526,7 @@ para quem divide grupo. Ver §7.
 | `003` | `quiz_submissions`, RLS | 3 |
 | `004` | revoga e reconcede os grants das três tabelas; `alter default privileges` | 5 |
 | `005` | `update` de `profiles` estreitado às três colunas que a edição mexe | 5 |
-| `006` | `sports` + seed do catálogo, verificação no CI — escrita em 18/09/2026, ainda não aplicada em produção | v2 |
+| `006` | `sports` + seed do catálogo, verificação no CI — aplicada em produção em 18/09/2026 | v2 |
 | `007` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade | v2 |
 | `008` | `location_reports` | v2 |
 | `009` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |

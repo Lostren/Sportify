@@ -39,7 +39,7 @@ A fronteira do domínio é imposta por lint (`no-restricted-imports` em
 | `20260828000003_quiz_submissions.sql` | `quiz_submissions`, trigger de imutabilidade, RLS verbo a verbo (Fase 3) |
 | `20260908000004_grants_explicitos.sql` | Revoga antes de conceder nas três tabelas, e fecha os default privileges (Fase 5) |
 | `20260908000005_perfil_editavel.sql` | `update` de `profiles` estreitado a `display_name`, `birth_year` e `city_id` (Fase 5) |
-| `20260918000006_sports.sql` | `sports` só com o slug, leitura pública, seed dos 20 do catálogo (v2). **Só no local** — produção ainda não |
+| `20260918000006_sports.sql` | `sports` só com o slug, leitura pública, seed dos 20 do catálogo (v2). Em produção desde 18 de setembro de 2026 |
 
 Três notas sobre as migrations. A primeira: as de Fase 2 ganharam o `grant` que faltava. RLS decide *quais linhas* uma role
 enxerga; o `grant` decide *se ela alcança a tabela*. Sem ele o PostgREST recusava com
@@ -594,7 +594,7 @@ abertos. A fila, com os itens dos outros documentos cruzados e postos em ordem, 
 | Pendência | Origem |
 | --- | --- |
 | O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
-| ~~A migration do `sports` + seed do catálogo traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)`~~ | Escrita em 18 de setembro de 2026 como `006`, com o `e2e/catalogo-no-banco.spec.ts`. Falta aplicar em produção (backlog item 11) |
+| ~~A migration do `sports` + seed do catálogo traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)`~~ | Escrita em 18 de setembro de 2026 como `006`, com o `e2e/catalogo-no-banco.spec.ts`. Aplicada em produção no mesmo dia (backlog item 11) |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
 | Baixar o navegador do Playwright falhou nesta rede | `cdn.playwright.dev` deu timeout em 5 tentativas, inclusive com 300s de folga, e o `npx playwright install` **sai com codigo 0 mesmo assim** — o erro so aparece na hora de rodar. A versao 1.62.0 foi escolhida por casar com um build ja presente na maquina. Ao subir a versao, conte com esse download; no CI ele vem do cache ou da rede do runner, que nao tem esse problema |
 | Existem dois projetos Supabase chamados "Sportify" | O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e intocado. Dois projetos homônimos na mesma conta é convite a aplicar migration no lugar errado |

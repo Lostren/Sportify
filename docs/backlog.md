@@ -204,8 +204,12 @@ porque as duas correções da Fase 5 gastaram `004` e `005`.
 
 **Escrita e testada no local em 18 de setembro de 2026**
 (`20260918000006_sports.sql`). Leitura pública, como `cities`; escrita só por migration. A
-verificação é o `e2e/catalogo-no-banco.spec.ts`. **Falta aplicar em produção** — é a primeira
-migration com usuários de verdade no banco, e passa pelo [rollback.md](./rollback.md).
+verificação é o `e2e/catalogo-no-banco.spec.ts`. **Aplicada em produção no mesmo dia**, pelo
+caminho do [rollback.md](./rollback.md): snapshot `20260918083926` coerente antes do push, e o
+diff entre os retratos de antes e depois é só a `sports` e a linha nova do histórico. Como
+`anon`, a leitura devolve as 20 linhas e `insert`, `update` e `delete` dão `permission denied`.
+O `db push --db-url` aplicou e não terminou depois do `COMMIT`; foi encerrado à mão, com a
+tabela e o histórico já conferidos no banco.
 
 ### 12. `neighborhood` e `avatar_path` são colunas sem feature
 
