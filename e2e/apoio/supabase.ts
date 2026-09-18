@@ -72,6 +72,14 @@ export async function primeiraCidade(): Promise<{ id: string; name: string }> {
   return data as { id: string; name: string }
 }
 
+/** Os slugs de `sports`, lidos como `anon` — o mesmo caminho que a v2 vai usar. */
+export async function slugsDoBanco(): Promise<string[]> {
+  const { data, error } = await clientePublico().from('sports').select('slug')
+
+  if (error) throw new Error(`[e2e] não consegui ler \`sports\`: ${error.message}`)
+  return (data as { slug: string }[]).map((linha) => linha.slug)
+}
+
 /**
  * Cria a conta já confirmada, pela API de admin.
  *

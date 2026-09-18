@@ -41,9 +41,11 @@ Uma tabela de uma coluna, que existe unicamente para dar integridade referencial
 alternativa — `sport_slug text` solto, sem FK — deixa passar linhas apontando para
 `'ciclismoo'` e transforma qualquer renomeação de slug em corrupção silenciosa.
 
-**Como o seed se mantém honesto:** um script lê o catálogo e gera o SQL; um teste no CI
-compara o conteúdo da tabela com `SPORTS.map(s => s.slug)` e falha se divergirem. Sem
-essa verificação, a duplicação vira dessincronia em algumas semanas.
+**Como o seed se mantém honesto:** o seed da `006` foi escrito à mão, e o
+`e2e/catalogo-no-banco.spec.ts` compara o conteúdo da tabela com `SPORTS.map(s => s.slug)`
+e falha se divergirem — roda no job `e2e` do CI, contra o banco de verdade. Esporte novo no
+catálogo pede migration nova com o slug. Sem essa verificação, a duplicação vira
+dessincronia em algumas semanas.
 
 ## 3. v1 — auth, quiz e resultado
 
@@ -524,7 +526,7 @@ para quem divide grupo. Ver §7.
 | `003` | `quiz_submissions`, RLS | 3 |
 | `004` | revoga e reconcede os grants das três tabelas; `alter default privileges` | 5 |
 | `005` | `update` de `profiles` estreitado às três colunas que a edição mexe | 5 |
-| `006` | `sports` + seed do catálogo, verificação no CI | v2 |
+| `006` | `sports` + seed do catálogo, verificação no CI — escrita em 18/09/2026, ainda não aplicada em produção | v2 |
 | `007` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade | v2 |
 | `008` | `location_reports` | v2 |
 | `009` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
