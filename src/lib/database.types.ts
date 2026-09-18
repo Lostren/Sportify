@@ -58,6 +58,42 @@ export type Database = {
         }
         Relationships: []
       }
+      city_sport_coverage: {
+        Row: {
+          city_id: string
+          last_imported_at: string | null
+          sport_slug: string
+          status: string
+        }
+        Insert: {
+          city_id: string
+          last_imported_at?: string | null
+          sport_slug: string
+          status: string
+        }
+        Update: {
+          city_id?: string
+          last_imported_at?: string | null
+          sport_slug?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_sport_coverage_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "city_sport_coverage_sport_slug_fkey"
+            columns: ["sport_slug"]
+            isOneToOne: false
+            referencedRelation: "sports"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -140,6 +176,69 @@ export type Database = {
           },
         ]
       }
+      sport_locations: {
+        Row: {
+          address: string | null
+          city_id: string
+          created_at: string
+          id: string
+          location: unknown
+          name: string
+          opening_hours: string | null
+          phone: string | null
+          source: string
+          source_external_id: string | null
+          sport_slug: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          city_id: string
+          created_at?: string
+          id?: string
+          location: unknown
+          name: string
+          opening_hours?: string | null
+          phone?: string | null
+          source: string
+          source_external_id?: string | null
+          sport_slug: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city_id?: string
+          created_at?: string
+          id?: string
+          location?: unknown
+          name?: string
+          opening_hours?: string | null
+          phone?: string | null
+          source?: string
+          source_external_id?: string | null
+          sport_slug?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sport_locations_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sport_locations_sport_slug_fkey"
+            columns: ["sport_slug"]
+            isOneToOne: false
+            referencedRelation: "sports"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       sports: {
         Row: {
           slug: string
@@ -157,7 +256,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      nearby_locations: {
+        Args: {
+          p_lat: number
+          p_lng: number
+          p_radius_meters?: number
+          p_sport_slug: string
+        }
+        Returns: {
+          address: string
+          city_name: string
+          distance_meters: number
+          id: string
+          latitude: number
+          longitude: number
+          name: string
+          opening_hours: string
+          phone: string
+          website: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

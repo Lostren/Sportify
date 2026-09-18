@@ -40,6 +40,7 @@ A fronteira do domínio é imposta por lint (`no-restricted-imports` em
 | `20260908000004_grants_explicitos.sql` | Revoga antes de conceder nas três tabelas, e fecha os default privileges (Fase 5) |
 | `20260908000005_perfil_editavel.sql` | `update` de `profiles` estreitado a `display_name`, `birth_year` e `city_id` (Fase 5) |
 | `20260918000006_sports.sql` | `sports` só com o slug, leitura pública, seed dos 20 do catálogo (v2). Em produção desde 18 de setembro de 2026 |
+| `20260918000007_locais.sql` | `sport_locations`, `city_sport_coverage` e a RPC `nearby_locations`, leitura pública para `anon` (v2). **Só no local** — produção ainda não |
 
 Três notas sobre as migrations. A primeira: as de Fase 2 ganharam o `grant` que faltava. RLS decide *quais linhas* uma role
 enxerga; o `grant` decide *se ela alcança a tabela*. Sem ele o PostgREST recusava com
