@@ -60,6 +60,13 @@ export function emailUnico(prefixo: string): string {
   return `${prefixo}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@exemplo.test`
 }
 
+/**
+ * Um CEP de Cariacica, que é a cidade que `primeiraCidade()` devolve (a lista vem ordenada
+ * por nome). Fica junto de propósito: se a ordem mudar, é aqui que o par cidade/CEP volta a
+ * concordar — e a tela de edição de perfil recusa um CEP de outra cidade.
+ */
+export const CEP_DA_PRIMEIRA_CIDADE = '29140010'
+
 export async function primeiraCidade(): Promise<{ id: string; name: string }> {
   const { data, error } = await clientePublico()
     .from('cities')
@@ -95,6 +102,7 @@ export async function criarUsuarioConfirmado(
   nome: string,
   cidadeId: string,
   anoDeNascimento = 1998,
+  cep = CEP_DA_PRIMEIRA_CIDADE,
 ): Promise<UsuarioDeTeste> {
   const email = emailUnico(nome.split(' ')[0]?.toLowerCase() ?? 'pessoa')
 
@@ -102,7 +110,12 @@ export async function criarUsuarioConfirmado(
     email,
     password: SENHA_PADRAO,
     email_confirm: true,
-    user_metadata: { display_name: nome, birth_year: anoDeNascimento, city_id: cidadeId },
+    user_metadata: {
+      display_name: nome,
+      birth_year: anoDeNascimento,
+      city_id: cidadeId,
+      postal_code: cep,
+    },
   })
 
   if (error || !data.user) {

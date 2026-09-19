@@ -23,7 +23,8 @@ test('cadastro cria a conta e entra, sem passo de e-mail', async ({ page }) => {
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha', { exact: true }).fill(SENHA_PADRAO)
   await page.getByLabel('Ano de nascimento').fill('1998')
-  await page.getByLabel('Cidade').selectOption({ index: 1 })
+  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
+  await page.getByLabel('Seu CEP').fill('29055-350')
 
   await page.getByRole('button', { name: 'Criar conta' }).click()
 
@@ -34,10 +35,71 @@ test('cadastro cria a conta e entra, sem passo de e-mail', async ({ page }) => {
   await page.goto('/perfil')
   await expect(page.getByRole('heading', { name: 'Ana Souza', level: 1 })).toBeVisible()
 
+  // O CEP do formulário chegou a `profiles` pelo metadado do signup, e o bairro aparece
+  // derivado dele — a migration 009 guarda o CEP, e não o bairro.
+  await expect(page.getByText('Praia do Canto')).toBeVisible()
+
   // Nenhuma mensagem saiu. Com confirmação ligada, haveria uma esperando no Mailpit.
   expect(await temMensagemPara(email)).toBe(false)
 
   await apagarUsuarioPorEmail(email)
+})
+
+/**
+ * O segundo caminho do endereço: quem não sabe o CEP escolhe o bairro.
+ *
+ * Existe porque quase ninguém sabe o próprio CEP de cor, e um campo de CEP sozinho faria o
+ * cadastro parar aí. O que o teste guarda é o contrato inteiro: o `<select>` mostra os
+ * bairros da cidade escolhida, e o que fica gravado é um CEP — o perfil mostra o bairro de
+ * volta, derivado dele (migration 009).
+ */
+test('quem não sabe o CEP escolhe o bairro, e o perfil mostra o bairro', async ({ page }) => {
+  const email = emailUnico('bairro')
+
+  await page.goto('/cadastro')
+
+  await page.getByLabel('Nome').fill('Lia Prado')
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByLabel('Senha', { exact: true }).fill(SENHA_PADRAO)
+  await page.getByLabel('Ano de nascimento').fill('1995')
+  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
+
+  await page.getByRole('radio', { name: 'Não sei meu CEP' }).check()
+  await page.getByLabel('Seu bairro').selectOption('Jardim Camburi')
+
+  await page.getByRole('button', { name: 'Criar conta' }).click()
+
+  await expect(page).toHaveURL(/\/quiz$/)
+
+  await page.goto('/perfil')
+  await expect(page.getByText('Jardim Camburi')).toBeVisible()
+
+  await apagarUsuarioPorEmail(email)
+})
+
+/**
+ * O CEP e a cidade são dois campos que dizem a mesma coisa, e podem discordar.
+ *
+ * Gravar assim deixaria o perfil dizendo "Praia do Canto, Cariacica", que não existe. A
+ * recusa é do servidor: nenhum atributo HTML sabe de que cidade é um CEP.
+ */
+test('CEP de outra cidade é recusado, com os dois nomes na mensagem', async ({ page }) => {
+  await page.goto('/cadastro')
+
+  await page.getByLabel('Nome').fill('Rui Alves')
+  await page.getByLabel('E-mail').fill(emailUnico('discordante'))
+  await page.getByLabel('Senha', { exact: true }).fill(SENHA_PADRAO)
+  await page.getByLabel('Ano de nascimento').fill('1990')
+  await page.getByLabel('Cidade').selectOption({ label: 'Cariacica — ES' })
+  await page.getByLabel('Seu CEP').fill('29055-350')
+
+  await page.getByRole('button', { name: 'Criar conta' }).click()
+
+  await expect(page).toHaveURL(/\/cadastro/)
+  await expect(page.locator('form')).toContainText('Esse CEP é de Vitória')
+
+  // O que a pessoa digitou volta nos campos, inclusive o CEP recusado.
+  await expect(page.getByLabel('Seu CEP')).toHaveValue('29055-350')
 })
 
 /**
@@ -59,7 +121,8 @@ test('cadastro com e-mail já usado avisa, e não cria conta nova', async ({ pag
   await page.getByLabel('E-mail').fill(usuario.email)
   await page.getByLabel('Senha', { exact: true }).fill(SENHA_PADRAO)
   await page.getByLabel('Ano de nascimento').fill('2000')
-  await page.getByLabel('Cidade').selectOption({ index: 1 })
+  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
+  await page.getByLabel('Seu CEP').fill('29055-350')
 
   await page.getByRole('button', { name: 'Criar conta' }).click()
 

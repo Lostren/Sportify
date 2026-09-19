@@ -20,8 +20,17 @@ export type EstadoDeFormulario<Campo extends string, Status extends string> = {
   valores?: Partial<Record<Campo, string>>
 }
 
+/**
+ * Os campos de endereço, compartilhados pelo cadastro e pela edição de perfil.
+ *
+ * São três para um dado só: `enderecoModo` diz por qual dos dois caminhos a pessoa foi, e
+ * `cep` e `bairro` são as duas entradas possíveis. O que sai deles é um CEP — ver
+ * `resolverEndereco` em `@/features/locations/endereco`.
+ */
+type CamposDoEndereco = 'enderecoModo' | 'cep' | 'bairro'
+
 export type EstadoDoCadastro = EstadoDeFormulario<
-  'displayName' | 'email' | 'password' | 'birthYear' | 'cityId',
+  'displayName' | 'email' | 'password' | 'birthYear' | 'cityId' | CamposDoEndereco,
   'confirmar-email'
 >
 
@@ -31,7 +40,10 @@ export type EstadoDaRecuperacao = EstadoDeFormulario<'email', 'enviado'>
 
 export type EstadoDaNovaSenha = EstadoDeFormulario<'password' | 'confirmacao', never>
 
-export type EstadoDoPerfil = EstadoDeFormulario<'displayName' | 'birthYear' | 'cityId', 'salvo'>
+export type EstadoDoPerfil = EstadoDeFormulario<
+  'displayName' | 'birthYear' | 'cityId' | CamposDoEndereco,
+  'salvo'
+>
 
 export const ESTADO_INICIAL_DO_CADASTRO: EstadoDoCadastro = { status: 'inicial' }
 export const ESTADO_INICIAL_DA_ENTRADA: EstadoDaEntrada = { status: 'inicial' }

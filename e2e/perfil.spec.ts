@@ -1,12 +1,12 @@
 import { entrar, expect, test } from './apoio/fixtures'
-import { patchDoPerfil } from './apoio/supabase'
+import { CEP_DA_PRIMEIRA_CIDADE, patchDoPerfil } from './apoio/supabase'
 
 /**
  * `/perfil/editar`.
  *
  * A rota era barrada pelo middleware desde a Fase 2 e não existia: trocar de cidade
  * exigia mexer no banco à mão. O caso negativo do fim é o que mais importa — a tela
- * mexe em três colunas, e é o privilégio, não a tela, que garante que sejam três.
+ * mexe em quatro colunas, e é o privilégio, não a tela, que garante que sejam quatro.
  */
 
 test('o formulário abre com o que está gravado', async ({ page, usuario }) => {
@@ -16,6 +16,7 @@ test('o formulário abre com o que está gravado', async ({ page, usuario }) => 
   await expect(page.getByLabel('Nome')).toHaveValue(usuario.nome)
   await expect(page.getByLabel('Ano de nascimento')).toHaveValue('1998')
   await expect(page.getByLabel('Cidade')).toHaveValue(/.+/)
+  await expect(page.getByLabel('Seu CEP')).toHaveValue(CEP_DA_PRIMEIRA_CIDADE)
 })
 
 test('editar salva, e o perfil e o cabeçalho passam a mostrar o novo', async ({
@@ -28,6 +29,9 @@ test('editar salva, e o perfil e o cabeçalho passam a mostrar o novo', async ({
   await page.getByLabel('Nome').fill('Marina Costa')
   await page.getByLabel('Ano de nascimento').fill('1990')
   await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
+  // A cidade mudou, então o CEP tem de mudar junto: o servidor recusa um CEP de Cariacica
+  // com Vitória escolhida.
+  await page.getByLabel('Seu CEP').fill('29055-350')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
   await expect(page.getByText('Perfil salvo.')).toBeVisible()
@@ -36,6 +40,7 @@ test('editar salva, e o perfil e o cabeçalho passam a mostrar o novo', async ({
 
   await expect(page.getByRole('heading', { name: 'Marina Costa', level: 1 })).toBeVisible()
   await expect(page.getByText('Vitória/ES')).toBeVisible()
+  await expect(page.getByText('Praia do Canto')).toBeVisible()
   await expect(page.getByText('nascido em 1990')).toBeVisible()
 
   // O cabeçalho é renderizado no servidor: sem o `revalidatePath` do layout, ele
@@ -82,13 +87,21 @@ test('nome que só o navegador considera válido é recusado no servidor', async
 })
 
 /**
- * O negativo que a tela não consegue provar. A migration 005 concede `update` coluna a
- * coluna: quem tiver o próprio token não alcança `created_at` nem `avatar_path`, e a
- * recusa vem do privilégio, antes de qualquer política ser avaliada.
+ * O negativo que a tela não consegue provar. As migrations 005 e 009 concedem `update`
+ * coluna a coluna: quem tiver o próprio token não alcança `created_at` nem `avatar_path`, e
+ * a recusa vem do privilégio, antes de qualquer política ser avaliada.
+ *
+ * `neighborhood` continua fora, e isso é a decisão da 009 escrita como teste: o bairro é
+ * derivado do CEP na leitura, e ninguém o grava.
  */
-test('o token da própria pessoa não reescreve coluna fora das três', async ({ usuario }) => {
+test('o token da própria pessoa não reescreve coluna fora das quatro', async ({ usuario }) => {
   const permitido = await patchDoPerfil(usuario, { display_name: 'Marina Costa' })
   expect(permitido.status).toBe(204)
+
+  // `postal_code` entrou na lista com a tela que a preenche (migration 009), e por isso
+  // passa — o grant cresce junto com a tela, e nunca antes dela.
+  const comCep = await patchDoPerfil(usuario, { postal_code: '29055350' })
+  expect(comCep.status).toBe(204)
 
   for (const coluna of ['created_at', 'avatar_path', 'neighborhood']) {
     const recusado = await patchDoPerfil(usuario, { [coluna]: '2000-01-01T00:00:00Z' })

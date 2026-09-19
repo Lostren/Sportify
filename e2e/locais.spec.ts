@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test'
-
 import { chaves } from './apoio/chaves'
+import { entrar, expect, test } from './apoio/fixtures'
 
 /**
  * A migration 007 pelo caminho que a v2 vai usar: o PostgREST, com a chave `anon`.
@@ -65,6 +64,47 @@ test('CEP de fora das quatro cidades é recusado com explicação', async ({ pag
   await page.goto('/locais/musculacao?cep=01310-100')
 
   await expect(page.getByText(/não é de Vitória, Vila Velha, Cariacica ou Serra/)).toBeVisible()
+})
+
+/**
+ * O CEP do perfil preenchendo a tela (issue #37).
+ *
+ * Antes disto, a tela pedia o CEP a cada visita a quem já tinha dado o endereço no cadastro.
+ * Agora, sem `?cep=` na URL, quem tem sessão abre já listando — e a tela diz de onde tirou a
+ * origem, para a distância não aparecer sem explicação.
+ */
+test('quem tem sessão abre a tela já listando, a partir do CEP do perfil', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await page.goto('/locais/musculacao')
+
+  await expect(
+    page.getByText('A partir de Roda Dagua, Cariacica, o endereço do seu perfil.'),
+  ).toBeVisible()
+  await expect(page.getByLabel('Seu CEP')).toHaveValue('29140010')
+})
+
+/**
+ * O perfil preenche, mas não manda: buscar outro CEP na tela é uma busca, não uma edição.
+ */
+test('CEP digitado na tela tem precedência sobre o do perfil', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto('/locais/musculacao?cep=29055-350')
+
+  await expect(page.getByText('A partir de Praia do Canto, Vitória.')).toBeVisible()
+
+  // E o perfil continua o que era: a tela de locais não grava nada.
+  await page.goto('/perfil')
+  await expect(page.getByText('Roda Dagua')).toBeVisible()
+})
+
+test('visitante sem sessão continua vendo o campo vazio', async ({ page }) => {
+  await page.goto('/locais/musculacao')
+
+  await expect(page.getByLabel('Seu CEP')).toHaveValue('')
+  await expect(page.getByText(/Digite o CEP para ver os locais/)).toBeVisible()
 })
 
 test('a página do esporte leva aos locais', async ({ page }) => {

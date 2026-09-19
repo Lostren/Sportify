@@ -9,9 +9,13 @@ import type { Cidade } from '@/features/cities/queries'
 
 import { cadastrar } from '../actions'
 import { ESTADO_INICIAL_DO_CADASTRO } from '../estado'
+import { CampoDeEndereco } from './campo-de-endereco'
+import { useValorDoServidor } from './usar-valor-do-servidor'
 
 type Props = {
   cidades: readonly Cidade[]
+  /** Os bairros de cada cidade, para quem não souber o próprio CEP. */
+  bairrosPorCidade: Record<string, string[]>
   /** Já saneado pela página; viaja escondido para sobreviver ao POST. */
   proximo: string
 }
@@ -21,8 +25,12 @@ type Props = {
  * navegador funcionando e envio mesmo antes de o JavaScript carregar. No protótipo
  * era um `onclick` em `<div>`, que não é nada disso.
  */
-export function FormularioDeCadastro({ cidades, proximo }: Props) {
+export function FormularioDeCadastro({ cidades, bairrosPorCidade, proximo }: Props) {
   const [estado, acao, pendente] = useActionState(cadastrar, ESTADO_INICIAL_DO_CADASTRO)
+
+  // Controlado porque o campo de endereço mostra os bairros desta cidade, e precisa saber
+  // qual é antes do envio.
+  const [cityId, setCityId] = useValorDoServidor(estado.valores?.cityId ?? '')
 
   if (estado.status === 'confirmar-email') {
     return (
@@ -114,7 +122,8 @@ export function FormularioDeCadastro({ cidades, proximo }: Props) {
           autoComplete="address-level2"
           required
           placeholder="Escolha…"
-          defaultValue={estado.valores?.cityId ?? ''}
+          value={cityId}
+          onChange={(evento) => setCityId(evento.target.value)}
           erro={estado.erros?.cityId}
           opcoes={cidades.map((cidade) => ({
             value: cidade.id,
@@ -122,6 +131,18 @@ export function FormularioDeCadastro({ cidades, proximo }: Props) {
           }))}
         />
       </div>
+
+      <CampoDeEndereco
+        bairrosPorCidade={bairrosPorCidade}
+        cityId={cityId}
+        doServidor={{
+          modo: estado.valores?.enderecoModo === 'bairro' ? 'bairro' : 'cep',
+          cep: estado.valores?.cep ?? '',
+          bairro: estado.valores?.bairro ?? '',
+        }}
+        erroCep={estado.erros?.cep}
+        erroBairro={estado.erros?.bairro}
+      />
 
       <Button type="submit" disabled={pendente} aria-busy={pendente} className="w-full">
         {pendente ? 'Criando conta…' : 'Criar conta'}

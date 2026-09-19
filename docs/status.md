@@ -263,6 +263,7 @@ Quatro coisas que o código faz de propósito e não são óbvias na leitura:
 | Carga | `scripts/locais/carregar.ts` + `carga.ts`, `npm run db:locais` | SQL para o `psql`, como `postgres` — a migration 007 revoga escrita de todo papel da API. Idempotente pelo `id` imutável do arquivo (`source_external_id`) |
 | Tela | `/locais/[esporte]`, `src/features/locations/` | Busca por CEP em `<form method="get">`, lista por distância com ramo, endereço, horário e site, e aviso vindo de `city_sport_coverage` |
 | CEP → ponto | `data/ceps/*.json`, `scripts/locais/gerar-ceps.ts` | 14.172 CEPs com bairro e coordenada, do CNEFE do Censo 2022. Sem geocodificação externa: o projeto não usa Google nem Nominatim |
+| Endereço no perfil | `profiles.postal_code` (migration 009), `src/features/locations/endereco.ts` | O cadastro e `/perfil/editar` pedem o endereço por dois caminhos — digitar o CEP ou escolher o bairro —, e os dois gravam um CEP. Com sessão, `/locais/[slug]` abre já listando a partir dele |
 
 Três ramos alimentam os arquivos: `estabelecimento` (CNPJ da Receita + checagem na web),
 `publico` (bases e programas das prefeituras) e a **busca direta por esporte**
@@ -270,6 +271,14 @@ Três ramos alimentam os arquivos: `estabelecimento` (CNPJ da Receita + checagem
 escalada nem estúdio de yoga — CNAE de outro ramo, ou nenhum CNPJ. O que a busca direta acha
 entra **sem CNPJ**, e aí o endereço da prova precisa de ponto no CNEFE da cidade, porque nada
 mais garante que o local é de lá.
+
+**O perfil guarda o CEP, e só ele.** `neighborhood` continua sem ninguém que a escreva: o
+bairro sai do CEP em `data/ceps/*.json` na hora de ler (`pontoDoCep`), e gravá-lo junto seria
+uma segunda cópia livre para discordar da primeira. Quem não sabe o próprio CEP escolhe o
+bairro, e o que fica gravado é o CEP mais próximo do centro dos CEPs daquele bairro — o erro
+que isso introduz é a metade do diâmetro de um bairro, pequeno perto do raio de 5 km. O CEP e
+a cidade são conferidos um contra o outro: CEP de Vitória com Cariacica escolhida é recusado,
+porque nenhum atributo HTML sabe de que cidade é um CEP.
 
 **A tabela está vazia em produção.** A carga lá ainda não foi feita: precisa de conexão direta
 como `postgres` no Supabase hospedado. No local ela roda a cada e2e, pelo `setup-global`.
@@ -369,7 +378,7 @@ Distinguir isto de "compila" importa: o protótipo também compilava.
 | O histórico lista cada tentativa, da mais nova para a mais velha | Duas tentativas → dois pódios, só a primeira marcada "resultado atual" e só ela linkando para `/resultado` |
 | A avaliação dada aparece no histórico | 🤔 gravado no resultado → "Mais ou menos" na linha correspondente |
 | O permalink recusa tudo que não é seu, do mesmo jeito | `/resultado/<id de outro>`, `/resultado/<uuid inexistente>` e `/resultado/quadribol` respondem **404** os três; o do outro usuário não vaza nem o nome dele |
-| `authenticated` só atualiza três colunas de `profiles` | `column_privileges`: `update` em `display_name`, `birth_year` e `city_id`, e mais nada. PATCH em `created_at`, `avatar_path` e `neighborhood` pelo PostgREST, com o token da própria pessoa → **403** `42501` |
+| `authenticated` só atualiza quatro colunas de `profiles` | `column_privileges`: `update` em `display_name`, `birth_year`, `city_id` e `postal_code` (esta desde a migration 009), e mais nada. PATCH em `created_at`, `avatar_path` e `neighborhood` pelo PostgREST, com o token da própria pessoa → **403** `42501` |
 | A edição salva e o cabeçalho acompanha | Nome, ano e cidade novos aparecem em `/perfil` e no link do cabeçalho — que é Server Component e ficaria com o nome antigo sem o `revalidatePath` do layout |
 | A landing reflete a sessão | Anônima mostra "Criar conta"/"Entrar"; com sessão, "Olá, Elena Rocha" e o `<form method="POST">` do Sair; depois de sair, volta ao estado anônimo e `/perfil` responde 307 |
 
@@ -579,8 +588,10 @@ A pesquisa, a carga e a tela estão no `main` (PRs #55, #56 e #57). O que falta,
 
 1. **Carga em produção.** A tela lá diz "nenhum local" até isso acontecer. `npm run db:locais`
    aponta para o banco local; em produção muda só a conexão, que tem de ser como `postgres`.
-2. **Endereço no cadastro.** A tela já aceita o CEP pela URL; falta guardá-lo no perfil e
-   preencher sozinho para quem está logado. `profiles.neighborhood` existe e ninguém escreve.
+2. ~~**Endereço no cadastro.**~~ — **feito** em 19 de setembro de 2026. `profiles.postal_code`
+   (migration `009`) guarda o CEP; o cadastro e `/perfil/editar` o pedem por dois caminhos, e
+   com sessão a tela de locais abre já listando. `neighborhood` segue sem escrita, por decisão:
+   o bairro é derivado do CEP na leitura.
 3. **Conferência manual da [#48](https://github.com/Lostren/Sportify/issues/48)**, 62 itens da
    busca direta, entregue aos poucos pelo mantenedor. Quando a primeira leva chegar, faltam
    duas peças: o script que aplica a conferência ao cache e um campo de coordenada na curadoria.

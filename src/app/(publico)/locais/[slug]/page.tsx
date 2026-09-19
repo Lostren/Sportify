@@ -2,10 +2,17 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { cepDoPerfil } from '@/features/auth/queries'
 import { BuscaPorCep } from '@/features/locations/components/busca-por-cep'
 import { ListaDeLocais } from '@/features/locations/components/lista-de-locais'
 import { pontoDoCep } from '@/features/locations/ceps'
 import { avisoDeCobertura } from '@/features/locations/domain/distancia'
+import {
+  CEP_DE_FORA,
+  CEP_MAL_FORMADO,
+  cepBemFormado,
+  digitosDoCep,
+} from '@/features/locations/endereco'
 import { coberturaDoEsporte, locaisProximos } from '@/features/locations/queries'
 import { findSport } from '@/features/sports/catalog'
 
@@ -38,19 +45,32 @@ export default async function LocaisPage({ params, searchParams }: Props) {
   const sport = findSport(slug)
   if (!sport) notFound()
 
+  // Sem `cep` na URL, o CEP do perfil de quem tem sessão. É o que faz a tela abrir já
+  // listando em vez de pedir de novo, a cada visita, um dado que a pessoa já deu no cadastro
+  // (issue #37). Quem não tem sessão, ou não tem CEP gravado, continua vendo o campo vazio.
+  //
+  // `cepDigitado === undefined` e não `!cepDigitado`: enviar o formulário em branco manda
+  // `?cep=`, e aí a pessoa pediu para trocar de origem — o perfil não deve reescrever isso.
+  const doPerfil = cepDigitado === undefined ? await cepDoPerfil() : null
+  const informado = cepDigitado ?? doPerfil ?? ''
+
   // O CEP vem da URL, então pode vir qualquer coisa: "29060-900", "29060900" ou lixo.
-  const digitos = (cepDigitado ?? '').replace(/\D/g, '')
-  const cepValido = /^\d{8}$/.test(digitos)
+  const digitos = digitosDoCep(informado)
+  const cepValido = cepBemFormado(digitos)
   const origem = cepValido ? await pontoDoCep(digitos) : null
   const raioEmKm = RAIOS.find((r) => String(r) === raio) ?? RAIOS[0]
 
+  // Só o que foi digitado vira erro na tela. Um CEP gravado que não resolve mais é problema
+  // do perfil, e acusá-lo aqui seria culpar a pessoa por algo que ela não acabou de fazer.
   const erroDoCep = !cepDigitado
     ? undefined
     : !cepValido
-      ? 'Escreva os oito números do CEP, como 29060-900.'
+      ? CEP_MAL_FORMADO
       : !origem
-        ? 'Esse CEP não é de Vitória, Vila Velha, Cariacica ou Serra — as cidades que pesquisamos.'
+        ? CEP_DE_FORA
         : undefined
+
+  const veioDoPerfil = Boolean(doPerfil) && Boolean(origem)
 
   const [locais, cobertura] = origem
     ? await Promise.all([
@@ -75,7 +95,12 @@ export default async function LocaisPage({ params, searchParams }: Props) {
         </p>
       </header>
 
-      <BuscaPorCep acao={`/locais/${sport.slug}`} cep={cepDigitado} erro={erroDoCep} />
+      <BuscaPorCep
+        acao={`/locais/${sport.slug}`}
+        cep={informado}
+        erro={erroDoCep}
+        dePerfil={veioDoPerfil}
+      />
 
       {origem ? (
         <section className="space-y-4">
@@ -89,7 +114,8 @@ export default async function LocaisPage({ params, searchParams }: Props) {
                 : `${locais.length} ${locais.length === 1 ? 'local' : 'locais'} a até ${raioEmKm} km`}
           </h2>
           <p className="text-text-3 text-sm">
-            A partir de {origem.bairro}, {origem.cidade}.
+            A partir de {origem.bairro}, {origem.cidade}
+            {veioDoPerfil ? ', o endereço do seu perfil' : null}.
           </p>
 
           {aviso ? (
