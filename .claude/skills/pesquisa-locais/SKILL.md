@@ -50,8 +50,8 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
         Facebook, os posts do próprio local (a data do post do Instagram sai do código dele;
         a de outras páginas, da data que o Google mostra) e às vezes o endereço;
       - o site, lido por código;
-      - sem endereço, uma 2ª busca (`<nome> <cidade> ES endereço`): o Google mostra o trecho
-        da bio perto dessas palavras;
+      - sem endereço, e se a 1ª achou alguma página do local, uma 2ª busca
+        (`<nome> <cidade> ES endereço`): o Google mostra o trecho da bio perto dessas palavras;
       - sem endereço em página do próprio local, fica `endereco-nao-confirmado` (quase
         sempre o endereço só está em agregador, ou não há sede);
       - com endereço, o que ainda faltar (data ou modalidade) com Instagram ou Facebook vira
