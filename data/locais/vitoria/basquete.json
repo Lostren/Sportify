@@ -1,0 +1,664 @@
+{
+  "cidade": "Vitória",
+  "esporte": "basquete",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
+  "locais": [
+    {
+      "id": "vitoria-basquete-escolinha-de-esportes-nucleo-praia-do-sua",
+      "nome": "Escolinha de Esportes - Núcleo Praia do Suá",
+      "ramo": "publico",
+      "latitude": -20.315167,
+      "longitude": -40.298943,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça José Francisco Arruela Maio, S/N — Enseada do Suá",
+      "horario": "TER e QUI 18h20–19h20",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5704",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3085&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-escolinha-de-esportes-nucleo-salesiano",
+      "nome": "Escolinha de Esportes - Núcleo Salesiano",
+      "ramo": "publico",
+      "latitude": -20.316962,
+      "longitude": -40.321961,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Vitória, 950 — Forte São João",
+      "horario": "TER e QUI 14h40–15h30; QUA e SEX 7h–7h50",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/6424",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1699&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-andorinhas",
+      "nome": "Quadra Poliesportiva - Andorinhas",
+      "ramo": "publico",
+      "latitude": -20.286511,
+      "longitude": -40.306168,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Leitão da Silva, S/N — Andorinhas",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3109&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-em-bela-vista",
+      "nome": "Quadra de Esportes em Bela Vista",
+      "ramo": "publico",
+      "latitude": -20.306012,
+      "longitude": -40.348148,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Caetano Bassini, S/N — Bela Vista",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3132&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-bonfim-coberta",
+      "nome": "Quadra de Esportes - Bonfim (Coberta)",
+      "ramo": "publico",
+      "latitude": -20.300928,
+      "longitude": -40.313284,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Jarbas Pinto Fraga, — Bonfim",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D666&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-pc-antonio-ferreira-marques",
+      "nome": "Quadra Poliesportiva - Pç Antônio Ferreira Marques",
+      "ramo": "publico",
+      "latitude": -20.317033,
+      "longitude": -40.352009,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Antônio Ferreira Marques, S/N — Caratoíra",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3101&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-comdusa",
+      "nome": "Quadra de Esportes - Comdusa",
+      "ramo": "publico",
+      "latitude": -20.286845,
+      "longitude": -40.335771,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, 150 — Comdusa",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D408&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-cruzamento",
+      "nome": "Quadra de Esportes - Cruzamento",
+      "ramo": "publico",
+      "latitude": -20.311838,
+      "longitude": -40.321686,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Laura Pereira Ignácio, S/N — Cruzamento",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3112&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-forte-sao-joao",
+      "nome": "Quadra Poliesportiva - Forte São João",
+      "ramo": "publico",
+      "latitude": -20.316997,
+      "longitude": -40.324467,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua General Calmon, 52 — Forte São João",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D482&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-goiabeiras-pc-darcy-jose-de-sa-filho",
+      "nome": "Quadra Poliesportiva - Goiabeiras (Pç Darcy José de Sá Filho)",
+      "ramo": "publico",
+      "latitude": -20.26762,
+      "longitude": -40.300758,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Darcy José de Sá Filho, — Goiabeiras",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D649&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-goiabeiras-pc-da-familia",
+      "nome": "Quadra Poliesportiva - Goiabeiras (Pç da Familia)",
+      "ramo": "publico",
+      "latitude": -20.261052,
+      "longitude": -40.302396,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Professora Suzette Cuendet, S/N — Goiabeiras",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3084&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-carlos-henrique-pimentel-barbosa-gurigica",
+      "nome": "Quadra Carlos Henrique Pimentel Barbosa - Gurigica",
+      "ramo": "publico",
+      "latitude": -20.305192,
+      "longitude": -40.304653,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Judith Braz Coutinho, S/N — Gurigica",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3322&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-ilha-de-monte-belo",
+      "nome": "Quadra Poliesportiva - Ilha de Monte Belo",
+      "ramo": "publico",
+      "latitude": -20.312405,
+      "longitude": -40.313362,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Antário Alexandre Theodoro, — Monte Belo",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D668&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-centro-moacyr-avidos",
+      "nome": "Quadra de Esportes - Centro (Moacyr Avidos)",
+      "ramo": "publico",
+      "latitude": -20.321226,
+      "longitude": -40.348319,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Alexandre Buaiz, S/N — Ilha do Príncipe",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3096&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-itarare",
+      "nome": "Quadra Poliesportiva - Itararé",
+      "ramo": "publico",
+      "latitude": -20.295671,
+      "longitude": -40.308113,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Daniel Abreu Machado, — Itararé",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D662&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-jardim-camburi-pc-nilze-mendes",
+      "nome": "Quadra Poliesportiva - Jardim Camburi (Pç Nilze Mendes)",
+      "ramo": "publico",
+      "latitude": -20.247925,
+      "longitude": -40.269712,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Nilze Mendes Rangel, — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1757&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-jardim-camburi",
+      "nome": "Quadra Poliesportiva - Jardim Camburi",
+      "ramo": "publico",
+      "latitude": -20.255222,
+      "longitude": -40.268869,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Alcino Pereira Netto, — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D650&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-de-lourdes-ger-reg-3",
+      "nome": "Quadra Poliesportiva - de Lourdes (Ger. Reg. 3)",
+      "ramo": "publico",
+      "latitude": -20.307408,
+      "longitude": -40.31738,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Santa Rita de Cássia, S/N — De Lourdes",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3059&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-maria-ortiz",
+      "nome": "Quadra Poliesportiva - Maria Ortiz",
+      "ramo": "publico",
+      "latitude": -20.2543,
+      "longitude": -40.292683,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Ciro Vieira da Cunha, S/N — Maria Ortiz",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3082&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-mata-da-praia-pc-antonio-jacob-saad",
+      "nome": "Quadra Poliesportiva - Mata da Praia (Pç Antônio Jacob Saad)",
+      "ramo": "publico",
+      "latitude": -20.277344,
+      "longitude": -40.29126,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Antônio Jacob Saad, S/N — Mata da Praia",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3063&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-nova-palestina",
+      "nome": "Quadra Poliesportiva - Nova Palestina",
+      "ramo": "publico",
+      "latitude": -20.272224,
+      "longitude": -40.327668,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Pedro Bandeira, 124 — Nova Palestina",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3644&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-parque-horto-de-maruipe",
+      "nome": "Quadra Poliesportiva - Parque Horto de Maruípe",
+      "ramo": "publico",
+      "latitude": -20.296897,
+      "longitude": -40.312827,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Maruípe, S/N — Da Penha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3099&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-praca-cristovao-jacques",
+      "nome": "Quadra Poliesportiva - Praça Cristovão Jacques",
+      "ramo": "publico",
+      "latitude": -20.309819,
+      "longitude": -40.295038,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Cristovão Jaques, — Santa Helena",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D479&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-praca-dos-desejos",
+      "nome": "Quadra Poliesportiva - Praça dos Desejos",
+      "ramo": "publico",
+      "latitude": -20.306354,
+      "longitude": -40.291429,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Doutor Carlito Lindemberg Von Schilgen, S/N — Praia do Canto",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1758&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-parque-da-baia-noroeste",
+      "nome": "Quadra Poliesportiva - Parque da Baía Noroeste",
+      "ramo": "publico",
+      "latitude": -20.276803,
+      "longitude": -40.329902,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua da Coragem, — Redenção",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1724&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-de-bairro-republica",
+      "nome": "Quadra Poliesportiva de Bairro República",
+      "ramo": "publico",
+      "latitude": -20.270841,
+      "longitude": -40.29429,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Presidente Costa e Silva, 580 — República",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3299&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-romao",
+      "nome": "Quadra Poliesportiva - Romão",
+      "ramo": "publico",
+      "latitude": -20.314892,
+      "longitude": -40.325664,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Mariana Espíndula Goes, S/N — Romão",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3104&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-coberta-santa-martha",
+      "nome": "Quadra Poliesportiva Coberta - Santa Martha",
+      "ramo": "publico",
+      "latitude": -20.284508,
+      "longitude": -40.30966,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Lúcia da Silva Caetano, S/N — Santa Martha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3102&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-santa-martha",
+      "nome": "Quadra Poliesportiva - Santa Martha",
+      "ramo": "publico",
+      "latitude": -20.284606,
+      "longitude": -40.311454,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Tv José Tolentino, S/N — Santa Martha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3103&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-mini-quadra-santa-martha",
+      "nome": "Mini Quadra - Santa Martha",
+      "ramo": "publico",
+      "latitude": -20.29092,
+      "longitude": -40.309341,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Álvaro Amorim, — Santa Martha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D665&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-santa-tereza",
+      "nome": "Quadra Poliesportiva - Santa Tereza",
+      "ramo": "publico",
+      "latitude": -20.311712,
+      "longitude": -40.349034,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Cinco de Setembro, — Santa Tereza",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1762&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-santo-antonio",
+      "nome": "Quadra de Esportes - Santo Antônio",
+      "ramo": "publico",
+      "latitude": -20.309159,
+      "longitude": -40.356262,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Horácio Dias dos Santos, S/N — Santo Antônio",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3069&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-santo-antonio",
+      "nome": "Quadra Poliesportiva - Santo Antônio",
+      "ramo": "publico",
+      "latitude": -20.307891,
+      "longitude": -40.355123,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Horácio Dias dos Santos, S/N — Santo Antônio",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3070&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-coberta-santos-dumont",
+      "nome": "Quadra Poliesportiva Coberta - Santos Dumont",
+      "ramo": "publico",
+      "latitude": -20.304285,
+      "longitude": -40.315918,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Bc Maria Nascimento Costa, S/N — Santos Dumont",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3111&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-sao-jose",
+      "nome": "Quadra Poliesportiva - São José",
+      "ramo": "publico",
+      "latitude": -20.282683,
+      "longitude": -40.33256,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, S/N — São José",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3108&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-sao-pedro",
+      "nome": "Quadra de Esportes - São Pedro",
+      "ramo": "publico",
+      "latitude": -20.28203,
+      "longitude": -40.337495,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua João Pedro Matias, S/N — São Pedro",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3130&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-sao-pedro",
+      "nome": "Quadra Poliesportiva - São Pedro",
+      "ramo": "publico",
+      "latitude": -20.281199,
+      "longitude": -40.338277,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Dom João Batista, — São Pedro",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1763&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-antonio-tome-do-carmo",
+      "nome": "Quadra de Esportes - Antônio Tomé do Carmo",
+      "ramo": "publico",
+      "latitude": -20.260714,
+      "longitude": -40.295266,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Qe Antônio Tomé do Carmo, — Solon Borges",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1765&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-parque-tabuzeiro",
+      "nome": "Quadra Poliesportiva - Parque Tabuzeiro",
+      "ramo": "publico",
+      "latitude": -20.292275,
+      "longitude": -40.323684,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Santos Dumont, S/N — Tabuazeiro",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3098&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-do-moscoso",
+      "nome": "Quadra de Esportes - do Moscoso",
+      "ramo": "publico",
+      "latitude": -20.314351,
+      "longitude": -40.34305,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Esc Vinte e Cinco de Abril, S/N — Do Moscoso",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3105&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-do-moscoso-pc-jayme-guilherme-de-almeida",
+      "nome": "Quadra Poliesportiva - do Moscoso (Pç Jayme Guilherme de Almeida)",
+      "ramo": "publico",
+      "latitude": -20.316756,
+      "longitude": -40.342128,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Jayme Guilherme de Almeida, S/N — Do Moscoso",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3087&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-poliesportiva-praia-do-sua",
+      "nome": "Quadra Poliesportiva - Praia do Suá",
+      "ramo": "publico",
+      "latitude": -20.310965,
+      "longitude": -40.298363,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Doutor Demócrito Freitas, — Praia do Suá",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1761&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-basquete-quadra-de-esportes-tancredao-volei-e-basquete",
+      "nome": "Quadra de Esportes - Tancredão (Vôlei e Basquete)",
+      "ramo": "publico",
+      "latitude": -20.320063,
+      "longitude": -40.353985,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, S/N — Mário Cypreste",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3024&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

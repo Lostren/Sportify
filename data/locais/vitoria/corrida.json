@@ -1,0 +1,49 @@
+{
+  "cidade": "Vitória",
+  "esporte": "corrida",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
+  "locais": [
+    {
+      "id": "vitoria-corrida-escolinha-de-esportes-ufes",
+      "nome": "Escolinha de Esportes - Ufes",
+      "ramo": "publico",
+      "latitude": -20.279837,
+      "longitude": -40.304928,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Fernando Ferrari, 514 — Goiabeiras",
+      "horario": "SEG a SEX 15h30–18h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5720",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D173&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-corrida-ginasio-de-esportes-tancredo-de-almeida-neves-tancredao",
+      "nome": "Ginásio de Esportes Tancredo de Almeida Neves (Tancredão)",
+      "ramo": "publico",
+      "latitude": -20.320564,
+      "longitude": -40.354642,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, 150 — Mário Cypreste",
+      "horario": "QUA e SEX 6h–8h; TER e QUI 18h–20h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5687",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3022&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

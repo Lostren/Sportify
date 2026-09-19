@@ -3,7 +3,7 @@
   "esporte": "natacao",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Pendências de coordenada manual (sem ponto no CNEFE): Clube de Natação e Regatas Álvares Cabral (Av. Mal. Mascarenhas de Moraes, 2100, Bento Ferreira) e Clube Ítalo Brasileiro do Espírito Santo (R. Renato Nascimento Daher Carneiro, 1036, Ilha do Boi). Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
   "locais": [
     {
       "id": "vitoria-natacao-top-fitness",
@@ -147,6 +147,86 @@
         },
         {
           "url": "https://www.instagram.com/reel/DadP1PXNjUJ/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-escolinha-de-esportes-estadio-salvador-costa-piscina-vitoria-fc",
+      "nome": "Escolinha de Esportes - Estádio Salvador Costa - Piscina Vitória Fc",
+      "ramo": "publico",
+      "latitude": -20.316452,
+      "longitude": -40.309083,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Joubert de Barros, 333 — Bento Ferreira",
+      "horario": "TER e QUI 10h30–12h e 15h30–17h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5699",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D554&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-escolinha-de-esportes-nucleo-salesiano",
+      "nome": "Escolinha de Esportes - Núcleo Salesiano",
+      "ramo": "publico",
+      "latitude": -20.316962,
+      "longitude": -40.321961,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Vitória, 950 — Forte São João",
+      "horario": "TER e QUI 7h–8h50 e 14h40–16h30; QUA e SEX 7h–8h50 e 14h40–16h30",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/6193",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1699&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-escolinha-de-esportes-curva-da-jurema",
+      "nome": "Escolinha de Esportes Curva da Jurema",
+      "ramo": "publico",
+      "latitude": -20.309884,
+      "longitude": -40.285527,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida José Miranda Machado, S/N Quiosque 17 — Enseada do Suá",
+      "horario": "SEG, QUA e SEX 7h–8h25",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/6379",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3668&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-piscina-semi-olimpica-tancredao",
+      "nome": "Piscina Semi-olímpica - Tancredão",
+      "ramo": "publico",
+      "latitude": -20.32071,
+      "longitude": -40.354968,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, S/N — Mário Cypreste",
+      "horario": "QUA e SEX 7h05–9h15 e 14h–14h40 e 14h55–17h; TER e QUI 7h05–9h15 e 14h10–17h e 18h30–19h55; SEG e QUA 18h30–19h55",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/6046",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3021&outFields=*&f=json",
           "consultado_em": "2026-09-19"
         }
       ]

@@ -3,7 +3,7 @@
   "esporte": "futebol",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Campos e quadras públicos (ramo público) não pesquisados.",
+  "notas": "Ramo estabelecimento. Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
   "locais": [
     {
       "id": "vitoria-futebol-wellness-club-clube-dos-oficiais",
@@ -19,6 +19,1311 @@
         {
           "url": "https://www.wclub.com.br/unidades/clube-dos-oficiais/index.html",
           "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-arena-camburi-de-futebol-de-areia",
+      "nome": "Arena Camburi de Futebol de Areia",
+      "ramo": "publico",
+      "latitude": -20.265993,
+      "longitude": -40.265864,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Dante Michelini, 4348 — Jardim Camburi",
+      "horario": "TER e QUI 7h–9h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/6009",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3067&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-parque-mangue-seco",
+      "nome": "Campo de Futebol de Areia - Parque Mangue Seco",
+      "ramo": "publico",
+      "latitude": -20.286498,
+      "longitude": -40.307637,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua da Integração, S/N — Santa Martha",
+      "horario": "SEG a SEX 17h–21h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5678",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D417&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-sao-pedro",
+      "nome": "Campo de Futebol de Areia - São Pedro",
+      "ramo": "publico",
+      "latitude": -20.281334,
+      "longitude": -40.338546,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Beira-mar, 321 — São Pedro",
+      "horario": "SEG e QUA 18h30–21h30; QUA e SEX 8h30–10h30 e 16h30–18h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5718",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3071&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-pc-nilze-mendes-rangel",
+      "nome": "Campo de Futebol Sintético - Pç Nilze Mendes Rangel",
+      "ramo": "publico",
+      "latitude": -20.248104,
+      "longitude": -40.269996,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Nilze Mendes Rangel — Jardim Camburi",
+      "horario": "TER e QUI 14h–17h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5759",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1755&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-centro-de-artes-e-esportes-unificados-ceu-santo-andre",
+      "nome": "Centro de Artes e Esportes Unificados (Ceu) - Santo André",
+      "ramo": "publico",
+      "latitude": -20.277583,
+      "longitude": -40.333504,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Vinte e Três de Abril, 35 — Ilha das Caieiras",
+      "horario": "TER a SEX 13h30–15h30",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5692",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3291&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-emef-paulo-reglus-neves-freire",
+      "nome": "EMEF Paulo Reglus Neves Freire",
+      "ramo": "publico",
+      "latitude": -20.301568,
+      "longitude": -40.347686,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Manoel Ferreira Constantino, 50 — Inhanguetá",
+      "horario": "TER e QUI 16h–18h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5710",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D286&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-escolinha-de-esportes-atlantica-parque",
+      "nome": "Escolinha de Esportes - Atlântica Parque",
+      "ramo": "publico",
+      "latitude": -20.265255,
+      "longitude": -40.262996,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Viaduto Araceli Cabrera Crespo, 4902-4924 Praia de Camburi — Jardim Camburi",
+      "horario": "TER a SEX 8h–12h; QUA e SEX 14h–17h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/3873",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2967&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-escolinha-de-esportes-nucleo-jardim-da-penha",
+      "nome": "Escolinha de Esportes - Núcleo Jardim da Penha",
+      "ramo": "publico",
+      "latitude": -20.282452,
+      "longitude": -40.294051,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Regina Frigeri Furno, 210 — Jardim da Penha",
+      "horario": "SEG e QUA 18h30–20h; TER e QUI 18h20–19h50",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5774",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2913&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-escolinha-de-esportes-nucleo-parque-moscoso",
+      "nome": "Escolinha de Esportes - Núcleo Parque Moscoso",
+      "ramo": "publico",
+      "latitude": -20.31872,
+      "longitude": -40.341656,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Cleto Nunes, 242 — Parque Moscoso",
+      "horario": "TER e QUI 14h–16h e 18h–21h; QUA e SEX 14h–16h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/3884",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D689&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-escolinha-de-esportes-nucleo-salesiano",
+      "nome": "Escolinha de Esportes - Núcleo Salesiano",
+      "ramo": "publico",
+      "latitude": -20.316962,
+      "longitude": -40.321961,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Vitória, 950 — Forte São João",
+      "horario": "QUA e SEX 7h–7h50 e 14h40–15h30; TER e QUI 8h–8h50",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/6190",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1699&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-escolinha-de-esportes-nucleo-tancredao",
+      "nome": "Escolinha de Esportes - Núcleo Tancredão",
+      "ramo": "publico",
+      "latitude": -20.320171,
+      "longitude": -40.355707,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, S/N — Mário Cypreste",
+      "horario": "TER e QUA 8h–9h30",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5664",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2906&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-praca-dos-namorados",
+      "nome": "Praça dos Namorados",
+      "ramo": "publico",
+      "latitude": -20.29885,
+      "longitude": -40.291399,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Saturnino de Brito, 1075 — Praia do Canto",
+      "horario": "TER e QUI 19h–22h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/6392",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2956&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-goiabeiras-pc-darcy-jose-de-sa-filho",
+      "nome": "Quadra Poliesportiva - Goiabeiras (Pç Darcy José de Sá Filho)",
+      "ramo": "publico",
+      "latitude": -20.26762,
+      "longitude": -40.300758,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Darcy José de Sá Filho — Goiabeiras",
+      "horario": "TER e QUI 18h–20h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5747",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D649&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-jardim-camburi",
+      "nome": "Quadra Poliesportiva - Jardim Camburi",
+      "ramo": "publico",
+      "latitude": -20.255222,
+      "longitude": -40.268869,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Alcino Pereira Netto — Jardim Camburi",
+      "horario": "QUA e SEX 8h30–10h; TER e QUI 14h30–16h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/3922",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D650&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-de-bairro-republica",
+      "nome": "Quadra Poliesportiva de Bairro República",
+      "ramo": "publico",
+      "latitude": -20.270841,
+      "longitude": -40.29429,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Presidente Costa e Silva, 580 — República",
+      "horario": "SEG e QUA 18h–18h45",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/3905",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3299&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-andorinhas",
+      "nome": "Quadra Poliesportiva - Andorinhas",
+      "ramo": "publico",
+      "latitude": -20.286511,
+      "longitude": -40.306168,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Leitão da Silva, S/N — Andorinhas",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3109&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-siqueirao",
+      "nome": "Campo de Futebol - Siqueirão",
+      "ramo": "publico",
+      "latitude": -20.289829,
+      "longitude": -40.306767,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Emílio Ferreira da Silva, — Andorinhas",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D478&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-em-bela-vista",
+      "nome": "Quadra de Esportes em Bela Vista",
+      "ramo": "publico",
+      "latitude": -20.306012,
+      "longitude": -40.348148,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Caetano Bassini, S/N — Bela Vista",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3132&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-bento-ferreira",
+      "nome": "Campo de Futebol de Areia - Bento Ferreira",
+      "ramo": "publico",
+      "latitude": -20.312089,
+      "longitude": -40.305806,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Coronel Schwab Filho, 500 — Bento Ferreira",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2308&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-bonfim-coberta",
+      "nome": "Quadra de Esportes - Bonfim (Coberta)",
+      "ramo": "publico",
+      "latitude": -20.300928,
+      "longitude": -40.313284,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Jarbas Pinto Fraga, — Bonfim",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D666&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-centro-de-esporte-e-lazer-eucalipto",
+      "nome": "Campo de Futebol - Centro de Esporte e Lazer Eucalipto",
+      "ramo": "publico",
+      "latitude": -20.297588,
+      "longitude": -40.314234,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Monsenhor Raymundo Pereira Barros, 17 — Bonfim",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D415&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-pc-antonio-ferreira-marques",
+      "nome": "Quadra Poliesportiva - Pç Antônio Ferreira Marques",
+      "ramo": "publico",
+      "latitude": -20.317033,
+      "longitude": -40.352009,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Antônio Ferreira Marques, S/N — Caratoíra",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3101&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-mini-quadra-de-futsal-centro",
+      "nome": "Mini Quadra de Futsal - Centro",
+      "ramo": "publico",
+      "latitude": -20.318505,
+      "longitude": -40.336855,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Sete, — Centro",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D488&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-comdusa",
+      "nome": "Quadra de Esportes - Comdusa",
+      "ramo": "publico",
+      "latitude": -20.286845,
+      "longitude": -40.335771,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, 150 — Comdusa",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D408&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-cruzamento",
+      "nome": "Quadra de Esportes - Cruzamento",
+      "ramo": "publico",
+      "latitude": -20.311838,
+      "longitude": -40.321686,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Laura Pereira Ignácio, S/N — Cruzamento",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3112&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-enseada-do-sua",
+      "nome": "Campo de Futebol Sintético - Enseada do Suá",
+      "ramo": "publico",
+      "latitude": -20.314816,
+      "longitude": -40.29828,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc José Francisco Arruela Maio, S/N — Enseada do Suá",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3115&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-pc-dos-desejos",
+      "nome": "Campo de Futebol Sintético - Pç dos Desejos",
+      "ramo": "publico",
+      "latitude": -20.308243,
+      "longitude": -40.290721,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc dos Desejos, — Enseada do Suá",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1754&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-estrelinha",
+      "nome": "Campo de Futebol Sintético - Estrelinha",
+      "ramo": "publico",
+      "latitude": -20.294244,
+      "longitude": -40.347615,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Oito de Julho, S/N — Estrelinha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2786&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-forte-sao-joao",
+      "nome": "Quadra Poliesportiva - Forte São João",
+      "ramo": "publico",
+      "latitude": -20.316997,
+      "longitude": -40.324467,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua General Calmon, 52 — Forte São João",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D482&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-3-de-maio-nucleo-2-tempo",
+      "nome": "Campo de Futebol - 3 de Maio (Núcleo 2º Tempo)",
+      "ramo": "publico",
+      "latitude": -20.266146,
+      "longitude": -40.300513,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Desembargador Cassiano Castelo, — Goiabeiras",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D681&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-ouro-preto-goiabeiras",
+      "nome": "Campo de Futebol - Ouro Preto (Goiabeiras)",
+      "ramo": "publico",
+      "latitude": -20.261482,
+      "longitude": -40.302019,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Professora Laurentina Silva Carneiro, — Goiabeiras",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D654&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-grande-vitoria",
+      "nome": "Campo de Futebol Sintético - Grande Vitória",
+      "ramo": "publico",
+      "latitude": -20.293196,
+      "longitude": -40.343918,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Três, S/N — Grande Vitória",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2789&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-carlos-henrique-pimentel-barbosa-gurigica",
+      "nome": "Quadra Carlos Henrique Pimentel Barbosa - Gurigica",
+      "ramo": "publico",
+      "latitude": -20.305192,
+      "longitude": -40.304653,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Judith Braz Coutinho, S/N — Gurigica",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3322&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-ilha-de-monte-belo",
+      "nome": "Quadra Poliesportiva - Ilha de Monte Belo",
+      "ramo": "publico",
+      "latitude": -20.312405,
+      "longitude": -40.313362,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Antário Alexandre Theodoro, — Monte Belo",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D668&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-ilha-de-santa-maria",
+      "nome": "Campo de Futebol Sintético - Ilha de Santa Maria",
+      "ramo": "publico",
+      "latitude": -20.313757,
+      "longitude": -40.318085,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Hermes Curry Carneiro, S/N — Ilha de Santa Maria",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3127&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-centro-moacyr-avidos",
+      "nome": "Quadra de Esportes - Centro (Moacyr Avidos)",
+      "ramo": "publico",
+      "latitude": -20.321226,
+      "longitude": -40.348319,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Alexandre Buaiz, S/N — Ilha do Príncipe",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3096&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-inhangueta",
+      "nome": "Campo de Futebol - Inhanguetá",
+      "ramo": "publico",
+      "latitude": -20.298561,
+      "longitude": -40.345823,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Aires Vieira do Nascimento, S/N — Inhanguetá",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2829&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-itarare",
+      "nome": "Quadra Poliesportiva - Itararé",
+      "ramo": "publico",
+      "latitude": -20.295671,
+      "longitude": -40.308113,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Daniel Abreu Machado, — Itararé",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D662&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-jabour",
+      "nome": "Campo de Futebol Sintético - Jabour",
+      "ramo": "publico",
+      "latitude": -20.254889,
+      "longitude": -40.29132,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Ciro Vieira da Cunha, — Jabour",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D565&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-final-da-praia-de-camburi",
+      "nome": "Campo de Futebol de Areia - Final da Praia de Camburi",
+      "ramo": "publico",
+      "latitude": -20.265496,
+      "longitude": -40.263944,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Dante Michelini, S/N — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3147&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-praia-de-camburi",
+      "nome": "Campo de Futebol de Areia - Praia de Camburi",
+      "ramo": "publico",
+      "latitude": -20.286335,
+      "longitude": -40.290447,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Dante Michelini, S/N — Jardim da Penha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3133&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-pedreira-rio-doce",
+      "nome": "Campo de Futebol - Pedreira Rio Doce",
+      "ramo": "publico",
+      "latitude": -20.283668,
+      "longitude": -40.313703,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, — Joana D´arc",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D684&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-de-lourdes-ger-reg-3",
+      "nome": "Quadra Poliesportiva - de Lourdes (Ger. Reg. 3)",
+      "ramo": "publico",
+      "latitude": -20.307408,
+      "longitude": -40.31738,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Santa Rita de Cássia, S/N — De Lourdes",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3059&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-maria-ortiz",
+      "nome": "Quadra Poliesportiva - Maria Ortiz",
+      "ramo": "publico",
+      "latitude": -20.2543,
+      "longitude": -40.292683,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Ciro Vieira da Cunha, S/N — Maria Ortiz",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3082&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-society-de-areia-maria-ortiz",
+      "nome": "Campo de Futebol Society de Areia - Maria Ortiz",
+      "ramo": "publico",
+      "latitude": -20.254155,
+      "longitude": -40.293753,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Ciro Vieira da Cunha, S/N — Maria Ortiz",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3083&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-parque-pedra-da-cebola",
+      "nome": "Campo de Futebol - Parque Pedra da Cebola",
+      "ramo": "publico",
+      "latitude": -20.277372,
+      "longitude": -40.29654,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua João Baptista Celestino, S/N — Mata da Praia",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1704&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-mata-da-praia-pc-antonio-jacob-saad",
+      "nome": "Campo de Futebol - Mata da Praia (Pç Antônio Jacob Saad)",
+      "ramo": "publico",
+      "latitude": -20.2761,
+      "longitude": -40.290554,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Antônio Jacob Saad, S/N — Mata da Praia",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3060&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-mata-da-praia-pc-aristobulo-inocencio-ferreira",
+      "nome": "Campo de Futebol de Areia - Mata da Praia (Pç Aristóbulo Inocêncio Ferreira)",
+      "ramo": "publico",
+      "latitude": -20.275209,
+      "longitude": -40.290231,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Marien Calixte, S/N — Mata da Praia",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3061&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-mata-da-praia-pc-antonio-jacob-saad",
+      "nome": "Quadra Poliesportiva - Mata da Praia (Pç Antônio Jacob Saad)",
+      "ramo": "publico",
+      "latitude": -20.277344,
+      "longitude": -40.29126,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Antônio Jacob Saad, S/N — Mata da Praia",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3063&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-nova-palestina",
+      "nome": "Campo de Futebol de Areia - Nova Palestina",
+      "ramo": "publico",
+      "latitude": -20.270214,
+      "longitude": -40.321779,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Pedestre, S/N — Nova Palestina",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3117&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-nova-palestina",
+      "nome": "Quadra Poliesportiva - Nova Palestina",
+      "ramo": "publico",
+      "latitude": -20.272224,
+      "longitude": -40.327668,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Pedro Bandeira, 124 — Nova Palestina",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3644&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-parque-horto-de-maruipe",
+      "nome": "Quadra Poliesportiva - Parque Horto de Maruípe",
+      "ramo": "publico",
+      "latitude": -20.296897,
+      "longitude": -40.312827,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Maruípe, S/N — Da Penha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3099&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-parque-horto-de-maruipe",
+      "nome": "Campo de Futebol de Areia - Parque Horto de Maruípe",
+      "ramo": "publico",
+      "latitude": -20.297049,
+      "longitude": -40.311825,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Maruípe, S/N — Da Penha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3100&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-praca-cristovao-jacques",
+      "nome": "Quadra Poliesportiva - Praça Cristovão Jacques",
+      "ramo": "publico",
+      "latitude": -20.309819,
+      "longitude": -40.295038,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Cristovão Jaques, — Santa Helena",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D479&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-pc-dos-namorados",
+      "nome": "Campo de Futebol de Areia - Pç dos Namorados",
+      "ramo": "publico",
+      "latitude": -20.302299,
+      "longitude": -40.290887,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Saturnino de Brito, — Praia do Canto",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D682&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-praca-dos-desejos",
+      "nome": "Quadra Poliesportiva - Praça dos Desejos",
+      "ramo": "publico",
+      "latitude": -20.306354,
+      "longitude": -40.291429,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Doutor Carlito Lindemberg Von Schilgen, S/N — Praia do Canto",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1758&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-parque-da-baia-noroeste",
+      "nome": "Quadra Poliesportiva - Parque da Baía Noroeste",
+      "ramo": "publico",
+      "latitude": -20.276803,
+      "longitude": -40.329902,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua da Coragem, — Redenção",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1724&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-mini-quadra-futsal-resistencia",
+      "nome": "Mini Quadra Futsal - Resistência",
+      "ramo": "publico",
+      "latitude": -20.268023,
+      "longitude": -40.317802,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Nossa Senhora da Conceição, — Resistência",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D483&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-resistencia",
+      "nome": "Campo de Futebol - Resistência",
+      "ramo": "publico",
+      "latitude": -20.276226,
+      "longitude": -40.317529,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua São Sebastião, — Resistência",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D476&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-romao",
+      "nome": "Quadra Poliesportiva - Romão",
+      "ramo": "publico",
+      "latitude": -20.314892,
+      "longitude": -40.325664,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Mariana Espíndula Goes, S/N — Romão",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3104&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-do-terrao",
+      "nome": "Campo de Futebol - do Terrão",
+      "ramo": "publico",
+      "latitude": -20.300953,
+      "longitude": -40.318708,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Engenheiro Alencar Araripe, 1355 — Santa Cecília",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D477&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-santa-cruz-santa-lucia",
+      "nome": "Campo de Futebol - Santa Cruz (Santa Lúcia)",
+      "ramo": "publico",
+      "latitude": -20.305344,
+      "longitude": -40.298972,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Aleixo Netto, — Santa Lúcia",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D661&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-coberta-santa-martha",
+      "nome": "Quadra Poliesportiva Coberta - Santa Martha",
+      "ramo": "publico",
+      "latitude": -20.284508,
+      "longitude": -40.30966,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Lúcia da Silva Caetano, S/N — Santa Martha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3102&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-santa-martha",
+      "nome": "Quadra Poliesportiva - Santa Martha",
+      "ramo": "publico",
+      "latitude": -20.284606,
+      "longitude": -40.311454,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Tv José Tolentino, S/N — Santa Martha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3103&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-santa-martha",
+      "nome": "Campo de Futebol - Santa Martha",
+      "ramo": "publico",
+      "latitude": -20.286087,
+      "longitude": -40.310495,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, — Santa Martha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D475&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-mini-quadra-santa-martha",
+      "nome": "Mini Quadra - Santa Martha",
+      "ramo": "publico",
+      "latitude": -20.29092,
+      "longitude": -40.309341,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Álvaro Amorim, — Santa Martha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D665&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-pc-joao-batista-c-de-oliveira",
+      "nome": "Campo de Futebol - Pç João Batista C. de Oliveira",
+      "ramo": "publico",
+      "latitude": -20.312103,
+      "longitude": -40.349905,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Cinco de Setembro, — Santa Tereza",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1753&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-santa-tereza",
+      "nome": "Quadra Poliesportiva - Santa Tereza",
+      "ramo": "publico",
+      "latitude": -20.311712,
+      "longitude": -40.349034,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Cinco de Setembro, — Santa Tereza",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1762&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-santo-antonio",
+      "nome": "Campo de Futebol de Areia - Santo Antônio",
+      "ramo": "publico",
+      "latitude": -20.308447,
+      "longitude": -40.355545,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Horácio Dias dos Santos, — Santo Antônio",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D486&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-santo-antonio",
+      "nome": "Quadra de Esportes - Santo Antônio",
+      "ramo": "publico",
+      "latitude": -20.309159,
+      "longitude": -40.356262,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Horácio Dias dos Santos, S/N — Santo Antônio",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3069&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-coberta-santos-dumont",
+      "nome": "Quadra Poliesportiva Coberta - Santos Dumont",
+      "ramo": "publico",
+      "latitude": -20.304285,
+      "longitude": -40.315918,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Bc Maria Nascimento Costa, S/N — Santos Dumont",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3111&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-parque-barreiros-lolao",
+      "nome": "Campo de Futebol Sintético - Parque Barreiros (Lolão)",
+      "ramo": "publico",
+      "latitude": -20.290402,
+      "longitude": -40.313252,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, — São Cristóvão",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D416&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-sao-jose",
+      "nome": "Quadra Poliesportiva - São José",
+      "ramo": "publico",
+      "latitude": -20.282683,
+      "longitude": -40.33256,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, S/N — São José",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3108&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-sao-pedro",
+      "nome": "Quadra de Esportes - São Pedro",
+      "ramo": "publico",
+      "latitude": -20.28203,
+      "longitude": -40.337495,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua João Pedro Matias, S/N — São Pedro",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3130&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-sintetico-seguranca-do-lar",
+      "nome": "Campo de Futebol Sintético - Segurança do Lar",
+      "ramo": "publico",
+      "latitude": -20.262467,
+      "longitude": -40.296196,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Alexandre Martins de Figueiredo, S/N — Segurança do Lar",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3114&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-antonio-tome-do-carmo",
+      "nome": "Quadra de Esportes - Antônio Tomé do Carmo",
+      "ramo": "publico",
+      "latitude": -20.260714,
+      "longitude": -40.295266,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Qe Antônio Tomé do Carmo, — Solon Borges",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1765&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-bola-show",
+      "nome": "Campo de Futebol de Areia - Bola Show",
+      "ramo": "publico",
+      "latitude": -20.29268,
+      "longitude": -40.323447,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Jácomo Forza, 10 — Tabuazeiro",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D683&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-campo-de-futebol-de-areia-parque-mulemba-conquista",
+      "nome": "Campo de Futebol de Areia - Parque Mulembá Conquista",
+      "ramo": "publico",
+      "latitude": -20.274357,
+      "longitude": -40.322741,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua São Lázaro, S/N — Conquista",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1713&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-do-moscoso",
+      "nome": "Quadra de Esportes - do Moscoso",
+      "ramo": "publico",
+      "latitude": -20.314351,
+      "longitude": -40.34305,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Esc Vinte e Cinco de Abril, S/N — Do Moscoso",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3105&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-do-moscoso-pc-jayme-guilherme-de-almeida",
+      "nome": "Quadra Poliesportiva - do Moscoso (Pç Jayme Guilherme de Almeida)",
+      "ramo": "publico",
+      "latitude": -20.316756,
+      "longitude": -40.342128,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Jayme Guilherme de Almeida, S/N — Do Moscoso",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3087&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-poliesportiva-praia-do-sua",
+      "nome": "Quadra Poliesportiva - Praia do Suá",
+      "ramo": "publico",
+      "latitude": -20.310965,
+      "longitude": -40.298363,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Doutor Demócrito Freitas, — Praia do Suá",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1761&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-futebol-quadra-de-esportes-tancredao-handebol-e-futsal",
+      "nome": "Quadra de Esportes - Tancredão (Handebol e Futsal)",
+      "ramo": "publico",
+      "latitude": -20.320044,
+      "longitude": -40.354271,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, S/N — Mário Cypreste",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3023&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
         }
       ]
     }

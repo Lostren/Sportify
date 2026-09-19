@@ -1,0 +1,84 @@
+{
+  "cidade": "Vitória",
+  "esporte": "skate",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
+  "locais": [
+    {
+      "id": "vitoria-skate-pista-de-skate-centro",
+      "nome": "Pista de Skate - Centro",
+      "ramo": "publico",
+      "latitude": -20.318007,
+      "longitude": -40.341112,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Misael Pena, S/N — Parque Moscoso",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3049&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-skate-pista-de-skate-praca-dos-namorados",
+      "nome": "Pista de Skate - Praça dos Namorados",
+      "ramo": "publico",
+      "latitude": -20.299673,
+      "longitude": -40.291867,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Saturnino de Brito, S/N — Praia do Canto",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3048&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-skate-pista-de-skate-antonio-honorio",
+      "nome": "Pista de Skate - Antônio Honório",
+      "ramo": "publico",
+      "latitude": -20.260368,
+      "longitude": -40.297566,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Professor Fernando Duarte Rabelo, S/N — Segurança do Lar",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3154&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-skate-pista-de-skate-tancredao",
+      "nome": "Pista de Skate - Tancredão",
+      "ramo": "publico",
+      "latitude": -20.320262,
+      "longitude": -40.355416,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, S/N — Mário Cypreste",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3027&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-skate-pista-de-skate-orla-de-camburi",
+      "nome": "Pista de Skate - Orla de Camburi",
+      "ramo": "publico",
+      "latitude": -20.272697,
+      "longitude": -40.279392,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Dante Michelini, — Aeroporto",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3294&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
