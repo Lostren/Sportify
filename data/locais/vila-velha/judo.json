@@ -25,6 +25,26 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "vila-velha-judo-praia-dojo-praia-da-costa",
+      "nome": "Praia Dojo - Praia da Costa",
+      "ramo": "estabelecimento",
+      "latitude": -20.332582,
+      "longitude": -40.278437,
+      "coordenada_origem": "cnefe",
+      "cnpj": "67276601000100",
+      "endereco": "Rua Diógenes Malacarne, 442 — Praia da Costa",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/praiadojo/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DdWFxWYxZfV/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }

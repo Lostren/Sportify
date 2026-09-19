@@ -44,6 +44,46 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "vila-velha-crossfit-cross-hunter",
+      "nome": "Cross Hunter",
+      "ramo": "estabelecimento",
+      "latitude": -20.335765,
+      "longitude": -40.297051,
+      "coordenada_origem": "cnefe",
+      "cnpj": "57036227000104",
+      "endereco": "Rua Henrique Laranja, 325 — Centro de Vila Velha",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/61563933188949/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DdaPtoVycM8/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-crossfit-cross-tribus",
+      "nome": "Cross Tribus",
+      "ramo": "estabelecimento",
+      "latitude": -20.376983,
+      "longitude": -40.31112,
+      "coordenada_origem": "cnefe",
+      "cnpj": "33401110000114",
+      "endereco": "Rua Itacibá, 38 — Praia de Itaparica",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/crosstribus/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DcESHlXjj49/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }

@@ -1,4 +1,12 @@
 {
+  "12266974000109": {
+    "nome": "CEAL Instituto Social",
+    "endereco": "Rua São Luiz, 141 — Central Carapina"
+  },
+  "15549241000161": {
+    "nome": "Wolner Fitness",
+    "endereco": "Av. Paulo Pereira Gomes, 1537 — Morada de Laranjeiras"
+  },
   "18778546000133": {
     "nome": "Imperium Academia",
     "endereco": "Rua Gustavo Barroso, 570 — Guaraciaba"
@@ -10,6 +18,10 @@
   "25264213000151": {
     "nome": "Academia Transformers Fitness",
     "endereco": "Av. Minas Gerais, 15 — Jardim Atlântico"
+  },
+  "27475082000187": {
+    "nome": "Acqua Serra",
+    "endereco": "R. Machado de Assis, 260 — Cacaroca"
   },
   "40206737000180": {
     "nome": "Colina Fitness - Studio Personal",
@@ -26,6 +38,10 @@
   "52456988000100": {
     "nome": "Fox Cross Training",
     "endereco": "Av. Região Sudeste, 1363 — Barcelona"
+  },
+  "53541641000110": {
+    "nome": "Academia V-Force",
+    "endereco": "Rua Paraná, 30 — Planície da Serra"
   },
   "60692965000114": {
     "nome": "Estação Fitness",

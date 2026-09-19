@@ -24,6 +24,46 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "cariacica-crossfit-cf-vila-capixaba",
+      "nome": "CF Vila Capixaba",
+      "ramo": "estabelecimento",
+      "latitude": -20.336876,
+      "longitude": -40.399492,
+      "coordenada_origem": "cnefe",
+      "cnpj": "60976559000183",
+      "endereco": "Rua Santa Leopoldina, 34 — Vila Capixaba",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/reel/DOikG8-jtlq/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DdZIhC8gn27/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-crossfit-cross-hero",
+      "nome": "Cross Hero",
+      "ramo": "estabelecimento",
+      "latitude": -20.342522,
+      "longitude": -40.394006,
+      "coordenada_origem": "cnefe",
+      "cnpj": "54613052000162",
+      "endereco": "Av. Jerusalém, 222 — Vila Palestina",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/reel/DBdugnnx_82/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DdbhVwqBKYK/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }

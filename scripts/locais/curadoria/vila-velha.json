@@ -1,4 +1,8 @@
 {
+  "05452155000182": {
+    "nome": "Ecstasy Academia",
+    "endereco": "Av. Jerônimo Monteiro, 4981 — Paul"
+  },
   "07457973000101": {
     "nome": "Academia Produtiva",
     "endereco": "R. Crisântemo, 54 — Brisamar"
@@ -6,6 +10,10 @@
   "31637847000105": {
     "nome": "Cross Save",
     "endereco": "Rua Curitiba, 320 — Itapuã"
+  },
+  "33401110000114": {
+    "nome": "Cross Tribus",
+    "endereco": "Rua Itacibá, 38 — Praia de Itaparica"
   },
   "34577145000171": {
     "nome": "Fit House Academia",
@@ -23,6 +31,10 @@
     "nome": "Além dos Tatames",
     "endereco": "R. Romero Lofego Botelho, 7 — Praia da Costa"
   },
+  "36532862000102": {
+    "nome": "Academia Superfit Praia",
+    "endereco": "Rua Castelo Branco, 60 — Praia da Costa"
+  },
   "36621767000185": {
     "nome": "Academia Universidade do Corpo",
     "endereco": "Rua Brasília, 7 — Itapuã"
@@ -39,13 +51,25 @@
     "nome": "Prime Academia Praia da Costa",
     "endereco": "Av. Antônio Gil Veloso, 1400 — Praia da Costa"
   },
+  "46729090000157": {
+    "nome": "Impact Fitness",
+    "endereco": "Rua Inácio Higino, 360 — Centro de Vila Velha"
+  },
   "50282210000198": {
     "nome": "RayaFit Academia",
     "endereco": "R. Goiânia, 55 — Itapuã"
   },
+  "53124556000156": {
+    "nome": "Tríade Centro de Treinamento",
+    "endereco": "Rua Rio Branco, 99 — Praia da Costa"
+  },
   "56209290000132": {
     "nome": "Studio Fabrício Bastos - Itaparica",
     "endereco": "Rua Humberto Pereira, 254 — Praia de Itaparica"
+  },
+  "57036227000104": {
+    "nome": "Cross Hunter",
+    "endereco": "Rua Henrique Laranja, 325 — Centro de Vila Velha"
   },
   "59436562000125": {
     "nome": "Body & Soul",
@@ -55,9 +79,17 @@
     "nome": "Studio Fabrício Bastos - Praia da Costa",
     "endereco": "Av. Hugo Musso, 1433 — Praia da Costa"
   },
+  "60273766000171": {
+    "nome": "Allp Fit Glória",
+    "endereco": "Av. Jerônimo Monteiro, 555 — Jaburuna"
+  },
   "63189240000104": {
     "nome": "HIIT Studio Integrado",
     "endereco": "Rua Quinze de Novembro, 461 — Praia da Costa"
+  },
+  "65214374000155": {
+    "nome": "Sky Fit Itapuã",
+    "endereco": "R. Leocádia Krause Martins, 253 — Itapuã"
   },
   "66639631000163": {
     "nome": "CEGAM",
@@ -66,5 +98,13 @@
   "66765888000161": {
     "nome": "Be Cycle Vila Velha",
     "endereco": "Av. Henrique Moscoso, 90 — Praia da Costa"
+  },
+  "67133724000184": {
+    "nome": "CT Gouveia",
+    "endereco": "Av. Amaral Peixoto, 7 — Ponta da Fruta"
+  },
+  "67276601000100": {
+    "nome": "Praia Dojo - Praia da Costa",
+    "endereco": "Rua Diógenes Malacarne, 442 — Praia da Costa"
   }
 }

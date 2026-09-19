@@ -1,0 +1,30 @@
+{
+  "cidade": "Serra",
+  "esporte": "futebol",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "serra-futebol-ceal-instituto-social",
+      "nome": "CEAL Instituto Social",
+      "ramo": "estabelecimento",
+      "latitude": -20.217318,
+      "longitude": -40.277337,
+      "coordenada_origem": "cnefe",
+      "cnpj": "12266974000109",
+      "endereco": "Rua São Luiz, 141 — Central Carapina",
+      "site": "https://www.cealsocial.org.br/",
+      "fontes": [
+        {
+          "url": "https://www.cealsocial.org.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DdZc1eZyZ2F/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

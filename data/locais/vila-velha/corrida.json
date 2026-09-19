@@ -24,6 +24,26 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "vila-velha-corrida-impact-fitness",
+      "nome": "Impact Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.336092,
+      "longitude": -40.287323,
+      "coordenada_origem": "cnefe",
+      "cnpj": "46729090000157",
+      "endereco": "Rua Inácio Higino, 360 — Centro de Vila Velha",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/impactfitnessvv/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Daxwz_8iHKk/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }

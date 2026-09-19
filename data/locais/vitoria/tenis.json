@@ -24,6 +24,27 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "vitoria-tenis-clube-de-natacao-e-regatas-alvares-cabral",
+      "nome": "Clube de Natação e Regatas Álvares Cabral",
+      "ramo": "estabelecimento",
+      "latitude": -20.318396,
+      "longitude": -40.309581,
+      "coordenada_origem": "cnefe",
+      "cnpj": "28165207000135",
+      "endereco": "Av. Mal. Mascarenhas de Moraes, 2100 — Bento Ferreira",
+      "site": "https://clubealvarescabral.com.br/",
+      "fontes": [
+        {
+          "url": "https://clubealvarescabral.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DadP1PXNjUJ/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }

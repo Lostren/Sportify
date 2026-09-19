@@ -120,6 +120,46 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "serra-musculacao-academia-v-force",
+      "nome": "Academia V-Force",
+      "ramo": "estabelecimento",
+      "latitude": -20.151518,
+      "longitude": -40.241885,
+      "coordenada_origem": "cnefe",
+      "cnpj": "53541641000110",
+      "endereco": "Rua Paraná, 30 — Planície da Serra",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/academiavforce/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DSDFLSokXax/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-wolner-fitness",
+      "nome": "Wolner Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.198219,
+      "longitude": -40.231056,
+      "coordenada_origem": "cnefe",
+      "cnpj": "15549241000161",
+      "endereco": "Av. Paulo Pereira Gomes, 1537 — Morada de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/wolnerfitness/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DYhbN2XS-hT/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }
