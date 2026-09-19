@@ -242,8 +242,10 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
   }
 
   // Camada 3: sem endereço, uma 2ª busca voltada a ele. O Google mostra o trecho da bio do
-  // Instagram mais perto das palavras buscadas, e é aí que o endereço costuma aparecer.
-  if (!endereco && nome) {
+  // Instagram mais perto das palavras buscadas, e é aí que o endereço costuma aparecer. Só se
+  // a 1ª achou alguma página do local: sem ela, a 2ª não deu nenhum `aberto` em 103 casos de
+  // Vitória e Vila Velha (19/09/2026), e a cota do Serper é pequena.
+  if (!endereco && nome && (achado.site || achado.instagram || achado.facebook)) {
     const outra = await buscarDoLocal('endereço')
     camadas.push('serper-endereco')
     if (outra.endereco) {
