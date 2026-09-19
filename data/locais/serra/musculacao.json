@@ -1,0 +1,125 @@
+{
+  "cidade": "Serra",
+  "esporte": "musculacao",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "serra-musculacao-estacao-fitness",
+      "nome": "Estação Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.134772,
+      "longitude": -40.294399,
+      "coordenada_origem": "cnefe",
+      "cnpj": "60692965000114",
+      "endereco": "Rua Tambú, 122 — Vista da Serra II",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/p/Cjq4tEmOIEO/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DPFIFsyERrL/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-transformers-fitness",
+      "nome": "Academia Transformers Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.135246,
+      "longitude": -40.189528,
+      "coordenada_origem": "cnefe",
+      "cnpj": "25264213000151",
+      "endereco": "Av. Minas Gerais, 15 — Jardim Atlântico",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/reel/DTc3XJcDRf8/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-vida-ativa",
+      "nome": "Academia Vida Ativa",
+      "ramo": "estabelecimento",
+      "latitude": -20.125586,
+      "longitude": -40.312754,
+      "coordenada_origem": "cnefe",
+      "cnpj": "20539435000116",
+      "endereco": "Rua Floriano Peixoto, 239 — São Judas Tadeu",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/ac.vidaativa/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DbBTlE6Cfsf/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-colina-fitness-studio-personal",
+      "nome": "Colina Fitness - Studio Personal",
+      "ramo": "estabelecimento",
+      "latitude": -20.188497,
+      "longitude": -40.258837,
+      "coordenada_origem": "cnefe",
+      "cnpj": "40206737000180",
+      "endereco": "Av. Mestre Álvaro, 411 — Colina de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/colinafitness/reels/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DTWNX3CklQC/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-imperium-academia",
+      "nome": "Imperium Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.203239,
+      "longitude": -40.243821,
+      "coordenada_origem": "cnefe",
+      "cnpj": "18778546000133",
+      "endereco": "Rua Gustavo Barroso, 570 — Guaraciaba",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/imperium.academia/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DXsbMiXkv2a/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-ponto-k-academia",
+      "nome": "Ponto K Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.055732,
+      "longitude": -40.198523,
+      "coordenada_origem": "cnefe",
+      "cnpj": "41351961000128",
+      "endereco": "R. Carlos Augusto Simões, 205 — Reis Magos",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/reel/C0d3s7bu11o/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Dbbz3TkgWd3/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
