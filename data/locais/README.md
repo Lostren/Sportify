@@ -79,6 +79,21 @@ O exemplo é inventado. Não copie os dados dele.
 
 Na carga, todo local entra com `source = 'manual'`.
 
+### Como carregar
+
+`scripts/locais/carregar.ts` valida todos os arquivos e escreve o SQL da carga na saída padrão;
+`scripts/locais/carga.ts` monta esse SQL. Quem executa é o `psql`, **como `postgres`**: as duas
+tabelas revogam escrita de todo papel da API (migration 007), então a service role não serve.
+
+```sh
+npm run db:locais                                  # no Supabase local
+npx vite-node -c vitest.config.ts scripts/locais/carregar.ts > carga.sql   # só gera o SQL
+```
+
+A carga é idempotente, porque o `id` do arquivo é o `source_external_id`: rodar de novo
+atualiza e acrescenta, nunca duplica. Local apagado de um arquivo continua no banco até alguém
+rodar com `--podar`, que apaga o que não está mais em arquivo nenhum (só `source = 'manual'`).
+
 ## Regras
 
 **O `id` nunca muda.** Ele é obrigatório, único entre todos os arquivos, e segue
