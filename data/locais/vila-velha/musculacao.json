@@ -1,0 +1,173 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "musculacao",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Body & Soul tem dois CNPJs no mesmo endereço, e RayaFit tem um CNPJ registrado na Praça Assis Chateaubriand, 01 (Ibes) com a mesma prova; entram uma vez. Studio Fabrício Bastos tem duas unidades. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vila-velha-musculacao-rayafit-academia",
+      "nome": "RayaFit Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.34945,
+      "longitude": -40.285379,
+      "coordenada_origem": "cnefe",
+      "cnpj": "50282210000198",
+      "endereco": "R. Goiânia, 55 — Itapuã",
+      "site": "https://rayafit.com.br/",
+      "fontes": [
+        {
+          "url": "https://rayafit.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DPxGLCGEW2T/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-academia-gloria-fit",
+      "nome": "Academia Glória Fit",
+      "ramo": "estabelecimento",
+      "latitude": -20.337771,
+      "longitude": -40.304324,
+      "coordenada_origem": "cnefe",
+      "cnpj": "41844412000195",
+      "endereco": "R. Dom Pedro II, 28 — Glória",
+      "site": "https://www.gloriafit.com.br/",
+      "fontes": [
+        {
+          "url": "https://www.gloriafit.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DQ39HwKDkxb/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-academia-produtiva",
+      "nome": "Academia Produtiva",
+      "ramo": "estabelecimento",
+      "latitude": -20.356368,
+      "longitude": -40.312097,
+      "coordenada_origem": "cnefe",
+      "cnpj": "07457973000101",
+      "endereco": "R. Crisântemo, 54 — Brisamar",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/academiaprodutiva.vv/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DUieiTsDZXg/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-academia-universidade-do-corpo",
+      "nome": "Academia Universidade do Corpo",
+      "ramo": "estabelecimento",
+      "latitude": -20.351283,
+      "longitude": -40.28449,
+      "coordenada_origem": "cnefe",
+      "cnpj": "36621767000185",
+      "endereco": "Rua Brasília, 7 — Itapuã",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/p/Academia-Universidade-do-Corpo-100064792338005/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DQraODJDShT/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-body-soul",
+      "nome": "Body & Soul",
+      "ramo": "estabelecimento",
+      "latitude": -20.381039,
+      "longitude": -40.310521,
+      "coordenada_origem": "cnefe",
+      "cnpj": "59436562000125",
+      "endereco": "Av. Saturnino Rangel Mauro, 3250 — Praia de Itaparica",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/bodysoulvv/reels/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DYKZNgfjSat/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-fit-house-academia",
+      "nome": "Fit House Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.350196,
+      "longitude": -40.305146,
+      "coordenada_origem": "cnefe",
+      "cnpj": "34577145000171",
+      "endereco": "R. Guarajas, 275 — Soteco",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/academiafithousevv/?locale=pt_BR",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DccV8b2JUqF/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-studio-fabricio-bastos-praia-da-costa",
+      "nome": "Studio Fabrício Bastos - Praia da Costa",
+      "ramo": "estabelecimento",
+      "latitude": -20.345393,
+      "longitude": -40.285094,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "59717335000178",
+      "endereco": "Av. Hugo Musso, 1433 — Praia da Costa",
+      "site": "https://www.studiofabriciobastos.com.br/unidades/",
+      "fontes": [
+        {
+          "url": "https://www.studiofabriciobastos.com.br/unidades/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DayhhFHBQdg/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-studio-fabricio-bastos-itaparica",
+      "nome": "Studio Fabrício Bastos - Itaparica",
+      "ramo": "estabelecimento",
+      "latitude": -20.373851,
+      "longitude": -40.307025,
+      "coordenada_origem": "cnefe",
+      "cnpj": "56209290000132",
+      "endereco": "Rua Humberto Pereira, 254 — Praia de Itaparica",
+      "site": "https://www.studiofabriciobastos.com.br/unidades/",
+      "fontes": [
+        {
+          "url": "https://www.studiofabriciobastos.com.br/unidades/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DayhhFHBQdg/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

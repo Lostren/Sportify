@@ -1,0 +1,30 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "ciclismo",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento: estúdio de bike indoor. Pendências de coordenada manual e conferência manual: issue #48. Ciclovias (ramo público) não pesquisadas.",
+  "locais": [
+    {
+      "id": "vila-velha-ciclismo-be-cycle-vila-velha",
+      "nome": "Be Cycle Vila Velha",
+      "ramo": "estabelecimento",
+      "latitude": -20.336531,
+      "longitude": -40.282016,
+      "coordenada_origem": "cnefe",
+      "cnpj": "66765888000161",
+      "endereco": "Av. Henrique Moscoso, 90 — Praia da Costa",
+      "site": "https://studiobecycle.com/",
+      "fontes": [
+        {
+          "url": "https://studiobecycle.com/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DaC7mSyBk3w/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

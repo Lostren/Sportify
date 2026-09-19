@@ -1,0 +1,30 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "judo",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vila-velha-judo-alem-dos-tatames",
+      "nome": "Além dos Tatames",
+      "ramo": "estabelecimento",
+      "latitude": -20.340761,
+      "longitude": -40.287384,
+      "coordenada_origem": "cnefe",
+      "cnpj": "36098731000169",
+      "endereco": "R. Romero Lofego Botelho, 7 — Praia da Costa",
+      "site": "https://www.alemdostatames.com/",
+      "fontes": [
+        {
+          "url": "https://www.alemdostatames.com/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DXFOTpVEXal/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "yoga",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vila-velha-yoga-saude-blindada",
+      "nome": "Saúde Blindada",
+      "ramo": "estabelecimento",
+      "latitude": -20.329903,
+      "longitude": -40.278653,
+      "coordenada_origem": "cnefe",
+      "cnpj": "34802671000198",
+      "endereco": "Rua João Joaquim da Mota, 333 — Praia da Costa",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/reel/DWerOi8Auq-/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DcwvIEmiqAr/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
