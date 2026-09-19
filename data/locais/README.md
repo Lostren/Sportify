@@ -137,3 +137,21 @@ como se fosse bug.
 | `importado` | A busca foi completa: o que existe está no arquivo |
 | `parcial` | Achou locais, mas sabe que falta. Diga o que falta em `notas` |
 | `ausente` | Procurou e não existe. `locais` fica vazio |
+
+## Dados da pesquisa, fora do repositório
+
+A pesquisa ([skill `pesquisa-locais`](../../.claude/skills/pesquisa-locais/SKILL.md)) guarda o
+que coletou em `~/.cache/sportify-locais/`, fora do git:
+
+- `serper/`: a resposta de cada busca no Serper. A cota grátis é de 2.500 buscas **no total**,
+  e o que está aqui não é buscado de novo;
+- `brasilapi/`: a razão social dos CNPJs sem nome fantasia. Traz o quadro de sócios (nomes de
+  pessoas físicas): **nunca vai para o repositório**;
+- `candidatos-<cidade>.json`, `verificacao-<cidade>.json` e `publico-<cidade>-<esporte>.json`:
+  os candidatos e o resultado da checagem, de onde saem os arquivos desta pasta.
+
+Os CSVs do CNPJ e do CNEFE também ficam lá, mas o `scripts/locais/baixar.sh` baixa de novo.
+
+Ao fim de cada cidade, copie o resto para `~/backups/sportify-locais/<data>/`. Fica fora do
+repositório de propósito: `git clean -fdx` apaga pasta ignorada, e um `git add -f` basta para os
+dados da BrasilAPI irem parar no GitHub. A primeira cópia, de 19/09/2026, tem Vitória.
