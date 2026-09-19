@@ -74,14 +74,17 @@ const gravar = (arquivos: Record<string, ArquivoDeLocais>) => {
 }
 
 if (args.includes('--publico')) {
-  const FRASE =
-    'Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/' +
-    pasta +
-    '-publico.json).'
-  const { resultado } = ler<{ resultado: Record<string, LugarPublico[]> }>(
-    join(CACHE, `publico-${pasta}.json`),
-    { resultado: {} },
-  )
+  const FRASE = {
+    vitoria:
+      'Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).',
+    'vila-velha':
+      'Ramo público: núcleos dos projetos Campeões da Vila e Vila Ativa com vaga na lista oficial da prefeitura (notícia de 09/09/2026), com o ponto do CNEFE pelo endereço ou pelo nome do lugar, por scripts/locais/publico.ts; núcleo sem ponto é pendência de coordenada manual (issue #48). Quadras e praças sem programa ficaram de fora: não há base oficial com coordenada.',
+  }[pasta as string]
+  if (!FRASE) throw new Error(`Sem frase de ramo público para ${pasta}`)
+  const { resultado, sem_ponto: semPonto } = ler<{
+    resultado: Record<string, LugarPublico[]>
+    sem_ponto: string[]
+  }>(join(CACHE, `publico-${pasta}.json`), { resultado: {}, sem_ponto: [] })
   const arquivos: Record<string, ArquivoDeLocais> = {}
   const novos: string[] = []
   const repetidos: string[] = []
@@ -98,7 +101,8 @@ if (args.includes('--publico')) {
         continue
       }
       const local = montarLocalPublico(lugar, esporte, pasta)
-      if (arquivo.locais.some((l) => l.id === local.id)) local.id = `${local.id}-${lugar.codLocal}`
+      for (let n = 2; arquivo.locais.some((l) => l.id === local.id); n++)
+        local.id = `${montarLocalPublico(lugar, esporte, pasta).id}-${lugar.codLocal ?? n}`
       arquivo.locais.push(local)
       arquivo.pesquisado_em = hoje
       novos.push(`${esporte}: ${local.nome} — ${local.endereco}`)
@@ -110,6 +114,7 @@ if (args.includes('--publico')) {
   console.log(`${cidade.nome}, ramo público: ${novos.length} novos (${porEsporte.join(', ')}).`)
   console.log(`Já no arquivo (${repetidos.length}):\n  ${repetidos.join('\n  ') || '—'}`)
   if (args.includes('--novos')) console.log(`Novos:\n  ${novos.join('\n  ')}`)
+  console.log(`Sem ponto (${semPonto.length}):\n  ${semPonto.join('\n  ') || '—'}`)
   if (escrever) gravar(arquivos)
   process.exit(0)
 }

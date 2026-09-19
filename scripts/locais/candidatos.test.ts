@@ -242,3 +242,36 @@ describe('coordenadaDoTexto', () => {
     expect(coordenadaDoTexto(indice, 'Rua Eurico de Aguiar')).toBeNull()
   })
 })
+
+describe('IndiceCnefe.porNome', () => {
+  const ponto = (estabelecimento: string, localidade: string, latitude: number): PontoCnefe => ({
+    cep: '29100000',
+    numero: '',
+    ruas: [],
+    especie: '4',
+    estabelecimento,
+    localidade,
+    endereco: 'RUA SAPUCAIA, 30',
+    nivel: 1,
+    latitude,
+    longitude: -40.3,
+  })
+  const indice = new IndiceCnefe([
+    ponto('UMEF DESENBARGADOR FERREIRA COELHO', 'GLORIA', -20.33),
+    ponto('MERCEARIA PRAIA DOS RECIFES', 'PRAIA DOS RECIFES', -20.44),
+  ])
+
+  it('acha pelo nome no bairro, com erro de grafia', () => {
+    expect(indice.porNome('Quadra da UMEF Desembargador Ferreira Coelho', 'Glória')).toEqual({
+      latitude: -20.33,
+      longitude: -40.3,
+      origem: 'cnefe',
+      endereco: 'RUA SAPUCAIA, 30',
+    })
+  })
+
+  it('não casa em outro bairro nem pelas palavras do bairro', () => {
+    expect(indice.porNome('UMEF Desembargador Ferreira Coelho', 'Aribiri')).toBeNull()
+    expect(indice.porNome('Orla da Praia dos Recifes', 'Praia dos Recifes')).toBeNull()
+  })
+})

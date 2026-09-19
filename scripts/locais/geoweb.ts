@@ -122,7 +122,7 @@ export function distancia(
  * `raio` metros um do outro (quadras 1 a 4 da mesma praça, ginásio e quadra do mesmo
  * complexo), viram um só, no ponto do primeiro.
  */
-export function agruparPorLugar<T extends Equipamento>(
+export function agruparPorLugar<T extends Pick<Equipamento, 'nome' | 'latitude' | 'longitude'>>(
   itens: T[],
   raio = 100,
 ): { lugar: T; nome: string; juntos: T[] }[] {

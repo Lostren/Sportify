@@ -1,0 +1,172 @@
+/**
+ * Os núcleos esportivos da Prefeitura de Vila Velha (Campeões da Vila e Vila Ativa) para o ramo
+ * `publico` da issue #37, sem IO: a lista oficial da notícia de 09/09/2026, lida por código.
+ * A notícia só traz os núcleos com vaga; não há base com coordenada (nem GeoWeb, nem GeoBases):
+ * o ponto sai do CNEFE pelo endereço, ou é pendência de coordenada manual.
+ */
+import { esporteDaModalidade } from './vivacidade'
+
+export const URL_NUCLEOS_VILA_VELHA =
+  'https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015'
+
+/** As modalidades que abrem um bloco na notícia (o resto são os núcleos de cada uma). */
+const MODALIDADES = [
+  'Basquete',
+  'Academia popular',
+  'Boxe',
+  'Capoeira',
+  'Circuito funcional',
+  'Dança e ritmos',
+  'Aula de forró',
+  'Futebol society',
+  'Futebol de campo',
+  'Futsal',
+  'Ginástica rítmica',
+  'Ginástica localizada',
+  'Hidroginástica',
+  'Jiu-jítsu',
+  'Judô',
+  'Karatê',
+  'Kickboxing',
+  'Taekwondo',
+  'Vôlei de quadra',
+  'Handebol',
+]
+
+export type Nucleo = {
+  modalidade: string
+  esporte: string | null
+  bairro: string
+  local: string
+  horarios: string[]
+}
+
+const DIA = /^(-\s*)?(de\s+)?(segunda|terça|quarta|quinta|sexta|sábado|domingo)/i
+
+/** Os núcleos, na ordem da notícia, a partir do texto dela (uma linha por parágrafo). */
+export function lerNucleos(texto: string): Nucleo[] {
+  const nucleos: Nucleo[] = []
+  let modalidade = ''
+  let atual: Nucleo | undefined
+  for (const bruta of texto.split('\n')) {
+    const linha = bruta.replace(/\s+/g, ' ').trim()
+    if (!linha || /^Confira os núcleos/.test(linha)) continue
+    const bloco = MODALIDADES.find((m) => linha.startsWith(m))
+    if (bloco && (/vagas/.test(linha) || linha === bloco)) {
+      modalidade = bloco
+      // "Vôlei de quadra – Cobilândia – 10 vagas": a modalidade e o núcleo na mesma linha.
+      const resto = linha.slice(bloco.length).replace(/^\s*[–-]\s*/, '')
+      const bairro = resto.split(/\s+[–-]\s+/)[0]!
+      atual = undefined
+      if (bairro && !/^\d|vagas|Idade|Para o público|\(/.test(bairro))
+        nucleos.push((atual = novo(modalidade, bairro)))
+      continue
+    }
+    const local = /(?:^|\s[–-]\s*)Local:\s*(.*)$/.exec(linha)
+    if (local) {
+      atual ??= nucleos.at(-1)
+      if (atual && !atual.local) atual.local = local[1]!.trim()
+      const antes = linha.slice(0, local.index).trim()
+      if (atual && antes) atual.horarios.push(antes)
+      continue
+    }
+    if (DIA.test(linha) || /^\d|^- /.test(linha)) {
+      atual?.horarios.push(linha.replace(/^-\s*/, ''))
+      continue
+    }
+    if (!modalidade) continue
+    // Um núcleo: "Barramares – 30 vagas", "Jardim Colorado – de 7 a 10 anos", "Coqueiral de Itaparica".
+    const bairro = linha.split(/\s+[–-]\s+/)[0]!.trim()
+    if (/vagas|anos|^[A-ZÁ-Ú]/.test(linha) && bairro.length <= 40)
+      nucleos.push((atual = novo(modalidade, bairro)))
+  }
+  return nucleos
+    .filter((n) => n.local)
+    .map((n) => ({ ...n, horarios: n.horarios.map(semProfessor).filter(Boolean) }))
+}
+
+/** O horário sem o nome do professor ("– com a professora X", "(professor X)"). */
+export function semProfessor(horario: string): string {
+  return horario
+    .replace(/\s*\((?:com\s+)?(?:o|a)?\s*professor[a]?\s[^)]*\)/gi, '')
+    .replace(/\s*[–-]?\s*com\s+(?:o|a)\s+professor[a]?\s.*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function novo(modalidade: string, bairro: string): Nucleo {
+  return { modalidade, esporte: esporteDaModalidade(modalidade), bairro, local: '', horarios: [] }
+}
+
+/** O endereço de um `Local:` quando ele tem rua: "Arena Tartarugão - Rua Itaperuna, 150, Coqueiral" → "Rua Itaperuna, 150". */
+export function enderecoDoLocal(local: string): string {
+  const achado =
+    /\b((?:Rua|R\.|Avenida|Av\.|Alameda|Praça|Rodovia|Estrada)\s[^,]+,?\s*(?:n[º°o]\s*)?(?:\d+|s\/\s*n[º°]?))/i.exec(
+      local,
+    )
+  return achado ? achado[1]!.replace(/\s+/g, ' ').replace(/,\s*$/, '').trim() : ''
+}
+
+const ENTIDADES: Record<string, string> = {
+  amp: '&',
+  nbsp: ' ',
+  quot: '"',
+  lt: '<',
+  gt: '>',
+  ndash: '–',
+  mdash: '—',
+  ordm: 'º',
+  ordf: 'ª',
+  deg: '°',
+  ldquo: '“',
+  rdquo: '”',
+}
+
+/** Uma entidade HTML: numérica, das tabelas acima ou de letra acentuada (`&ccedil;`, `&atilde;`). */
+function entidade(nome: string): string {
+  if (nome.startsWith('#'))
+    return String.fromCodePoint(
+      nome[1] === 'x' ? parseInt(nome.slice(2), 16) : Number(nome.slice(1)),
+    )
+  if (ENTIDADES[nome]) return ENTIDADES[nome]
+  const acento = /^([a-zA-Z])(acute|grave|tilde|circ|cedil|uml)$/.exec(nome)
+  const marca = { acute: '́', grave: '̀', tilde: '̃', circ: '̂', cedil: '̧', uml: '̈' }
+  return acento
+    ? (acento[1]! + marca[acento[2] as keyof typeof marca]).normalize('NFC')
+    : `&${nome};`
+}
+
+/** O trecho da lista na notícia, em texto, um parágrafo por linha (de "Confira os núcleos" ao fim). */
+export function textoDaNoticia(html: string): string {
+  const texto = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(br|p|li|tr|div|h\d)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (_, nome: string) => entidade(nome))
+  const linhas = texto
+    .split('\n')
+    .map((l) => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+  const inicio = linhas.findIndex((l) => l.startsWith('Confira os núcleos'))
+  const fim = linhas.findIndex((l, i) => i > inicio && /Compartilh|Voltar/.test(l))
+  return inicio < 0 ? '' : linhas.slice(inicio, fim < 0 ? undefined : fim).join('\n')
+}
+
+/**
+ * O nome de um núcleo, pelo lugar: "Arena Tartarugão - Rua Itaperuna, 150" → "Arena Tartarugão";
+ * lugar genérico leva o bairro ("Praça do bairro" → "Praça do bairro (Riviera da Barra)"); só
+ * endereço vira "Núcleo esportivo (<bairro>)".
+ */
+export function nomeDoNucleo(nucleo: Pick<Nucleo, 'local' | 'bairro'>): string {
+  const nome = nucleo.local
+    .replace(/^\((.*?)\)/, '$1')
+    .replace(/^(No|Na|Em)\s+/i, '')
+    .split(/\s+[–-]\/?\s+|,/)[0]!
+    .replace(/\s*\(.*?\)\s*/g, ' ')
+    .replace(/[.\s]+$/, '')
+    .trim()
+  if (!nome || /^(Rua|R\.|Avenida|Av\.|Alameda|Rodovia|Estrada)(\s|$)/i.test(nome))
+    return `Núcleo esportivo (${nucleo.bairro})`
+  const generico = /\bdo bairro\b|^Centro Comunitário$|^Praça do bairro$/i.test(nome)
+  return (generico ? `${nome} (${nucleo.bairro})` : nome).replace(/^./, (c) => c.toUpperCase())
+}

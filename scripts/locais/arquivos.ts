@@ -115,17 +115,19 @@ export function esportesDoRegistro(registro: RegistroDaChecagem): string[] {
 
 /** Um lugar do ramo `publico`, como `publico.ts` grava em `publico-<cidade>.json`. */
 export type LugarPublico = {
-  codLocal: number
+  codLocal?: number
   nome: string
   latitude: number
   longitude: number
+  /** Da base oficial (Vitória) ou do CNEFE pelo endereço (Vila Velha). */
+  coordenada_origem?: 'fonte-oficial' | 'cnefe' | 'cnefe-aproximada'
   endereco: string
   horario?: string
   percurso?: true
   fontes: { url: string; consultado_em: string }[]
 }
 
-/** O local do ramo `publico` num esporte: coordenada da base oficial, sem `cnpj`. */
+/** O local do ramo `publico` num esporte, sem `cnpj`. */
 export function montarLocalPublico(lugar: LugarPublico, esporte: string, pasta: string): Local {
   return {
     id: `${pasta}-${esporte}-${slug(lugar.nome)}`,
@@ -133,7 +135,7 @@ export function montarLocalPublico(lugar: LugarPublico, esporte: string, pasta: 
     ramo: 'publico',
     latitude: lugar.latitude,
     longitude: lugar.longitude,
-    coordenada_origem: 'fonte-oficial',
+    coordenada_origem: lugar.coordenada_origem ?? 'fonte-oficial',
     ...(lugar.percurso && { percurso: true }),
     endereco: lugar.endereco,
     ...(lugar.horario && { horario: lugar.horario }),

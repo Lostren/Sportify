@@ -90,6 +90,11 @@ export type PontoCnefe = {
   /** Chaves de rua: o nome e, quando há, título + nome ("DOUTOR" + "EURICO DE AGUIAR"). */
   ruas: string[]
   especie: string
+  /** DSC_ESTABELECIMENTO e DSC_LOCALIDADE (bairro), normalizados; vazios nos domicílios. */
+  estabelecimento?: string
+  localidade?: string
+  /** O endereço como o CNEFE escreve ("RUA SAPUCAIA, 30"), só nos estabelecimentos. */
+  endereco?: string
   /** NV_GEO_COORD: 1 e 2 são o endereço; 3 é estimada; 4 a 6, face, localidade e setor. */
   nivel: number
   latitude: number
@@ -108,6 +113,18 @@ export function lerPontoCnefe(campo: Record<string, string>): PontoCnefe | null 
     numero: numeroDoEndereco(campo.NUM_ENDERECO ?? ''),
     ruas: titulo ? [nome, `${titulo} ${nome}`] : [nome],
     especie: campo.COD_ESPECIE ?? '',
+    ...(campo.DSC_ESTABELECIMENTO && {
+      estabelecimento: normalizar(campo.DSC_ESTABELECIMENTO),
+      localidade: normalizar(campo.DSC_LOCALIDADE ?? ''),
+      endereco: [
+        [campo.NOM_TIPO_SEGLOGR, campo.NOM_TITULO_SEGLOGR, campo.NOM_SEGLOGR]
+          .filter(Boolean)
+          .join(' '),
+        numeroDoEndereco(campo.NUM_ENDERECO ?? ''),
+      ]
+        .filter(Boolean)
+        .join(', '),
+    }),
     nivel: Number(campo.NV_GEO_COORD),
     latitude,
     longitude,
@@ -154,14 +171,41 @@ export class IndiceCnefe {
   private porCepNumero = new Map<string, PontoCnefe[]>()
   private porRuaNumero = new Map<string, PontoCnefe[]>()
   private numerosPorCep = new Map<string, PontoCnefe[]>()
+  private comNome: PontoCnefe[] = []
 
   constructor(pontos: Iterable<PontoCnefe>) {
     for (const ponto of pontos) {
+      if (ponto.estabelecimento && ponto.nivel <= 2) this.comNome.push(ponto)
       if (!ponto.numero) continue
       empilhar(this.porCepNumero, `${ponto.cep}|${ponto.numero}`, ponto)
       for (const rua of ponto.ruas) empilhar(this.porRuaNumero, `${rua}|${ponto.numero}`, ponto)
       empilhar(this.numerosPorCep, ponto.cep, ponto)
     }
+  }
+
+  /**
+   * A coordenada e o endereço de um estabelecimento pelo nome (escola, associação...), quando o
+   * endereço escrito não tem número no CNEFE. Contam as palavras de 4 letras ou mais do nome que
+   * não estão no nome do bairro ("Orla da Praia dos Recifes" não casa com a "Mercearia Praia dos
+   * Recifes"): pelo menos três, e 60% delas no nome do CNEFE (erro de grafia), no mesmo bairro, e
+   * um lugar só.
+   */
+  porNome(nome: string, bairro: string): (Coordenada & { endereco: string }) | null {
+    const noBairro = normalizar(bairro)
+    const palavras = normalizar(nome)
+      .split(' ')
+      .filter((p) => p.length >= 4 && !noBairro.split(' ').includes(p))
+    if (palavras.length < 3) return null
+    const achados = this.comNome.filter(
+      (p) =>
+        p.localidade === noBairro &&
+        palavras.filter((q) => p.estabelecimento!.split(' ').includes(q)).length >=
+          Math.ceil(palavras.length * 0.6),
+    )
+    const lugares = new Set(achados.map((p) => `${p.latitude},${p.longitude}`))
+    if (lugares.size !== 1) return null
+    const { latitude, longitude, endereco } = achados[0]!
+    return { latitude, longitude, origem: 'cnefe', endereco: endereco ?? '' }
   }
 
   /** O endereço existe no CNEFE e só tem domicílio: provável professor autônomo, não local. */
