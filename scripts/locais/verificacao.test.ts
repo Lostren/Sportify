@@ -15,6 +15,7 @@ import {
   lerJulgamento,
   mesmoEndereco,
   type Evidencia,
+  enderecoDoCnpjEm,
   foraDoCatalogoEm,
   modalidadesEm,
   type Resultado,
@@ -298,7 +299,7 @@ describe('lerBusca', () => {
         'Nossa escola tem 36 anos de tradição em Jardim da Penha oferecendo vários estilos de dança.',
     },
     {
-      title: '✨ Um espaço onde a dança ganha vida.',
+      title: 'Escola de Dança Monica Tenore on Instagram: "✨ Um espaço onde a dança ganha vida."',
       link: 'https://www.instagram.com/p/DZp_Y9mu7Pk/',
       snippet:
         'Escola de Dança Monica Tenore. Venha conhecer! R. Dr. Dido Fontes, 775 – Jardim da Penha, Vitória - ES',
@@ -344,7 +345,7 @@ describe('lerBusca', () => {
           data: '2026-08-29',
           proprio: false,
         },
-        { url: 'https://www.instagram.com/p/DZp_Y9mu7Pk/', data: '2026-06-16', proprio: false },
+        { url: 'https://www.instagram.com/p/DZp_Y9mu7Pk/', data: '2026-06-16', proprio: true },
       ],
       endereco: 'R. Dr. Dido Fontes, 775',
       enderecoUrl: 'https://www.instagram.com/p/DZp_Y9mu7Pk/',
@@ -414,7 +415,7 @@ describe('ajustes da rodada de Vitória (19/09/2026)', () => {
         snippet: 'R. Carlos Martins, 825',
       },
       {
-        title: 'MaxZone Praia do Canto',
+        title: 'MaxZone on Instagram: Praia do Canto',
         link: 'https://www.instagram.com/reel/DWPx5QtjkEV/',
         snippet: 'R. Celso Calmon, 267 - Praia do Canto',
       },
@@ -435,5 +436,63 @@ describe('ajustes da rodada de Vitória (19/09/2026)', () => {
     expect(achar('Av. Dário Lourenço S/N, 29026-000')).toBe('')
     expect(achar('Treinos de corrida de rua (@rp · 69 likes')).toBe('')
     expect(achar('Av. Dário Lourenço, 120')).toBe('Av. Dário Lourenço, 120')
+  })
+})
+
+describe('ajustes da análise dos 96 pendentes (19/09/2026)', () => {
+  const hoje = '2026-09-19'
+
+  it('1: acha o endereço do CNPJ escrito sem "Rua" ou "Av."', () => {
+    expect(
+      enderecoDoCnpjEm(
+        'Treinos! Waldir Soares de Mello, 55 - Jardim Camburi',
+        'RUA WALDIR SOARES DE MELLO, 55',
+      ),
+    ).toBe('Waldir Soares de Mello, 55')
+    expect(
+      enderecoDoCnpjEm(
+        'Paulino Muller, 433 ilha de Santa Maria',
+        'AVENIDA PAULINO MULLER, 433, LOJA 2',
+      ),
+    ).toBe('Paulino Muller, 433')
+    expect(enderecoDoCnpjEm('Paulino Muller, 12', 'AVENIDA PAULINO MULLER, 433')).toBe('')
+  })
+
+  it('2: perfil com ?hl= ou /reels/ é o perfil', () => {
+    const achado = lerBusca(
+      [
+        {
+          title: 'Coliseu Fight Club',
+          link: 'https://www.instagram.com/coliseufightclub/reels/?hl=pt',
+          snippet: '',
+        },
+      ],
+      'COLISEU FIGHT CLUB',
+      hoje,
+    )
+    expect(achado.instagram).toBe('https://www.instagram.com/coliseufightclub/')
+  })
+
+  it('4 e 5: golfe é fora do catálogo; pilates contemporâneo e escola de samba não são dança', () => {
+    expect(foraDoCatalogoEm('Clube Capixaba de Golfe')).toEqual(['golfe'])
+    expect(modalidadesEm('Pilates Contemporâneo')).toEqual([])
+    expect(modalidadesEm('Grêmio Recreativo Escola de Samba')).toEqual([])
+    expect(modalidadesEm('Aulas de samba e jazz contemporâneo')).toEqual(['danca'])
+  })
+
+  it('6: endereço de post de outra conta não vale', () => {
+    const resultados = [
+      {
+        title: 'Replay (@replayvix)',
+        link: 'https://www.instagram.com/replayvix/',
+        snippet: 'Vitória',
+      },
+      {
+        title: 'Nova coleção Replay',
+        link: 'https://www.instagram.com/p/DZp_Y9mu7Pk/',
+        snippet: 'Rua Oscar Freire, 778',
+      },
+    ]
+    expect(lerBusca(resultados, 'REPLAY', hoje).endereco).toBe('')
   })
 })

@@ -52,9 +52,14 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
       - o site, lido por código;
       - sem endereço, uma 2ª busca (`<nome> <cidade> ES endereço`): o Google mostra o trecho
         da bio perto dessas palavras;
-      - o que ainda faltar (endereço, data ou modalidade) com Instagram ou Facebook vira
+      - sem endereço em página do próprio local, fica `endereco-nao-confirmado` (quase
+        sempre o endereço só está em agregador, ou não há sede);
+      - com endereço, o que ainda faltar (data ou modalidade) com Instagram ou Facebook vira
         **`pendente-manual`**, com o link, para o mantenedor conferir à mão. Endereço que só
         veio de rede social tem de ser o do CNPJ; se não for, também vira `pendente-manual`.
+        Endereço de post só vale se o post for do próprio local;
+      - local só com esporte fora dos 20 (pilates, boxe, golfe...) não vai à conferência nem
+        ao juiz: não entra em arquivo nenhum.
    2. **Juiz:** os `aberto` vão ao Sonnet em lotes de 5, **sem ferramentas**. Ele julga só os
       trechos que o código juntou (salvos no campo `evidencia` de cada registro), e o código
       rebaixa o que ele não aceitar.

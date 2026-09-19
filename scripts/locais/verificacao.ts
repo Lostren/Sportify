@@ -77,7 +77,7 @@ export const MODALIDADES: Record<(typeof ESPORTES)[number], RegExp> = {
   corrida: /corrida|running|assessoria esportiva/i,
   crossfit: /cross ?fit|cross ?training/i,
   danca:
-    /dan[çc]a|ballet|bal[ée]\b|jazz|zumba|forr[óo]|samba|hip ?hop|contempor[âa]neo|sapateado|fit ?dance/i,
+    /dan[çc]a|ballet|bal[ée]\b|jazz|zumba|forr[óo]|(?<!escola de )samba|hip ?hop|sapateado|fit ?dance/i,
   escalada: /escalada|boulder/i,
   futebol: /futebol|futsal|society|soccer/i,
   'jiu-jitsu': /jiu[- ]?jitsu|\bbjj\b/i,
@@ -112,6 +112,11 @@ export const FORA_DO_CATALOGO: Record<string, RegExp> = {
   ginastica: /gin[áa]stica (art[íi]stica|r[íi]tmica|ol[íi]mpica)/i,
   futevolei: /futev[ôo]lei/i,
   bocha: /\bbocha\b/i,
+  golfe: /\bgolfe?\b/i,
+  mergulho: /mergulho|\bdiving\b/i,
+  automobilismo: /automobilismo|autom[óo]vel clube|\bkart\b/i,
+  pesca: /\bpesca\b/i,
+  camping: /\bcamping\b|campismo/i,
 }
 
 export function foraDoCatalogoEm(texto: string): string[] {
@@ -226,7 +231,7 @@ const GENERICAS = new Set(
     'FISICO ENSINO SERVICOS COMERCIO VITORIA VILA VELHA CARIACICA SERRA ES ESPIRITO SANTO UNIDADE ' +
     'GRUPO ASSOCIACAO ASSESSORIA ESPORTIVA PERSONAL TRAINER TRAINING SPORT SPORTS AND CORP ' +
     'CROSSFIT PILATES BOXE MUSCULACAO NATACAO FUTEBOL FUTSAL VOLEI TENIS BEACH TENNIS SURF SKATE ' +
-    'YOGA JIU JITSU JUDO KARATE CORRIDA CICLISMO ESCALADA FUNCIONAL CAPOEIRA'
+    'YOGA JIU JITSU JUDO KARATE CORRIDA CICLISMO ESCALADA FUNCIONAL CAPOEIRA GINASTICA'
   ).split(' '),
 )
 
@@ -331,6 +336,7 @@ export function lerBusca(
   }
   const distintivas = palavrasDistintivas(nome).slice(0, 2)
   if (distintivas.length === 0) return achado
+  const enderecos: { endereco: string; url: string; texto: string; ehPost: boolean }[] = []
 
   for (const r of resultados) {
     const link = r.link ?? ''
@@ -345,16 +351,21 @@ export function lerBusca(
     }
     if (NAO_PROVAM.test(host)) continue
 
-    const post = /instagram\.com\/(?:[\w.]+\/)?(?:p|reel)\/([\w-]+)/.exec(link)
-    const perfil = /instagram\.com\/([\w.]+)\/?$/.exec(link)
+    // Sem a consulta (`?hl=pt`); `/<perfil>/reels/` é o perfil.
+    const limpo = link.replace(/[?#].*$/, '')
+    const post = /instagram\.com\/(?:[\w.]+\/)?(?:p|reel)\/([\w-]+)/.exec(limpo)
+    const perfil = /instagram\.com\/([\w.]+)\/?(?:reels\/?)?$/.exec(limpo)
     const facebook = /(^|\.)facebook\.com$/.test(host)
       ? /^\/([\w.-]+)\/?(posts|videos|photos|reel)?/.exec(new URL(link).pathname)
       : null
     const data = (post && dataDoPost(post[1]!)) || dataDaBusca(r.date ?? '', hoje)
     if (post) {
       // O post do Instagram só entra pela data, que vem dele mesmo.
-    } else if (perfil && !['p', 'reel', 'explore', 'stories'].includes(perfil[1]!)) {
-      achado.instagram ||= link
+    } else if (
+      perfil &&
+      !['p', 'reel', 'reels', 'explore', 'stories', 'popular'].includes(perfil[1]!)
+    ) {
+      achado.instagram ||= `https://www.instagram.com/${perfil[1]}/`
     } else if (facebook) {
       if (NAO_SAO_PAGINA.has(facebook[1]!)) continue
       if (!facebook[2]) achado.facebook ||= link
@@ -366,18 +377,29 @@ export function lerBusca(
     } else {
       continue
     }
+    const ehPost = Boolean(post) || Boolean(facebook?.[2])
     if (data) achado.posts.push({ url: link, texto, data, proprio: false })
     achado.trechos.push({ url: link, texto })
-    // Vale o primeiro endereço, ou o primeiro que for o do CNPJ: o local pode ter unidades.
-    const endereco = ENDERECO.exec(texto)?.[0].trim()
-    const doCnpj = (e: string) => Boolean(enderecoDoCnpj) && mesmoEndereco(e, enderecoDoCnpj)
-    if (endereco && (!achado.endereco || (doCnpj(endereco) && !doCnpj(achado.endereco)))) {
-      achado.endereco = endereco
-      achado.enderecoUrl = link
-    }
+    // O regex acha "Rua X, 10"; sem "Rua" no texto, só o endereço do CNPJ é reconhecido.
+    const doRegex = ENDERECO.exec(texto)?.[0].trim() ?? ''
+    const endereco =
+      doRegex && enderecoDoCnpj && mesmoEndereco(doRegex, enderecoDoCnpj)
+        ? doRegex
+        : enderecoDoCnpjEm(texto, enderecoDoCnpj) || doRegex
+    if (endereco) enderecos.push({ endereco, url: link, texto, ehPost })
   }
   const perfil = /instagram\.com\/([\w.]+)/.exec(achado.instagram)?.[1]?.toLowerCase()
   for (const post of achado.posts) post.proprio = doProprioLocal(post.texto, perfil, distintivas)
+  // Endereço de post só vale se o post for do local (post de loja, evento ou aluno traz o
+  // endereço de outro lugar). Vale o primeiro, ou o primeiro que for o do CNPJ: o local pode
+  // ter unidades.
+  const validos = enderecos.filter((e) => !e.ehPost || doProprioLocal(e.texto, perfil, distintivas))
+  const escolhido =
+    validos.find((e) => enderecoDoCnpj && mesmoEndereco(e.endereco, enderecoDoCnpj)) ?? validos[0]
+  if (escolhido) {
+    achado.endereco = escolhido.endereco
+    achado.enderecoUrl = escolhido.url
+  }
   achado.posts.sort((a, b) => b.data.localeCompare(a.data))
   const todos = achado.trechos.map((t) => t.texto).join(' ')
   achado.esportes = modalidadesEm(todos)
@@ -424,6 +446,30 @@ export function mesmoEndereco(achado: string, doCnpj: string): boolean {
       .filter((p) => p.length >= 3 && !DO_LOGRADOURO.has(p) && !/\d/.test(p))
   const daRua = new Set(palavras(ruaDoCnpj))
   return palavras(achado.replace(/\d{1,5}\D*$/, '')).some((p) => daRua.has(p))
+}
+
+/**
+ * O endereço do CNPJ escrito no texto sem "Rua" ou "Av." ("Waldir Soares de Mello, 55 -
+ * Jardim Camburi"): uma palavra da rua do CNPJ e, logo depois, o número dele. Só confirma o
+ * endereço do CNPJ; o trecho volta sem acento.
+ */
+export function enderecoDoCnpjEm(texto: string, doCnpj: string): string {
+  const [rua = '', numero = ''] = doCnpj.split(',').map((p) => p.trim())
+  const n = numero.replace(/\D/g, '')
+  if (!n) return ''
+  const semAcento = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const achados = normalizar(rua)
+    .split(' ')
+    .filter((p) => p.length >= 4 && !DO_LOGRADOURO.has(p))
+    .map((p) =>
+      new RegExp(
+        `\\b${p}\\b[^,\\n()@·]{0,40}?,?\\s*(?:n[º°o.]?\\s*)?${n}\\b(?![-.]?\\d)`,
+        'i',
+      ).exec(semAcento),
+    )
+    .filter((m): m is RegExpExecArray => m !== null)
+    .sort((a, b) => a.index - b.index)
+  return achados[0]?.[0].trim() ?? ''
 }
 
 /**

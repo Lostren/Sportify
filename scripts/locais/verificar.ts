@@ -268,21 +268,23 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
   const data = doSite ? siteData : (post?.data ?? '')
   const sinalUrl = doSite ? achado.site : (post?.url ?? '')
 
-  // Faltou algo e há rede social: o mantenedor confere à mão, pelo link. O endereço que só
-  // veio da rede social tem de ser o do CNPJ: bio antiga ou de outra unidade muda o pino.
-  // Local só com esporte fora do catálogo não entra em arquivo: nem conferência à mão, nem juiz.
+  // Achado o endereço, faltou algo e há rede social: o mantenedor confere à mão, pelo link.
+  // Sem endereço em página do próprio local, fica `endereco-nao-confirmado`, sem conferência
+  // (decisão de 19/09/2026: quase sempre o endereço só está em agregador, ou não há sede).
+  // O endereço que só veio da rede social tem de ser o do CNPJ: bio antiga ou de outra unidade
+  // muda o pino. Local só com esporte fora do catálogo não entra em arquivo: nem conferência
+  // à mão, nem juiz.
   const soForaDoCatalogo = esportes.length === 0 && foraDoCatalogo.size > 0
   const rede = soForaDoCatalogo ? '' : achado.instagram || achado.facebook
   const daRede = /(^|\.)(instagram|facebook)\.com/.test(provaUrl)
   const faltam = [
-    !endereco && 'endereço',
     !data && 'data',
     esportes.length === 0 && 'modalidade',
-    endereco && daRede && !mesmoEndereco(endereco, c.endereco) && 'endereço igual ao do CNPJ',
+    daRede && !mesmoEndereco(endereco, c.endereco) && 'endereço igual ao do CNPJ',
   ]
     .filter(Boolean)
     .join(', ')
-  const pendente = Boolean(rede && faltam)
+  const pendente = Boolean(endereco && rede && faltam)
 
   const resultado: Resultado = conferir(
     {
