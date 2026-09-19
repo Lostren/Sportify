@@ -156,6 +156,33 @@ Cota do Serper para o ramo: **150 buscas** (decisão de 19/09/2026).
 o início ou o acesso principal, com `percurso: true` e o trecho no `nome`. O ponto vem de
 `fonte-oficial` quando a base traz; senão, é pendência de coordenada manual.
 
+## Busca direta por esporte
+
+Para os pares sem arquivo depois dos dois ramos. O ramo `estabelecimento` só vê CNAE esportivo
+principal: escola de surf, kite e SUP, ginásio de escalada e estúdio de yoga costumam ter outro
+CNAE (Toca Escalada: 7721700; Brazuka Paddle: 9319101), ou nenhum CNPJ.
+
+1. `scripts/locais/buscar-direta.ts <cidade>` (`--seco` só mostra as consultas): uma busca no
+   Serper por termo × esporte sem arquivo (`TERMOS` em `direta.ts`, dois por esporte; os de
+   `expectativa: "nao-ha"` ficam fora). Cada página achada (Instagram, Facebook ou site; guia,
+   agregador e notícia não) vira um candidato **sem CNPJ**, com a chave `direta:<página>`.
+   Ligar ao CNPJ pelo nome não funciona ("SCALA" dentro de "tocaescalada").
+2. `verificar.ts <cidade> ~/.cache/sportify-locais/candidatos-direta-<cidade>.json --saida
+   ~/.cache/sportify-locais/verificacao-direta-<cidade>.json`: o mesmo critério de `aberto`.
+   Sem CNPJ, nada garante a cidade: o endereço da prova tem de ter ponto no CNEFE dela, e o
+   juiz recusa endereço de outra cidade. Não há 2ª busca quando há site ou Instagram (o perfil
+   vai à Apify).
+3. `gerar.ts <cidade>` lê as duas checagens; local sem CNPJ entra sem o campo `cnpj`.
+4. `conferencia-direta.ts <arquivo.md>` escreve a lista da issue #48, só do cache.
+
+Medido em 19/09/2026 nas 4 cidades: 59 buscas, 198 candidatos, mais 199 buscas na checagem;
+1 `aberto`. O gargalo é o endereço: escola de praia e academia pequena não publicam rua e
+número.
+
+**Escola de praia (decisão de 19/09/2026):** surf, kitesurf, SUP e skimboard sem rua e número
+valem com a praia ou o posto escrito numa página do próprio local (`PRAIAS` em `direta.ts`), e
+o ponto é marcado à mão. Vão para a lista de conferência manual, não direto para o arquivo.
+
 ## O que não entra no arquivo
 
 - **Sem coordenada.** Vai para a lista de pendências de coordenada manual, no PR, com nome,

@@ -72,9 +72,11 @@ export function montarLocal(
     latitude: coordenada.latitude,
     longitude: coordenada.longitude,
     coordenada_origem: coordenada.origem,
-    cnpj: registro.cnpj,
+    // Sem CNPJ (busca direta), o registro tem a chave `direta:<página>`, que não vai ao arquivo.
+    ...(/^\d{14}$/.test(registro.cnpj) && { cnpj: registro.cnpj }),
     endereco:
-      curado.endereco ?? `${registro.endereco_prova.trim()} — ${emTitulo(candidato.bairro)}`,
+      curado.endereco ??
+      [registro.endereco_prova.trim(), emTitulo(candidato.bairro)].filter(Boolean).join(' — '),
     ...(site && { site }),
     fontes: urls.map((url) => ({ url, consultado_em: registro.conferido_em })),
   }

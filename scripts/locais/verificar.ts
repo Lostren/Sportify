@@ -243,6 +243,12 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
   }
   const achado = await buscarDoLocal('instagram')
   camadas.push('serper')
+  // Busca direta: a página achada pelo esporte vale mesmo que a busca pelo nome não a traga.
+  if (c.pagina) {
+    if (/instagram\.com\//.test(c.pagina)) achado.instagram ||= c.pagina
+    else if (/facebook\.com\//.test(c.pagina)) achado.facebook ||= c.pagina
+    else achado.site ||= c.pagina
+  }
   let { endereco, esportes } = achado
   let provaUrl = achado.enderecoUrl
   const posts = [...achado.posts]
@@ -254,7 +260,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
 
   // Camada 2: o site, por código.
   if (achado.site) {
-    const doSite = extrairDoSite(await baixarSite(achado.site))
+    const doSite = extrairDoSite(await baixarSite(achado.site), hoje)
     camadas.push('site')
     siteTrecho = doSite.trecho
     if (siteTrecho) trechos.push({ url: achado.site, texto: siteTrecho })
@@ -272,7 +278,14 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
   // Instagram mais perto das palavras buscadas, e é aí que o endereço costuma aparecer. Só se
   // a 1ª achou alguma página do local: sem ela, a 2ª não deu nenhum `aberto` em 103 casos de
   // Vitória e Vila Velha (19/09/2026), e a cota do Serper é pequena.
-  if (!endereco && nome && (achado.site || achado.instagram || achado.facebook)) {
+  // Na busca direta, o site é lido e o perfil do Instagram vai à Apify: a 2ª busca só serve à
+  // página que é só Facebook.
+  const soFacebook = !achado.site && !achado.instagram && Boolean(achado.facebook)
+  if (
+    !endereco &&
+    nome &&
+    (c.pagina ? soFacebook : achado.site || achado.instagram || achado.facebook)
+  ) {
     const outra = await buscarDoLocal('endereço')
     camadas.push('serper-endereco')
     if (outra.endereco) {
@@ -315,13 +328,18 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
     const daRede = /(^|\.)(instagram|facebook)\.com/.test(provaUrl)
     // Regra 2 (19/09/2026): o endereço do perfil, outro que o do CNPJ, vale se tiver ponto no
     // CNEFE da cidade; a coordenada sai dele.
-    const outroEndereco = daRede && Boolean(endereco) && !mesmoEndereco(endereco, c.endereco)
+    // Sem CNPJ, nada garante a cidade: o endereço da prova, de onde vier, tem de ter ponto no
+    // CNEFE dela.
+    const outroEndereco =
+      (daRede || !c.endereco) && Boolean(endereco) && !mesmoEndereco(endereco, c.endereco)
     const coordenada = outroEndereco ? coordenadaDoTexto(CNEFE, endereco) : null
     const data = doSite ? siteData : (post?.data ?? '')
     const faltam = [
       !data && 'data',
       esportes.length === 0 && !porAcademia && 'modalidade',
-      outroEndereco && !coordenada && 'endereço igual ao do CNPJ',
+      outroEndereco &&
+        !coordenada &&
+        (c.endereco ? 'endereço igual ao do CNPJ' : 'endereço com ponto no CNEFE'),
     ]
       .filter(Boolean)
       .join(', ')
@@ -333,7 +351,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
       soForaDoCatalogo,
       rede,
       faltam,
-      pendente: Boolean(endereco && rede && faltam),
+      pendente: Boolean(endereco && (rede || c.pagina) && faltam),
     }
   }
   let avaliado = avaliar()
@@ -341,7 +359,8 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
   // Camada 4: quem iria à conferência manual e tem Instagram: a Apify lê o perfil (bio,
   // categoria e legendas dos posts do dono). O endereço do perfil só substitui o achado se for
   // o do CNPJ; a regra do endereço não muda.
-  if (avaliado.pendente && achado.instagram && CHAVE_APIFY) {
+  // Sem CNPJ, o perfil também é lido quando falta o endereço: é a única prova que há.
+  if ((avaliado.pendente || (c.pagina && !endereco)) && achado.instagram && CHAVE_APIFY) {
     const usuario = /instagram\.com\/([\w.]+)/.exec(achado.instagram)?.[1] ?? ''
     const perfil = usuario
       ? await perfilDoInstagram(usuario, CHAVE_APIFY, join(CACHE, 'apify', 'perfis'))
@@ -385,7 +404,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
       sinal_ativo: '',
       sinal_ativo_data: data,
       observacao: pendente
-        ? `Falta ${faltam}: conferir à mão em ${rede}`
+        ? `Falta ${faltam}: conferir à mão em ${rede || c.pagina}`
         : soForaDoCatalogo
           ? 'Só esporte fora do catálogo: não entra em arquivo, sem juiz.'
           : '',
@@ -413,7 +432,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
     evidencia: {
       cnpj: c.cnpj,
       nome,
-      endereco_cnpj: `${c.endereco}, ${c.bairro}`,
+      endereco_cnpj: c.endereco ? `${c.endereco}, ${c.bairro}` : 'sem CNPJ',
       endereco: { achado: endereco, ...corta({ url: provaUrl, texto: enderecoTrecho }) },
       sinal: {
         data,
@@ -469,7 +488,8 @@ const candidatos = (JSON.parse(readFileSync(arquivo, 'utf8')) as Candidato[]).fi
 )
 const grupos = new Map<string, Candidato[]>()
 for (const c of candidatos) {
-  const chave = `${c.cep}|${normalizar(c.endereco)}`
+  // Sem endereço (busca direta, sem CNPJ), cada candidato é um local.
+  const chave = c.endereco ? `${c.cep}|${normalizar(c.endereco)}` : c.cnpj
   grupos.set(chave, [...(grupos.get(chave) ?? []), c])
 }
 // Um grupo já checado por qualquer um dos seus CNPJs não volta à fila.

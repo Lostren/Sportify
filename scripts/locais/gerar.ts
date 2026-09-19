@@ -123,11 +123,14 @@ if (args.includes('--publico')) {
   process.exit(0)
 }
 
-const registros = Object.values(
-  ler<Record<string, RegistroDaChecagem>>(join(CACHE, `verificacao-${pasta}.json`), {}),
+// A busca direta por esporte (`buscar-direta.ts`) entra junto, com os candidatos sem CNPJ.
+const registros = ['verificacao', 'verificacao-direta'].flatMap((nome) =>
+  Object.values(ler<Record<string, RegistroDaChecagem>>(join(CACHE, `${nome}-${pasta}.json`), {})),
 )
 const candidatos = Object.fromEntries(
-  ler<Candidato[]>(join(CACHE, `candidatos-${pasta}.json`), []).map((c) => [c.cnpj, c]),
+  ['candidatos', 'candidatos-direta']
+    .flatMap((nome) => ler<Candidato[]>(join(CACHE, `${nome}-${pasta}.json`), []))
+    .map((c) => [c.cnpj, c]),
 )
 const curadoria = ler<Curadoria>(join(AQUI, 'curadoria', `${pasta}.json`), {})
 const cnefe = await lerCnefe(join(CACHE, `cnefe-${cidade.ibge}.csv`))
@@ -152,7 +155,9 @@ for (const { registro, candidato } of abertos) {
       caminho,
       arquivoVazio(
         esporte,
-        'Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.',
+        registro.cnpj.startsWith('direta:')
+          ? 'Busca direta por esporte (scripts/locais/buscar-direta.ts): páginas achadas pelo esporte no Google, com endereço na prova e sinal de ativo, gerado por scripts/locais/gerar.ts; locais sem CNPJ entram sem o campo. Nem o ramo estabelecimento (pelo CNAE) nem o público (bases e programas da prefeitura) acharam local deste esporte. Pendências: issue #48.'
+          : 'Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.',
       ),
     ))
     if (arquivo.locais.some((l) => l.cnpj === registro.cnpj)) continue
@@ -189,7 +194,10 @@ for (const { registro, candidato } of abertos) {
       continue
     }
     if (arquivo.locais.some((l) => l.id === local.id))
-      local.id = `${local.id}-${registro.cnpj.slice(8, 12)}`
+      local.id = `${local.id}-${registro.cnpj
+        .replace(/[^a-z0-9]/gi, '')
+        .slice(-4)
+        .toLowerCase()}`
     arquivo.locais.push(local)
     arquivo.pesquisado_em = hoje
     novos.push(`${esporte}: ${local.nome} — ${local.endereco} (${local.coordenada_origem})`)

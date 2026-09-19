@@ -62,7 +62,7 @@ export type Resultado = {
  * Sites que não provam nada: guias e agregadores que copiam o CNPJ, e os que a #37 proibiu
  * como fonte. Wellhub e TotalPass valem como sinal de ativo, mas não como prova.
  */
-const NAO_PROVAM =
+export const NAO_PROVAM =
   /(^|\.)(apontador|encontravitoria|diariocidade|guiamais|cnpj|econodata|casadosdados|solutudo|telelistas|brasilapi|wellhub|gympass|totalpass|google|openstreetmap|bing|yelp|tripadvisor|foursquare)\./i
 
 /**
@@ -177,9 +177,13 @@ export function textoDoHtml(html: string): string {
 /**
  * O que o código tira de um site sem modelo: o primeiro endereço com número, a data mais
  * recente (ISO ou dd/mm/aaaa), as modalidades escritas e, para o juiz, o texto em volta do
- * endereço e da primeira modalidade. Site raramente tem data.
+ * endereço e da primeira modalidade. Site raramente tem data. Data depois de `hoje` é de evento
+ * anunciado, não de publicação, e fica fora (Toca Escalada, 19/09/2026: "30/10/2026").
  */
-export function extrairDoSite(html: string): {
+export function extrairDoSite(
+  html: string,
+  hoje = '9999-12-31',
+): {
   endereco: string
   data: string
   esportes: string[]
@@ -190,7 +194,7 @@ export function extrairDoSite(html: string): {
   const datas: string[] = []
   for (const m of texto.matchAll(DATAS)) {
     const data = m[1] ? [m[1], m[2], m[3]].filter(Boolean).join('-') : `${m[6]}-${m[5]}-${m[4]}`
-    if (dataDoSinal(data)) datas.push(data)
+    if (dataDoSinal(data) && data <= hoje) datas.push(data)
   }
   const endereco = ENDERECO.exec(texto)
   const modalidade = ESPORTES.map((e) => MODALIDADES[e].exec(texto)).find(Boolean)
@@ -556,7 +560,9 @@ export type Evidencia = {
 
 /** O pedido ao juiz: o modelo de `prompts/julgar.md` com a cidade e o lote de evidências. */
 export function pedidoDoJuiz(modelo: string, cidade: string, lote: readonly Evidencia[]): string {
-  return modelo.replace('{cidade}', cidade).replace('{candidatos}', JSON.stringify(lote, null, 1))
+  return modelo
+    .replaceAll('{cidade}', cidade)
+    .replace('{candidatos}', JSON.stringify(lote, null, 1))
 }
 
 export type Julgamento = {

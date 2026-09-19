@@ -264,6 +264,12 @@ describe('extrairDoSite', () => {
     })
   })
 
+  it('data depois de hoje é de evento anunciado e fica fora', () => {
+    expect(extrairDoSite(`${html}<p>Festival em 30/10/2026</p>`, '2026-09-19').data).toBe(
+      '2026-06-16',
+    )
+  })
+
   it('ignora o que está em script', () => {
     expect(extrairDoSite('<script>Rua Falsa, 1</script><p>sem endereço</p>').endereco).toBe('')
   })
