@@ -1,0 +1,1120 @@
+{
+  "cidade": "Serra",
+  "esporte": "volei",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
+  "locais": [
+    {
+      "id": "serra-volei-estacao-cidadania-cultura",
+      "nome": "Estação Cidadania Cultura",
+      "ramo": "publico",
+      "latitude": -20.145307,
+      "longitude": -40.257701,
+      "coordenada_origem": "cnefe",
+      "endereco": "Rua José Domingos Martins, 142 — Novo Porto Canoa",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-da-estacao-cidadania-esporte-prof-jose-carlos-de-miranda-filho",
+      "nome": "Ginásio da Estação Cidadania - Esporte Prof. José Carlos de Miranda Filho",
+      "ramo": "publico",
+      "latitude": -20.181187,
+      "longitude": -40.21213,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Alfredo Galeno, s/nº — Vila Nova de Colares",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-campo-esportivo-do-parque-caminho-do-mar",
+      "nome": "Campo Esportivo do Parque Caminho do Mar",
+      "ramo": "publico",
+      "latitude": -20.21281,
+      "longitude": -40.210004,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Meridional, 2.129 — Cidade Continental (Setor Oceania)",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-de-feu-rosa",
+      "nome": "Ginásio Poliesportivo de Feu Rosa",
+      "ramo": "publico",
+      "latitude": -20.174762,
+      "longitude": -40.207359,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Eucaliptos x R. das Margaridas x R. das Avencas x R. Vitória Régia — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-maria-de-fatima-da-costa",
+      "nome": "Ginásio Poliesportivo Maria de Fátima da Costa",
+      "ramo": "publico",
+      "latitude": -20.227601,
+      "longitude": -40.281149,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Santo André, 246 — André Carloni",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-marcus-vinicius-guimaraes-lucas",
+      "nome": "Quadra Esportiva da Pç. Marcus Vinícius Guimarães Lucas",
+      "ramo": "publico",
+      "latitude": -20.129938,
+      "longitude": -40.209336,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Ribeirão Preto x R. Eldorado x Av. São Paulo — Lagoa de Jacaraipe",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-oscar-nunes-de-almeida",
+      "nome": "Quadra Esportiva da Pç. Oscar Nunes de Almeida",
+      "ramo": "publico",
+      "latitude": -20.205994,
+      "longitude": -40.273135,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Dido Fontes x R. 13 de Maio x R. Santa Rita — Jardim Tropical",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-afonso-aguiar-de-souza",
+      "nome": "Ginásio Afonso Aguiar de Souza",
+      "ramo": "publico",
+      "latitude": -20.153212,
+      "longitude": -40.250696,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Brasília x R. Pica-Pau x R. das Perdizes x R. dos Bem-Te-Vis — Porto Canoa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-cely-braga-guimaraes",
+      "nome": "Quadra Esportiva da Pç. Cely Braga Guimarães",
+      "ramo": "publico",
+      "latitude": -20.204892,
+      "longitude": -40.247247,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Evaristo Veiga x R. Graça Aranha x R. Guimarães Rosa x Tv. Romero Silvio — Chacara Parreiral",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-herondina-de-azevedo",
+      "nome": "Quadra Esportiva da Pç. Herondina de Azevedo",
+      "ramo": "publico",
+      "latitude": -20.193221,
+      "longitude": -40.192491,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. 22 de Abril x Av. 23 de Maio x R. Manoel Bermudes — Manguinhos",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-12-de-outubro",
+      "nome": "Quadra Esportiva da Pç. 12 de Outubro",
+      "ramo": "publico",
+      "latitude": -20.181875,
+      "longitude": -40.262193,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Cel. Walfredo Francisco Paiva x R. Ademar Gaspar de Oliveira x R. Dr. Arnaldo Andrade x R. José da Costa Muniz — Taquara I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-antenor-almeida",
+      "nome": "Quadra Esportiva Antenor Almeida",
+      "ramo": "publico",
+      "latitude": -20.121869,
+      "longitude": -40.299093,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Monte Libano x R. Leme x R. Copacabana x R. Castelinho — Jardim Guanabara",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-serra-dourada-iii",
+      "nome": "Quadra Esportiva da Pç. de Serra Dourada III",
+      "ramo": "publico",
+      "latitude": -20.136103,
+      "longitude": -40.251405,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Parari x R. Pelicano — Serra Dourada III",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-campo-esportivo-da-pc-de-serra-dourada-iii",
+      "nome": "Campo Esportivo da Pç. de Serra Dourada III",
+      "ramo": "publico",
+      "latitude": -20.136742,
+      "longitude": -40.253284,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Pelicano x Av. São Paulo x R. Gaivota — Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-poliesportiva-de-manoel-plaza",
+      "nome": "Quadra Poliesportiva de Manoel Plaza",
+      "ramo": "publico",
+      "latitude": -20.23272,
+      "longitude": -40.269327,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. AB x R. L — Manoel Plaza",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-central-carapina",
+      "nome": "Quadra Esportiva da Pç. de Central Carapina",
+      "ramo": "publico",
+      "latitude": -20.218643,
+      "longitude": -40.276138,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Brasil x R. da Vala — Central Carapina",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-do-portal",
+      "nome": "Quadra Esportiva da Pç. do Portal",
+      "ramo": "publico",
+      "latitude": -20.166299,
+      "longitude": -40.192591,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Japão x R. Hawai x Av. Raul Leão Castello — Portal de Jacaraipe",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-sao-diogo-i",
+      "nome": "Quadra Esportiva da Pç. de São Diogo I",
+      "ramo": "publico",
+      "latitude": -20.217311,
+      "longitude": -40.260713,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Oswaldo Cruz de Souza x R. Euclides da Cunha x R. Joaquim Nabuco — São Diogo",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-da-paz",
+      "nome": "Quadra Esportiva da Pç. da Paz",
+      "ramo": "publico",
+      "latitude": -20.229781,
+      "longitude": -40.280014,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. da Paz x R. São Paulo x R. Rio Doce x R. Rio Parnaíba — Andre Carloni",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-antonio-borges-miguel",
+      "nome": "Quadra Esportiva da Pç. Antônio Borges Miguel",
+      "ramo": "publico",
+      "latitude": -20.124931,
+      "longitude": -40.314289,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Floriano Peixoto x R. Elesbão Alexandre Miranda — Nossa Senhora da Conceição",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-serra-sede",
+      "nome": "Ginásio Poliesportivo Serra Sede",
+      "ramo": "publico",
+      "latitude": -20.127192,
+      "longitude": -40.30575,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Putiri, s/nº — Serra Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-do-parque-da-cidade",
+      "nome": "Quadra Esportiva do Parque da Cidade",
+      "ramo": "publico",
+      "latitude": -20.201155,
+      "longitude": -40.259508,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Anchieta, s/nº — Parque Residencial Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-jose-gomes-da-motta",
+      "nome": "Quadra Esportiva da Pç. José Gomes da Motta",
+      "ramo": "publico",
+      "latitude": -20.199808,
+      "longitude": -40.255104,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Isaac Newton x R. Thomaz Edson — Parque Residencial Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-miguel-angelo",
+      "nome": "Quadra Esportiva da Pç. Miguel Ângelo",
+      "ramo": "publico",
+      "latitude": -20.198293,
+      "longitude": -40.247688,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Miguel Ângelo x R. Rafael x R. Renoir — Parque Res Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-de-laranjeiras",
+      "nome": "Ginásio Poliesportivo de Laranjeiras",
+      "ramo": "publico",
+      "latitude": -20.197655,
+      "longitude": -40.2539,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Coelho Neto, s/nº — Parque Res Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-do-conjunto-carapina-i",
+      "nome": "Ginásio do Conjunto Carapina I",
+      "ramo": "publico",
+      "latitude": -20.243632,
+      "longitude": -40.266516,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. C 3, s/nº — Carapina 1",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-de-serra-dourada-ii",
+      "nome": "Ginásio de Serra Dourada II",
+      "ramo": "publico",
+      "latitude": -20.138319,
+      "longitude": -40.246816,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. da Dália x R. das Acacias — Serra Dourada II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-aurindo-gomes-da-silva",
+      "nome": "Quadra Esportiva da Pç. Aurindo Gomes da Silva",
+      "ramo": "publico",
+      "latitude": -20.21583,
+      "longitude": -40.245534,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Brasil x R. Tiê x R. Pavão x R. Quetzal — Novo Horizonte",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-maringa",
+      "nome": "Quadra Esportiva da Pç. de Maringá",
+      "ramo": "publico",
+      "latitude": -20.161912,
+      "longitude": -40.253618,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Perimetral x R. Um — Maringa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-da-familia",
+      "nome": "Quadra Esportiva da Pç. da Família",
+      "ramo": "publico",
+      "latitude": -20.234125,
+      "longitude": -40.28808,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Afonso Claúdio x R. Guarapari x R. Águia Branca — Jardim Carapina",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-planicie-da-serra",
+      "nome": "Quadra Esportiva da Pç. de Planície da Serra",
+      "ramo": "publico",
+      "latitude": -20.151149,
+      "longitude": -40.244438,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. C x R. F x R. G — Planicie da Serra",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-joao-belarmino-de-vasconcelos",
+      "nome": "Quadra Esportiva da Pç. João Belarmino de Vasconcelos",
+      "ramo": "publico",
+      "latitude": -20.138248,
+      "longitude": -40.245153,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Mimosa x Av. Belo Horizonte — Serra Dourada II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-sao-domingos",
+      "nome": "Quadra Esportiva da Pç. de São Domingos",
+      "ramo": "publico",
+      "latitude": -20.123113,
+      "longitude": -40.30415,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. São Pedro x Rod. Governador Mário Covas (alça lateral) — São Domingos",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-paulo-scardine",
+      "nome": "Quadra Esportiva da Pç. Paulo Scardine",
+      "ramo": "publico",
+      "latitude": -20.134991,
+      "longitude": -40.293056,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Eucaliptos x Rod. Governador Mário Costa (lateral) — Vista da Serra II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-helio-ferraz",
+      "nome": "Quadra Esportiva da Pç. de Helio Ferraz",
+      "ramo": "publico",
+      "latitude": -20.24069,
+      "longitude": -40.267231,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Rio Doce x R. Rio Negro x R. Rio Paraná — Helio Ferraz",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-de-pc-em-barcelona",
+      "nome": "Quadra Esportiva de Pç. em Barcelona",
+      "ramo": "publico",
+      "latitude": -20.171738,
+      "longitude": -40.25775,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Olinda, s/nº — Barcelona",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-em-barcelona",
+      "nome": "Ginásio Poliesportivo em Barcelona",
+      "ramo": "publico",
+      "latitude": -20.173015,
+      "longitude": -40.252325,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Região Sudeste, s/nº — Barcelona",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-hezekias-rodrigues-viana",
+      "nome": "Quadra Esportiva da Pç. Hezekias Rodrigues Viana",
+      "ramo": "publico",
+      "latitude": -20.124079,
+      "longitude": -40.189228,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Guarany x R. Todos os Santos x R. Santa Cecília x R. Guarajaras — Bairro das Laranjeiras Jacaraipe",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-sao-patricio",
+      "nome": "Quadra Esportiva da Pç. de São Patrício",
+      "ramo": "publico",
+      "latitude": -20.149823,
+      "longitude": -40.194648,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Safira x R. Rubi x R. Turquesa x R. Topázio — São Patricio",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-antonio-carlos-targino",
+      "nome": "Quadra Esportiva da Pç. Antonio Carlos Targino",
+      "ramo": "publico",
+      "latitude": -20.124008,
+      "longitude": -40.32023,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Aracajú x R. Maceió x R. São Paulo — São Marcos II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-colina-de-laranjeiras",
+      "nome": "Quadra Esportiva da Pç. de Colina de Laranjeiras",
+      "ramo": "publico",
+      "latitude": -20.187772,
+      "longitude": -40.258243,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Mestre Álvaro x Av. Serra dos Aimorés x Av. Monte Líbano x Av. Monte Carmelo — Colinas de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-encontro-das-aguas",
+      "nome": "Quadra Esportiva da Pç. Encontro das Águas",
+      "ramo": "publico",
+      "latitude": -20.155136,
+      "longitude": -40.18568,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Abido Saadi x R. Irene Terezinha Grechi Basílio — Parque Jacaraipe",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-feu-rosa",
+      "nome": "Quadra Esportiva da Pç. de Feu Rosa",
+      "ramo": "publico",
+      "latitude": -20.172457,
+      "longitude": -40.213979,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Flor de Cactus x Av. das Dálias — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-modesto-dantas-de-araujo",
+      "nome": "Quadra Esportiva da Pç. Modesto Dantas de Araújo",
+      "ramo": "publico",
+      "latitude": -20.174346,
+      "longitude": -40.20909,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Cravos x R. dos Eucaliptos x R. das Avencas x R. das Margaridas — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-poliesportiva-da-pc-dos-pescadores",
+      "nome": "Quadra Poliesportiva da Pç. dos Pescadores",
+      "ramo": "publico",
+      "latitude": -20.055419,
+      "longitude": -40.195554,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Dr. Milton David x Tv. Capitão Bley x Av. Edvaldo Lima x R. Projetada — Nova Almeida Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-jose-de-anchieta-ii-manoel-vieira-lessa",
+      "nome": "Quadra Esportiva da Pç. de José de Anchieta II (Manoel Vieira Lessa)",
+      "ramo": "publico",
+      "latitude": -20.199531,
+      "longitude": -40.278502,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. da Escelsa x R. Amazonas x R. Paraíba x R. Jesus Menino — Cantinho do Ceu",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-do-trabalhador-bloco-a",
+      "nome": "Quadra Esportiva da Pç. do Trabalhador - Bloco A",
+      "ramo": "publico",
+      "latitude": -20.131621,
+      "longitude": -40.28638,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Bela Vista x R. Continental - Bloco A — Planalto Serrano Bloco A",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-alvorada",
+      "nome": "Quadra Esportiva da Pç. Alvorada",
+      "ramo": "publico",
+      "latitude": -20.178572,
+      "longitude": -40.258921,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. 13 de Maio x R. Samuel Meira Brasil — Taquara II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-de-eldorado",
+      "nome": "Ginásio Poliesportivo de Eldorado",
+      "ramo": "publico",
+      "latitude": -20.148157,
+      "longitude": -40.263497,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Rio Doce x Av. Martin Pescador — Eldorado",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-eldorado",
+      "nome": "Quadra Esportiva da Pç. de Eldorado",
+      "ramo": "publico",
+      "latitude": -20.147642,
+      "longitude": -40.259137,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Martin Pescado x R. José Carlos dos Santos x R. Rio Salitre — El Dourado",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-de-cidade-continental-setor-europa",
+      "nome": "Quadra Esportiva da Pç. de Cidade Continental - Setor Europa",
+      "ramo": "publico",
+      "latitude": -20.213171,
+      "longitude": -40.231154,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Meridional x Av. dos Bárbaros x Av. Romana - Setor Europa — Cid Continental Europa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-da-pc-gessy-verdan-da-silva-praca-da-amasicc-setor-asia",
+      "nome": "Ginásio Poliesportivo da Pç. Gessy Verdan da Silva (Praça da AMASICC) - Setor Ásia",
+      "ramo": "publico",
+      "latitude": -20.221394,
+      "longitude": -40.228247,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Sibéria x Av. Japão - Setor Ásia — Cidade Continental",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-jose-claudio-da-silva-setor-africa",
+      "nome": "Ginásio Poliesportivo José Cláudio da Silva - Setor África",
+      "ramo": "publico",
+      "latitude": -20.21763,
+      "longitude": -40.227025,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Tripoli, s/nº - Setor África — Cidade Continental",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-adauto-ferreira-silva",
+      "nome": "Quadra Esportiva da Pç. Adauto Ferreira Silva",
+      "ramo": "publico",
+      "latitude": -20.162791,
+      "longitude": -40.269869,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Salvador x R. Adauto Ferreira Silva x R. Ilheus x R. Camaçari — Parque Residencial Mestre Alvaro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-ivaro-rodrigues-da-silva",
+      "nome": "Ginásio Poliesportivo Ivaro Rodrigues da Silva",
+      "ramo": "publico",
+      "latitude": -20.157584,
+      "longitude": -40.245253,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Cacú, s/nº — Mata da Serra",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-da-arena-esportiva-riviera-jucelio-nascimento-porto",
+      "nome": "Ginásio da Arena Esportiva Riviera Jucélio Nascimento Porto",
+      "ramo": "publico",
+      "latitude": -20.144171,
+      "longitude": -40.185701,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Abido Saad, s/nº — Estancia Monazitica",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-samuel-gregorio-ramos",
+      "nome": "Ginásio Samuel Gregório Ramos",
+      "ramo": "publico",
+      "latitude": -20.235023,
+      "longitude": -40.279338,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Anastácio Cassaro, s/nº — Boa Vista",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-noemia-nepomuceno-bregonci",
+      "nome": "Quadra Esportiva Noêmia Nepomuceno Bregonci",
+      "ramo": "publico",
+      "latitude": -20.195834,
+      "longitude": -40.271986,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Cedro x R. Peroba do Campo x Bc. do Major — José de Anchieta",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-em-carapina-grande",
+      "nome": "Quadra Esportiva em Carapina Grande",
+      "ramo": "publico",
+      "latitude": -20.226935,
+      "longitude": -40.272344,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Tubarão, s/nº — Carapina Grande",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-do-comite-do-idoso-de-jacaraipe-grupo-para-idosos",
+      "nome": "Quadra esportiva do Comitê do Idoso de Jacaraípe - Grupo para Idosos",
+      "ramo": "publico",
+      "latitude": -20.147236,
+      "longitude": -40.188451,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Maranhão, nº 415 — Estancia Monazitica",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-do-centro-de-ati-integ-conviver-para-viver-melhor",
+      "nome": "Quadra Esportiva do Centro de Ati. Integ. - Conviver Para Viver Melhor",
+      "ramo": "publico",
+      "latitude": -20.238176,
+      "longitude": -40.276602,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Colibris, s/nº — Eurico Salles",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-da-pc-abraao-felipe",
+      "nome": "Ginásio da Pç. Abraão Felipe",
+      "ramo": "publico",
+      "latitude": -20.173697,
+      "longitude": -40.282185,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Miguel José x R. Carlos Romão x R. Aristides Corrêa x R. Ornácio Sidônio dos Santos — Pitanga",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-da-pc-de-serra-dourada-i",
+      "nome": "Ginásio da Pç. de Serra Dourada I",
+      "ramo": "publico",
+      "latitude": -20.135231,
+      "longitude": -40.244713,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Vitória, s/nº — Serra Dourada I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-da-estacao-conhecimento",
+      "nome": "Ginásio da Estação Conhecimento",
+      "ramo": "publico",
+      "latitude": -20.211219,
+      "longitude": -40.233619,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Meridional, s/nº — Bicanga",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-do-mec-municipal-esporte-clube",
+      "nome": "Quadra Esportiva do MEC - Municipal Esporte Clube",
+      "ramo": "publico",
+      "latitude": -20.12389,
+      "longitude": -40.316459,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Américo Miranda, nº 692 — Nossa Senhora da Conceição",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-poliesportivo-de-nova-carapina-i",
+      "nome": "Ginásio Poliesportivo de Nova Carapina I",
+      "ramo": "publico",
+      "latitude": -20.156261,
+      "longitude": -40.272787,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Rio Casca, s/nº — Nova Carapina 1",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-poliesportiva-de-cidade-continental-setor-america",
+      "nome": "Quadra Poliesportiva de Cidade Continental - Setor América",
+      "ramo": "publico",
+      "latitude": -20.218287,
+      "longitude": -40.232799,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Comanches, s/nº - Setor América — Cidade Continental",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-ginasio-orcino-de-almeida-souza",
+      "nome": "Ginásio Orcino de Almeida Souza",
+      "ramo": "publico",
+      "latitude": -20.192497,
+      "longitude": -40.229168,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Copacabana, s/nº — Morada de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-isaltino-alves",
+      "nome": "Quadra Esportiva Isaltino Alves",
+      "ramo": "publico",
+      "latitude": -20.220647,
+      "longitude": -40.281103,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Maria Rodrigues x Av. Dois x R. Manoel de Jesus — Carapina Grande",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-de-planalto-de-carapina",
+      "nome": "Quadra Esportiva de Planalto de Carapina",
+      "ramo": "publico",
+      "latitude": -20.201869,
+      "longitude": -40.26337,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Anchieta, s/nº — Planalto de Carapina",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-robenilson-freitas",
+      "nome": "Quadra Esportiva Robenilson Freitas",
+      "ramo": "publico",
+      "latitude": -20.117602,
+      "longitude": -40.310571,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Doze x R. Onze x R. Treze x Tv. Quatorze — Jardim Bela Vista",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-celestiel-andrade-bloco-c",
+      "nome": "Quadra Celestiel Andrade - Bloco C",
+      "ramo": "publico",
+      "latitude": -20.128005,
+      "longitude": -40.276505,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Guarani x R. Tupinambás - Bloco C — Planalto Serrano Bloco C",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-volei-quadra-esportiva-da-pc-do-canarinho",
+      "nome": "Quadra Esportiva da Pç. do Canarinho",
+      "ramo": "publico",
+      "latitude": -20.17217,
+      "longitude": -40.194523,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Espírito Santo x Av. Desembargador Antonio José Miguel Feu Rosa — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

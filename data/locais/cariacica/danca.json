@@ -3,7 +3,7 @@
   "esporte": "danca",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público: os campos e quadras da camada oficial \"PDUI - Áreas públicas em Cariacica\" do GeoBases-ES (Prefeitura de Cariacica, levantamento de 2012, publicado em 2018), com o ponto no centro da área e a rua e o bairro do CNEFE mais perto, e os núcleos do Cariacica Saudável com vaga na lista oficial da prefeitura (notícia de 22/07/2026), por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48), como a Estação Cidadania-Esporte (Itanguá), que é de 2019 e não está na camada.",
   "locais": [
     {
       "id": "cariacica-danca-malhacao-sport-center",
@@ -22,6 +22,26 @@
         },
         {
           "url": "https://www.instagram.com/reel/DWms_P3D_c_/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-danca-praca-hugo-viola-com-quadra-poliesportiva",
+      "nome": "Praça Hugo Viola com Quadra Poliesportiva",
+      "ramo": "publico",
+      "latitude": -20.336563,
+      "longitude": -40.359051,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Brasil — Jardim América",
+      "horario": "Terças e quintas, às 20h30",
+      "fontes": [
+        {
+          "url": "https://cariacica.es.gov.br/noticia/ler/95204/natacao-futsal-e-karate-cariacica-abre-mais-de-500-vagas-para-atividades-esportivas",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
           "consultado_em": "2026-09-19"
         }
       ]

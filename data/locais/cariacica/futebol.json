@@ -3,7 +3,7 @@
   "esporte": "futebol",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público: os campos e quadras da camada oficial \"PDUI - Áreas públicas em Cariacica\" do GeoBases-ES (Prefeitura de Cariacica, levantamento de 2012, publicado em 2018), com o ponto no centro da área e a rua e o bairro do CNEFE mais perto, e os núcleos do Cariacica Saudável com vaga na lista oficial da prefeitura (notícia de 22/07/2026), por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48), como a Estação Cidadania-Esporte (Itanguá), que é de 2019 e não está na camada.",
   "locais": [
     {
       "id": "cariacica-futebol-esporte-clube-democrata",
@@ -22,6 +22,465 @@
         },
         {
           "url": "https://www.instagram.com/reel/DW1k1jeDAD5/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-bandeirante",
+      "nome": "Campo Bandeirante",
+      "ramo": "publico",
+      "latitude": -20.360593,
+      "longitude": -40.368524,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Colatina — Bandeirantes",
+      "horario": "Segundas e quartas, às 9h e 10h",
+      "fontes": [
+        {
+          "url": "https://cariacica.es.gov.br/noticia/ler/95204/natacao-futsal-e-karate-cariacica-abre-mais-de-500-vagas-para-atividades-esportivas",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-de-futebol-jardim-botanico",
+      "nome": "Campo de Futebol Jardim Botânico",
+      "ramo": "publico",
+      "latitude": -20.388173,
+      "longitude": -40.372451,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Colatina — Jardim Botânico",
+      "horario": "Terças e quintas, das 7h às 9h e das 14h às 18h; sábados, das 7h às 12h",
+      "fontes": [
+        {
+          "url": "https://cariacica.es.gov.br/noticia/ler/95204/natacao-futsal-e-karate-cariacica-abre-mais-de-500-vagas-para-atividades-esportivas",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-quadra-poliesportiva-piranema",
+      "nome": "Quadra Poliesportiva (Piranema)",
+      "ramo": "publico",
+      "latitude": -20.331054,
+      "longitude": -40.416146,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua São João — Piranema",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-do-tamoio",
+      "nome": "Campo do Tamoio",
+      "ramo": "publico",
+      "latitude": -20.267187,
+      "longitude": -40.380662,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Pedro Fontes — Pica Pau",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-quadra-de-esporte-nova-rosa-da-penha",
+      "nome": "Quadra de Esporte (Nova Rosa da Penha)",
+      "ramo": "publico",
+      "latitude": -20.256195,
+      "longitude": -40.381799,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Setenta e Quatro — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-do-trevo",
+      "nome": "Campo do Trevo",
+      "ramo": "publico",
+      "latitude": -20.266425,
+      "longitude": -40.387552,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua 01 — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-do-palmeiras",
+      "nome": "Campo do Palmeiras",
+      "ramo": "publico",
+      "latitude": -20.24941,
+      "longitude": -40.379097,
+      "coordenada_origem": "fonte-oficial",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-do-corinthias",
+      "nome": "Campo do Corinthias",
+      "ramo": "publico",
+      "latitude": -20.254035,
+      "longitude": -40.383464,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Setenta e Oito — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-do-colorado",
+      "nome": "Campo do Colorado",
+      "ramo": "publico",
+      "latitude": -20.253265,
+      "longitude": -40.389741,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Padre Gabriel — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-fcc-recreativo",
+      "nome": "Campo Fcc Recreativo",
+      "ramo": "publico",
+      "latitude": -20.265401,
+      "longitude": -40.390627,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua da Aliança — Nova Esperança",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-comercial",
+      "nome": "Campo Comercial",
+      "ramo": "publico",
+      "latitude": -20.261051,
+      "longitude": -40.396469,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Marlon Johnson — Nova Esperança",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-quadra-de-terra-nova-rosa-da-penha",
+      "nome": "Quadra de terra (Nova Rosa da Penha)",
+      "ramo": "publico",
+      "latitude": -20.263673,
+      "longitude": -40.386315,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Vinte e Um — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-de-futebol-vila-merlo",
+      "nome": "Campo de Futebol (Vila Merlo)",
+      "ramo": "publico",
+      "latitude": -20.259452,
+      "longitude": -40.412639,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua José Carlos de Amorim — Vila Merlo",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-de-futebol-do-palmeiras",
+      "nome": "Campo de Futebol do Palmeiras",
+      "ramo": "publico",
+      "latitude": -20.253935,
+      "longitude": -40.428572,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Onze — Prolar",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-do-porto",
+      "nome": "Campo do Porto",
+      "ramo": "publico",
+      "latitude": -20.278431,
+      "longitude": -40.401807,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rodovia Governador José Henrique Sette — Porto de Cariacica",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-quadra-poliesportiva-cariacica-sede",
+      "nome": "Quadra Poliesportiva (Cariacica Sede)",
+      "ramo": "publico",
+      "latitude": -20.267457,
+      "longitude": -40.412497,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua José Simões — Cariacica Sede",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-do-brasil",
+      "nome": "Campo do Brasil",
+      "ramo": "publico",
+      "latitude": -20.265539,
+      "longitude": -40.414262,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Nilo Coutinho — Cariacica Sede",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-quadra-poliesportiva-nova-canaa",
+      "nome": "Quadra Poliesportiva (Nova Canaã)",
+      "ramo": "publico",
+      "latitude": -20.288513,
+      "longitude": -40.37604,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Nova Canaã — Nova Canaã",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-de-areia-flexal-ii",
+      "nome": "Campo de Areia (Flexal II)",
+      "ramo": "publico",
+      "latitude": -20.285812,
+      "longitude": -40.380752,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Nossa Senhora da Penha — Flexal II",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-do-apolo",
+      "nome": "Campo do Apolo",
+      "ramo": "publico",
+      "latitude": -20.282285,
+      "longitude": -40.385445,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Campo do Apolo — Flexal II",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-quadra-poliesportiva-alto-lage",
+      "nome": "Quadra Poliesportiva (Alto Lage)",
+      "ramo": "publico",
+      "latitude": -20.329828,
+      "longitude": -40.368061,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Albérico Rodrigues — Alto Lage",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-praca-com-quadra-sotelandia",
+      "nome": "Praça com Quadra (Sotelândia)",
+      "ramo": "publico",
+      "latitude": -20.356185,
+      "longitude": -40.363166,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua D — Sotelândia",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-de-futebol-sotelandia",
+      "nome": "Campo de Futebol (Sotelândia)",
+      "ramo": "publico",
+      "latitude": -20.356824,
+      "longitude": -40.361002,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua G — Sotelândia",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-itapemirim",
+      "nome": "Campo Itapemirim",
+      "ramo": "publico",
+      "latitude": -20.35281,
+      "longitude": -40.379029,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Abílio Pontini — São Geraldo II",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-quadra-poliesportiva-santana",
+      "nome": "Quadra Poliesportiva (Santana)",
+      "ramo": "publico",
+      "latitude": -20.312941,
+      "longitude": -40.389272,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua dos Cravos — Santana",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-praca-com-quadra-poliesportiva-nova-brasilia",
+      "nome": "Praça com Quadra Poliesportiva (Nova Brasília)",
+      "ramo": "publico",
+      "latitude": -20.326555,
+      "longitude": -40.393003,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Vitória — Nova Brasília",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-praca-hugo-viola-com-quadra-poliesportiva",
+      "nome": "Praça Hugo Viola com Quadra Poliesportiva",
+      "ramo": "publico",
+      "latitude": -20.336563,
+      "longitude": -40.359051,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Brasil — Jardim América",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-de-areia-vila-prudencio",
+      "nome": "Campo de Areia (Vila Prudêncio)",
+      "ramo": "publico",
+      "latitude": -20.297573,
+      "longitude": -40.387395,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Nossa Senhora Aparecida — Vila Prudêncio",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-campo-santo-antonio",
+      "nome": "Campo Santo Antonio",
+      "ramo": "publico",
+      "latitude": -20.298572,
+      "longitude": -40.404331,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Minas Gerais — Santo Antônio",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-futebol-quadra-esportiva-bela-vista",
+      "nome": "Quadra Esportiva (Bela Vista)",
+      "ramo": "publico",
+      "latitude": -20.36963,
+      "longitude": -40.369393,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Blumenau — Bela Vista",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
           "consultado_em": "2026-09-19"
         }
       ]

@@ -3,7 +3,7 @@
   "esporte": "jiu-jitsu",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público: as 58 quadras e campos da relação de quadras e campos esportivos de Vila Velha (planilha de 2020, sem órgão identificado, publicada no Scribd; base do ramo por decisão do mantenedor, 19/09/2026) e os núcleos dos projetos Campeões da Vila e Vila Ativa com vaga na lista oficial da prefeitura (notícia de 09/09/2026), com o ponto do CNEFE ou o do mesmo lugar na relação, por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
   "locais": [
     {
       "id": "vila-velha-jiu-jitsu-alem-dos-tatames",
@@ -82,6 +82,54 @@
         },
         {
           "url": "https://www.instagram.com/p/DdWFxWYxZfV/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-jiu-jitsu-umei-diretora-belycarlla-rodrigues-juniar",
+      "nome": "UMEI Diretora BelyCarlla Rodrigues Juniar",
+      "ramo": "publico",
+      "latitude": -20.436744,
+      "longitude": -40.336535,
+      "coordenada_origem": "cnefe",
+      "endereco": "Rua Machado de Assis, 623 — São Conrado",
+      "horario": "Terças e quintas-feiras, das 17h30 às 18h30",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-jiu-jitsu-projeto-social-jiu-jitsu-acrimar",
+      "nome": "Projeto Social Jiu Jitsu Acrimar",
+      "ramo": "publico",
+      "latitude": -20.366214,
+      "longitude": -40.360043,
+      "coordenada_origem": "cnefe",
+      "endereco": "Rua Santa Júlia, 140 — Rio Marinho",
+      "horario": "Terças-feiras, das 19 às 20h (infantil e infantojuvenil, de 6 a 16 anos) e das 20 às 22h (adulto); Sextas-feiras, das 18 às 20h (infantil e infantojuvenil, de 6 a 16 anos) e das 20 às 22h (adulto)",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-jiu-jitsu-anexo-a-igreja-do-evangelho-quadrangular",
+      "nome": "Anexo a Igreja do Evangelho Quadrangular",
+      "ramo": "publico",
+      "latitude": -20.430565,
+      "longitude": -40.326035,
+      "coordenada_origem": "cnefe",
+      "endereco": "Av. Vasco Coutinho, nº 89 — Barra do Jucu",
+      "horario": "Segunda e quarta -feiras, das 19h30 às 20h30 e das 20 às 21h30h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
           "consultado_em": "2026-09-19"
         }
       ]

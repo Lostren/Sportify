@@ -1,0 +1,100 @@
+{
+  "cidade": "Serra",
+  "esporte": "danca",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
+  "locais": [
+    {
+      "id": "serra-danca-estacao-cidadania-cultura",
+      "nome": "Estação Cidadania Cultura",
+      "ramo": "publico",
+      "latitude": -20.145307,
+      "longitude": -40.257701,
+      "coordenada_origem": "cnefe",
+      "endereco": "Rua José Domingos Martins, 142 — Novo Porto Canoa",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-danca-ginasio-da-arena-esportiva-riviera-jucelio-nascimento-porto",
+      "nome": "Ginásio da Arena Esportiva Riviera Jucélio Nascimento Porto",
+      "ramo": "publico",
+      "latitude": -20.144171,
+      "longitude": -40.185701,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Abido Saad, s/nº — Estância Monazítica",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-danca-campo-esportivo-do-parque-caminho-do-mar",
+      "nome": "Campo Esportivo do Parque Caminho do Mar",
+      "ramo": "publico",
+      "latitude": -20.21281,
+      "longitude": -40.210004,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Meridional, 2.129 — Cidade Continental (Setor Oceania)",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-danca-ginasio-poliesportivo-de-feu-rosa",
+      "nome": "Ginásio Poliesportivo de Feu Rosa",
+      "ramo": "publico",
+      "latitude": -20.174762,
+      "longitude": -40.207359,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Eucaliptos x R. das Margaridas x R. das Avencas x R. Vitória Régia — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-danca-ginasio-poliesportivo-maria-de-fatima-da-costa",
+      "nome": "Ginásio Poliesportivo Maria de Fátima da Costa",
+      "ramo": "publico",
+      "latitude": -20.227601,
+      "longitude": -40.281149,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Santo André, 246 — André Carloni",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

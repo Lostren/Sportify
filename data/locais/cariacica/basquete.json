@@ -1,0 +1,174 @@
+{
+  "cidade": "Cariacica",
+  "esporte": "basquete",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: os campos e quadras da camada oficial \"PDUI - Áreas públicas em Cariacica\" do GeoBases-ES (Prefeitura de Cariacica, levantamento de 2012, publicado em 2018), com o ponto no centro da área e a rua e o bairro do CNEFE mais perto, e os núcleos do Cariacica Saudável com vaga na lista oficial da prefeitura (notícia de 22/07/2026), por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48), como a Estação Cidadania-Esporte (Itanguá), que é de 2019 e não está na camada.",
+  "locais": [
+    {
+      "id": "cariacica-basquete-quadra-poliesportiva-piranema",
+      "nome": "Quadra Poliesportiva (Piranema)",
+      "ramo": "publico",
+      "latitude": -20.331054,
+      "longitude": -40.416146,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua São João — Piranema",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-quadra-de-esporte-nova-rosa-da-penha",
+      "nome": "Quadra de Esporte (Nova Rosa da Penha)",
+      "ramo": "publico",
+      "latitude": -20.256195,
+      "longitude": -40.381799,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Setenta e Quatro — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-quadra-de-terra-nova-rosa-da-penha",
+      "nome": "Quadra de terra (Nova Rosa da Penha)",
+      "ramo": "publico",
+      "latitude": -20.263673,
+      "longitude": -40.386315,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Vinte e Um — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-quadra-poliesportiva-cariacica-sede",
+      "nome": "Quadra Poliesportiva (Cariacica Sede)",
+      "ramo": "publico",
+      "latitude": -20.267457,
+      "longitude": -40.412497,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua José Simões — Cariacica Sede",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-quadra-poliesportiva-nova-canaa",
+      "nome": "Quadra Poliesportiva (Nova Canaã)",
+      "ramo": "publico",
+      "latitude": -20.288513,
+      "longitude": -40.37604,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Nova Canaã — Nova Canaã",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-quadra-poliesportiva-alto-lage",
+      "nome": "Quadra Poliesportiva (Alto Lage)",
+      "ramo": "publico",
+      "latitude": -20.329828,
+      "longitude": -40.368061,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Albérico Rodrigues — Alto Lage",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-praca-com-quadra-sotelandia",
+      "nome": "Praça com Quadra (Sotelândia)",
+      "ramo": "publico",
+      "latitude": -20.356185,
+      "longitude": -40.363166,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua D — Sotelândia",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-quadra-poliesportiva-santana",
+      "nome": "Quadra Poliesportiva (Santana)",
+      "ramo": "publico",
+      "latitude": -20.312941,
+      "longitude": -40.389272,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua dos Cravos — Santana",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-praca-com-quadra-poliesportiva-nova-brasilia",
+      "nome": "Praça com Quadra Poliesportiva (Nova Brasília)",
+      "ramo": "publico",
+      "latitude": -20.326555,
+      "longitude": -40.393003,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Vitória — Nova Brasília",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-praca-hugo-viola-com-quadra-poliesportiva",
+      "nome": "Praça Hugo Viola com Quadra Poliesportiva",
+      "ramo": "publico",
+      "latitude": -20.336563,
+      "longitude": -40.359051,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Brasil — Jardim América",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-basquete-quadra-esportiva-bela-vista",
+      "nome": "Quadra Esportiva (Bela Vista)",
+      "ramo": "publico",
+      "latitude": -20.36963,
+      "longitude": -40.369393,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Blumenau — Bela Vista",
+      "fontes": [
+        {
+          "url": "https://ide.geobases.es.gov.br/layers/geonode:pdui_areas_publicas_cariacica",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

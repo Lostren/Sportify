@@ -3,7 +3,7 @@
   "esporte": "judo",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público: as 58 quadras e campos da relação de quadras e campos esportivos de Vila Velha (planilha de 2020, sem órgão identificado, publicada no Scribd; base do ramo por decisão do mantenedor, 19/09/2026) e os núcleos dos projetos Campeões da Vila e Vila Ativa com vaga na lista oficial da prefeitura (notícia de 09/09/2026), com o ponto do CNEFE ou o do mesmo lugar na relação, por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
   "locais": [
     {
       "id": "vila-velha-judo-alem-dos-tatames",
@@ -42,6 +42,26 @@
         },
         {
           "url": "https://www.instagram.com/p/DdWFxWYxZfV/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-judo-ginasio-poliesportivo-presidente-joao-goulart-tartarugao",
+      "nome": "Ginásio Poliesportivo Presidente João Goulart (Tartarugão)",
+      "ramo": "publico",
+      "latitude": -20.361918,
+      "longitude": -40.304586,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Itaperuna, nº 150 — Coqueiral de Itaparica",
+      "horario": "Terças e quintas-feiras, das 8 às 9h (de 6 a 10 anos), das 9 as 10h (de 11 a 15 anos), das 14 as 15h (de; 6 a 10 anos) e das 15 as 16h (de 11 a 15 anos).",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
           "consultado_em": "2026-09-19"
         }
       ]

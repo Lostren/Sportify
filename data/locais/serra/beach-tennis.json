@@ -1,0 +1,28 @@
+{
+  "cidade": "Serra",
+  "esporte": "beach-tennis",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
+  "locais": [
+    {
+      "id": "serra-beach-tennis-campo-esportivo-do-parque-caminho-do-mar",
+      "nome": "Campo Esportivo do Parque Caminho do Mar",
+      "ramo": "publico",
+      "latitude": -20.21281,
+      "longitude": -40.210004,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Meridional, 2.129 — Cidade Continental (Setor Oceania)",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
