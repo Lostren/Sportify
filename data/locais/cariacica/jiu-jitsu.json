@@ -1,0 +1,29 @@
+{
+  "cidade": "Cariacica",
+  "esporte": "jiu-jitsu",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Busca direta por esporte (scripts/locais/buscar-direta.ts): páginas achadas pelo esporte no Google, com endereço na prova e sinal de ativo, gerado por scripts/locais/gerar.ts; locais sem CNPJ entram sem o campo. Nem o ramo estabelecimento (pelo CNAE) nem o público (bases e programas da prefeitura) acharam local deste esporte. Pendências: issue #48.",
+  "locais": [
+    {
+      "id": "cariacica-jiu-jitsu-kaizen-team",
+      "nome": "Kaizen Team",
+      "ramo": "estabelecimento",
+      "latitude": -20.343205,
+      "longitude": -40.395096,
+      "coordenada_origem": "cnefe",
+      "endereco": "R. Via Sacra, 71",
+      "site": "https://www.kaizenteam.com.br/",
+      "fontes": [
+        {
+          "url": "https://www.kaizenteam.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DTxk5MCEagA/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

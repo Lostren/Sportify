@@ -317,33 +317,40 @@ export type Candidato = {
   coordenada: Coordenada | null
   /** Presente quando o candidato sai antes da checagem na web, e por quê. */
   descarte?: 'endereco-lotado' | 'endereco-residencial'
+  /** Busca direta (`direta.ts`): a página do local achada pelo esporte, sem CNPJ. */
+  pagina?: string
 }
 
 /** Os candidatos da cidade: ativos, com CNAE esportivo principal. */
 export function candidatos(daCidade: readonly Estabelecimento[], cnefe: IndiceCnefe): Candidato[] {
   const ativos = daCidade.filter((e) => e.situacao === '02')
   const lotados = enderecosLotados(ativos)
-
   return ativos
     .filter((e) => e.cnaePrincipal in CNAES_ESPORTIVOS)
-    .map((e) => {
-      const numero = numeroDoEndereco(e.numero)
-      const candidato: Candidato = {
-        cnpj: e.cnpj,
-        ...(e.nomeFantasia && { nome_fantasia: e.nomeFantasia }),
-        cnae_principal: e.cnaePrincipal,
-        inicio: `${e.inicio.slice(0, 4)}-${e.inicio.slice(4, 6)}-${e.inicio.slice(6, 8)}`,
-        endereco: [`${e.tipoLogradouro} ${e.logradouro}`.trim(), e.numero, e.complemento]
-          .filter(Boolean)
-          .join(', ')
-          .replace(/\s+/g, ' '),
-        bairro: e.bairro,
-        cep: e.cep,
-        coordenada: cnefe.coordenada(e.cep, e.logradouro, numero),
-      }
-      if (lotados.has(chaveDoEndereco(e))) candidato.descarte = 'endereco-lotado'
-      else if (numero && cnefe.soDomicilio(e.cep, numero))
-        candidato.descarte = 'endereco-residencial'
-      return candidato
-    })
+    .map((e) => candidatoDe(e, cnefe, lotados))
+}
+
+/** Um estabelecimento como candidato, de qualquer CNAE; `lotados` sai de `enderecosLotados`. */
+export function candidatoDe(
+  e: Estabelecimento,
+  cnefe: IndiceCnefe,
+  lotados: ReadonlySet<string>,
+): Candidato {
+  const numero = numeroDoEndereco(e.numero)
+  const candidato: Candidato = {
+    cnpj: e.cnpj,
+    ...(e.nomeFantasia && { nome_fantasia: e.nomeFantasia }),
+    cnae_principal: e.cnaePrincipal,
+    inicio: `${e.inicio.slice(0, 4)}-${e.inicio.slice(4, 6)}-${e.inicio.slice(6, 8)}`,
+    endereco: [`${e.tipoLogradouro} ${e.logradouro}`.trim(), e.numero, e.complemento]
+      .filter(Boolean)
+      .join(', ')
+      .replace(/\s+/g, ' '),
+    bairro: e.bairro,
+    cep: e.cep,
+    coordenada: cnefe.coordenada(e.cep, e.logradouro, numero),
+  }
+  if (lotados.has(chaveDoEndereco(e))) candidato.descarte = 'endereco-lotado'
+  else if (numero && cnefe.soDomicilio(e.cep, numero)) candidato.descarte = 'endereco-residencial'
+  return candidato
 }
