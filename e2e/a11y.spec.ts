@@ -56,7 +56,14 @@ async function conferir(page: Page, rota: string): Promise<void> {
   expect(await excessoHorizontal(page), `rolagem horizontal em ${rota}`).toBeLessThanOrEqual(0)
 }
 
-for (const rota of ['/', '/entrar', '/cadastro', '/recuperar-senha', '/esporte/surf']) {
+for (const rota of [
+  '/',
+  '/entrar',
+  '/cadastro',
+  '/recuperar-senha',
+  '/esporte/surf',
+  '/locais/musculacao?cep=29055-350',
+]) {
   test(`${rota} passa no axe e não vaza na horizontal`, async ({ page }) => {
     await conferir(page, rota)
   })
