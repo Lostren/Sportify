@@ -5,7 +5,7 @@ Registro corrente da reconstrução. O [product-brief.md](./product-brief.md) de
 [data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**, e o
 [backlog.md](./backlog.md) **o que vem agora**, em ordem.
 
-Atualizado em 18 de setembro de 2026.
+Atualizado em 19 de setembro de 2026.
 
 ---
 
@@ -254,6 +254,25 @@ Quatro coisas que o código faz de propósito e não são óbvias na leitura:
   morra ali, não só naquele navegador.
 - **O callback recebe um código, nunca a frase.** `avisoDeLink` só traduz códigos
   conhecidos, então `/entrar?erro=…` não vira cartaz editável por quem mandar o link.
+
+**Locais (v2, issue #37).** A base de locais reais saiu da pesquisa e já tem tela:
+
+| Peça | Onde | Estado |
+| --- | --- | --- |
+| Pesquisa | `.claude/skills/pesquisa-locais/`, `scripts/locais/` | 47 arquivos em `data/locais/`, **961 locais** (839 públicos, 122 de estabelecimento) nas 4 cidades. Cobertura `parcial` em todos |
+| Carga | `scripts/locais/carregar.ts` + `carga.ts`, `npm run db:locais` | SQL para o `psql`, como `postgres` — a migration 007 revoga escrita de todo papel da API. Idempotente pelo `id` imutável do arquivo (`source_external_id`) |
+| Tela | `/locais/[esporte]`, `src/features/locations/` | Busca por CEP em `<form method="get">`, lista por distância com ramo, endereço, horário e site, e aviso vindo de `city_sport_coverage` |
+| CEP → ponto | `data/ceps/*.json`, `scripts/locais/gerar-ceps.ts` | 14.172 CEPs com bairro e coordenada, do CNEFE do Censo 2022. Sem geocodificação externa: o projeto não usa Google nem Nominatim |
+
+Três ramos alimentam os arquivos: `estabelecimento` (CNPJ da Receita + checagem na web),
+`publico` (bases e programas das prefeituras) e a **busca direta por esporte**
+(`buscar-direta.ts`), que existe porque os dois primeiros não veem escola de surf, ginásio de
+escalada nem estúdio de yoga — CNAE de outro ramo, ou nenhum CNPJ. O que a busca direta acha
+entra **sem CNPJ**, e aí o endereço da prova precisa de ponto no CNEFE da cidade, porque nada
+mais garante que o local é de lá.
+
+**A tabela está vazia em produção.** A carga lá ainda não foi feita: precisa de conexão direta
+como `postgres` no Supabase hospedado. No local ela roda a cada e2e, pelo `setup-global`.
 
 ## 3. Como rodar localmente
 
@@ -553,6 +572,23 @@ implementação.
    aplicadas, o `config push` da confirmação foi feito, o check sem sessão passou e a
    jornada com sessão também. **Chamar a v1 de pronta é só decisão** — não falta
    verificação nenhuma para tomá-la, e o §6 não tem mais nada além de dívida conhecida.
+
+### v2 — locais (issue #37), em 19 de setembro de 2026
+
+A pesquisa, a carga e a tela estão no `main` (PRs #55, #56 e #57). O que falta, em ordem:
+
+1. **Carga em produção.** A tela lá diz "nenhum local" até isso acontecer. `npm run db:locais`
+   aponta para o banco local; em produção muda só a conexão, que tem de ser como `postgres`.
+2. **Endereço no cadastro.** A tela já aceita o CEP pela URL; falta guardá-lo no perfil e
+   preencher sozinho para quem está logado. `profiles.neighborhood` existe e ninguém escreve.
+3. **Conferência manual da [#48](https://github.com/Lostren/Sportify/issues/48)**, 62 itens da
+   busca direta, entregue aos poucos pelo mantenedor. Quando a primeira leva chegar, faltam
+   duas peças: o script que aplica a conferência ao cache e um campo de coordenada na curadoria.
+4. **`location_reports`** (correção de local pelo usuário), prevista na migration 007 e sem
+   tela nenhuma.
+
+Fora de escopo por decisão, não por falta de tempo: **mapa** — o tile viria de OSM, MapTiler ou
+Google, que a pesquisa não usa como fonte, e isso é decisão de produto à parte.
 
 ### A confirmação de e-mail foi desligada
 
