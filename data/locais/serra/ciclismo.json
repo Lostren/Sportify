@@ -1,0 +1,29 @@
+{
+  "cidade": "Serra",
+  "esporte": "ciclismo",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento: academia com bike indoor. Pendências de coordenada manual e conferência manual: issue #48. Ciclovias (ramo público) não pesquisadas.",
+  "locais": [
+    {
+      "id": "serra-ciclismo-estacao-fitness",
+      "nome": "Estação Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.134772,
+      "longitude": -40.294399,
+      "coordenada_origem": "cnefe",
+      "cnpj": "60692965000114",
+      "endereco": "Rua Tambú, 122 — Vista da Serra II",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/p/Cjq4tEmOIEO/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DPFIFsyERrL/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

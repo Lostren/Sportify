@@ -1,0 +1,50 @@
+{
+  "cidade": "Serra",
+  "esporte": "crossfit",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "serra-crossfit-box-apolo-crosstraining",
+      "nome": "Box Apolo Crosstraining",
+      "ramo": "estabelecimento",
+      "latitude": -20.203356,
+      "longitude": -40.27448,
+      "coordenada_origem": "cnefe",
+      "cnpj": "47886506000103",
+      "endereco": "Av. Central, 538 — Jardim Tropical",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/box_apolo/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DcYeoaCBhiu/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-crossfit-fox-cross-training",
+      "nome": "Fox Cross Training",
+      "ramo": "estabelecimento",
+      "latitude": -20.172033,
+      "longitude": -40.258797,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "52456988000100",
+      "endereco": "Av. Região Sudeste, 1363 — Barcelona",
+      "site": "https://foxcrosstraining.com.br/",
+      "fontes": [
+        {
+          "url": "https://foxcrosstraining.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DbjNA9kR5N6/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
