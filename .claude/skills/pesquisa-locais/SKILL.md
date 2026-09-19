@@ -108,20 +108,35 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
 
 ## Ramo `publico`
 
-Delegue: um subagente por esporte (modelo `sonnet`), com o que está abaixo; a sessão
-principal só junta o resultado. Por esporte, os tipos de local públicos da pré-pesquisa (praça, quadra, pista, orla, academia
-popular, núcleo de programa municipal). Busque no GeoWeb (Vitória), no GeoBases e nas páginas
-das prefeituras e dos programas (Cariacica Saudável, Estações Cidadania, Campeões da Vila...).
-`ramo: "publico"`, sem `cnpj`. Coordenada: `fonte-oficial` quando a base traz; senão, o
-endereço no CNEFE; senão, pendência de coordenada manual.
+Unidade de trabalho: **cidade × programa**, não esporte (uma página de programa serve a vários
+esportes). Como no ramo `estabelecimento`, código primeiro e modelo só onde código não resolve:
+subagente com WebSearch/WebFetch não (teste de skate em Vitória, 19/09/2026: ~620 mil tokens
+para 3 locais). Esportes com tipo público na pré-pesquisa: musculação, vôlei, basquete, futebol,
+skate, ciclismo, corrida, dança, jiu-jitsu, natação, tênis, yoga e beach tennis.
 
+1. **Bases oficiais, por código:** GeoWeb de Vitória (camada Equipamento Urbano,
+   `equipamento_urbano.zip`, agosto de 2020) e GeoBases-ES. Dão a coordenada (`fonte-oficial`)
+   e o tipo do equipamento.
+2. **Listas vigentes das prefeituras e dos programas** (Cariacica Saudável, Estações
+   Cidadania, Campeões da Vila...): achadas pelo Serper, lidas por código, guardadas no cache.
+3. **Casamento** lista × base: com ponto na base, `fonte-oficial`; senão, o endereço no CNEFE;
+   senão, pendência de coordenada manual.
+4. **Juiz** (Sonnet, sem ferramentas) só para o ambíguo: equipamento sem esporte escrito,
+   núcleo sem endereço.
+
+`ramo: "publico"`, sem `cnpj`. Resultado em `~/.cache/sportify-locais/publico-<cidade>.json`.
+Cota do Serper para o ramo: **150 buscas** (decisão de 19/09/2026).
+
+**Regras (decisões de 19/09/2026):**
 - **Prova:** a lista oficial vigente da prefeitura ou do programa vale mesmo com mais de 12
   meses — equipamento público raramente fecha. Notícia de desativação tira o local.
-- **O GeoWeb é de agosto de 2020.** Ponto que está no GeoWeb mas não em nenhuma lista atual
-  fica de fora; local novo que não está no GeoWeb é pendência de coordenada manual.
+- **Quadra, pista ou campo da base sem programa entra:** o ponto do GeoWeb é a fonte, salvo
+  notícia de demolição ou desativação; `notas` do arquivo diz que a base é de 2020. Local novo
+  que não está na base sai do CNEFE ou é pendência de coordenada manual.
+- **Aula pública** (yoga, dança, beach tennis em praça ou orla) entra, no ponto da praça, se o
+  programa publica o horário.
 - **Serviço de saúde não é local de prática.** Módulo SOE (avaliação e orientação ao
   exercício, em Vitória) fica de fora, citado em `notas`.
-- Resultado salvo em `~/.cache/sportify-locais/publico-<cidade>-<esporte>.json`.
 
 **Percursos** (tipo `linha`: ciclovia, calçadão de orla): entram como um ponto de referência,
 o início ou o acesso principal, com `percurso: true` e o trecho no `nome`. O ponto vem de
