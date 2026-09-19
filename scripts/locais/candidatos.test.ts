@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   IndiceCnefe,
   candidatos,
+  coordenadaDoTexto,
   enderecosLotados,
   lerEstabelecimento,
   lerPontoCnefe,
@@ -225,5 +226,19 @@ describe('candidatos', () => {
   it('descarta endereço que só tem domicílio', () => {
     const [candidato] = candidatos([estabelecimento()], new IndiceCnefe([ponto({ especie: '1' })]))
     expect(candidato?.descarte).toBe('endereco-residencial')
+  })
+})
+
+describe('coordenadaDoTexto', () => {
+  const indice = new IndiceCnefe([ponto()])
+
+  it('acha o endereço escrito numa página, com tipo e título abreviados', () => {
+    expect(coordenadaDoTexto(indice, 'R. Dr. Eurico de Aguiar, 130')?.origem).toBe('cnefe')
+    expect(coordenadaDoTexto(indice, 'Rua Eurico de Aguiar 130')?.origem).toBe('cnefe')
+  })
+
+  it('outro número, ou sem número, não tem coordenada', () => {
+    expect(coordenadaDoTexto(indice, 'R. Eurico de Aguiar, 999')).toBeNull()
+    expect(coordenadaDoTexto(indice, 'Rua Eurico de Aguiar')).toBeNull()
   })
 })

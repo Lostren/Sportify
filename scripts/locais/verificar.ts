@@ -27,7 +27,15 @@ import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { CIDADES, normalizar, type Candidato, type PastaDaCidade } from './candidatos'
+import {
+  CIDADES,
+  coordenadaDoTexto,
+  normalizar,
+  type Candidato,
+  type Coordenada,
+  type PastaDaCidade,
+} from './candidatos'
+import { lerCnefe } from './cnefe'
 import { perfilDoInstagram } from './apify'
 import { buscar } from './serper'
 import {
@@ -41,6 +49,7 @@ import {
   lerBusca,
   lerJulgamento,
   mesmoEndereco,
+  musculacaoPorAcademia,
   pedidoDoJuiz,
   type Evidencia,
   type Resultado,
@@ -87,6 +96,8 @@ type Registro = Resultado & {
   custo_usd: number
   tokens: Tokens
   conferido_em: string
+  /** A coordenada do endereço da prova, quando ele não é o do CNPJ (CNEFE pela rua e número). */
+  coordenada?: Coordenada
 }
 
 const saida =
@@ -177,6 +188,8 @@ async function baixarSite(url: string): Promise<string> {
 
 // Os caches (Serper, BrasilAPI) ficam sempre aqui, mesmo com `--saida`: um teste não refaz busca.
 const CACHE = join(homedir(), '.cache', 'sportify-locais')
+/** O CNEFE da cidade: a coordenada do endereço da prova quando ele não é o do CNPJ. */
+const CNEFE = await lerCnefe(join(CACHE, `cnefe-${CIDADES[pasta as PastaDaCidade].ibge}.csv`))
 
 /** A chave do Serper: `SERPER_API_KEY`, ou o arquivo `~/.serper-chave` (umask 077). */
 const CHAVE_SERPER =
@@ -289,19 +302,33 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
     posts.sort((a, b) => b.data.localeCompare(a.data))
     const post = posts.find((p) => p.proprio && dentroDaJanela(p.data, desde)) ?? posts[0]
     const doSite = Boolean(siteData && siteData > (post?.data ?? ''))
-    const soForaDoCatalogo = esportes.length === 0 && foraDoCatalogo.size > 0
+    // Regra 1 (19/09/2026): academia de CNAE 9313100, sem ambiguidade, é musculação.
+    const porAcademia =
+      esportes.length === 0 &&
+      musculacaoPorAcademia(c.cnae_principal, [
+        nome,
+        c.nome_fantasia ?? '',
+        ...trechos.map((t) => t.texto),
+      ])
+    const soForaDoCatalogo = !porAcademia && esportes.length === 0 && foraDoCatalogo.size > 0
     const rede = soForaDoCatalogo ? '' : achado.instagram || achado.facebook
     const daRede = /(^|\.)(instagram|facebook)\.com/.test(provaUrl)
+    // Regra 2 (19/09/2026): o endereço do perfil, outro que o do CNPJ, vale se tiver ponto no
+    // CNEFE da cidade; a coordenada sai dele.
+    const outroEndereco = daRede && Boolean(endereco) && !mesmoEndereco(endereco, c.endereco)
+    const coordenada = outroEndereco ? coordenadaDoTexto(CNEFE, endereco) : null
     const data = doSite ? siteData : (post?.data ?? '')
     const faltam = [
       !data && 'data',
-      esportes.length === 0 && 'modalidade',
-      daRede && !mesmoEndereco(endereco, c.endereco) && 'endereço igual ao do CNPJ',
+      esportes.length === 0 && !porAcademia && 'modalidade',
+      outroEndereco && !coordenada && 'endereço igual ao do CNPJ',
     ]
       .filter(Boolean)
       .join(', ')
     return {
       data,
+      porAcademia,
+      coordenada,
       sinalUrl: doSite ? achado.site : (post?.url ?? ''),
       soForaDoCatalogo,
       rede,
@@ -335,7 +362,9 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
       avaliado = avaliar()
     }
   }
-  const { data, sinalUrl, soForaDoCatalogo, rede, faltam, pendente } = avaliado
+  const { data, porAcademia, coordenada, sinalUrl, soForaDoCatalogo, rede, faltam, pendente } =
+    avaliado
+  if (porAcademia) esportes = ['musculacao']
 
   const resultado: Resultado = conferir(
     {
@@ -374,6 +403,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
     custo_usd: 0,
     tokens: ZERO,
     conferido_em: hoje,
+    ...(coordenada && { coordenada }),
   }
   if (resultado.classificacao !== 'aberto' || soForaDoCatalogo) return { registro }
   const corta = (t: Trecho) => ({ url: t.url, texto: t.texto.slice(0, 300) })
@@ -391,6 +421,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
         ...corta({ url: sinalUrl, texto: sinal?.texto ?? siteTrecho }),
       },
       esportes,
+      musculacao_por_regra: porAcademia,
       trechos: trechos.slice(0, 8).map(corta),
     },
   }

@@ -64,6 +64,10 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
         (`apify/instagram-profile-scraper`, ~US$ 0,0026 por perfil, token em
         `~/.apify-token`): bio, categoria e legendas dos posts do dono viram trechos, com a
         data dos posts. O endereço do perfil só substitui o achado se for o do CNPJ.
+      - **regras de 19/09/2026:** (1) CNAE 9313100 + "academia" escrito, sem palavra ambígua
+        (pilates, funcional, cross, luta, dança...), é musculação (`musculacaoPorAcademia`);
+        (2) endereço do perfil outro que o do CNPJ vale se tiver ponto no CNEFE da cidade
+        (`coordenadaDoTexto`), e a coordenada fica no registro (`coordenada`).
    2. **Juiz:** os `aberto` vão ao Sonnet em lotes de 5, **sem ferramentas**. O esporte só
       vale escrito (nunca deduzido de "academia" ou "treino"); sem nenhum, o local volta para
       `pendente-manual`. Ele julga só os

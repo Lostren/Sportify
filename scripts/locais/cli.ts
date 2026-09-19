@@ -16,14 +16,12 @@ import { createInterface } from 'node:readline'
 
 import {
   CIDADES,
-  IndiceCnefe,
   candidatos,
   lerEstabelecimento,
-  lerPontoCnefe,
   type Estabelecimento,
   type PastaDaCidade,
-  type PontoCnefe,
 } from './candidatos'
+import { lerCnefe } from './cnefe'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
 const iCache = args.indexOf('--cache')
@@ -60,21 +58,7 @@ for await (const linha of linhas(join(cache, arquivoCnpj))) {
   if (e && e.uf === 'ES' && e.municipio === cidade.receita) daCidade.push(e)
 }
 
-const pontos: PontoCnefe[] = []
-let cabecalho: string[] | undefined
-for await (const linha of linhas(arquivoCnefe)) {
-  const valores = linha.split(';')
-  if (!cabecalho) {
-    cabecalho = valores
-    continue
-  }
-  const ponto = lerPontoCnefe(
-    Object.fromEntries(cabecalho.map((nome, i) => [nome, valores[i] ?? ''])),
-  )
-  if (ponto) pontos.push(ponto)
-}
-
-const lista = candidatos(daCidade, new IndiceCnefe(pontos))
+const lista = candidatos(daCidade, await lerCnefe(arquivoCnefe))
 process.stdout.write(`${JSON.stringify(lista, null, 1)}\n`)
 
 const conta = (teste: (c: (typeof lista)[number]) => boolean) => lista.filter(teste).length

@@ -114,6 +114,34 @@ export function lerPontoCnefe(campo: Record<string, string>): PontoCnefe | null 
   }
 }
 
+/** Títulos que o endereço escrito abrevia ou omite ("R. Dr. Dido Fontes"). */
+const TITULOS = new Set(
+  'DR DOUTOR DES DESEMBARGADOR PROF PROFESSOR CEL CORONEL GOV GOVERNADOR PRES PRESIDENTE MAL MARECHAL GAL GENERAL CAP CAPITAO ENG ENGENHEIRO DEP DEPUTADO SEN SENADOR PE PADRE STA SANTA STO SANTO SAO'.split(
+    ' ',
+  ),
+)
+
+/**
+ * A coordenada de um endereço escrito numa página ("Av. Mestre Álvaro, 19"), pela rua e número
+ * no CNEFE da cidade — sem CEP, só quando o par rua e número existe num CEP só.
+ */
+export function coordenadaDoTexto(indice: IndiceCnefe, texto: string): Coordenada | null {
+  const numero = /(\d{1,5})\D*$/.exec(texto)?.[1] ?? ''
+  const rua = normalizar(
+    texto
+      .replace(/(\d{1,5})\D*$/, '')
+      .replace(
+        /^\s*(rua|r|avenida|av|travessa|tv|rodovia|rod|pra[çc]a|alameda|al|estrada)\b[.:]?/i,
+        '',
+      ),
+  )
+  const semTitulo = rua
+    .split(' ')
+    .filter((p) => !TITULOS.has(p))
+    .join(' ')
+  return indice.coordenada('', rua, numero) ?? indice.coordenada('', semTitulo, numero)
+}
+
 export type OrigemDaCoordenada = 'cnefe' | 'cnefe-aproximada'
 
 export type Coordenada = { latitude: number; longitude: number; origem: OrigemDaCoordenada }

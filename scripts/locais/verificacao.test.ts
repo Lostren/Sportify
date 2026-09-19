@@ -15,6 +15,7 @@ import {
   lerJulgamento,
   lerPerfil,
   mesmoEndereco,
+  musculacaoPorAcademia,
   type Evidencia,
   enderecoDoCnpjEm,
   foraDoCatalogoEm,
@@ -542,5 +543,20 @@ describe('lerPerfil', () => {
         proprio: true,
       },
     ])
+  })
+})
+
+describe('musculacaoPorAcademia', () => {
+  it('academia de CNAE 9313100 sem ambiguidade é musculação', () => {
+    expect(
+      musculacaoPorAcademia('9313100', ['ACADEMIA GLORIA FIT', 'Academia raiz, bora treinar']),
+    ).toBe(true)
+  })
+
+  it('outro CNAE, sem "academia" ou com ambiguidade, não é', () => {
+    expect(musculacaoPorAcademia('8591100', ['Academia de ginástica'])).toBe(false)
+    expect(musculacaoPorAcademia('9313100', ['Studio de treino'])).toBe(false)
+    expect(musculacaoPorAcademia('9313100', ['Academia de pilates e funcional'])).toBe(false)
+    expect(musculacaoPorAcademia('9313100', ['CROSS TRIBUS', 'Academia'])).toBe(false)
   })
 })

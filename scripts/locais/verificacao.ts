@@ -543,6 +543,8 @@ export type Evidencia = {
   /** `autor_conferido`: o código já viu que o post é do próprio local. */
   sinal: Trecho & { data: string; autor_conferido: boolean }
   esportes: string[]
+  /** Musculação pela regra da academia (`musculacaoPorAcademia`), não escrita nos trechos. */
+  musculacao_por_regra: boolean
   trechos: Trecho[]
 }
 
@@ -656,4 +658,18 @@ export function lerPerfil(
     esportes: modalidadesEm(todos),
     foraDoCatalogo: foraDoCatalogoEm(todos),
   }
+}
+
+/** Palavras que tornam "academia" ambígua: o local pode não ter sala de musculação. */
+export const AMBIGUO =
+  /pilates|funcional|crossfit|\bcross\b|cross ?training|luta|muay|jiu|jud[ôo]|boxe|dan[çc]a|ballet|bal[ée]\b|fisioterap|reabilita|nata[çc][ãa]o|hidro|personal|nutri/i
+
+/**
+ * Musculação sem a palavra escrita (decisão de 19/09/2026, issue #37): CNAE de condicionamento
+ * físico (9313100) e "academia" escrito, sem nenhuma palavra que a torne ambígua. O dono de
+ * academia raramente escreve "musculação"; o juiz ainda confere.
+ */
+export function musculacaoPorAcademia(cnae: string, textos: readonly string[]): boolean {
+  const texto = textos.join(' \n ')
+  return cnae === '9313100' && /\bacademia\b/i.test(texto) && !AMBIGUO.test(texto)
 }
