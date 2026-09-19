@@ -1,0 +1,50 @@
+{
+  "cidade": "Cariacica",
+  "esporte": "musculacao",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Malhação Sport Center tem outro CNPJ, na Rod. Gov. José Sette, km 5, com a mesma prova; entra uma vez. Metade dos candidatos de Cariacica não tem ponto no CNEFE. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "cariacica-musculacao-malhacao-sport-center",
+      "nome": "Malhação Sport Center",
+      "ramo": "estabelecimento",
+      "latitude": -20.310509,
+      "longitude": -40.390489,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "27421250000151",
+      "endereco": "Rua Eliezer Gonçalves de Jesus, 47 — Santana",
+      "site": "https://malhacaosportcenter1.sitesca.com/",
+      "fontes": [
+        {
+          "url": "https://malhacaosportcenter1.sitesca.com/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DWms_P3D_c_/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-musculacao-total-fit-academia",
+      "nome": "Total Fit Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.321752,
+      "longitude": -40.377097,
+      "coordenada_origem": "cnefe",
+      "cnpj": "23797155000104",
+      "endereco": "Rua Manoel Joaquim dos Santos, 41 — Itacibá",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/totalfit.itaciba/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DSkvaWwjvOj/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

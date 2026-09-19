@@ -1,0 +1,29 @@
+{
+  "cidade": "Cariacica",
+  "esporte": "crossfit",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "cariacica-crossfit-cross-nutrition-box-cariacica",
+      "nome": "Cross Nutrition Box Cariacica",
+      "ramo": "estabelecimento",
+      "latitude": -20.262551,
+      "longitude": -40.387063,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "42876648000176",
+      "endereco": "Rua Dezoito, 339 — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/cnboxcariacica/?locale=pt_BR",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DZn15Yiq2yt/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
