@@ -44,22 +44,29 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
 3. **Checagem na web: `scripts/locais/verificar.ts`.** Você (a sessão principal) **não
    pesquisa**: filtre os candidatos do par ou da cidade num JSON e rode
    `npx vite-node -c vitest.config.ts scripts/locais/verificar.ts -- <cidade> <candidatos.json>`
-   em segundo plano. O script checa em **camadas**, e cada candidato sobe só até onde precisa
-   (as de modelo são sessões novas do Claude Code, `claude -p`, cada uma com o próprio limite
-   de buscas, 5 por vez):
-   1. **links** — Haiku, 1 busca, sem abrir página; sem Instagram, mais 1 busca por ele;
-   2. **site por código** — endereço, data e modalidades, sem modelo;
-   3. **Instagram** — Haiku lê 1 página, só para o que o site não deu. **Se não abrir, o
-      candidato fica `pendente-manual`** com o link, para o mantenedor conferir à mão;
-   4. **busca de data** — 1 busca por notícia ou post datado, se ainda faltar;
-   5. **conferência por código** (`verificacao.ts`) e **Sonnet** só nos `aberto`.
+   em segundo plano. O script roda em duas fases:
+   1. **Só código, sem token:**
+      - uma busca no Serper (`<nome> <cidade> ES instagram`) dá o site, o Instagram, o
+        Facebook, os posts do próprio local (a data do post do Instagram sai do código dele;
+        a de outras páginas, da data que o Google mostra) e às vezes o endereço;
+      - o site, lido por código;
+      - sem endereço, uma 2ª busca (`<nome> <cidade> ES endereço`): o Google mostra o trecho
+        da bio perto dessas palavras;
+      - o que ainda faltar (endereço, data ou modalidade) com Instagram ou Facebook vira
+        **`pendente-manual`**, com o link, para o mantenedor conferir à mão. Endereço que só
+        veio de rede social tem de ser o do CNPJ; se não for, também vira `pendente-manual`.
+   2. **Juiz:** os `aberto` vão ao Sonnet em lotes de 5, **sem ferramentas**. Ele julga só os
+      trechos que o código juntou (salvos no campo `evidencia` de cada registro), e o código
+      rebaixa o que ele não aceitar.
 
-   As buscas (links, Instagram, data) vão em lotes de 5 candidatos por chamada. Agrupa
-   candidatos no mesmo CEP e endereço e checa uma vez; salva a cada candidato em
-   `~/.cache/sportify-locais/verificacao-<cidade>.json` e pula o que já está lá. Medido em
-   18/09/2026: ~8,4 mil tokens e ~US$ 0,06 por candidato. Para mudar o critério, mude
-   `scripts/locais/prompts/` e o `verificacao.ts` (com teste), não esta skill. Os
-   `pendente-manual` vão numa lista no PR.
+   A chave do Serper fica em `~/.serper-chave` (fora do repo; nunca a mostre). A cota grátis
+   é de 2.500 buscas **no total**: são 1 a 2 buscas por candidato, e a skill roda uma vez só.
+   As respostas do Serper ficam em `~/.cache/sportify-locais/serper/` e não são refeitas.
+   Candidatos no mesmo CEP e endereço são checados uma vez. O resultado vai para
+   `~/.cache/sportify-locais/verificacao-<cidade>.json` (ou `--saida`), e o que já está lá é
+   pulado. Medido em 19/09/2026 em 5 candidatos de dança: ~1,3 mil tokens e ~US$ 0,006 por
+   candidato. Para mudar o critério, mude `scripts/locais/prompts/julgar.md` e o
+   `verificacao.ts` (com teste), não esta skill. Os `pendente-manual` vão numa lista no PR.
 
 4. **O critério de `aberto`** (o que os prompts pedem e o código confere):
    - **endereço na prova**: site próprio, Instagram ou Facebook do local, ou notícia, com rua
