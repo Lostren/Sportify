@@ -5,6 +5,13 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
+import { listarCidades } from '@/features/cities/queries'
+import {
+  modoDeEndereco,
+  resolverEndereco,
+  type ModoDeEndereco,
+  type ResolucaoDoEndereco,
+} from '@/features/locations/endereco'
 import { origemDaRequisicao } from '@/lib/origem'
 import { createClient } from '@/lib/supabase/server'
 
@@ -46,6 +53,9 @@ export async function cadastrar(
     password: texto(formData, 'password'),
     birthYear: texto(formData, 'birthYear'),
     cityId: texto(formData, 'cityId'),
+    enderecoModo: modoDeEndereco(texto(formData, 'enderecoModo')),
+    cep: texto(formData, 'cep'),
+    bairro: texto(formData, 'bairro'),
   }
 
   // Devolvido em qualquer saída de erro, para o usuário não redigitar tudo. Sem a senha.
@@ -54,17 +64,29 @@ export async function cadastrar(
     email: bruto.email,
     birthYear: bruto.birthYear,
     cityId: bruto.cityId,
+    enderecoModo: bruto.enderecoModo,
+    cep: bruto.cep,
+    bairro: bruto.bairro,
   }
 
   const destino = caminhoSeguro(texto(formData, 'proximo'))
 
   const resultado = esquemaDeCadastro.safeParse(bruto)
 
-  if (!resultado.success) {
+  // O endereço é resolvido mesmo quando o Zod já reprovou: quem errou o ano de nascimento
+  // e o CEP na mesma tentativa precisa ver os dois erros de uma vez, e não um por envio.
+  const endereco = await enderecoDoFormulario(bruto)
+
+  if (!resultado.success || !endereco.ok) {
+    const erros: NonNullable<EstadoDoCadastro['erros']> = resultado.success
+      ? {}
+      : resultado.error.flatten().fieldErrors
+    if (!endereco.ok) erros[endereco.campo] = [endereco.mensagem]
+
     return {
       status: 'erro',
       mensagem: 'Confira os campos destacados.',
-      erros: resultado.error.flatten().fieldErrors,
+      erros,
       valores,
     }
   }
@@ -81,6 +103,7 @@ export async function cadastrar(
         display_name: resultado.data.displayName,
         birth_year: resultado.data.birthYear,
         city_id: resultado.data.cityId,
+        postal_code: endereco.postalCode,
       },
       emailRedirectTo: `${origemDaRequisicao(await headers())}/auth/callback?proximo=${encodeURIComponent(destino)}`,
     },
@@ -119,6 +142,29 @@ export async function cadastrar(
 function texto(formData: FormData, campo: string): string {
   const valor = formData.get(campo)
   return typeof valor === 'string' ? valor : ''
+}
+
+/**
+ * O endereço do formulário virando o CEP que `profiles.postal_code` guarda.
+ *
+ * A cidade escolhida importa nos dois caminhos: no do bairro, para procurar o bairro na
+ * cidade certa; no do CEP, para recusar um CEP de outra cidade em vez de gravar um perfil
+ * que diz duas coisas diferentes sobre onde a pessoa mora.
+ */
+async function enderecoDoFormulario(bruto: {
+  cityId: string
+  enderecoModo: ModoDeEndereco
+  cep: string
+  bairro: string
+}): Promise<ResolucaoDoEndereco> {
+  const cidade = (await listarCidades()).find((c) => c.id === bruto.cityId)?.name ?? null
+
+  return resolverEndereco({
+    modo: bruto.enderecoModo,
+    cep: bruto.cep,
+    bairro: bruto.bairro,
+    cidade,
+  })
 }
 
 function mensagemDoErro(error: AuthError): string {
@@ -314,15 +360,24 @@ export async function atualizarPerfil(
     displayName: texto(formData, 'displayName'),
     birthYear: texto(formData, 'birthYear'),
     cityId: texto(formData, 'cityId'),
+    enderecoModo: modoDeEndereco(texto(formData, 'enderecoModo')),
+    cep: texto(formData, 'cep'),
+    bairro: texto(formData, 'bairro'),
   }
 
   const resultado = esquemaDePerfil.safeParse(bruto)
+  const endereco = await enderecoDoFormulario(bruto)
 
-  if (!resultado.success) {
+  if (!resultado.success || !endereco.ok) {
+    const erros: NonNullable<EstadoDoPerfil['erros']> = resultado.success
+      ? {}
+      : resultado.error.flatten().fieldErrors
+    if (!endereco.ok) erros[endereco.campo] = [endereco.mensagem]
+
     return {
       status: 'erro',
       mensagem: 'Confira os campos destacados.',
-      erros: resultado.error.flatten().fieldErrors,
+      erros,
       valores: bruto,
     }
   }
@@ -349,6 +404,7 @@ export async function atualizarPerfil(
       display_name: resultado.data.displayName,
       birth_year: resultado.data.birthYear,
       city_id: resultado.data.cityId,
+      postal_code: endereco.postalCode,
     })
     .eq('id', user.id)
 

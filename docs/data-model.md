@@ -65,7 +65,8 @@ create table profiles (
   display_name  text not null check (char_length(display_name) between 2 and 40),
   birth_year    smallint check (birth_year between 1900 and 2020),
   city_id       uuid references cities(id),
-  neighborhood  text,
+  neighborhood  text,          -- sem feature: o bairro é derivado do CEP na leitura
+  postal_code   text check (postal_code ~ '^[0-9]{8}$'),  -- migration 009
   avatar_path   text,          -- caminho no storage, não URL pública
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -425,8 +426,8 @@ autorização antes de chegar no banco. Defesa em profundidade.
 
 A tabela `profiles` continua fechada: cada pessoa lê e edita apenas a própria linha
 (§3). A exposição para terceiros acontece por uma **view com colunas recortadas**, não
-por afrouxamento da tabela — assim `birth_year`, `city_id` e `neighborhood` permanecem
-privados mesmo quando nome e foto ficam visíveis (decisão C, §8).
+por afrouxamento da tabela — assim `birth_year`, `city_id`, `neighborhood` e `postal_code`
+permanecem privados mesmo quando nome e foto ficam visíveis (decisão C, §8).
 
 ```sql
 create function shares_group_with(target uuid)
@@ -512,8 +513,9 @@ quem criar uma conta) e perfil totalmente privado (deixaria o chat sem nomes, in
 
 **Implicação de projeto:** a tabela `profiles` **não** é afrouxada. A exposição acontece
 por uma view com colunas recortadas, `public_profiles`, filtrada por
-`shares_group_with()`. `birth_year`, `city_id` e `neighborhood` seguem privados mesmo
-para quem divide grupo. Ver §7.
+`shares_group_with()`. `birth_year`, `city_id`, `neighborhood` e `postal_code` seguem
+privados mesmo para quem divide grupo — o CEP é endereço, e é o que mais pesa nessa lista.
+Ver §7.
 
 **Regra derivada:** nenhum join de UI toca `profiles` de outra pessoa — sempre
 `public_profiles`. Vale checar isso em revisão de código.

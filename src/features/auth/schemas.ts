@@ -1,9 +1,14 @@
 import { z } from 'zod'
 
 /**
- * Entrada do cadastro. O rebuild-plan §8 fecha o escopo: nome, e-mail, senha, ano de
- * nascimento e cidade — só isso. Sem rua, número e complemento, que no protótipo
- * traziam junto o modal de conflito de CEP e um bom volume de PII.
+ * Entrada do cadastro: nome, e-mail, senha, ano de nascimento e cidade. Continua sem rua,
+ * número e complemento, que no protótipo traziam junto o modal de conflito de CEP e um bom
+ * volume de PII — o escopo do rebuild-plan §8 cresceu em um campo, e não em um endereço.
+ *
+ * O CEP entrou em 19 de setembro de 2026 (issue #37) e **não** está aqui: ele é validado
+ * contra `data/ceps/*.json`, que é I/O, e o Zod é síncrono. Quem cuida dele é
+ * `resolverEndereco`, em `@/features/locations/endereco`, e o erro que ele devolve entra no
+ * mesmo `fieldErrors` que sai daqui.
  *
  * Os limites espelham as constraints de `profiles` (migration 002) de propósito: o
  * trigger `handle_new_user` saneia metadado inválido em vez de recusar — se ele
@@ -12,8 +17,9 @@ import { z } from 'zod'
  * mensagem de erro precisa ser boa.
  */
 /**
- * Os três campos que descrevem a pessoa, e que o cadastro e a edição de perfil
- * compartilham. Escritos uma vez só de propósito: eles espelham as constraints de
+ * Os três campos que descrevem a pessoa e que o Zod consegue validar sozinho, compartilhados
+ * pelo cadastro e pela edição de perfil — o endereço é o quarto, e não cabe aqui pelo motivo
+ * acima. Escritos uma vez só de propósito: eles espelham as constraints de
  * `profiles`, e duas cópias das mesmas faixas garantiriam apenas que um dia elas
  * discordariam entre si — e, pior, do banco.
  */
@@ -56,7 +62,7 @@ export const esquemaDeCadastro = z.object({
 export type CamposDoCadastro = z.infer<typeof esquemaDeCadastro>
 
 /**
- * Edição do perfil: os mesmos três campos, sem e-mail e sem senha.
+ * Edição do perfil: os mesmos campos do cadastro, sem e-mail e sem senha.
  *
  * Os dois ficam de fora porque não são edição de perfil — trocar e-mail exige confirmar
  * o novo endereço antes de ele valer, e trocar senha tem tela e fluxo próprios. Metê-los

@@ -32,7 +32,11 @@ export default async function PerfilPage() {
       <header className="space-y-2">
         <h1 className="text-3xl font-black tracking-tight">{perfil.displayName}</h1>
         <p className="text-text-3 text-sm">
-          {[perfil.cidade, perfil.birthYear ? `nascido em ${perfil.birthYear}` : null]
+          {[
+            perfil.bairro,
+            perfil.cidade,
+            perfil.birthYear ? `nascido em ${perfil.birthYear}` : null,
+          ]
             .filter(Boolean)
             .join(' · ')}
         </p>

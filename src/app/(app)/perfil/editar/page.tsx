@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { FormularioDePerfil } from '@/features/auth/components/formulario-perfil'
 import { perfilCompleto } from '@/features/auth/queries'
 import { listarCidades } from '@/features/cities/queries'
+import { bairrosPorCidade } from '@/features/locations/endereco'
 
 export const metadata: Metadata = {
   title: 'Editar perfil',
@@ -22,6 +23,8 @@ export default async function EditarPerfilPage() {
   // ser legível: um formulário sem os valores atuais salvaria por cima do que existe.
   if (!perfil) redirect('/perfil')
 
+  const bairros = await bairrosPorCidade(cidades)
+
   return (
     <div className="mx-auto max-w-xl space-y-8">
       <header className="space-y-2">
@@ -36,10 +39,12 @@ export default async function EditarPerfilPage() {
 
       <FormularioDePerfil
         cidades={cidades}
+        bairrosPorCidade={bairros}
         atual={{
           displayName: perfil.displayName,
           birthYear: perfil.birthYear,
           cityId: perfil.cityId,
+          postalCode: perfil.postalCode,
         }}
       />
 
