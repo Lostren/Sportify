@@ -9,6 +9,7 @@ import {
   dataDoSinal,
   dozeMesesAntes,
   extrairDoSite,
+  textoDoHtml,
   doProprioLocal,
   julgar,
   lerJulgamento,
@@ -218,6 +219,14 @@ describe('modalidadesEm', () => {
     ['Hatha Yoga', ['yoga']],
   ])('%s', (texto, esportes) => {
     expect(modalidadesEm(texto)).toEqual(esportes)
+  })
+})
+
+describe('textoDoHtml', () => {
+  it('converte as entidades', () => {
+    expect(
+      textoDoHtml('<p>Endere&ccedil;o: Vit&oacute;ria &ndash; n&ordm; 10 &#233; &#xE3; &amp;</p>'),
+    ).toBe(' Endereço: Vitória &ndash; nº 10 é ã & ')
   })
 })
 

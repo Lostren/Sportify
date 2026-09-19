@@ -102,13 +102,42 @@ const ENDERECO =
   /\b(?:(?:rua|avenida|av\.?|travessa|alameda|rodovia|pra[çc]a)\s+|r[.:]\s*)[^,<\n]{3,60}?,?\s*(?:n[º°o.]?\s*)?\d{1,5}\b/i
 const DATAS = /\b(20\d\d)-(\d\d)(?:-(\d\d))?\b|\b(\d\d)\/(\d\d)\/(20\d\d)\b/g
 
+/** As entidades de nome que aparecem em site brasileiro; as numéricas são convertidas à parte. */
+const ENTIDADES: Record<string, string> = {
+  nbsp: ' ',
+  amp: '&',
+  quot: '"',
+  lt: '<',
+  gt: '>',
+  ordm: 'º',
+  ordf: 'ª',
+  deg: '°',
+  ccedil: 'ç',
+  Ccedil: 'Ç',
+}
+for (const [letra, marcas] of Object.entries({
+  a: 'acute grave circ tilde',
+  e: 'acute circ',
+  i: 'acute',
+  o: 'acute circ tilde',
+  u: 'acute',
+})) {
+  for (const marca of marcas.split(' ')) {
+    const acento = { acute: '\u0301', grave: '\u0300', circ: '\u0302', tilde: '\u0303' }[marca]!
+    ENTIDADES[`${letra}${marca}`] = `${letra}${acento}`.normalize('NFC')
+    ENTIDADES[`${letra.toUpperCase()}${marca}`] = `${letra.toUpperCase()}${acento}`.normalize('NFC')
+  }
+}
+
 /** O texto visível de um HTML, sem script, estilo e marcação. */
 export function textoDoHtml(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
+    .replace(/&#(x?)([0-9a-f]+);/gi, (_, hex: string, n: string) =>
+      String.fromCodePoint(parseInt(n, hex ? 16 : 10)),
+    )
+    .replace(/&([a-z]+);/gi, (todo, nome: string) => ENTIDADES[nome] ?? todo)
     .replace(/\s+/g, ' ')
 }
 
