@@ -4,6 +4,7 @@
  * A notícia só traz os núcleos com vaga; não há base com coordenada (nem GeoWeb, nem GeoBases):
  * o ponto sai do CNEFE pelo endereço, ou é pendência de coordenada manual.
  */
+import { normalizar } from './candidatos'
 import { esporteDaModalidade } from './vivacidade'
 
 export const URL_NUCLEOS_VILA_VELHA =
@@ -169,4 +170,93 @@ export function nomeDoNucleo(nucleo: Pick<Nucleo, 'local' | 'bairro'>): string {
     return `Núcleo esportivo (${nucleo.bairro})`
   const generico = /\bdo bairro\b|^Centro Comunitário$|^Praça do bairro$/i.test(nome)
   return (generico ? `${nome} (${nucleo.bairro})` : nome).replace(/^./, (c) => c.toUpperCase())
+}
+
+/** Um lugar da relação de quadras e campos de Vila Velha (`fontes/vila-velha-quadras-campos-2020.json`). */
+export type QuadraOuCampo = {
+  id: number
+  nome: string
+  bairro: string
+  endereco: string
+  tipo: string
+  latitude: number
+  longitude: number
+}
+
+/**
+ * Os esportes de um lugar da relação pelo tipo: quadra poliesportiva e ginásio, futebol, vôlei e
+ * basquete (decisão de 19/09/2026, a mesma de Vitória); campo, só futebol.
+ */
+export function esportesDoTipo(tipo: string): string[] {
+  const t = normalizar(tipo)
+  if (/\b(QUADRA|GINASIO)\b/.test(t)) return ['futebol', 'volei', 'basquete']
+  if (/\bCAMPO\b/.test(t)) return ['futebol']
+  return []
+}
+
+const GENERICAS = new Set(
+  'PRACA QUADRA QUADRAS CAMPO CAMPOS ESPORTE ESPORTES ESPORTIVA ESPORTIVO SOCIETY BAIRRO ENTRE CENTRO COMUNITARIO IGREJA ESCOLA ASSOCIACAO MORADORES PROJETO SOCIAL ARENA PARQUE ESTADUAL GINASIO POLIESPORTIVO MUNICIPAL VILA VELHA'.split(
+    ' ',
+  ),
+)
+
+/**
+ * O nome do lugar, sem a rua: o que vem antes do primeiro " - " ou vírgula, sem parênteses; vazio
+ * quando é só rua ("Av. Estudante José Júlio de Souza").
+ */
+function lugarSemRua(texto: string): string {
+  const lugar = texto
+    .replace(/^\((.*?)\)/, '$1')
+    .split(/\s+[–-]\/?\s+|,/)[0]!
+    .replace(/\(.*?\)/g, '')
+    .trim()
+  return /^(Rua|R\.|Avenida|Av\.|Alameda|Rodovia|Estrada|Entre|Na|No)(\s|$)/i.test(lugar)
+    ? ''
+    : lugar
+}
+
+/** As palavras que distinguem um lugar: 5 letras ou mais, sem as genéricas e sem as do bairro. */
+function distintivas(texto: string, bairro: string): string[] {
+  const doBairro = new Set(normalizar(bairro).split(' '))
+  return normalizar(texto)
+    .split(' ')
+    .filter((p) => p.length >= 5 && !GENERICAS.has(p) && !doBairro.has(p))
+    .map((p) => p.replace(/S$/, ''))
+}
+
+/**
+ * O lugar da relação onde fica um núcleo sem ponto no CNEFE. Só o nome do lugar conta, nunca a
+ * rua: o núcleo que divide com um lugar da relação as palavras próprias do nome dele (o nome do
+ * lugar ou a praça do endereço: "Praça Assis Chateaubriand", "Tartarugão"; com várias palavras,
+ * duas têm de casar, porque "Rodrigues" sozinho é sobrenome), na cidade toda se for um só; senão,
+ * o núcleo sem nome próprio ("Praça de Araças", "Campo society do bairro") no único lugar do bairro
+ * do tipo que ele cita (quadra ou campo), ou no único do bairro.
+ */
+export function lugarDaLista<T extends QuadraOuCampo>(
+  nucleo: Pick<Nucleo, 'local' | 'bairro'>,
+  lista: T[],
+): T | undefined {
+  // O "bairro" da notícia às vezes é o nome do lugar ("Arena Tartarugão – 120 vagas"): só se tira
+  // as palavras dele quando é bairro de algum lugar da relação.
+  const ehBairro = lista.some((l) => normalizar(l.bairro) === normalizar(nucleo.bairro))
+  const palavras = distintivas(lugarSemRua(nucleo.local), ehBairro ? nucleo.bairro : '')
+  const minimo = palavras.length > 1 ? 2 : 1
+  const comPalavra = palavras.length
+    ? lista.filter((l) => {
+        const praca = /^(Praça|Parque)/.test(l.endereco) ? lugarSemRua(l.endereco) : ''
+        const dele = distintivas(`${l.nome} ${praca}`, l.bairro)
+        return palavras.filter((p) => dele.includes(p)).length >= minimo
+      })
+    : []
+  if (comPalavra.length === 1) return comPalavra[0]
+  const noBairro = lista.filter((l) => normalizar(l.bairro) === normalizar(nucleo.bairro))
+  if (comPalavra.length > 1) {
+    const doBairro = comPalavra.filter((l) => noBairro.includes(l))
+    return doBairro.length === 1 ? doBairro[0] : undefined
+  }
+  const local = normalizar(lugarSemRua(nucleo.local))
+  if (palavras.length > 0 || !/\b(PRACA|QUADRA|CAMPO)\b/.test(local)) return undefined
+  const cita = /\bQUADRA\b/.test(local) ? 'QUADRA' : /\bCAMPO\b/.test(local) ? 'CAMPO' : ''
+  const doTipo = cita ? noBairro.filter((l) => normalizar(l.tipo).startsWith(cita)) : noBairro
+  return doTipo.length === 1 ? doTipo[0] : undefined
 }

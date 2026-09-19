@@ -10,9 +10,12 @@
  * 2. Os equipamentos da camada sem programa (quadra, campo, pista, academia popular): entram
  *    pelo próprio ponto (decisão de 19/09/2026).
  *
- * Vila Velha: os núcleos da notícia oficial de vagas (`vilavelha.ts`), com o ponto do CNEFE pelo
- * endereço do núcleo ou, sem número, pelo nome do lugar no bairro; senão, pendência de coordenada
- * manual.
+ * Vila Velha:
+ * 1. Os núcleos da notícia oficial de vagas (`vilavelha.ts`), com o ponto do CNEFE pelo endereço
+ *    ou, sem número, pelo nome do lugar no bairro; senão, o do mesmo lugar na relação de quadras e
+ *    campos; senão, pendência de coordenada manual.
+ * 2. As 58 quadras e campos da relação de 2020 (`fontes/vila-velha-quadras-campos-2020.json`),
+ *    base do ramo por decisão do mantenedor (19/09/2026), pelo próprio ponto.
  *
  * Depois, um lugar por esporte (`agruparPorLugar`): o do programa primeiro, que dá o nome e o
  * horário. Os excluídos à mão ficam em `curadoria/<cidade>-publico.json`, por `codLocal` (Vitória)
@@ -40,10 +43,13 @@ import {
 } from './geoweb'
 import {
   enderecoDoLocal,
+  esportesDoTipo,
   lerNucleos,
+  lugarDaLista,
   nomeDoNucleo,
   textoDaNoticia,
   URL_NUCLEOS_VILA_VELHA,
+  type QuadraOuCampo,
 } from './vilavelha'
 import {
   locaisDasTurmas,
@@ -184,6 +190,15 @@ if (pasta === 'vila-velha') {
       await fonte(join(CACHE, 'vila-velha', 'nucleos-2026-09.html'), URL_NUCLEOS_VILA_VELHA),
     ),
   )
+  const { fonte: urlDaLista, lugares: lista } = JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, 'fontes', 'vila-velha-quadras-campos-2020.json'),
+      'utf8',
+    ),
+  ) as { fonte: string; lugares: QuadraOuCampo[] }
+  const fontesDaLista = [{ url: urlDaLista, consultado_em: hoje }]
+
+  // 1. Os núcleos (programas).
   nucleos.forEach((nucleo, i) => {
     if (so && !so.includes(i + 1)) return
     const nome = nomeDoNucleo(nucleo)
@@ -199,22 +214,48 @@ if (pasta === 'vila-velha') {
     // Pela rua e número; senão, pelo nome do lugar no CNEFE (escolas e associações sem número).
     const peloEndereco = endereco ? coordenadaDoTexto(cnefe, endereco) : null
     const peloNome = peloEndereco ? null : cnefe.porNome(nome, nucleo.bairro)
-    const coordenada = peloEndereco ?? peloNome
+    // Sem CNEFE, o ponto do mesmo lugar na relação de quadras e campos.
+    const naLista = peloEndereco || peloNome ? undefined : lugarDaLista(nucleo, lista)
+    const coordenada =
+      peloEndereco ?? peloNome ?? (naLista && { ...naLista, origem: 'fonte-oficial' as const })
     if (!coordenada) {
       semPonto.push(`${nome} — ${nucleo.local} (${nucleo.esporte})`)
       return
     }
     ;(porEsporte[nucleo.esporte] ??= []).push({
-      nome,
+      // No lugar da relação, o nome dela ("Campo de Barramares", não "Campo society do bairro").
+      nome: naLista?.nome ?? nome,
       latitude: coordenada.latitude,
       longitude: coordenada.longitude,
       coordenada_origem: coordenada.origem,
-      endereco: `${endereco || emTitulo(peloNome?.endereco ?? '')} — ${nucleo.bairro}`,
+      endereco: `${endereco || emTitulo(peloNome?.endereco ?? '') || naLista?.endereco} — ${nucleo.bairro}`,
       origem: 'programa',
       horario: nucleo.horarios.join('; ') || undefined,
-      fontes: [{ url: URL_NUCLEOS_VILA_VELHA, consultado_em: hoje }],
+      fontes: [
+        { url: URL_NUCLEOS_VILA_VELHA, consultado_em: hoje },
+        ...(naLista ? fontesDaLista : []),
+      ],
     })
   })
+
+  // 2. As quadras e campos da relação, com ou sem programa.
+  if (!so)
+    for (const l of lista) {
+      if (curadoria[`lista-${l.id}`]) {
+        fora.push(`${l.nome} (${curadoria[`lista-${l.id}`]!.excluir})`)
+        continue
+      }
+      for (const esporte of esportesDoTipo(l.tipo))
+        (porEsporte[esporte] ??= []).push({
+          nome: l.nome,
+          latitude: l.latitude,
+          longitude: l.longitude,
+          endereco: `${l.endereco} — ${l.bairro}`,
+          origem: 'equipamento',
+          coordenada_origem: 'fonte-oficial',
+          fontes: fontesDaLista,
+        })
+    }
 }
 
 // Um lugar por esporte.

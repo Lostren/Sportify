@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   enderecoDoLocal,
+  esportesDoTipo,
   lerNucleos,
+  lugarDaLista,
   nomeDoNucleo,
   semProfessor,
   textoDaNoticia,
@@ -81,5 +83,104 @@ describe('núcleos de Vila Velha', () => {
         'Terças e quintas, das 7 às 8 horas (professora Fabiane Santos) e das 8h10 às 9h',
       ),
     ).toBe('Terças e quintas, das 7 às 8 horas e das 8h10 às 9h')
+  })
+})
+
+describe('relação de quadras e campos', () => {
+  const lugar = (id: number, nome: string, bairro: string, endereco: string, tipo: string) => ({
+    id,
+    nome,
+    bairro,
+    endereco,
+    tipo,
+    latitude: -20.35,
+    longitude: -40.3,
+  })
+  const lista = [
+    lugar(
+      11,
+      'Praça Esportiva do Ibes',
+      'Ibes',
+      'Praça Assis Chateaubriand - Entre as Ruas José Floriano Canal',
+      'Quadra Poliesportiva e Campo de Areia',
+    ),
+    lugar(
+      21,
+      'Ginásio Poliesportivo Presidente João Goulart (Tartarugão)',
+      'Santa Mônica',
+      'Rua Três',
+      'Ginásio Poliesportivo',
+    ),
+    lugar(
+      10,
+      'Quadra de Novo México',
+      'Novo México',
+      'Praça Djalma Miranda Rodrigues - Entre as Ruas Rosa de Prata',
+      'Quadra Poliesportiva',
+    ),
+    lugar(
+      12,
+      'Campo de Vila Nova',
+      'Vila Nova',
+      'Praça Tio Souza - Entre a Av. Junior Marangoni',
+      'Campo de Areia',
+    ),
+    lugar(
+      54,
+      'Campo de Barramares',
+      'Barramares',
+      'Entre as Avenidas Califórnia e Boa Vista',
+      'Campo Gramado',
+    ),
+  ]
+
+  it('esportes pelo tipo: quadra e ginásio em três esportes, campo em futebol', () => {
+    expect(esportesDoTipo('Quadra Poliesportiva e Campo Society')).toEqual([
+      'futebol',
+      'volei',
+      'basquete',
+    ])
+    expect(esportesDoTipo('Ginásio Poliesportivo')).toEqual(['futebol', 'volei', 'basquete'])
+    expect(esportesDoTipo('Campo de Areia')).toEqual(['futebol'])
+  })
+
+  it('casa o núcleo pelo nome do lugar ou da praça, na cidade toda', () => {
+    expect(lugarDaLista({ local: 'Praça Assis Chateaubriand', bairro: 'Ibes' }, lista)?.id).toBe(11)
+    expect(
+      lugarDaLista(
+        { local: 'Arena Tartarugão - Rua Itaperuna, 150', bairro: 'Coqueiral de Itaparica' },
+        lista,
+      )?.id,
+    ).toBe(21)
+  })
+
+  it('casa o núcleo sem nome próprio com o único lugar do bairro', () => {
+    expect(
+      lugarDaLista({ local: 'Campo society do bairro', bairro: 'Barramares' }, lista)?.id,
+    ).toBe(54)
+  })
+
+  it('não casa por rua nem por sobrenome solto', () => {
+    expect(
+      lugarDaLista(
+        { local: 'Av. Estudante José Júlio de Souza, s/n', bairro: 'Praia de Itaparica' },
+        lista,
+      ),
+    ).toBeUndefined()
+    expect(
+      lugarDaLista(
+        {
+          local: 'UMEI Diretora BelyCarlla Rodrigues Juniar - Rua Machado de Assis, 623',
+          bairro: 'São Conrado',
+        },
+        lista,
+      ),
+    ).toBeUndefined()
+    expect(
+      lugarDaLista(
+        { local: 'Praça Duque de Caxias – R. Sete de Setembro', bairro: 'Barramares' },
+        lista,
+      ),
+    ).toBeUndefined()
   })
 })
