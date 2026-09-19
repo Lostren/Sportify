@@ -108,10 +108,15 @@ export default async function EsportePage({ params }: Props) {
             </li>
           ))}
         </ul>
-        {/* Lugar de verdade, com endereço e mapa, é a v2 do briefing. Prometer aqui o que
-            ainda não existe seria repetir os botões mortos do protótipo. */}
-        <p className="text-text-3 text-sm">
-          Locais com endereço e mapa entram numa próxima versão.
+        {/* O link só existe porque a base de locais existe (issue #37): o protótipo tinha
+            botão morto aqui, e prometer o que não há é o que esta linha evita. */}
+        <p className="text-sm">
+          <Link
+            href={`/locais/${sport.slug}`}
+            className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Ver locais de {sport.name.toLowerCase()} perto de você
+          </Link>
         </p>
       </section>
 

@@ -20,6 +20,10 @@ export default async function globalSetup(): Promise<void> {
   if (!process.env.E2E_SKIP_DB_RESET) {
     console.log('[e2e] recriando o banco local…')
     supabase('db reset')
+    // A tela de locais só existe com locais: o reset esvazia `sport_locations`, e sem esta
+    // carga o teste dela mediria a tela vazia. É também o único lugar onde a carga roda no CI.
+    console.log('[e2e] carregando os locais de data/locais…')
+    execSync('npm run db:locais', { stdio: 'inherit' })
   }
 
   await esperarOAuth(exigir(status, 'API_URL'))
