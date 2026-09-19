@@ -186,7 +186,9 @@ async function nomeDeBusca(c: Candidato): Promise<string> {
   for (let tentativa = 0; !existsSync(arquivo); tentativa++) {
     if (tentativa === 4) throw new Error(`BrasilAPI não respondeu para ${c.cnpj}`)
     if (tentativa > 0) await new Promise((r) => setTimeout(r, 5_000 * tentativa))
+    // Sem User-Agent, a BrasilAPI responde 403 ao fetch do Node.
     const resposta = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${c.cnpj}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
       signal: AbortSignal.timeout(30_000),
     }).catch(() => null)
     if (!resposta?.ok) continue
