@@ -1,0 +1,29 @@
+{
+  "cidade": "Cariacica",
+  "esporte": "natacao",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "cariacica-natacao-hidro-fitness",
+      "nome": "Hidro Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.350037,
+      "longitude": -40.390666,
+      "coordenada_origem": "cnefe",
+      "cnpj": "53566533000100",
+      "endereco": "Av. Vandelino Santos, 222 — Morada de Santa Fé",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/fitness.hidro/reels/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DRjhZV0Eaft/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

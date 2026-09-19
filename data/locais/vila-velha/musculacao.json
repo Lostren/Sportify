@@ -168,6 +168,128 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "vila-velha-musculacao-allp-fit-gloria",
+      "nome": "Allp Fit Glória",
+      "ramo": "estabelecimento",
+      "latitude": -20.335103,
+      "longitude": -40.303843,
+      "coordenada_origem": "cnefe",
+      "cnpj": "60273766000171",
+      "endereco": "Av. Jerônimo Monteiro, 555 — Jaburuna",
+      "site": "https://allpfit.com.br/unidades",
+      "fontes": [
+        {
+          "url": "https://allpfit.com.br/unidades",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DUBdplLANTZ/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-academia-superfit-praia",
+      "nome": "Academia Superfit Praia",
+      "ramo": "estabelecimento",
+      "latitude": -20.333587,
+      "longitude": -40.281107,
+      "coordenada_origem": "cnefe",
+      "cnpj": "36532862000102",
+      "endereco": "Rua Castelo Branco, 60 — Praia da Costa",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/superfitpraia/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DdTxv-DRAw3/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-ct-gouveia",
+      "nome": "CT Gouveia",
+      "ramo": "estabelecimento",
+      "latitude": -20.442345,
+      "longitude": -40.347331,
+      "coordenada_origem": "cnefe",
+      "cnpj": "67133724000184",
+      "endereco": "Av. Amaral Peixoto, 7 — Ponta da Fruta",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/61565563949854/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DZ0lbjFBBvt/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-triade-centro-de-treinamento",
+      "nome": "Tríade Centro de Treinamento",
+      "ramo": "estabelecimento",
+      "latitude": -20.333409,
+      "longitude": -40.282682,
+      "coordenada_origem": "cnefe",
+      "cnpj": "53124556000156",
+      "endereco": "Rua Rio Branco, 99 — Praia da Costa",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/p/Tr%C3%ADade-Centro-de-Treinamento-F%C3%ADsico-Sa%C3%BAde-e-Bem-Estar-61556584965018/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DUl5j4_Divp/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-academia-ativa",
+      "nome": "Academia Ativa",
+      "ramo": "estabelecimento",
+      "latitude": -20.353943,
+      "longitude": -40.35403,
+      "coordenada_origem": "cnefe",
+      "cnpj": "40986154000119",
+      "endereco": "Av. João Francisco Gonçalves, 731 — Cobilândia",
+      "site": "http://ativasportcenter.com/",
+      "fontes": [
+        {
+          "url": "http://ativasportcenter.com/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DZ8O41xi1bb/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-musculacao-ecstasy-academia",
+      "nome": "Ecstasy Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.332795,
+      "longitude": -40.336146,
+      "coordenada_origem": "cnefe",
+      "cnpj": "05452155000182",
+      "endereco": "Av. Jerônimo Monteiro, 4981 — Paul",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/academiaecstasy/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DPP6S0xjJgw/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }

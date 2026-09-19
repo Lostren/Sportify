@@ -46,6 +46,47 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "vila-velha-danca-sky-fit-itapua",
+      "nome": "Sky Fit Itapuã",
+      "ramo": "estabelecimento",
+      "latitude": -20.353695,
+      "longitude": -40.293457,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "65214374000155",
+      "endereco": "R. Leocádia Krause Martins, 253 — Itapuã",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/skyfititapua/?hl=pt",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DZ5px0UGpXL/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-academia-ativa",
+      "nome": "Academia Ativa",
+      "ramo": "estabelecimento",
+      "latitude": -20.353943,
+      "longitude": -40.35403,
+      "coordenada_origem": "cnefe",
+      "cnpj": "40986154000119",
+      "endereco": "Av. João Francisco Gonçalves, 731 — Cobilândia",
+      "site": "http://ativasportcenter.com/",
+      "fontes": [
+        {
+          "url": "http://ativasportcenter.com/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DZ8O41xi1bb/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }

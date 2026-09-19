@@ -1,0 +1,25 @@
+{
+  "cidade": "Serra",
+  "esporte": "natacao",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "serra-natacao-acqua-serra",
+      "nome": "Acqua Serra",
+      "ramo": "estabelecimento",
+      "latitude": -20.195711,
+      "longitude": -40.251967,
+      "coordenada_origem": "cnefe",
+      "cnpj": "27475082000187",
+      "endereco": "R. Machado de Assis, 260 — Cacaroca",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/reel/DU87WqUEWUj/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

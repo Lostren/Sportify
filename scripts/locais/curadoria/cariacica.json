@@ -3,6 +3,10 @@
     "nome": "Total Fit Academia",
     "endereco": "Rua Manoel Joaquim dos Santos, 41 — Itacibá"
   },
+  "24462165000143": {
+    "nome": "Academia Dani Souza",
+    "endereco": "Rua Viana, 204 — Jardim Botânico"
+  },
   "27421250000151": {
     "nome": "Malhação Sport Center",
     "endereco": "Rua Eliezer Gonçalves de Jesus, 47 — Santana"
@@ -11,8 +15,28 @@
     "nome": "Esporte Clube Democrata",
     "endereco": "Rua Turmalina, 15 — São Conrado"
   },
+  "36421849000186": {
+    "nome": "VittaFit Academia",
+    "endereco": "R. Oitenta e Um, 99 — Nova Rosa da Penha"
+  },
   "42876648000176": {
     "nome": "Cross Nutrition Box Cariacica",
     "endereco": "Rua Dezoito, 339 — Nova Rosa da Penha"
+  },
+  "53566533000100": {
+    "nome": "Hidro Fitness",
+    "endereco": "Av. Vandelino Santos, 222 — Morada de Santa Fé"
+  },
+  "54613052000162": {
+    "nome": "Cross Hero",
+    "endereco": "Av. Jerusalém, 222 — Vila Palestina"
+  },
+  "60976559000183": {
+    "nome": "CF Vila Capixaba",
+    "endereco": "Rua Santa Leopoldina, 34 — Vila Capixaba"
+  },
+  "66499879000176": {
+    "nome": "Naluke Castle",
+    "endereco": "Av. Jerusalém, 4 — Rio Branco"
   }
 }

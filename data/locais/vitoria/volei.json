@@ -1,0 +1,30 @@
+{
+  "cidade": "Vitória",
+  "esporte": "volei",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vitoria-volei-clube-de-natacao-e-regatas-alvares-cabral",
+      "nome": "Clube de Natação e Regatas Álvares Cabral",
+      "ramo": "estabelecimento",
+      "latitude": -20.318396,
+      "longitude": -40.309581,
+      "coordenada_origem": "cnefe",
+      "cnpj": "28165207000135",
+      "endereco": "Av. Mal. Mascarenhas de Moraes, 2100 — Bento Ferreira",
+      "site": "https://clubealvarescabral.com.br/",
+      "fontes": [
+        {
+          "url": "https://clubealvarescabral.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DadP1PXNjUJ/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

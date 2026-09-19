@@ -148,6 +148,27 @@
           "consultado_em": "2026-09-18"
         }
       ]
+    },
+    {
+      "id": "vitoria-danca-arquitetura-da-danca",
+      "nome": "Arquitetura da Dança",
+      "ramo": "estabelecimento",
+      "latitude": -20.255563,
+      "longitude": -40.264607,
+      "coordenada_origem": "cnefe",
+      "cnpj": "09651531000119",
+      "endereco": "R. Antônio Guilherme do Nascimento, 173 — Jardim Camburi",
+      "site": "https://arquiteturadadanca.com.br/",
+      "fontes": [
+        {
+          "url": "https://arquiteturadadanca.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DUUde4qkf3K/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }

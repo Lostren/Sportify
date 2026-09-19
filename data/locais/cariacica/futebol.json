@@ -1,0 +1,30 @@
+{
+  "cidade": "Cariacica",
+  "esporte": "futebol",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "cariacica-futebol-esporte-clube-democrata",
+      "nome": "Esporte Clube Democrata",
+      "ramo": "estabelecimento",
+      "latitude": -20.344234,
+      "longitude": -40.380008,
+      "coordenada_origem": "cnefe",
+      "cnpj": "28420545000176",
+      "endereco": "Rua Turmalina, 15 — São Conrado",
+      "site": "https://democratafutebolclube.com.br/",
+      "fontes": [
+        {
+          "url": "https://democratafutebolclube.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DW1k1jeDAD5/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

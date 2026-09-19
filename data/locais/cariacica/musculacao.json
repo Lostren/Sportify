@@ -45,6 +45,66 @@
           "consultado_em": "2026-09-19"
         }
       ]
+    },
+    {
+      "id": "cariacica-musculacao-vittafit-academia",
+      "nome": "VittaFit Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.256523,
+      "longitude": -40.383247,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "36421849000186",
+      "endereco": "R. Oitenta e Um, 99 — Nova Rosa da Penha",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/vittafit_academia/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DWHBi_oDgfL/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-musculacao-academia-dani-souza",
+      "nome": "Academia Dani Souza",
+      "ramo": "estabelecimento",
+      "latitude": -20.388695,
+      "longitude": -40.371211,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "24462165000143",
+      "endereco": "Rua Viana, 204 — Jardim Botânico",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/academiadanisouza/?locale=pt_BR",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DcgMnyLkdXT/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "cariacica-musculacao-naluke-castle",
+      "nome": "Naluke Castle",
+      "ramo": "estabelecimento",
+      "latitude": -20.353066,
+      "longitude": -40.361309,
+      "coordenada_origem": "cnefe",
+      "cnpj": "66499879000176",
+      "endereco": "Av. Jerusalém, 4 — Rio Branco",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/nalukecastle/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DbD2GvDx5P3/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
     }
   ]
 }
