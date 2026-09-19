@@ -10,21 +10,24 @@
  * 2. Os equipamentos da camada sem programa (quadra, campo, pista, academia popular): entram
  *    pelo próprio ponto (decisão de 19/09/2026).
  *
- * Vila Velha:
- * 1. Os núcleos da notícia oficial de vagas (`vilavelha.ts`), com o ponto do CNEFE pelo endereço
- *    ou, sem número, pelo nome do lugar no bairro; senão, o do mesmo lugar na relação de quadras e
- *    campos; senão, pendência de coordenada manual.
- * 2. As 58 quadras e campos da relação de 2020 (`fontes/vila-velha-quadras-campos-2020.json`),
- *    base do ramo por decisão do mantenedor (19/09/2026), pelo próprio ponto.
+ * Vila Velha, Cariacica e Serra: os núcleos da notícia oficial de vagas de cada prefeitura
+ * (`vilavelha.ts`, `cariacica.ts`, `serra.ts`), com o ponto do CNEFE pelo endereço ou, sem
+ * número, pelo nome do lugar no bairro; senão, o do mesmo lugar na base da cidade; senão, pendência
+ * de coordenada manual. E os lugares da base, pelo próprio ponto:
+ * - Vila Velha: as 58 quadras e campos da relação de 2020 (`fontes/vila-velha-quadras-campos-2020.json`),
+ *   base do ramo por decisão do mantenedor (19/09/2026);
+ * - Cariacica: os campos e quadras da camada PDUI de áreas públicas do GeoBases (2012/2018);
+ * - Serra: a camada de equipamentos de esporte do Serra em Mapas (ao vivo).
  *
  * Depois, um lugar por esporte (`agruparPorLugar`): o do programa primeiro, que dá o nome e o
- * horário. Os excluídos à mão ficam em `curadoria/<cidade>-publico.json`, por `codLocal` (Vitória)
- * ou pelo texto do `Local:` (Vila Velha), com o motivo.
+ * horário. A curadoria à mão fica em `curadoria/<cidade>-publico.json`: `excluir` com o motivo, por
+ * `codLocal` (Vitória), pelo local do núcleo ou por `lista-<id>` da base; e `lista`, o id do lugar da
+ * base de um núcleo que a notícia chama por outro nome.
  *
  * As fontes ficam em cache em `~/.cache/sportify-locais/` (`--atualizar` baixa de novo). O
  * resultado vai para `~/.cache/sportify-locais/publico-<cidade>.json` (ou `--saida`), por esporte.
  * `--so` limita o teste: `codLocal` dos programas em Vitória (e tira os equipamentos sem
- * programa), posição do núcleo na notícia em Vila Velha (a partir de 1).
+ * programa), posição do núcleo na notícia nas outras cidades (a partir de 1).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -34,12 +37,21 @@ import { emTitulo } from './arquivos'
 import {
   areasEsportivas,
   lerNucleosCariacica,
+  nomeProprio,
   URL_AREAS_PUBLICAS_CARIACICA,
   URL_AREAS_PUBLICAS_CARIACICA_WFS,
   URL_NUCLEOS_CARIACICA,
 } from './cariacica'
 import { CIDADES, coordenadaDoTexto, type IndiceCnefe, type PastaDaCidade } from './candidatos'
 import { lerCnefe } from './cnefe'
+import {
+  equipamentosDaSerra,
+  lerNucleosSerra,
+  umPorEspacoEEsporte,
+  URL_EQUIPAMENTOS_SERRA,
+  URL_EQUIPAMENTOS_SERRA_CONSULTA,
+  URL_NUCLEOS_SERRA,
+} from './serra'
 import {
   agruparPorLugar,
   equipamentos,
@@ -73,9 +85,9 @@ const opcao = (nome: string) => {
   return i >= 0 ? args[i + 1] : undefined
 }
 const pasta = args[0] as PastaDaCidade
-if (!['vitoria', 'vila-velha', 'cariacica'].includes(pasta)) {
+if (!['vitoria', 'vila-velha', 'cariacica', 'serra'].includes(pasta)) {
   console.error(
-    'Uso: publico.ts <vitoria|vila-velha|cariacica> [--so <n,...>] [--atualizar] [--saida <arquivo>]',
+    'Uso: publico.ts <vitoria|vila-velha|cariacica|serra> [--so <n,...>] [--atualizar] [--saida <arquivo>]',
   )
   process.exit(2)
 }
@@ -86,7 +98,7 @@ const saida = opcao('--saida') ?? join(CACHE, `publico-${pasta}.json`)
 /** Os excluídos à mão, com o motivo (obra, desativação, área militar). */
 const curadoria = JSON.parse(
   readFileSync(join(import.meta.dirname, 'curadoria', `${pasta}-publico.json`), 'utf8'),
-) as Record<string, { excluir: string }>
+) as Record<string, { excluir?: string; lista?: number }>
 
 /** Baixa uma fonte para o cache, se ainda não estiver lá (ou com `--atualizar`). */
 async function fonte(arquivo: string, url: string, corpo?: string): Promise<string> {
@@ -213,7 +225,7 @@ function nucleosEBase(
       fora.push(`${nome} (${nucleo.modalidade}: fora dos 20 esportes ou esporte não escrito)`)
       return
     }
-    if (curadoria[nucleo.local]) {
+    if (curadoria[nucleo.local]?.excluir) {
       fora.push(`${nome} (${curadoria[nucleo.local]!.excluir})`)
       return
     }
@@ -223,15 +235,21 @@ function nucleosEBase(
     const peloNome = peloEndereco ? null : cnefe.porNome(nome, nucleo.bairro)
     // Sem CNEFE, o ponto do mesmo lugar na base de quadras e campos. Vôlei e basquete só num
     // lugar com quadra: o "único do bairro" pode ser um campo.
-    const achado = peloEndereco || peloNome ? undefined : lugarDaLista(nucleo, lista)
+    // O vínculo à mão (`lista` na curadoria) vale sobre tudo: nome diferente na notícia e na base.
+    const vinculo = lista.find((l) => l.id === curadoria[nucleo.local]?.lista)
+    const achado = vinculo ?? (peloEndereco || peloNome ? undefined : lugarDaLista(nucleo, lista))
     const naLista =
       achado &&
-      (!['volei', 'basquete'].includes(nucleo.esporte) ||
+      (vinculo ||
+        !['volei', 'basquete'].includes(nucleo.esporte) ||
         esportesDoTipo(achado.tipo).includes(nucleo.esporte))
         ? achado
         : undefined
     const coordenada =
-      peloEndereco ?? peloNome ?? (naLista && { ...naLista, origem: 'fonte-oficial' as const })
+      (vinculo && { ...vinculo, origem: 'fonte-oficial' as const }) ??
+      peloEndereco ??
+      peloNome ??
+      (naLista && { ...naLista, origem: 'fonte-oficial' as const })
     if (!coordenada) {
       semPonto.push(`${nome} — ${nucleo.local} (${nucleo.esporte})`)
       return
@@ -311,6 +329,32 @@ if (pasta === 'cariacica') {
       cnefe,
     ),
     URL_AREAS_PUBLICAS_CARIACICA,
+  )
+}
+
+if (pasta === 'serra') {
+  const cnefe = await lerCnefe(join(CACHE, `cnefe-${CIDADES[pasta].ibge}.csv`))
+  const { lugares, fora: foraDaCamada } = equipamentosDaSerra(
+    JSON.parse(await fonte(join(CACHE, 'serra', 'esporte.json'), URL_EQUIPAMENTOS_SERRA_CONSULTA)),
+  )
+  fora.push(...foraDaCamada)
+  // A camada dá o bairro por código: o nome sai do CNEFE mais perto.
+  for (const l of lugares)
+    l.bairro = nomeProprio(cnefe.vizinho(l.latitude, l.longitude)?.bairro ?? '')
+  nucleosEBase(
+    cnefe,
+    umPorEspacoEEsporte(
+      lerNucleosSerra(
+        textoDaNoticia(
+          await fonte(join(CACHE, 'serra', 'nucleos-2026-09.html'), URL_NUCLEOS_SERRA),
+          'Quantidade de vagas por espaço',
+          /^Compartilhamento/,
+        ),
+      ),
+    ),
+    URL_NUCLEOS_SERRA,
+    lugares,
+    URL_EQUIPAMENTOS_SERRA,
   )
 }
 

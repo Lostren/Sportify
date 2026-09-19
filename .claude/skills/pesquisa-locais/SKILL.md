@@ -114,21 +114,22 @@ subagente com WebSearch/WebFetch não (teste de skate em Vitória, 19/09/2026: ~
 para 3 locais). Esportes com tipo público na pré-pesquisa: musculação, vôlei, basquete, futebol,
 skate, ciclismo, corrida, dança, jiu-jitsu, natação, tênis, yoga e beach tennis.
 
-1. **Bases oficiais, por código:** em Vitória, a camada Equipamento Público do GeoWeb, ao vivo
-   no serviço de dados abertos (`scripts/locais/geoweb.ts`; não o shapefile de download, que é
-   de agosto de 2020); nas outras cidades, o GeoBases-ES. Dão a coordenada (`fonte-oficial`) e
-   o tipo do equipamento.
-2. **Listas vigentes das prefeituras e dos programas:** em Vitória, as turmas do VIVAcidade,
-   portal de inscrições da prefeitura (`scripts/locais/vivacidade.ts`), com local, modalidade,
-   horário e o `codLocal` do ponto na camada. Nas outras cidades (Cariacica Saudável, Estações
-   Cidadania, Campeões da Vila...): achadas pelo Serper, lidas por código, guardadas no cache.
-3. **Casamento** lista × base: com ponto na base, `fonte-oficial`; senão, o endereço no CNEFE;
-   senão, pendência de coordenada manual.
-4. **Juiz** (Sonnet, sem ferramentas) só para o ambíguo: equipamento sem esporte escrito,
-   núcleo sem endereço.
+As fontes de cada cidade (`scripts/locais/publico.ts <cidade>`, sem Serper e sem juiz):
 
-Vitória sai inteira de `scripts/locais/publico.ts` (`--so <codLocal,...>` para teste), sem Serper e
-sem juiz. `ramo: "publico"`, sem `cnpj`. Resultado em `~/.cache/sportify-locais/publico-<cidade>.json`.
+| Cidade | Base com ponto (entra por ela mesma) | Programas (lista vigente) |
+| --- | --- | --- |
+| Vitória | camada Equipamento Público do GeoWeb, ao vivo (`geoweb.ts`; não o shapefile de 2020) | turmas do VIVAcidade (`vivacidade.ts`), com o `codLocal` do ponto |
+| Vila Velha | relação de 58 quadras e campos (planilha de 2020, via Scribd; `fontes/vila-velha-quadras-campos-2020.json`), por decisão do mantenedor | notícia oficial de vagas dos núcleos (`vilavelha.ts`) |
+| Cariacica | camada "PDUI - Áreas públicas em Cariacica" do GeoBases (2012/2018), centro do polígono | notícia oficial de vagas do Cariacica Saudável (`cariacica.ts`) |
+| Serra | camada "Equipamento Público Comunitário - Esporte" do Serra em Mapas, ao vivo | notícia oficial de vagas dos oito espaços (`serra.ts`) |
+
+Núcleo de programa: ponto do CNEFE pelo endereço ou, sem número, pelo nome do lugar no bairro
+(escolas e associações estão no CNEFE com nome); senão, o do mesmo lugar na base (pelo nome
+próprio do lugar, nunca pela rua; vôlei e basquete só num lugar com quadra); senão, pendência de
+coordenada manual. Nome diferente na notícia e na base se liga à mão na curadoria
+(`curadoria/<cidade>-publico.json`, `lista`). Um lugar por esporte (a até 100 m), o do programa
+primeiro. `ramo: "publico"`, sem `cnpj`. Resultado em `~/.cache/sportify-locais/publico-<cidade>.json`;
+os arquivos saem de `gerar.ts <cidade> --publico`.
 Cota do Serper para o ramo: **150 buscas** (decisão de 19/09/2026).
 
 **Regras (decisões de 19/09/2026):**
@@ -145,7 +146,9 @@ Cota do Serper para o ramo: **150 buscas** (decisão de 19/09/2026).
   até 100 m) entram uma vez por esporte. Local novo que não está na base sai do CNEFE ou é
   pendência de coordenada manual.
 - **Aula pública** (yoga, dança, beach tennis em praça ou orla) entra, no ponto da praça, se o
-  programa publica o horário.
+  programa publica o horário. Ritmos, jazz e balé contam como dança.
+- **Fica fora da base:** equipamento particular, dentro de escola (é dos alunos), em obra ou
+  reforma, clube, área militar, bocha, autódromo e piscina de recreação.
 - **Serviço de saúde não é local de prática.** Módulo SOE (avaliação e orientação ao
   exercício, em Vitória) fica de fora, citado em `notas`.
 

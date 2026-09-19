@@ -102,7 +102,7 @@ function novo(modalidade: string, bairro: string): Nucleo {
 /** O endereço de um `Local:` quando ele tem rua: "Arena Tartarugão - Rua Itaperuna, 150, Coqueiral" → "Rua Itaperuna, 150". */
 export function enderecoDoLocal(local: string): string {
   const achado =
-    /\b((?:Rua|R\.|Avenida|Av\.|Alameda|Praça|Rodovia|Estrada)\s[^,]+,?\s*(?:n[º°o]\s*)?(?:\d+|s\/\s*n[º°]?))/i.exec(
+    /\b((?:Rua|R\.|Avenida|Av\.|Alameda|Praça|Rodovia|Estrada)\s[^,]+,?\s*(?:n[º°o]\s*)?(?:\d{1,3}(?:\.\d{3})+|\d+|s\/\s*n[º°]?))/i.exec(
       local,
     )
   return achado ? achado[1]!.replace(/\s+/g, ' ').replace(/,\s*$/, '').trim() : ''
@@ -191,13 +191,20 @@ export type QuadraOuCampo = {
 }
 
 /**
- * Os esportes de um lugar da relação pelo tipo: quadra poliesportiva e ginásio, futebol, vôlei e
- * basquete (decisão de 19/09/2026, a mesma de Vitória); campo, só futebol.
+ * Os esportes de um lugar pelo tipo: quadra poliesportiva e ginásio, futebol, vôlei e basquete
+ * (decisão de 19/09/2026, a mesma de Vitória); campo, só futebol; quadra de tênis, academia popular,
+ * skate, bicicross, piscina e pista de atletismo, o esporte deles.
  */
 export function esportesDoTipo(tipo: string): string[] {
   const t = normalizar(tipo)
+  if (/\bTENIS\b/.test(t)) return ['tenis']
+  if (/\bACADEMIA POPULAR\b/.test(t)) return ['musculacao']
+  if (/\bSKATE\b/.test(t)) return ['skate']
+  if (/\bBICICROSS\b/.test(t)) return ['ciclismo']
+  if (/\bPISCINA\b/.test(t)) return ['natacao']
+  if (/\bATLETISMO\b/.test(t)) return ['corrida']
   if (/\b(QUADRA|GINASIO)\b/.test(t)) return ['futebol', 'volei', 'basquete']
-  if (/\bCAMPO\b/.test(t)) return ['futebol']
+  if (/\b(CAMPO|FUTEBOL|BOM DE BOLA)\b/.test(t)) return ['futebol']
   return []
 }
 
@@ -240,7 +247,7 @@ function distintivas(texto: string, bairro: string): string[] {
  * do tipo que ele cita (quadra ou campo), ou no único do bairro.
  */
 export function lugarDaLista<T extends QuadraOuCampo>(
-  nucleo: Pick<Nucleo, 'local' | 'bairro'>,
+  nucleo: Pick<Nucleo, 'local' | 'bairro'> & { esporte?: string | null },
   lista: T[],
 ): T | undefined {
   // O "bairro" da notícia às vezes é o nome do lugar ("Arena Tartarugão – 120 vagas"): só se tira
@@ -258,12 +265,24 @@ export function lugarDaLista<T extends QuadraOuCampo>(
   if (comPalavra.length === 1) return comPalavra[0]
   const noBairro = lista.filter((l) => normalizar(l.bairro) === normalizar(nucleo.bairro))
   if (comPalavra.length > 1) {
+    // Vários do mesmo nome (ginásio e pista da mesma Estação Cidadania): os do bairro; entre eles,
+    // os que servem ao esporte do núcleo; e, se forem um lugar só (a até 150 m), o primeiro.
     const doBairro = comPalavra.filter((l) => noBairro.includes(l))
-    return doBairro.length === 1 ? doBairro[0] : undefined
+    const candidatos = doBairro.length ? doBairro : comPalavra
+    const servem = nucleo.esporte
+      ? candidatos.filter((l) => esportesDoTipo(l.tipo).includes(nucleo.esporte!))
+      : candidatos
+    const [primeiro, ...outros] = servem.length ? servem : candidatos
+    const perto = (l: T) =>
+      Math.hypot(
+        (l.latitude - primeiro!.latitude) * 111_320,
+        (l.longitude - primeiro!.longitude) * 104_600,
+      ) <= 150
+    return primeiro && outros.every(perto) ? primeiro : undefined
   }
   const local = normalizar(lugarSemRua(nucleo.local))
-  if (palavras.length > 0 || !/\b(PRACA|QUADRA|CAMPO)\b/.test(local)) return undefined
-  const cita = /\bQUADRA\b/.test(local) ? 'QUADRA' : /\bCAMPO\b/.test(local) ? 'CAMPO' : ''
+  if (palavras.length > 0 || !/\b(PRACA|QUADRA|CAMPO|GINASIO)\b/.test(local)) return undefined
+  const cita = /\b(QUADRA|CAMPO|GINASIO)\b/.exec(local)?.[1] ?? ''
   const doTipo = cita ? noBairro.filter((l) => normalizar(l.tipo).startsWith(cita)) : noBairro
   return doTipo.length === 1 ? doTipo[0] : undefined
 }

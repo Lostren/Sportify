@@ -35,7 +35,8 @@ export function esporteDaModalidade(modalidade: string): string | null {
   if (/^BASQUETE/.test(m)) return 'basquete'
   if (/^JUDO\b/.test(m)) return 'judo'
   if (/^(CORRIDA|ATLETISMO)\b/.test(m)) return 'corrida'
-  if (/^(BALE|DANCA|AULA DE FORRO|RITMOS)\b/.test(m)) return 'danca'
+  if (/^(BALE|BALLET|DANCA|AULA DE FORRO|RITMOS|JAZZ)\b/.test(m)) return 'danca'
+  if (/^BEACH TENNIS\b/.test(m)) return 'beach-tennis'
   return null
 }
 
