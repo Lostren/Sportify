@@ -432,11 +432,17 @@ const DO_LOGRADOURO = new Set(
   ),
 )
 
+/** O endereço sem CEP ("29090-120", "CEP: 29075-030", "290090100"), que confunde o número. */
+export function semCep(texto: string): string {
+  return texto.replace(/(CEP:?\s*)?\b\d{2}\.?\d{3}-?\d{3,4}\b/gi, '').trim()
+}
+
 /**
  * O endereço achado é o do CNPJ? Mesmo número e uma palavra da rua em comum. O do CNPJ vem
  * como "RUA JOSE TEIXEIRA, 918, CASA"; o achado termina no número ("R:José Teixeira 918").
  */
 export function mesmoEndereco(achado: string, doCnpj: string): boolean {
+  achado = semCep(achado)
   const [ruaDoCnpj = '', numeroDoCnpj = ''] = doCnpj.split(',').map((p) => p.trim())
   const numero = /(\d{1,5})\D*$/.exec(achado)?.[1]
   // Número como número: "7" e "07" são o mesmo.

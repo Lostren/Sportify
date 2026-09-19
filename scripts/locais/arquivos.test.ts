@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  emTitulo,
+  mesmoLugar,
+  montarLocal,
+  slug,
+  type Local,
+  type RegistroDaChecagem,
+} from './arquivos'
+import type { Candidato } from './candidatos'
+
+const candidato: Candidato = {
+  cnpj: '11047851000106',
+  nome_fantasia: 'ESCOLA DE DANCA MONICA TENORE',
+  cnae_principal: '8592901',
+  inicio: '2009-01-01',
+  endereco: 'RUA DOUTOR DIDO FONTES, 775',
+  bairro: 'JARDIM DA PENHA',
+  cep: '29060280',
+  coordenada: { latitude: -20.28, longitude: -40.29, origem: 'cnefe' },
+}
+
+const registro = {
+  cnpj: '11047851000106',
+  nome: 'ESCOLA DE DANCA MONICA TENORE',
+  classificacao: 'aberto',
+  esportes: ['danca'],
+  fora_do_catalogo: [],
+  prova_url: 'https://www.balletenore.com/',
+  endereco_prova: 'Rua Doutor Dido Fontes 775',
+  sinal_url: 'https://www.instagram.com/reel/DWPx5QtjkEV/',
+  sinal_ativo: '',
+  sinal_ativo_data: '2026-03-24',
+  observacao: '',
+  conferido_em: '2026-09-19',
+} as RegistroDaChecagem
+
+describe('slug e emTitulo', () => {
+  it('escrevem o id e o nome', () => {
+    expect(slug('Clube Ítalo Brasileiro')).toBe('clube-italo-brasileiro')
+    expect(emTitulo('ESCOLA DE DANCA MONICA TENORE')).toBe('Escola de Danca Monica Tenore')
+    expect(emTitulo('CT GOUVEIA')).toBe('CT Gouveia')
+  })
+})
+
+describe('montarLocal', () => {
+  it('usa a coordenada do candidato quando a prova é o endereço do CNPJ', () => {
+    const local = montarLocal(registro, candidato, 'danca', 'vitoria', null, {
+      nome: 'Escola de Dança Monica Tenore',
+    })!
+    expect(local).toMatchObject({
+      id: 'vitoria-danca-escola-de-danca-monica-tenore',
+      latitude: -20.28,
+      coordenada_origem: 'cnefe',
+      site: 'https://www.balletenore.com/',
+      endereco: 'Rua Doutor Dido Fontes 775 — Jardim da Penha',
+    })
+    expect(local.fontes).toHaveLength(2)
+  })
+
+  it('com outro endereço, só a coordenada do endereço da prova serve', () => {
+    const outro = { ...registro, endereco_prova: 'Rua Sete, 10' }
+    expect(montarLocal(outro, candidato, 'danca', 'vitoria', null)).toBeNull()
+    expect(
+      montarLocal(outro, candidato, 'danca', 'vitoria', {
+        latitude: -20.1,
+        longitude: -40.1,
+        origem: 'cnefe',
+      })?.latitude,
+    ).toBe(-20.1)
+  })
+})
+
+describe('mesmoLugar', () => {
+  const base = {
+    nome: 'A',
+    ramo: 'estabelecimento',
+    coordenada_origem: 'cnefe',
+    fontes: [],
+  } as unknown as Local
+  it('mesma coordenada ou mesmo endereço', () => {
+    const a = {
+      ...base,
+      id: 'a',
+      cnpj: '1',
+      latitude: -20.1,
+      longitude: -40.1,
+      endereco: 'Rua Graciano Neves, 156 — Centro',
+    }
+    expect(mesmoLugar(a, { ...a, id: 'b', cnpj: '2' })).toBe(true)
+    expect(
+      mesmoLugar(a, {
+        ...a,
+        id: 'b',
+        cnpj: '2',
+        latitude: -20.2,
+        endereco: 'R. Graciano Neves, 156 — Centro',
+      }),
+    ).toBe(true)
+    expect(
+      mesmoLugar(a, { ...a, id: 'b', cnpj: '2', latitude: -20.2, endereco: 'Rua Sete, 99' }),
+    ).toBe(false)
+  })
+})

@@ -1,0 +1,181 @@
+/**
+ * Os arquivos `data/locais/<cidade>/<esporte>.json` a partir da checagem (issue #37):
+ *
+ *   npx vite-node -c vitest.config.ts scripts/locais/gerar.ts -- <cidade> [--escrever] [--pendencias <arquivo.md>]
+ *
+ * Sem `--escrever`, só mostra o que mudaria. Lê `~/.cache/sportify-locais/verificacao-<cidade>.json`,
+ * os candidatos e o CNEFE da cidade, e a curadoria de `scripts/locais/curadoria/<cidade>.json`
+ * (nome e endereço escritos à mão, por CNPJ, e os excluídos). Local que já está num arquivo nunca
+ * sai nem muda de `id`: o script só acrescenta. `--pendencias` escreve o markdown da issue #48:
+ * os `pendente-manual` e os `aberto` sem coordenada.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import type { ArquivoDeLocais } from '../../data/locais/validacao'
+import {
+  esportesDoRegistro,
+  montarLocal,
+  mesmoLugar,
+  prioridade,
+  type Curadoria,
+  type RegistroDaChecagem,
+} from './arquivos'
+import { CIDADES, coordenadaDoTexto, type Candidato, type PastaDaCidade } from './candidatos'
+import { lerCnefe } from './cnefe'
+import { mesmoEndereco } from './verificacao'
+
+const AQUI = dirname(fileURLToPath(import.meta.url))
+const RAIZ = join(AQUI, '..', '..')
+const args = process.argv.slice(2).filter((a) => a !== '--')
+const pasta = args[0] as PastaDaCidade
+if (!pasta || !(pasta in CIDADES)) {
+  console.error('Uso: gerar.ts <cidade> [--escrever] [--pendencias <arquivo.md>]')
+  process.exit(2)
+}
+const escrever = args.includes('--escrever')
+const iPendencias = args.indexOf('--pendencias')
+const cidade = CIDADES[pasta]
+const hoje = new Date().toISOString().slice(0, 10)
+const CACHE = join(homedir(), '.cache', 'sportify-locais')
+const ler = <T>(arquivo: string, padrao: T): T =>
+  existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, 'utf8')) as T) : padrao
+
+const registros = Object.values(
+  ler<Record<string, RegistroDaChecagem>>(join(CACHE, `verificacao-${pasta}.json`), {}),
+)
+const candidatos = Object.fromEntries(
+  ler<Candidato[]>(join(CACHE, `candidatos-${pasta}.json`), []).map((c) => [c.cnpj, c]),
+)
+const curadoria = ler<Curadoria>(join(AQUI, 'curadoria', `${pasta}.json`), {})
+const cnefe = await lerCnefe(join(CACHE, `cnefe-${cidade.ibge}.csv`))
+const pastaDosArquivos = join(RAIZ, 'data', 'locais', pasta)
+
+// Os registros `aberto` com esporte do catálogo, na ordem em que disputam um lugar.
+const abertos = registros
+  .filter(
+    (r) => esportesDoRegistro(r).length > 0 && candidatos[r.cnpj] && !curadoria[r.cnpj]?.excluir,
+  )
+  .map((registro) => ({ registro, candidato: candidatos[registro.cnpj]! }))
+  .sort(prioridade)
+
+const arquivos: Record<string, ArquivoDeLocais> = {}
+const novos: string[] = []
+const duplicatas: string[] = []
+const semCoordenada = new Map<string, { nome: string; endereco: string; esportes: string[] }>()
+
+for (const { registro, candidato } of abertos) {
+  for (const esporte of esportesDoRegistro(registro)) {
+    const caminho = join(pastaDosArquivos, `${esporte}.json`)
+    const arquivo = (arquivos[esporte] ??= ler<ArquivoDeLocais>(caminho, {
+      cidade: cidade.nome,
+      esporte,
+      cobertura: 'parcial',
+      pesquisado_em: hoje,
+      notas:
+        'Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.',
+      locais: [],
+    } as ArquivoDeLocais))
+    if (arquivo.locais.some((l) => l.cnpj === registro.cnpj)) continue
+    const local = montarLocal(
+      registro,
+      candidato,
+      esporte,
+      pasta,
+      coordenadaDoTexto(cnefe, registro.endereco_prova),
+      curadoria[registro.cnpj],
+    )
+    if (!local) {
+      // Sem coordenada, mas no endereço de um local já no arquivo: é o mesmo lugar.
+      const igual = arquivo.locais.find(
+        (l) =>
+          l.endereco && mesmoEndereco(registro.endereco_prova, l.endereco.split('—')[0]!.trim()),
+      )
+      if (igual) {
+        duplicatas.push(`${esporte}: ${registro.nome} (${registro.cnpj}) = ${igual.nome}`)
+        continue
+      }
+      const pendente = semCoordenada.get(registro.cnpj) ?? {
+        nome: curadoria[registro.cnpj]?.nome ?? registro.nome,
+        endereco: registro.endereco_prova,
+        esportes: [],
+      }
+      pendente.esportes.push(esporte)
+      semCoordenada.set(registro.cnpj, pendente)
+      continue
+    }
+    const igual = arquivo.locais.find((l) => mesmoLugar(l, local))
+    if (igual) {
+      duplicatas.push(`${esporte}: ${local.nome} (${registro.cnpj}) = ${igual.nome}`)
+      continue
+    }
+    if (arquivo.locais.some((l) => l.id === local.id))
+      local.id = `${local.id}-${registro.cnpj.slice(8, 12)}`
+    arquivo.locais.push(local)
+    arquivo.pesquisado_em = hoje
+    novos.push(`${esporte}: ${local.nome} — ${local.endereco} (${local.coordenada_origem})`)
+  }
+}
+
+// Segunda passada: o que ficou sem coordenada antes de o mesmo lugar entrar no arquivo.
+for (const [cnpj, pendente] of semCoordenada) {
+  const registro = abertos.find((a) => a.registro.cnpj === cnpj)!.registro
+  const igual = pendente.esportes
+    .map((e) =>
+      arquivos[e]?.locais.find(
+        (l) =>
+          l.endereco && mesmoEndereco(registro.endereco_prova, l.endereco.split('—')[0]!.trim()),
+      ),
+    )
+    .find(Boolean)
+  if (igual) {
+    duplicatas.push(`${pendente.esportes.join(', ')}: ${pendente.nome} (${cnpj}) = ${igual.nome}`)
+    semCoordenada.delete(cnpj)
+  }
+}
+
+console.log(`${cidade.nome}: ${abertos.length} aberto com esporte do catálogo.`)
+console.log(`Novos nos arquivos (${novos.length}):\n  ${novos.join('\n  ') || '—'}`)
+console.log(`Duplicatas (${duplicatas.length}):\n  ${duplicatas.join('\n  ') || '—'}`)
+console.log(
+  `Sem coordenada (${semCoordenada.size}):\n  ${[...semCoordenada.values()].map((p) => `${p.nome} — ${p.endereco} (${p.esportes.join(', ')})`).join('\n  ') || '—'}`,
+)
+
+if (escrever) {
+  mkdirSync(pastaDosArquivos, { recursive: true })
+  for (const [esporte, arquivo] of Object.entries(arquivos)) {
+    if (arquivo.locais.length === 0) continue
+    writeFileSync(
+      join(pastaDosArquivos, `${esporte}.json`),
+      `${JSON.stringify(arquivo, null, 2)}\n`,
+    )
+  }
+  console.log(
+    `Escrito em ${pastaDosArquivos}. Rode npx prettier --write e npx vitest run data/locais.`,
+  )
+}
+
+if (iPendencias >= 0) {
+  const pendentes = registros
+    .filter((r) => r.classificacao === 'pendente-manual')
+    .sort((a, b) => a.observacao.localeCompare(b.observacao) || a.nome.localeCompare(b.nome))
+  const linhas = [
+    `### \`pendente-manual\` (${pendentes.length})`,
+    '| Local | CNPJ | Falta | Link | Endereço achado | Endereço do CNPJ |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...pendentes.map((r) => {
+      const [, falta = r.observacao, link = ''] =
+        /^Falta (.*?): conferir à mão em (\S+)/.exec(r.observacao) ?? []
+      return `| ${r.nome} | ${r.cnpj} | ${falta} | ${link} | ${r.endereco_prova || '—'} | ${candidatos[r.cnpj]?.endereco ?? ''} |`
+    }),
+    '',
+    '### Pendências de coordenada manual',
+    ...[...semCoordenada.values()].map(
+      (p) => `- ${p.nome} — ${p.endereco} (${p.esportes.join(', ')})`,
+    ),
+  ]
+  writeFileSync(args[iPendencias + 1]!, `${linhas.join('\n')}\n`)
+  console.log(`Pendências em ${args[iPendencias + 1]}.`)
+}

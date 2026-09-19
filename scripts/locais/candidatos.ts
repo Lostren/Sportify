@@ -126,6 +126,7 @@ const TITULOS = new Set(
  * no CNEFE da cidade — sem CEP, só quando o par rua e número existe num CEP só.
  */
 export function coordenadaDoTexto(indice: IndiceCnefe, texto: string): Coordenada | null {
+  texto = texto.replace(/(CEP:?\s*)?\b\d{2}\.?\d{3}-?\d{3,4}\b/gi, '').trim()
   const numero = /(\d{1,5})\D*$/.exec(texto)?.[1] ?? ''
   const rua = normalizar(
     texto

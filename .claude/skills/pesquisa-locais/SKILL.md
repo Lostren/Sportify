@@ -93,7 +93,11 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
      peso. Dança inclui Zumba, ritmos e FitDance em aula coletiva de academia.
    - Outras classes: `endereco-nao-confirmado`, `sem-evidencia-recente`, `sem-local`
      (personal, time ou assessoria sem sede de prática), `nao-e-esporte`, `nao-encontrado`.
-5. **Só `aberto` entra**, uma vez em cada esporte que oferece, com um `id` diferente em cada
+5. **Os arquivos saem de `scripts/locais/gerar.ts <cidade>`** (sem `--escrever`, só mostra o que
+   mudaria; `--pendencias <arquivo.md>` gera a lista da issue #48). Nome e endereço bem escritos,
+   e os excluídos à mão, ficam por CNPJ em `scripts/locais/curadoria/<cidade>.json`. Local que
+   já está num arquivo nunca sai nem muda de `id`. As regras abaixo são as que ele aplica.
+   **Só `aberto` entra**, uma vez em cada esporte que oferece, com um `id` diferente em cada
    arquivo. `fontes` leva a `prova_url` e, se for outra, a `sinal_url`.
    `ramo: "estabelecimento"`, `cnpj`, e a coordenada do candidato com a origem dele;
    se o endereço da prova for outro que o do CNPJ, vale o da prova, e a coordenada sai dele

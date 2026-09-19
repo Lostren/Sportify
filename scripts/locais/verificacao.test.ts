@@ -91,6 +91,12 @@ describe('mesmoEndereco', () => {
     expect(mesmoEndereco('Av Maruípe 1655', 'AVENIDA MARUIPE, 1655, PAVMTO2')).toBe(true)
     expect(mesmoEndereco('R. Dr. Dido Fontes, 775', 'RUA DOUTOR DIDO FONTES, 775')).toBe(true)
     expect(mesmoEndereco('R. Romero Botelho, 7', 'RUA ROMERO LOFEGO BOTELHO, 07')).toBe(true)
+    expect(
+      mesmoEndereco(
+        'Avenida Ranulpho Barbosa Santos, 145, Vitória, Brazil 29090-120',
+        'AVENIDA RANULPHO BARBOSA DOS SANTOS, 145, SALA 201',
+      ),
+    ).toBe(true)
     expect(mesmoEndereco('Rua Humaitá, 12', 'RUA HUMAITA, QUADRA 38, S/N')).toBe(false)
   })
 
