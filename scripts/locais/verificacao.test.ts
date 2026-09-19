@@ -7,9 +7,11 @@ import {
   dozeMesesAntes,
   extrairDoSite,
   lerJson,
+  lerLista,
   lerResposta,
   modalidadesEm,
   montarPedido,
+  montarPedidoLote,
   type Resultado,
 } from './verificacao'
 
@@ -187,5 +189,32 @@ describe('extrairDoSite', () => {
 
   it('site sem nada', () => {
     expect(extrairDoSite('')).toEqual({ endereco: '', data: '', esportes: [] })
+  })
+})
+
+describe('montarPedidoLote e lerLista', () => {
+  const c = (nome: string): Candidato => ({
+    cnpj: nome,
+    nome_fantasia: nome,
+    cnae_principal: '8592901',
+    inicio: '2020-01-01',
+    endereco: 'RUA X, 10',
+    bairro: 'CENTRO',
+    cep: '29000000',
+    coordenada: null,
+  })
+
+  it('numera o lote', () => {
+    expect(montarPedidoLote('{n} em {cidade}:\n{lista}', [c('A'), c('B')], 'Vitória', DESDE)).toBe(
+      '2 em Vitória:\n1. A | RUA X, 10, CENTRO, CEP 29000000\n2. B | RUA X, 10, CENTRO, CEP 29000000',
+    )
+  })
+
+  it('lê a lista e completa o que faltar', () => {
+    expect(lerLista('```json\n[{"instagram":"@a"}]\n```', 2)).toEqual([{ instagram: '@a' }, {}])
+  })
+
+  it('texto sem lista vira itens vazios', () => {
+    expect(lerLista('nada', 2)).toEqual([{}, {}])
   })
 })

@@ -1,6 +1,6 @@
-Procure um sinal recente de funcionamento do estabelecimento "{nome}", em {cidade}-ES: notícia, evento ou post datado desde {desde}.
+Para cada um destes {n} estabelecimentos em {cidade}-ES, procure um sinal recente de funcionamento: notícia, evento ou post datado desde {desde}.
+{lista}
 
-Faça exatamente 1 WebSearch. Não abra nenhuma página. Use só a data que aparece no resultado da busca; nunca a data de hoje. Guia de empresas, Yelp, TripAdvisor e sites de avaliação não valem.
+Faça as {n} WebSearch de uma vez, em paralelo, na mesma resposta. Não abra nenhuma página. Use só a data que aparece no resultado da busca; nunca a data de hoje. Guia de empresas, Yelp, TripAdvisor e sites de avaliação não valem.
 
-Responda SÓ este JSON: {"data":"","url":""}
-data em AAAA-MM-DD, AAAA-MM ou AAAA; vazio se não houver.
+Responda SÓ um JSON: uma lista na mesma ordem, com {n} itens {"data":"","url":""}; data em AAAA-MM-DD, AAAA-MM ou AAAA, vazia se não houver.

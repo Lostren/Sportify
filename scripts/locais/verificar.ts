@@ -5,6 +5,9 @@
  *
  *   npx vite-node -c vitest.config.ts scripts/locais/verificar.ts -- <cidade> <candidatos.json> [--paralelo 5] [--saida <arquivo>]
  *
+ * As camadas de busca (1, a busca do Instagram e 4) vão em lotes de 5 candidatos por chamada:
+ * a base de cada chamada é paga uma vez para o lote.
+ *
  * 1. Achar os links (Haiku, 1 busca, sem abrir página); sem Instagram, mais 1 busca por ele.
  * 2. Site lido por código: endereço, data e modalidades, sem modelo.
  * 3. Instagram lido pelo Haiku (1 página), só para o que o site não deu. Se não abrir, o
@@ -35,7 +38,9 @@ import {
   lerJson,
   lerResposta,
   modalidadesEm,
+  lerLista,
   montarPedido,
+  montarPedidoLote,
   type Resultado,
 } from './verificacao'
 
@@ -170,121 +175,126 @@ async function baixarSite(url: string): Promise<string> {
 }
 
 const texto = (valor: unknown) => (typeof valor === 'string' ? valor.trim() : '')
+const TAMANHO_DO_LOTE = 5
 
-async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
-  let custo = 0
-  let tokens = ZERO
-  const camadas: string[] = []
-  const pedir = async (
-    camada: string,
-    modelo: 'haiku' | 'sonnet',
-    nomeDoPrompt: string,
-    ferramentas: string[],
-    extra: Record<string, string> = {},
-  ) => {
-    const r = await sessao(
-      modelo,
-      montarPedido(prompt(nomeDoPrompt), c, cidade, desde, extra),
-      ferramentas,
-    )
-    custo += r.custo
-    tokens = somar(tokens, r.tokens)
-    camadas.push(camada)
-    return r.texto
+/** O que se sabe de um candidato enquanto ele sobe pelas camadas. */
+type Andamento = {
+  c: Candidato
+  mesmoLocal: string[]
+  camadas: string[]
+  custo: number
+  tokens: Tokens
+  site: string
+  instagram: string
+  endereco: string
+  data: string
+  esportes: string[]
+  provaUrl: string
+  sinalUrl: string
+  pendente: boolean
+}
+
+const falta = (a: Andamento) => !a.endereco || !a.data || a.esportes.length === 0
+
+/** Uma chamada para o lote todo; os tokens e o custo são divididos por igual. */
+async function pedirLote(camada: string, nomeDoPrompt: string, lote: Andamento[]) {
+  const r = await sessao(
+    'haiku',
+    montarPedidoLote(
+      prompt(nomeDoPrompt),
+      lote.map((a) => a.c),
+      cidade,
+      desde,
+    ),
+    ['WebSearch'],
+  )
+  const parte = (n: number) => n / lote.length
+  for (const a of lote) {
+    a.camadas.push(camada)
+    a.custo += parte(r.custo)
+    a.tokens = somar(a.tokens, {
+      entrada: parte(r.tokens.entrada),
+      cache_escrita: parte(r.tokens.cache_escrita),
+      cache_leitura: parte(r.tokens.cache_leitura),
+      saida: parte(r.tokens.saida),
+    })
   }
+  return lerLista(r.texto, lote.length)
+}
 
-  // Camada 1: os links.
-  const links = lerJson(await pedir('links', 'haiku', 'achar-links', ['WebSearch'])) ?? {}
-  const site = texto(links.site)
-  let instagram = texto(links.instagram)
+/** Uma chamada só deste candidato (leitura do Instagram, Sonnet). */
+async function pedirUm(
+  a: Andamento,
+  camada: string,
+  modelo: 'haiku' | 'sonnet',
+  nomeDoPrompt: string,
+  ferramentas: string[],
+  extra: Record<string, string>,
+) {
+  const r = await sessao(
+    modelo,
+    montarPedido(prompt(nomeDoPrompt), a.c, cidade, desde, extra),
+    ferramentas,
+  )
+  a.camadas.push(camada)
+  a.custo += r.custo
+  a.tokens = somar(a.tokens, r.tokens)
+  return r.texto
+}
 
-  const achado = { endereco: '', data: '', esportes: [] as string[] }
-  let provaUrl = ''
-  let sinalUrl = ''
-
-  // Camada 2: o site, por código.
-  if (site) {
-    const doSite = extrairDoSite(await baixarSite(site))
-    camadas.push('site')
-    if (doSite.endereco) {
-      achado.endereco = doSite.endereco
-      provaUrl = site
-    }
-    if (dataDoSinal(doSite.data)) {
-      achado.data = doSite.data
-      sinalUrl = site
-    }
-    achado.esportes = doSite.esportes
+async function lerInstagram(a: Andamento) {
+  const lido = lerJson(
+    await pedirUm(a, 'instagram', 'haiku', 'extrair-instagram', ['WebFetch'], { url: a.instagram }),
+  )
+  const vazio =
+    !lido ||
+    lido.abriu === false ||
+    (!texto(lido.endereco) && !texto(lido.data) && !(lido.modalidades as unknown[])?.length)
+  if (vazio) {
+    a.pendente = true
+    return
   }
+  if (!a.endereco && texto(lido.endereco)) {
+    a.endereco = texto(lido.endereco)
+    a.provaUrl = a.instagram
+  }
+  if (!a.data && dataDoSinal(texto(lido.data))) {
+    a.data = texto(lido.data)
+    a.sinalUrl = a.instagram
+  }
+  if (a.esportes.length === 0 && Array.isArray(lido.modalidades)) {
+    a.esportes = modalidadesEm(lido.modalidades.join(' '))
+  }
+}
 
-  const falta = () => !achado.endereco || !achado.data || achado.esportes.length === 0
-  if (!instagram && falta()) {
-    const busca = lerJson(await pedir('busca-instagram', 'haiku', 'achar-instagram', ['WebSearch']))
-    instagram = texto(busca?.instagram)
-  }
-  if (instagram && !instagram.startsWith('http')) {
-    instagram = `https://www.instagram.com/${instagram.replace(/^@/, '')}/`
-  }
-
-  // Camada 3: o Instagram, pelo Haiku, só para o que falta.
-  let pendente = false
-  if (instagram && falta()) {
-    const lido = lerJson(
-      await pedir('instagram', 'haiku', 'extrair-instagram', ['WebFetch'], { url: instagram }),
-    )
-    const vazio =
-      !lido ||
-      lido.abriu === false ||
-      (!texto(lido.endereco) && !texto(lido.data) && !(lido.modalidades as unknown[])?.length)
-    if (vazio) pendente = true
-    else {
-      if (!achado.endereco && texto(lido.endereco)) {
-        achado.endereco = texto(lido.endereco)
-        provaUrl = instagram
-      }
-      if (!achado.data && dataDoSinal(texto(lido.data))) {
-        achado.data = texto(lido.data)
-        sinalUrl = instagram
-      }
-      if (achado.esportes.length === 0 && Array.isArray(lido.modalidades)) {
-        achado.esportes = modalidadesEm(lido.modalidades.join(' '))
-      }
-    }
-  }
-
-  // Camada 4: uma busca por data, se ainda falta e o resto já apareceu.
-  if (!pendente && achado.endereco && !achado.data) {
-    const busca = lerJson(await pedir('busca-data', 'haiku', 'achar-data', ['WebSearch']))
-    if (busca && dataDoSinal(texto(busca.data))) {
-      achado.data = texto(busca.data)
-      sinalUrl = texto(busca.url)
-    }
-  }
-
-  let resultado: Resultado = {
-    classificacao: pendente
-      ? 'pendente-manual'
-      : !site && !instagram
-        ? 'nao-encontrado'
-        : !achado.endereco
-          ? 'endereco-nao-confirmado'
-          : !achado.data
-            ? 'sem-evidencia-recente'
-            : 'aberto',
-    esportes: achado.esportes,
-    fora_do_catalogo: [],
-    prova_url: provaUrl || site || instagram,
-    endereco_prova: achado.endereco,
-    sinal_url: sinalUrl,
-    sinal_ativo: '',
-    sinal_ativo_data: achado.data,
-    observacao: pendente ? `Instagram não abriu: conferir à mão em ${instagram}` : '',
-  }
-  resultado = conferir(resultado, desde, hoje)
+async function concluir(a: Andamento): Promise<Registro> {
+  let resultado: Resultado = conferir(
+    {
+      classificacao: a.pendente
+        ? 'pendente-manual'
+        : !a.site && !a.instagram
+          ? 'nao-encontrado'
+          : !a.endereco
+            ? 'endereco-nao-confirmado'
+            : !a.data
+              ? 'sem-evidencia-recente'
+              : 'aberto',
+      esportes: a.esportes,
+      fora_do_catalogo: [],
+      prova_url: a.provaUrl || a.site || a.instagram,
+      endereco_prova: a.endereco,
+      sinal_url: a.sinalUrl,
+      sinal_ativo: '',
+      sinal_ativo_data: a.data,
+      observacao: a.pendente ? `Instagram não abriu: conferir à mão em ${a.instagram}` : '',
+    },
+    desde,
+    hoje,
+  )
 
   // Camada 5: segunda opinião do Sonnet, só no `aberto`.
   if (resultado.classificacao === 'aberto') {
-    const resposta = await pedir('sonnet', 'sonnet', 'confirmar', ['WebSearch', 'WebFetch'], {
+    const resposta = await pedirUm(a, 'sonnet', 'sonnet', 'confirmar', ['WebSearch', 'WebFetch'], {
       anterior: JSON.stringify(resultado),
     })
     resultado = conferir(
@@ -295,15 +305,93 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
   }
 
   return {
-    cnpj: c.cnpj,
-    nome: c.nome_fantasia ?? '',
-    mesmo_local: mesmoLocal,
+    cnpj: a.c.cnpj,
+    nome: a.c.nome_fantasia ?? '',
+    mesmo_local: a.mesmoLocal,
     ...resultado,
-    camadas,
-    custo_usd: Math.round(custo * 1000) / 1000,
-    tokens,
+    camadas: a.camadas,
+    custo_usd: Math.round(a.custo * 1000) / 1000,
+    tokens: {
+      entrada: Math.round(a.tokens.entrada),
+      cache_escrita: Math.round(a.tokens.cache_escrita),
+      cache_leitura: Math.round(a.tokens.cache_leitura),
+      saida: Math.round(a.tokens.saida),
+    },
     conferido_em: hoje,
   }
+}
+
+async function checarLote(grupos: Candidato[][]): Promise<Registro[]> {
+  const lote: Andamento[] = grupos.map(([c, ...outros]) => ({
+    c: c!,
+    mesmoLocal: outros.map((o) => o.cnpj),
+    camadas: [],
+    custo: 0,
+    tokens: ZERO,
+    site: '',
+    instagram: '',
+    endereco: '',
+    data: '',
+    esportes: [],
+    provaUrl: '',
+    sinalUrl: '',
+    pendente: false,
+  }))
+
+  // Camada 1: os links, em lote.
+  const links = await pedirLote('links', 'achar-links', lote)
+  lote.forEach((a, i) => {
+    a.site = texto(links[i]!.site)
+    a.instagram = texto(links[i]!.instagram)
+  })
+
+  // Camada 2: o site, por código.
+  await Promise.all(
+    lote
+      .filter((a) => a.site)
+      .map(async (a) => {
+        const doSite = extrairDoSite(await baixarSite(a.site))
+        a.camadas.push('site')
+        if (doSite.endereco) {
+          a.endereco = doSite.endereco
+          a.provaUrl = a.site
+        }
+        if (dataDoSinal(doSite.data)) {
+          a.data = doSite.data
+          a.sinalUrl = a.site
+        }
+        a.esportes = doSite.esportes
+      }),
+  )
+
+  // Sem Instagram e ainda faltando algo: mais uma busca, em lote.
+  const semInstagram = lote.filter((a) => !a.instagram && falta(a))
+  if (semInstagram.length > 0) {
+    const achados = await pedirLote('busca-instagram', 'achar-instagram', semInstagram)
+    semInstagram.forEach((a, i) => (a.instagram = texto(achados[i]!.instagram)))
+  }
+  for (const a of lote) {
+    if (a.instagram && !a.instagram.startsWith('http')) {
+      a.instagram = `https://www.instagram.com/${a.instagram.replace(/^@/, '')}/`
+    }
+  }
+
+  // Camada 3: o Instagram, pelo Haiku, um por um e só para o que falta.
+  await Promise.all(lote.filter((a) => a.instagram && falta(a)).map(lerInstagram))
+
+  // Camada 4: busca de data, em lote, para quem já tem endereço e não tem data.
+  const semData = lote.filter((a) => !a.pendente && a.endereco && !a.data)
+  if (semData.length > 0) {
+    const datas = await pedirLote('busca-data', 'achar-data', semData)
+    semData.forEach((a, i) => {
+      if (dataDoSinal(texto(datas[i]!.data))) {
+        a.data = texto(datas[i]!.data)
+        a.sinalUrl = texto(datas[i]!.url)
+      }
+    })
+  }
+
+  return Promise.all(lote.map(concluir))
 }
 
 const candidatos = (JSON.parse(readFileSync(arquivo, 'utf8')) as Candidato[]).filter(
@@ -314,26 +402,27 @@ for (const c of candidatos) {
   const chave = `${c.cep}|${normalizar(c.endereco)}`
   grupos.set(chave, [...(grupos.get(chave) ?? []), c])
 }
-const fila = [...grupos.values()].filter(([primeiro]) => !feitos[primeiro!.cnpj])
+const pendentes = [...grupos.values()].filter(([primeiro]) => !feitos[primeiro!.cnpj])
+const lotes: Candidato[][][] = []
+for (let i = 0; i < pendentes.length; i += TAMANHO_DO_LOTE) {
+  lotes.push(pendentes.slice(i, i + TAMANHO_DO_LOTE))
+}
 
 console.error(
-  `${cidade}: ${candidatos.length} candidatos em ${grupos.size} locais; ${fila.length} a checar, ${paralelo} por vez.`,
+  `${cidade}: ${candidatos.length} candidatos em ${grupos.size} locais; ${pendentes.length} a checar, em ${lotes.length} lotes de até ${TAMANHO_DO_LOTE}, ${paralelo} lotes por vez.`,
 )
 
 let feitosAgora = 0
 async function trabalhador() {
-  for (let grupo = fila.shift(); grupo; grupo = fila.shift()) {
-    const [primeiro, ...outros] = grupo
-    const registro = await checar(
-      primeiro!,
-      outros.map((o) => o.cnpj),
-    )
-    feitos[registro.cnpj] = registro
+  for (let lote = lotes.shift(); lote; lote = lotes.shift()) {
+    for (const registro of await checarLote(lote)) {
+      feitos[registro.cnpj] = registro
+      const total = Object.values(registro.tokens).reduce((a, b) => a + b, 0)
+      console.error(
+        `  ${++feitosAgora}. ${registro.nome || registro.cnpj}: ${registro.classificacao} [${registro.camadas.join(' > ')}] ${total} tokens, US$ ${registro.custo_usd}`,
+      )
+    }
     writeFileSync(saida, `${JSON.stringify(feitos, null, 1)}\n`)
-    const total = Object.values(registro.tokens).reduce((a, b) => a + b, 0)
-    console.error(
-      `  ${++feitosAgora}. ${registro.nome || registro.cnpj}: ${registro.classificacao} [${registro.camadas.join(' > ')}] ${total} tokens, US$ ${registro.custo_usd}`,
-    )
   }
 }
 await Promise.all(Array.from({ length: paralelo }, trabalhador))

@@ -89,6 +89,45 @@ export function montarPedido(
   return modelo.replace(/\{(\w+)\}/g, (todo, chave: string) => campos[chave] ?? todo)
 }
 
+/**
+ * O pedido de um lote: `{lista}` numerada com o que o CNPJ diz de cada candidato, `{n}`,
+ * `{cidade}` e `{desde}`. Em lote a base de cada chamada (~1.300 tokens, contada de novo a
+ * cada volta) é paga uma vez para todos: no teste de 5 candidatos, 1.790 tokens por candidato
+ * contra 4.200 de uma chamada para cada.
+ */
+export function montarPedidoLote(
+  modelo: string,
+  cs: readonly Candidato[],
+  cidade: string,
+  desde: string,
+): string {
+  const lista = cs
+    .map((c, i) =>
+      [
+        `${i + 1}. ${c.nome_fantasia || '(sem nome fantasia)'}`,
+        `${c.endereco}, ${c.bairro}, CEP ${c.cep}`,
+      ].join(' | '),
+    )
+    .join('\n')
+  const campos: Record<string, string> = { cidade, desde, lista, n: String(cs.length) }
+  return modelo.replace(/\{(\w+)\}/g, (todo, chave: string) => campos[chave] ?? todo)
+}
+
+/** A lista JSON de um texto, com `n` itens; o que faltar vem vazio. */
+export function lerLista(texto: string, n: number): Record<string, unknown>[] {
+  const achado = /\[[\s\S]*\]/.exec(texto)
+  let lista: unknown[] = []
+  try {
+    lista = achado ? (JSON.parse(achado[0]) as unknown[]) : []
+  } catch {
+    lista = []
+  }
+  return Array.from({ length: n }, (_, i) => {
+    const item = lista[i]
+    return item && typeof item === 'object' ? (item as Record<string, unknown>) : {}
+  })
+}
+
 /** O primeiro objeto JSON de um texto, que às vezes vem entre crases; `null` se não houver. */
 export function lerJson(texto: string): Record<string, unknown> | null {
   const achado = /\{[\s\S]*\}/.exec(texto)

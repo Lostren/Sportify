@@ -54,9 +54,10 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
    4. **busca de data** — 1 busca por notícia ou post datado, se ainda faltar;
    5. **conferência por código** (`verificacao.ts`) e **Sonnet** só nos `aberto`.
 
-   Agrupa candidatos no mesmo CEP e endereço e checa uma vez; salva a cada candidato em
+   As buscas (links, Instagram, data) vão em lotes de 5 candidatos por chamada. Agrupa
+   candidatos no mesmo CEP e endereço e checa uma vez; salva a cada candidato em
    `~/.cache/sportify-locais/verificacao-<cidade>.json` e pula o que já está lá. Medido em
-   18/09/2026: ~13,6 mil tokens e ~US$ 0,07 por candidato. Para mudar o critério, mude
+   18/09/2026: ~8,4 mil tokens e ~US$ 0,06 por candidato. Para mudar o critério, mude
    `scripts/locais/prompts/` e o `verificacao.ts` (com teste), não esta skill. Os
    `pendente-manual` vão numa lista no PR.
 
