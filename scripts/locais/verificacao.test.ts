@@ -13,6 +13,7 @@ import {
   doProprioLocal,
   julgar,
   lerJulgamento,
+  lerPerfil,
   mesmoEndereco,
   type Evidencia,
   enderecoDoCnpjEm,
@@ -68,6 +69,14 @@ describe('lerJulgamento e julgar', () => {
     const semSinal = { ...julgamento, sinal_ok: false }
     expect(julgar(aberto(), semSinal, evidencia(false)).classificacao).toBe('sem-evidencia-recente')
     expect(julgar(aberto(), semSinal, evidencia(true)).classificacao).toBe('aberto')
+  })
+
+  it('sem esporte escrito, volta para a conferência manual', () => {
+    const semEsporte = { ...julgamento, esportes: [] }
+    expect(julgar(aberto(), semEsporte, evidencia(true)).classificacao).toBe('pendente-manual')
+    expect(
+      julgar(aberto({ fora_do_catalogo: ['pilates'] }), semEsporte, evidencia(true)).classificacao,
+    ).toBe('aberto')
   })
 
   it('sem julgamento, o mantenedor confere à mão', () => {
@@ -496,5 +505,42 @@ describe('ajustes da análise dos 96 pendentes (19/09/2026)', () => {
       },
     ]
     expect(lerBusca(resultados, 'REPLAY', hoje).endereco).toBe('')
+  })
+})
+
+describe('lerPerfil', () => {
+  const perfil = {
+    username: 'vittafit_academia',
+    biography: 'Onde corpo e mente evoluem juntos 📍R. Oitenta e Um - 99, Nova Rosa da Penha II',
+    businessCategoryName: null,
+    latestPosts: [
+      {
+        url: 'https://www.instagram.com/p/A1/',
+        caption: 'Treino de musculação hoje!',
+        timestamp: '2026-09-17T10:00:00.000Z',
+        ownerUsername: 'vittafit_academia',
+      },
+      {
+        url: 'https://www.instagram.com/p/B2/',
+        caption: 'Aula de zumba na parceira',
+        timestamp: '2026-09-18T10:00:00.000Z',
+        ownerUsername: 'outra_conta',
+      },
+    ],
+  }
+
+  it('lê endereço do CNPJ, modalidade e posts só do dono', () => {
+    const lido = lerPerfil(perfil, 'RUA OITENTA E UM, 99')
+    expect(lido.endereco).toBe('Oitenta e Um - 99')
+    expect(lido.enderecoUrl).toBe('https://www.instagram.com/vittafit_academia/')
+    expect(lido.esportes).toEqual(['musculacao'])
+    expect(lido.posts).toEqual([
+      {
+        url: 'https://www.instagram.com/p/A1/',
+        texto: 'Treino de musculação hoje!',
+        data: '2026-09-17',
+        proprio: true,
+      },
+    ])
   })
 })

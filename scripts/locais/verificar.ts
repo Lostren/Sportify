@@ -28,6 +28,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { CIDADES, normalizar, type Candidato, type PastaDaCidade } from './candidatos'
+import { perfilDoInstagram } from './apify'
 import { buscar } from './serper'
 import {
   conferir,
@@ -36,6 +37,7 @@ import {
   dozeMesesAntes,
   extrairDoSite,
   julgar,
+  lerPerfil,
   lerBusca,
   lerJulgamento,
   mesmoEndereco,
@@ -92,6 +94,12 @@ const saida =
 const feitos: Record<string, Registro> = existsSync(saida)
   ? (JSON.parse(readFileSync(saida, 'utf8')) as Record<string, Registro>)
   : {}
+// `--refazer pendente-manual`: checa de novo os que têm essa classificação (as buscas do
+// Serper saem do cache).
+const refazer = opcao('--refazer')
+if (refazer)
+  for (const [cnpj, r] of Object.entries(feitos))
+    if (r.classificacao === refazer) delete feitos[cnpj]
 
 /**
  * Uma sessão do Sonnet sem tela, sem ferramentas e sem nada do projeto carregado: ele só lê
@@ -173,6 +181,12 @@ const CACHE = join(homedir(), '.cache', 'sportify-locais')
 /** A chave do Serper: `SERPER_API_KEY`, ou o arquivo `~/.serper-chave` (umask 077). */
 const CHAVE_SERPER =
   process.env.SERPER_API_KEY ?? readFileSync(join(homedir(), '.serper-chave'), 'utf8').trim()
+/** A chave da Apify (`APIFY_TOKEN` ou `~/.apify-token`); sem ela, a camada do perfil não roda. */
+const CHAVE_APIFY =
+  process.env.APIFY_TOKEN ??
+  (existsSync(join(homedir(), '.apify-token'))
+    ? readFileSync(join(homedir(), '.apify-token'), 'utf8').trim()
+    : '')
 let buscasFeitas = 0
 
 /**
@@ -264,29 +278,64 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
 
   // O sinal: o post mais recente do próprio local dentro da janela; senão, o mais recente,
   // que o juiz confere. A data do site só entra se for mais nova.
-  posts.sort((a, b) => b.data.localeCompare(a.data))
-  const post = posts.find((p) => p.proprio && dentroDaJanela(p.data, desde)) ?? posts[0]
-  const doSite = Boolean(siteData && siteData > (post?.data ?? ''))
-  const data = doSite ? siteData : (post?.data ?? '')
-  const sinalUrl = doSite ? achado.site : (post?.url ?? '')
-
+  //
   // Achado o endereço, faltou algo e há rede social: o mantenedor confere à mão, pelo link.
   // Sem endereço em página do próprio local, fica `endereco-nao-confirmado`, sem conferência
   // (decisão de 19/09/2026: quase sempre o endereço só está em agregador, ou não há sede).
   // O endereço que só veio da rede social tem de ser o do CNPJ: bio antiga ou de outra unidade
   // muda o pino. Local só com esporte fora do catálogo não entra em arquivo: nem conferência
   // à mão, nem juiz.
-  const soForaDoCatalogo = esportes.length === 0 && foraDoCatalogo.size > 0
-  const rede = soForaDoCatalogo ? '' : achado.instagram || achado.facebook
-  const daRede = /(^|\.)(instagram|facebook)\.com/.test(provaUrl)
-  const faltam = [
-    !data && 'data',
-    esportes.length === 0 && 'modalidade',
-    daRede && !mesmoEndereco(endereco, c.endereco) && 'endereço igual ao do CNPJ',
-  ]
-    .filter(Boolean)
-    .join(', ')
-  const pendente = Boolean(endereco && rede && faltam)
+  const avaliar = () => {
+    posts.sort((a, b) => b.data.localeCompare(a.data))
+    const post = posts.find((p) => p.proprio && dentroDaJanela(p.data, desde)) ?? posts[0]
+    const doSite = Boolean(siteData && siteData > (post?.data ?? ''))
+    const soForaDoCatalogo = esportes.length === 0 && foraDoCatalogo.size > 0
+    const rede = soForaDoCatalogo ? '' : achado.instagram || achado.facebook
+    const daRede = /(^|\.)(instagram|facebook)\.com/.test(provaUrl)
+    const data = doSite ? siteData : (post?.data ?? '')
+    const faltam = [
+      !data && 'data',
+      esportes.length === 0 && 'modalidade',
+      daRede && !mesmoEndereco(endereco, c.endereco) && 'endereço igual ao do CNPJ',
+    ]
+      .filter(Boolean)
+      .join(', ')
+    return {
+      data,
+      sinalUrl: doSite ? achado.site : (post?.url ?? ''),
+      soForaDoCatalogo,
+      rede,
+      faltam,
+      pendente: Boolean(endereco && rede && faltam),
+    }
+  }
+  let avaliado = avaliar()
+
+  // Camada 4: quem iria à conferência manual e tem Instagram: a Apify lê o perfil (bio,
+  // categoria e legendas dos posts do dono). O endereço do perfil só substitui o achado se for
+  // o do CNPJ; a regra do endereço não muda.
+  if (avaliado.pendente && achado.instagram && CHAVE_APIFY) {
+    const usuario = /instagram\.com\/([\w.]+)/.exec(achado.instagram)?.[1] ?? ''
+    const perfil = usuario
+      ? await perfilDoInstagram(usuario, CHAVE_APIFY, join(CACHE, 'apify', 'perfis'))
+      : null
+    camadas.push('apify')
+    if (perfil && !perfil.private) {
+      const lido = lerPerfil(perfil, c.endereco)
+      trechos.push(...lido.trechos.filter((t) => !trechos.some((q) => q.url === t.url)))
+      posts.push(...lido.posts.filter((p) => !posts.some((q) => q.url === p.url)))
+      if (esportes.length === 0) esportes = lido.esportes
+      lido.foraDoCatalogo.forEach((e) => foraDoCatalogo.add(e))
+      const doCnpj = lido.endereco && mesmoEndereco(lido.endereco, c.endereco)
+      if (!endereco || (doCnpj && !mesmoEndereco(endereco, c.endereco))) {
+        endereco = lido.endereco || endereco
+        provaUrl = lido.enderecoUrl || provaUrl
+        enderecoTrecho = lido.trechos.find((t) => t.url === provaUrl)?.texto ?? enderecoTrecho
+      }
+      avaliado = avaliar()
+    }
+  }
+  const { data, sinalUrl, soForaDoCatalogo, rede, faltam, pendente } = avaliado
 
   const resultado: Resultado = conferir(
     {

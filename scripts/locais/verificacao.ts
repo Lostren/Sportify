@@ -589,5 +589,71 @@ export function julgar(r: Resultado, j: Julgamento | undefined, e: Evidencia): R
   if (!j.sinal_ok && !e.sinal.autor_conferido)
     return { ...r, classificacao: 'sem-evidencia-recente', observacao }
   const esportes = j.esportes.filter((x) => (ESPORTES as readonly string[]).includes(x))
+  // Sem esporte escrito, nem do catálogo nem de fora, a modalidade segue desconhecida: o
+  // mantenedor confere, em vez de o local sumir como `aberto` sem arquivo.
+  if (esportes.length === 0 && r.fora_do_catalogo.length === 0)
+    return {
+      ...r,
+      esportes,
+      classificacao: 'pendente-manual',
+      observacao: `Falta modalidade: conferir à mão em ${r.prova_url} ${observacao}`,
+    }
   return { ...r, esportes, observacao }
+}
+
+/**
+ * O que o perfil do Instagram (bio, categoria e legendas dos posts do próprio dono) diz do
+ * local, por código: os trechos para o juiz, os posts datados (do próprio local), o endereço
+ * — o do CNPJ, se aparecer, senão o primeiro com número — e as modalidades.
+ */
+export function lerPerfil(
+  perfil: {
+    username: string
+    biography?: string
+    businessCategoryName?: string | null
+    latestPosts?: { url?: string; caption?: string; timestamp?: string; ownerUsername?: string }[]
+  },
+  enderecoDoCnpj: string,
+): {
+  trechos: Trecho[]
+  posts: Post[]
+  endereco: string
+  enderecoUrl: string
+  esportes: string[]
+  foraDoCatalogo: string[]
+} {
+  const url = `https://www.instagram.com/${perfil.username}/`
+  const bio = [perfil.biography, perfil.businessCategoryName].filter(Boolean).join(' · ')
+  const doDono = (perfil.latestPosts ?? []).filter(
+    (p) => p.url && (!p.ownerUsername || p.ownerUsername === perfil.username),
+  )
+  const trechos: Trecho[] = [
+    ...(bio ? [{ url, texto: bio }] : []),
+    ...doDono.filter((p) => p.caption).map((p) => ({ url: p.url!, texto: p.caption! })),
+  ]
+  const posts: Post[] = doDono
+    .filter((p) => dataDoSinal((p.timestamp ?? '').slice(0, 10)))
+    .map((p) => ({
+      url: p.url!,
+      texto: p.caption ?? '',
+      data: p.timestamp!.slice(0, 10),
+      proprio: true,
+    }))
+  const achados = trechos
+    .map((t) => ({
+      url: t.url,
+      endereco:
+        enderecoDoCnpjEm(t.texto, enderecoDoCnpj) || ENDERECO.exec(t.texto)?.[0].trim() || '',
+    }))
+    .filter((e) => e.endereco)
+  const escolhido = achados.find((e) => mesmoEndereco(e.endereco, enderecoDoCnpj)) ?? achados[0]
+  const todos = trechos.map((t) => t.texto).join(' ')
+  return {
+    trechos,
+    posts,
+    endereco: escolhido?.endereco ?? '',
+    enderecoUrl: escolhido?.url ?? '',
+    esportes: modalidadesEm(todos),
+    foraDoCatalogo: foraDoCatalogoEm(todos),
+  }
 }

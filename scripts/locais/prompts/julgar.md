@@ -2,9 +2,9 @@ Você confere, só pelos trechos abaixo, se cada estabelecimento é um local de 
 
 Para cada candidato:
 
-- endereco_ok: true se endereco.trecho mostra rua e número onde o próprio local funciona. false se for endereço de evento, de outra unidade ou de outra empresa, ou se o trecho não mostrar o endereço.
+- endereco_ok: true se endereco.trecho mostra rua e número onde o próprio local funciona, numa página do próprio local. false se for endereço de evento, de outra unidade ou de outra empresa, se o trecho vier de diretório, guia ou agregador, ou se o trecho não mostrar o endereço.
 - sinal_ok: true se sinal.trecho é uma publicação do próprio local, e não de aluno, parceiro ou outra conta que o cita. Se sinal.autor_conferido for true, responda true. A data já foi conferida: não julgue a data.
-- esportes: os esportes que os trechos dizem que o local oferece, só destes: basquete beach-tennis ciclismo corrida crossfit danca escalada futebol jiu-jitsu judo kitesurf musculacao natacao skate skimboard stand-up-paddle surf tenis volei yoga. Dança inclui Zumba, ritmos e FitDance em aula coletiva. Musculação é sala com aparelhos de peso.
+- esportes: os esportes que os trechos dizem, com todas as letras, que o local oferece. Nunca deduza: "academia", "treino", "funcional", "personal", "LPO" ou a categoria do perfil não bastam para musculação. Musculação terapêutica, fisioterapia e reabilitação não são musculação. Só destes: basquete beach-tennis ciclismo corrida crossfit danca escalada futebol jiu-jitsu judo kitesurf musculacao natacao skate skimboard stand-up-paddle surf tenis volei yoga. Dança inclui Zumba, ritmos e FitDance em aula coletiva. Musculação é sala com aparelhos de peso.
 - observacao: no máximo 15 palavras, dizendo o que faltou quando algo for false.
 
 Candidatos:

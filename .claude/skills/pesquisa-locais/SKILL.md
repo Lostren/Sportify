@@ -60,7 +60,13 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
         Endereço de post só vale se o post for do próprio local;
       - local só com esporte fora dos 20 (pilates, boxe, golfe...) não vai à conferência nem
         ao juiz: não entra em arquivo nenhum.
-   2. **Juiz:** os `aberto` vão ao Sonnet em lotes de 5, **sem ferramentas**. Ele julga só os
+      - quem ainda iria para a conferência manual e tem Instagram passa pela **Apify**
+        (`apify/instagram-profile-scraper`, ~US$ 0,0026 por perfil, token em
+        `~/.apify-token`): bio, categoria e legendas dos posts do dono viram trechos, com a
+        data dos posts. O endereço do perfil só substitui o achado se for o do CNPJ.
+   2. **Juiz:** os `aberto` vão ao Sonnet em lotes de 5, **sem ferramentas**. O esporte só
+      vale escrito (nunca deduzido de "academia" ou "treino"); sem nenhum, o local volta para
+      `pendente-manual`. Ele julga só os
       trechos que o código juntou (salvos no campo `evidencia` de cada registro), e o código
       rebaixa o que ele não aceitar.
 
@@ -69,7 +75,7 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
    As respostas do Serper ficam em `~/.cache/sportify-locais/serper/` e não são refeitas.
    Candidatos no mesmo CEP e endereço são checados uma vez. O resultado vai para
    `~/.cache/sportify-locais/verificacao-<cidade>.json` (ou `--saida`), e o que já está lá é
-   pulado. Medido em 19/09/2026 em 5 candidatos de dança: ~1,3 mil tokens e ~US$ 0,006 por
+   pulado (`--refazer <classificação>` checa de novo só essa classe). Medido em 19/09/2026 em 5 candidatos de dança: ~1,3 mil tokens e ~US$ 0,006 por
    candidato. Para mudar o critério, mude `scripts/locais/prompts/julgar.md` e o
    `verificacao.ts` (com teste), não esta skill. Os `pendente-manual` vão numa lista no PR.
 
