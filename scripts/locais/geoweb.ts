@@ -76,6 +76,11 @@ export function ligarAoEsporte(e: Pick<Equipamento, 'nome' | 'tipo'>): Ligacao {
   if (tipo === 'SERVICO DE ORIENTACAO AO EXERCICIO')
     return { esportes: [], fora: 'SOE: serviço de saúde, não local de prática' }
   if (/^ACADEMIA (POPULAR|PRACA SAUDAVEL)/.test(tipo)) return { esportes: ['musculacao'] }
+  if (tipo === 'CLUBE')
+    return {
+      esportes: [],
+      fora: 'clube: só para sócio é dúvida sem decisão (e já é do ramo estabelecimento)',
+    }
   if (/\bBOCHA\b/.test(nome)) return { esportes: [], fora: 'bocha: fora dos 20 esportes' }
   if (/\bPISCINA\b/.test(nome))
     return /\bRECREACAO\b/.test(nome)

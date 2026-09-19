@@ -70,9 +70,9 @@ describe('resumirHorarios', () => {
     ).toBe('SEG a SEX 6h–8h e 17h–19h; TER e QUI 14h40–15h30')
   })
 
-  it('faixas com intervalo ficam separadas', () => {
+  it('junta turmas com até 10 minutos de troca e separa o resto', () => {
     expect(
       resumirHorarios(['SEG, QUA e SEX 07:00h às 07:40h', 'SEG, QUA e SEX 07:45h às 08:25h']),
-    ).toBe('SEG, QUA e SEX 7h–7h40 e 7h45–8h25')
+    ).toBe('SEG, QUA e SEX 7h–8h25')
   })
 })

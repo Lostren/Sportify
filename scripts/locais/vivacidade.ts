@@ -104,7 +104,8 @@ const hora = (min: number) =>
   `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`
 
 /**
- * Os horários das turmas num texto curto: as faixas seguidas dos mesmos dias viram uma.
+ * Os horários das turmas num texto curto: as faixas dos mesmos dias com até 10 minutos entre uma
+ * e outra viram uma.
  * ["SEG e QUA 06:00h às 07:00h", "SEG e QUA 07:00h às 08:00h"] → "SEG e QUA 6h–8h".
  */
 export function resumirHorarios(horarios: string[]): string {
@@ -122,7 +123,8 @@ export function resumirHorarios(horarios: string[]): string {
       const juntas: [number, number][] = []
       for (const [inicio, fim] of faixas) {
         const ultima = juntas.at(-1)
-        if (ultima && inicio <= ultima[1]) ultima[1] = Math.max(ultima[1], fim)
+        // Turmas seguidas com até 10 minutos de troca são a mesma faixa de funcionamento.
+        if (ultima && inicio - ultima[1] <= 10) ultima[1] = Math.max(ultima[1], fim)
         else juntas.push([inicio, fim])
       }
       return `${resumirDias(dias)} ${juntas.map(([i, f]) => `${hora(i)}–${hora(f)}`).join(' e ')}`

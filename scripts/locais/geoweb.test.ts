@@ -117,3 +117,9 @@ describe('agruparPorLugar', () => {
     ])
   })
 })
+
+describe('ligarAoEsporte com clube', () => {
+  it('clube fica fora, mesmo com esporte no nome', () => {
+    expect(ligarAoEsporte({ nome: 'Vitória Futebol Clube', tipo: 'CLUBE' }).fora).toMatch(/clube/)
+  })
+})

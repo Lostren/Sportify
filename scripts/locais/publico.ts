@@ -8,6 +8,7 @@
  *    camada Equipamento Público do GeoWeb (`geoweb.ts`).
  * 2. Os equipamentos da camada sem programa (quadra, campo, pista, academia popular): entram
  *    pelo próprio ponto (decisão de 19/09/2026).
+ * Os excluídos à mão ficam em `curadoria/vitoria-publico.json`, por `codLocal`, com o motivo.
  * 3. Um lugar por esporte (`agruparPorLugar`): o do programa primeiro, que dá o nome e o horário.
  *
  * As duas fontes ficam em cache em `~/.cache/sportify-locais/` (`--atualizar` baixa de novo). O
@@ -43,6 +44,10 @@ const so = opcao('--so')?.split(',').map(Number)
 const hoje = new Date().toISOString().slice(0, 10)
 const CACHE = join(homedir(), '.cache', 'sportify-locais')
 const saida = opcao('--saida') ?? join(CACHE, 'publico-vitoria.json')
+/** Os excluídos à mão, por `codLocal`, com o motivo (obra, desativação). */
+const curadoria = JSON.parse(
+  readFileSync(join(import.meta.dirname, 'curadoria', 'vitoria-publico.json'), 'utf8'),
+) as Record<string, { excluir: string }>
 
 /** Baixa uma fonte para o cache, se ainda não estiver lá (ou com `--atualizar`). */
 async function fonte(arquivo: string, url: string, corpo?: string): Promise<string> {
@@ -94,6 +99,10 @@ const fora: string[] = []
 // 1. Os programas.
 for (const local of locaisDasTurmas(turmas, hoje)) {
   if (so && !so.includes(local.codLocal)) continue
+  if (curadoria[local.codLocal]) {
+    fora.push(`${local.nome} (${curadoria[local.codLocal]!.excluir})`)
+    continue
+  }
   const ponto = pontoPorLocal.get(local.codLocal)
   if (!ponto) {
     semPonto.push(
@@ -121,6 +130,10 @@ for (const local of locaisDasTurmas(turmas, hoje)) {
 // 2. Os equipamentos sem programa.
 if (!so)
   for (const e of camada) {
+    if (curadoria[e.codLocal]) {
+      fora.push(`${e.nome} (${curadoria[e.codLocal]!.excluir})`)
+      continue
+    }
     const ligacao = ligarAoEsporte(e)
     if (ligacao.fora) fora.push(`${e.nome} (${ligacao.fora})`)
     for (const esporte of ligacao.esportes)
