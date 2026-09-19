@@ -228,16 +228,57 @@ export function palavrasDistintivas(nome: string): string[] {
     .filter((p) => p.length >= 3 && !GENERICAS.has(p) && !/^\d+$/.test(p))
 }
 
-export type ResultadoDeBusca = { title?: string; link?: string; snippet?: string }
+/** Um resultado do Serper. `date` é a data que o Google mostra: "há 2 semanas", "28 de ago. de 2023". */
+export type ResultadoDeBusca = { title?: string; link?: string; snippet?: string; date?: string }
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+/**
+ * A data que o Google mostra num resultado, na precisão que ela tem: "há N dias" ou "semanas"
+ * dá o dia, "há N meses" só o mês, e "há N anos" só o ano — "há 1 ano" pode ser 23 meses.
+ */
+export function dataDaBusca(texto: string, hoje: string): string | null {
+  const absoluta = /^(\d{1,2}) de ([a-zç]{3})\.? de (\d{4})$/i.exec(texto.trim())
+  if (absoluta) {
+    const mes = MESES.indexOf(absoluta[2]!.toLowerCase()) + 1
+    if (mes === 0) return null
+    return `${absoluta[3]}-${String(mes).padStart(2, '0')}-${absoluta[1]!.padStart(2, '0')}`
+  }
+  const relativa = /^há (\d+|um|uma) (minutos?|horas?|dias?|semanas?|m[êe]s|meses|anos?)$/i.exec(
+    texto.trim(),
+  )
+  if (!relativa) return null
+  const n = /^\d+$/.test(relativa[1]!) ? Number(relativa[1]) : 1
+  const unidade = relativa[2]!.toLowerCase()
+  const data = new Date(`${hoje}T12:00:00Z`)
+  if (unidade.startsWith('ano')) return String(data.getUTCFullYear() - n)
+  if (unidade.startsWith('m') && !unidade.startsWith('min')) {
+    data.setUTCDate(1)
+    data.setUTCMonth(data.getUTCMonth() - n)
+    return data.toISOString().slice(0, 7)
+  }
+  if (unidade.startsWith('dia')) data.setUTCDate(data.getUTCDate() - n)
+  if (unidade.startsWith('semana')) data.setUTCDate(data.getUTCDate() - 7 * n)
+  return data.toISOString().slice(0, 10)
+}
 
 /** Redes e agregadores que não são o site do local. */
 const NAO_SAO_SITE =
   /(^|\.)(instagram|facebook|fb|youtube|tiktok|linkedin|twitter|x|wikipedia|threads|pinterest|whatsapp|wa)\./i
 
+/** Caminhos do Facebook que não são a página de um local. */
+const NAO_SAO_PAGINA = new Set(
+  'groups events watch share sharer hashtag marketplace story.php permalink.php'.split(' '),
+)
+
 export type Achado = {
   site: string
   instagram: string
-  /** Posts do próprio local, com a data tirada do código. */
+  facebook: string
+  /**
+   * Páginas do próprio local com data, a mais recente primeiro: a do post do Instagram vem do
+   * código dele; as outras, da data que o Google mostra.
+   */
   posts: { url: string; data: string }[]
   endereco: string
   enderecoUrl: string
@@ -249,10 +290,15 @@ export type Achado = {
  * palavras distintivas do nome — todas, até duas — no título ou no trecho; sem palavra
  * distintiva, nada conta, e o local vai para a leitura do Instagram pelo Haiku.
  */
-export function lerBusca(resultados: readonly ResultadoDeBusca[], nome: string): Achado {
+export function lerBusca(
+  resultados: readonly ResultadoDeBusca[],
+  nome: string,
+  hoje: string,
+): Achado {
   const achado: Achado = {
     site: '',
     instagram: '',
+    facebook: '',
     posts: [],
     endereco: '',
     enderecoUrl: '',
@@ -277,11 +323,17 @@ export function lerBusca(resultados: readonly ResultadoDeBusca[], nome: string):
 
     const post = /instagram\.com\/(?:[\w.]+\/)?(?:p|reel)\/([\w-]+)/.exec(link)
     const perfil = /instagram\.com\/([\w.]+)\/?$/.exec(link)
+    const facebook = /(^|\.)facebook\.com$/.test(host)
+      ? /^\/([\w.-]+)\/?(posts|videos|photos|reel)?/.exec(new URL(link).pathname)
+      : null
+    const data = (post && dataDoPost(post[1]!)) || dataDaBusca(r.date ?? '', hoje)
     if (post) {
-      const data = dataDoPost(post[1]!)
-      if (data) achado.posts.push({ url: link, data })
+      // O post do Instagram só entra pela data, que vem dele mesmo.
     } else if (perfil && !['p', 'reel', 'explore', 'stories'].includes(perfil[1]!)) {
       achado.instagram ||= link
+    } else if (facebook) {
+      if (NAO_SAO_PAGINA.has(facebook[1]!)) continue
+      if (!facebook[2]) achado.facebook ||= link
     } else if (!NAO_SAO_SITE.test(host)) {
       // Só é o site do local se o domínio tiver o nome: notícia que cita o local não é.
       const dominio = normalizar(host).replace(/ /g, '')
@@ -290,6 +342,7 @@ export function lerBusca(resultados: readonly ResultadoDeBusca[], nome: string):
     } else {
       continue
     }
+    if (data) achado.posts.push({ url: link, data })
     textos.push(texto)
     const endereco = ENDERECO.exec(texto)?.[0].trim()
     if (endereco && !achado.endereco) {

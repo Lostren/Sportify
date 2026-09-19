@@ -4,8 +4,9 @@
  *
  *   npx vite-node -c vitest.config.ts scripts/locais/verificar.ts -- <cidade> <candidatos.json> [--paralelo 5] [--saida <arquivo>]
  *
- * 1. Uma busca no Serper (script, zero token): o resultado lido por código dá o site, o
- *    Instagram, os posts do próprio local com a data tirada do código do post, e às vezes o
+ * 1. Uma busca no Serper (script, zero token, resposta em cache): o resultado lido por código
+ *    dá o site, o Instagram, o Facebook, as páginas do próprio local com data (a do post do
+ *    Instagram tirada do código dele; as outras, a que o Google mostra), e às vezes o
  *    endereço e a modalidade. Sem nome fantasia, o nome vem da razão social (BrasilAPI).
  * 2. O site, lido por código.
  * 3. O Instagram, lido pelo Haiku (1 página), só se ainda faltar endereço, data ou
@@ -25,6 +26,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { CIDADES, normalizar, type Candidato, type PastaDaCidade } from './candidatos'
+import { buscar } from './serper'
 import {
   conferir,
   dataDoSinal,
@@ -177,22 +179,6 @@ const CHAVE_SERPER =
   process.env.SERPER_API_KEY ?? readFileSync(join(homedir(), '.serper-chave'), 'utf8').trim()
 let buscasFeitas = 0
 
-/**
- * Uma busca no Serper, por script: zero token de modelo. O resultado só serve para achar as
- * páginas do próprio local; o que vai para o arquivo é a URL da página do local.
- */
-async function buscar(q: string): Promise<ResultadoDeBusca[]> {
-  buscasFeitas++
-  const resposta = await fetch('https://google.serper.dev/search', {
-    method: 'POST',
-    headers: { 'X-API-KEY': CHAVE_SERPER, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ q, gl: 'br', hl: 'pt-br', num: 10 }),
-    signal: AbortSignal.timeout(30_000),
-  })
-  if (!resposta.ok) throw new Error(`Serper respondeu ${resposta.status}`)
-  return ((await resposta.json()) as { organic?: ResultadoDeBusca[] }).organic ?? []
-}
-
 /** Sem nome fantasia, o nome de busca é a razão social, da BrasilAPI (com cache). */
 async function nomeDeBusca(c: Candidato): Promise<string> {
   if (c.nome_fantasia) return c.nome_fantasia
@@ -233,7 +219,17 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
 
   // Camada 1: uma busca no Serper, lida por código.
   const nome = await nomeDeBusca(c)
-  const achado = lerBusca(nome ? await buscar(`${nome} ${cidade} ES instagram`) : [], nome)
+  let resultados: ResultadoDeBusca[] = []
+  if (nome) {
+    const busca = await buscar(
+      `${nome} ${cidade} ES instagram`,
+      CHAVE_SERPER,
+      join(CACHE, 'serper'),
+    )
+    resultados = busca.resultados
+    if (busca.nova) buscasFeitas++
+  }
+  const achado = lerBusca(resultados, nome, hoje)
   camadas.push('serper')
   let { endereco, esportes } = achado
   let provaUrl = achado.enderecoUrl
@@ -289,7 +285,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
     {
       classificacao: pendente
         ? 'pendente-manual'
-        : !achado.site && !achado.instagram
+        : !achado.site && !achado.instagram && !achado.facebook
           ? 'nao-encontrado'
           : !endereco
             ? 'endereco-nao-confirmado'
@@ -298,7 +294,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
               : 'aberto',
       esportes,
       fora_do_catalogo: [],
-      prova_url: provaUrl || achado.site || achado.instagram,
+      prova_url: provaUrl || achado.site || achado.instagram || achado.facebook,
       endereco_prova: endereco,
       sinal_url: sinalUrl,
       sinal_ativo: '',

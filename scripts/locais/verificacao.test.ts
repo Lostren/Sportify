@@ -5,6 +5,7 @@ import {
   conferir,
   dataDoPost,
   lerBusca,
+  dataDaBusca,
   palavrasDistintivas,
   dataDoSinal,
   dozeMesesAntes,
@@ -243,6 +244,23 @@ describe('lerBusca', () => {
     },
     { title: 'Monica Tenore no Apontador', link: 'https://www.apontador.com.br/x', snippet: '' },
     {
+      title: 'Escola de Dança Monica Tenore | Vitória',
+      link: 'https://www.facebook.com/monicatenore/',
+      snippet: 'Aulas de ballet e jazz.',
+    },
+    {
+      title: 'Escola de Dança Monica Tenore - Mostra de fim de ano',
+      link: 'https://www.facebook.com/monicatenore/posts/123',
+      snippet: 'Obrigada a todos!',
+      date: 'há 3 semanas',
+    },
+    {
+      title: 'Grupo de pais da Escola de Dança Monica Tenore',
+      link: 'https://www.facebook.com/groups/999/',
+      snippet: '',
+      date: 'há 1 dia',
+    },
+    {
       title: 'Festival de dança reúne escolas',
       link: 'https://www.jornal.com.br/noticia',
       snippet: 'Escola de Dança Monica Tenore se apresenta na Rua Qualquer, 10.',
@@ -250,10 +268,14 @@ describe('lerBusca', () => {
   ]
 
   it('acha site, Instagram, post datado, endereço e modalidade do próprio local', () => {
-    expect(lerBusca(resultados, 'ESCOLA DE DANCA MONICA TENORE')).toEqual({
+    expect(lerBusca(resultados, 'ESCOLA DE DANCA MONICA TENORE', '2026-09-19')).toEqual({
       site: 'https://www.balletenore.com/',
       instagram: 'https://www.instagram.com/escoladedanca_monicatenore/',
-      posts: [{ url: 'https://www.instagram.com/p/DZp_Y9mu7Pk/', data: '2026-06-16' }],
+      facebook: 'https://www.facebook.com/monicatenore/',
+      posts: [
+        { url: 'https://www.facebook.com/monicatenore/posts/123', data: '2026-08-29' },
+        { url: 'https://www.instagram.com/p/DZp_Y9mu7Pk/', data: '2026-06-16' },
+      ],
       endereco: 'R. Dr. Dido Fontes, 775',
       enderecoUrl: 'https://www.instagram.com/p/DZp_Y9mu7Pk/',
       esportes: ['danca'],
@@ -261,6 +283,28 @@ describe('lerBusca', () => {
   })
 
   it('nome genérico não aproveita nada', () => {
-    expect(lerBusca(resultados, 'ACADEMIA FITNESS').instagram).toBe('')
+    expect(lerBusca(resultados, 'ACADEMIA FITNESS', '2026-09-19').instagram).toBe('')
+  })
+})
+
+describe('dataDaBusca', () => {
+  const hoje = '2026-09-19'
+
+  it('lê a data absoluta que o Google mostra', () => {
+    expect(dataDaBusca('28 de ago. de 2023', hoje)).toBe('2023-08-28')
+    expect(dataDaBusca('3 de mar. de 2026', hoje)).toBe('2026-03-03')
+  })
+
+  it('lê a relativa na precisão que ela tem', () => {
+    expect(dataDaBusca('há 2 dias', hoje)).toBe('2026-09-17')
+    expect(dataDaBusca('há 2 semanas', hoje)).toBe('2026-09-05')
+    expect(dataDaBusca('há 8 meses', hoje)).toBe('2026-01')
+    expect(dataDaBusca('há 1 mês', hoje)).toBe('2026-08')
+    expect(dataDaBusca('há 1 ano', hoje)).toBe('2025')
+  })
+
+  it('o que não reconhece não é data', () => {
+    expect(dataDaBusca('', hoje)).toBeNull()
+    expect(dataDaBusca('ontem', hoje)).toBeNull()
   })
 })
