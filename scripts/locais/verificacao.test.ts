@@ -3,15 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { type Candidato } from './candidatos'
 import {
   conferir,
+  dataDoPost,
+  lerBusca,
+  palavrasDistintivas,
   dataDoSinal,
   dozeMesesAntes,
   extrairDoSite,
   lerJson,
-  lerLista,
   lerResposta,
   modalidadesEm,
   montarPedido,
-  montarPedidoLote,
   type Resultado,
 } from './verificacao'
 
@@ -192,29 +193,74 @@ describe('extrairDoSite', () => {
   })
 })
 
-describe('montarPedidoLote e lerLista', () => {
-  const c = (nome: string): Candidato => ({
-    cnpj: nome,
-    nome_fantasia: nome,
-    cnae_principal: '8592901',
-    inicio: '2020-01-01',
-    endereco: 'RUA X, 10',
-    bairro: 'CENTRO',
-    cep: '29000000',
-    coordenada: null,
+describe('dataDoPost', () => {
+  it.each([
+    ['DZp_Y9mu7Pk', '2026-06-16'],
+    ['DFklvthxWW7', '2025-02-02'],
+  ])('%s foi publicado em %s', (codigo, data) => {
+    expect(dataDoPost(codigo)).toBe(data)
   })
 
-  it('numera o lote', () => {
-    expect(montarPedidoLote('{n} em {cidade}:\n{lista}', [c('A'), c('B')], 'Vitória', DESDE)).toBe(
-      '2 em Vitória:\n1. A | RUA X, 10, CENTRO, CEP 29000000\n2. B | RUA X, 10, CENTRO, CEP 29000000',
-    )
+  it('recusa o que não é código de post', () => {
+    expect(dataDoPost('explore')).toBeNull()
+  })
+})
+
+describe('palavrasDistintivas', () => {
+  it.each([
+    ['ESCOLA DE DANCA MONICA TENORE', ['MONICA', 'TENORE']],
+    ['Academia Fitness', []],
+    ['CT PERFORMANCE & SAUDE', ['PERFORMANCE']],
+  ])('%s', (nome, palavras) => {
+    expect(palavrasDistintivas(nome)).toEqual(palavras)
+  })
+})
+
+describe('lerBusca', () => {
+  // Trecho do resultado real do Serper para a Monica Tenore, em 19/09/2026.
+  const resultados = [
+    {
+      title: 'Escola de Dança Monica Tenore ( ...',
+      link: 'https://www.instagram.com/escoladedanca_monicatenore/',
+      snippet: 'Há mais de 35 anos ensinando a arte de dançar. Matrículas abertas Vitória - ES',
+    },
+    {
+      title: 'Ballet infantil | Escola de Dança Monica Tenore | Brasil',
+      link: 'https://www.balletenore.com/',
+      snippet:
+        'Nossa escola tem 36 anos de tradição em Jardim da Penha oferecendo vários estilos de dança.',
+    },
+    {
+      title: '✨ Um espaço onde a dança ganha vida.',
+      link: 'https://www.instagram.com/p/DZp_Y9mu7Pk/',
+      snippet:
+        'Escola de Dança Monica Tenore. Venha conhecer! R. Dr. Dido Fontes, 775 – Jardim da Penha, Vitória - ES',
+    },
+    {
+      title: 'Outra escola qualquer',
+      link: 'https://www.instagram.com/p/DFklvthxWW7/',
+      snippet: 'Nada a ver com a Monica.',
+    },
+    { title: 'Monica Tenore no Apontador', link: 'https://www.apontador.com.br/x', snippet: '' },
+    {
+      title: 'Festival de dança reúne escolas',
+      link: 'https://www.jornal.com.br/noticia',
+      snippet: 'Escola de Dança Monica Tenore se apresenta na Rua Qualquer, 10.',
+    },
+  ]
+
+  it('acha site, Instagram, post datado, endereço e modalidade do próprio local', () => {
+    expect(lerBusca(resultados, 'ESCOLA DE DANCA MONICA TENORE')).toEqual({
+      site: 'https://www.balletenore.com/',
+      instagram: 'https://www.instagram.com/escoladedanca_monicatenore/',
+      posts: [{ url: 'https://www.instagram.com/p/DZp_Y9mu7Pk/', data: '2026-06-16' }],
+      endereco: 'R. Dr. Dido Fontes, 775',
+      enderecoUrl: 'https://www.instagram.com/p/DZp_Y9mu7Pk/',
+      esportes: ['danca'],
+    })
   })
 
-  it('lê a lista e completa o que faltar', () => {
-    expect(lerLista('```json\n[{"instagram":"@a"}]\n```', 2)).toEqual([{ instagram: '@a' }, {}])
-  })
-
-  it('texto sem lista vira itens vazios', () => {
-    expect(lerLista('nada', 2)).toEqual([{}, {}])
+  it('nome genérico não aproveita nada', () => {
+    expect(lerBusca(resultados, 'ACADEMIA FITNESS').instagram).toBe('')
   })
 })

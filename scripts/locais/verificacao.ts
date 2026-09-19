@@ -7,7 +7,7 @@
  * modalidade. O que o código consegue verificar ele verifica; o resto vai para a segunda
  * opinião (Sonnet), só nos `aberto`.
  */
-import { type Candidato } from './candidatos'
+import { normalizar, type Candidato } from './candidatos'
 
 export const ESPORTES = [
   'basquete',
@@ -87,45 +87,6 @@ export function montarPedido(
     ...extra,
   }
   return modelo.replace(/\{(\w+)\}/g, (todo, chave: string) => campos[chave] ?? todo)
-}
-
-/**
- * O pedido de um lote: `{lista}` numerada com o que o CNPJ diz de cada candidato, `{n}`,
- * `{cidade}` e `{desde}`. Em lote a base de cada chamada (~1.300 tokens, contada de novo a
- * cada volta) é paga uma vez para todos: no teste de 5 candidatos, 1.790 tokens por candidato
- * contra 4.200 de uma chamada para cada.
- */
-export function montarPedidoLote(
-  modelo: string,
-  cs: readonly Candidato[],
-  cidade: string,
-  desde: string,
-): string {
-  const lista = cs
-    .map((c, i) =>
-      [
-        `${i + 1}. ${c.nome_fantasia || '(sem nome fantasia)'}`,
-        `${c.endereco}, ${c.bairro}, CEP ${c.cep}`,
-      ].join(' | '),
-    )
-    .join('\n')
-  const campos: Record<string, string> = { cidade, desde, lista, n: String(cs.length) }
-  return modelo.replace(/\{(\w+)\}/g, (todo, chave: string) => campos[chave] ?? todo)
-}
-
-/** A lista JSON de um texto, com `n` itens; o que faltar vem vazio. */
-export function lerLista(texto: string, n: number): Record<string, unknown>[] {
-  const achado = /\[[\s\S]*\]/.exec(texto)
-  let lista: unknown[] = []
-  try {
-    lista = achado ? (JSON.parse(achado[0]) as unknown[]) : []
-  } catch {
-    lista = []
-  }
-  return Array.from({ length: n }, (_, i) => {
-    const item = lista[i]
-    return item && typeof item === 'object' ? (item as Record<string, unknown>) : {}
-  })
 }
 
 /** O primeiro objeto JSON de um texto, que às vezes vem entre crases; `null` se não houver. */
@@ -231,6 +192,114 @@ export function lerResposta(texto: string): Resultado | null {
   } catch {
     return null
   }
+}
+
+const ALFABETO_INSTAGRAM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+
+/**
+ * A data de um post do Instagram, tirada do código dele (`/p/<código>/`), sem abrir nada: o
+ * código é o id do post em base 64, e o id guarda o instante da publicação nos bits altos.
+ * Conferido em 18/09/2026: `DZp_Y9mu7Pk` dá 2026-06-16, a data que o Haiku leu no post.
+ */
+export function dataDoPost(codigo: string): string | null {
+  if (!/^[A-Za-z0-9_-]{10,12}$/.test(codigo)) return null
+  let id = 0n
+  for (const letra of codigo) id = id * 64n + BigInt(ALFABETO_INSTAGRAM.indexOf(letra))
+  const ms = Number(id >> 23n) + 1314220021721
+  const data = new Date(ms)
+  const ano = data.getUTCFullYear()
+  return ano >= 2011 && ano <= 2100 ? data.toISOString().slice(0, 10) : null
+}
+
+/** Palavras que não distinguem um estabelecimento de outro. */
+const GENERICAS = new Set(
+  (
+    'DE DA DO DAS DOS E EM A O AS OS LTDA ME EPP EIRELI SA SS ACADEMIA ACADEMIAS ESCOLA STUDIO ' +
+    'ESTUDIO ESPACO CENTRO CT TREINAMENTO FITNESS FIT CLUBE CLUB ARENA BOX GYM ESPORTE ESPORTES ' +
+    'ESPORTIVO DANCA BALLET BALE ARTE ARTES SAUDE BEM ESTAR ATIVIDADES FISICAS CONDICIONAMENTO ' +
+    'FISICO ENSINO SERVICOS COMERCIO VITORIA VILA VELHA CARIACICA SERRA ES ESPIRITO SANTO UNIDADE'
+  ).split(' '),
+)
+
+/** O que distingue o nome: sem palavra genérica e com pelo menos 3 letras. */
+export function palavrasDistintivas(nome: string): string[] {
+  return normalizar(nome)
+    .split(' ')
+    .filter((p) => p.length >= 3 && !GENERICAS.has(p) && !/^\d+$/.test(p))
+}
+
+export type ResultadoDeBusca = { title?: string; link?: string; snippet?: string }
+
+/** Redes e agregadores que não são o site do local. */
+const NAO_SAO_SITE =
+  /(^|\.)(instagram|facebook|fb|youtube|tiktok|linkedin|twitter|x|wikipedia|threads|pinterest|whatsapp|wa)\./i
+
+export type Achado = {
+  site: string
+  instagram: string
+  /** Posts do próprio local, com a data tirada do código. */
+  posts: { url: string; data: string }[]
+  endereco: string
+  enderecoUrl: string
+  esportes: string[]
+}
+
+/**
+ * O que o resultado de uma busca diz do local, sem modelo. Só conta o resultado que traz as
+ * palavras distintivas do nome — todas, até duas — no título ou no trecho; sem palavra
+ * distintiva, nada conta, e o local vai para a leitura do Instagram pelo Haiku.
+ */
+export function lerBusca(resultados: readonly ResultadoDeBusca[], nome: string): Achado {
+  const achado: Achado = {
+    site: '',
+    instagram: '',
+    posts: [],
+    endereco: '',
+    enderecoUrl: '',
+    esportes: [],
+  }
+  const distintivas = palavrasDistintivas(nome).slice(0, 2)
+  if (distintivas.length === 0) return achado
+
+  const textos: string[] = []
+  for (const r of resultados) {
+    const link = r.link ?? ''
+    const texto = `${r.title ?? ''} ${r.snippet ?? ''}`
+    const doLocal = distintivas.every((p) => normalizar(`${texto} ${link}`).includes(p))
+    if (!doLocal) continue
+    let host = ''
+    try {
+      host = new URL(link).hostname
+    } catch {
+      continue
+    }
+    if (NAO_PROVAM.test(host)) continue
+
+    const post = /instagram\.com\/(?:[\w.]+\/)?(?:p|reel)\/([\w-]+)/.exec(link)
+    const perfil = /instagram\.com\/([\w.]+)\/?$/.exec(link)
+    if (post) {
+      const data = dataDoPost(post[1]!)
+      if (data) achado.posts.push({ url: link, data })
+    } else if (perfil && !['p', 'reel', 'explore', 'stories'].includes(perfil[1]!)) {
+      achado.instagram ||= link
+    } else if (!NAO_SAO_SITE.test(host)) {
+      // Só é o site do local se o domínio tiver o nome: notícia que cita o local não é.
+      const dominio = normalizar(host).replace(/ /g, '')
+      if (!distintivas.some((p) => dominio.includes(p))) continue
+      achado.site ||= link
+    } else {
+      continue
+    }
+    textos.push(texto)
+    const endereco = ENDERECO.exec(texto)?.[0].trim()
+    if (endereco && !achado.endereco) {
+      achado.endereco = endereco
+      achado.enderecoUrl = link
+    }
+  }
+  achado.posts.sort((a, b) => b.data.localeCompare(a.data))
+  achado.esportes = modalidadesEm(textos.join(' '))
+  return achado
 }
 
 /**
