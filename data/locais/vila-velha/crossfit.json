@@ -1,0 +1,49 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "crossfit",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vila-velha-crossfit-cross-hero-vila-velha",
+      "nome": "Cross Hero Vila Velha",
+      "ramo": "estabelecimento",
+      "latitude": -20.369375,
+      "longitude": -40.305482,
+      "coordenada_origem": "cnefe",
+      "cnpj": "35171863000106",
+      "endereco": "Av. Santa Leopoldina, 2255 — Praia de Itaparica",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/crossherovilavelha/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DSIToKvEWc9/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-crossfit-cross-save",
+      "nome": "Cross Save",
+      "ramo": "estabelecimento",
+      "latitude": -20.349061,
+      "longitude": -40.288618,
+      "coordenada_origem": "cnefe",
+      "cnpj": "31637847000105",
+      "endereco": "Rua Curitiba, 320 — Itapuã",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/save.itapua/reels/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Dap8fGyuKf9/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "natacao",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vila-velha-natacao-academia-produtiva",
+      "nome": "Academia Produtiva",
+      "ramo": "estabelecimento",
+      "latitude": -20.356368,
+      "longitude": -40.312097,
+      "coordenada_origem": "cnefe",
+      "cnpj": "07457973000101",
+      "endereco": "R. Crisântemo, 54 — Brisamar",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/academiaprodutiva.vv/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DUieiTsDZXg/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-natacao-fit-house-academia",
+      "nome": "Fit House Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.350196,
+      "longitude": -40.305146,
+      "coordenada_origem": "cnefe",
+      "cnpj": "34577145000171",
+      "endereco": "R. Guarajas, 275 — Soteco",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/academiafithousevv/?locale=pt_BR",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DccV8b2JUqF/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

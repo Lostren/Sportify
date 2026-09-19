@@ -1,0 +1,51 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "danca",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vila-velha-danca-prime-academia-praia-da-costa",
+      "nome": "Prime Academia Praia da Costa",
+      "ramo": "estabelecimento",
+      "latitude": -20.339536,
+      "longitude": -40.283036,
+      "coordenada_origem": "cnefe",
+      "cnpj": "42059534000133",
+      "endereco": "Av. Antônio Gil Veloso, 1400 — Praia da Costa",
+      "site": "https://primeacademias.com.br/sucessoins/",
+      "fontes": [
+        {
+          "url": "https://primeacademias.com.br/sucessoins/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DS7mCNYEanx/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-rayafit-academia",
+      "nome": "RayaFit Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.34945,
+      "longitude": -40.285379,
+      "coordenada_origem": "cnefe",
+      "cnpj": "50282210000198",
+      "endereco": "R. Goiânia, 55 — Itapuã",
+      "site": "https://rayafit.com.br/",
+      "fontes": [
+        {
+          "url": "https://rayafit.com.br/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DPxGLCGEW2T/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

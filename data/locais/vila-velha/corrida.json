@@ -1,0 +1,29 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "corrida",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento: estúdio que oferece corrida. Pendências de coordenada manual e conferência manual: issue #48. Ramo público (orlas, pistas) não pesquisado.",
+  "locais": [
+    {
+      "id": "vila-velha-corrida-hiit-studio-integrado",
+      "nome": "HIIT Studio Integrado",
+      "ramo": "estabelecimento",
+      "latitude": -20.335038,
+      "longitude": -40.285134,
+      "coordenada_origem": "cnefe",
+      "cnpj": "63189240000104",
+      "endereco": "Rua Quinze de Novembro, 461 — Praia da Costa",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/hiit.studiointegrado/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DXPi8E9kRF7/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

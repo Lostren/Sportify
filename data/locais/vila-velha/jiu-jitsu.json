@@ -1,0 +1,70 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "jiu-jitsu",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vila-velha-jiu-jitsu-alem-dos-tatames",
+      "nome": "Além dos Tatames",
+      "ramo": "estabelecimento",
+      "latitude": -20.340761,
+      "longitude": -40.287384,
+      "coordenada_origem": "cnefe",
+      "cnpj": "36098731000169",
+      "endereco": "R. Romero Lofego Botelho, 7 — Praia da Costa",
+      "site": "https://www.alemdostatames.com/",
+      "fontes": [
+        {
+          "url": "https://www.alemdostatames.com/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DXFOTpVEXal/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-jiu-jitsu-cegam",
+      "nome": "CEGAM",
+      "ramo": "estabelecimento",
+      "latitude": -20.372472,
+      "longitude": -40.309434,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "66639631000163",
+      "endereco": "Av. Cel. Pedro Maia de Carvalho, 17 — Praia das Gaivotas",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/academiacegames/?locale=pt_BR",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/DcWRz5Slge_/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-jiu-jitsu-saude-blindada",
+      "nome": "Saúde Blindada",
+      "ramo": "estabelecimento",
+      "latitude": -20.329903,
+      "longitude": -40.278653,
+      "coordenada_origem": "cnefe",
+      "cnpj": "34802671000198",
+      "endereco": "Rua João Joaquim da Mota, 333 — Praia da Costa",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/reel/DWerOi8Auq-/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DcwvIEmiqAr/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
