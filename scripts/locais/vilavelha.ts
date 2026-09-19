@@ -137,8 +137,15 @@ function entidade(nome: string): string {
     : `&${nome};`
 }
 
-/** O trecho da lista na notícia, em texto, um parágrafo por linha (de "Confira os núcleos" ao fim). */
-export function textoDaNoticia(html: string): string {
+/**
+ * O trecho da lista na notícia, em texto, um parágrafo por linha: da linha que começa com `inicio`
+ * até a que casa com `fim` (em Vila Velha, de "Confira os núcleos" a "Compartilhe").
+ */
+export function textoDaNoticia(
+  html: string,
+  inicio = 'Confira os núcleos',
+  fim = /Compartilh|Voltar/,
+): string {
   const texto = html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
     .replace(/<(br|p|li|tr|div|h\d)\b[^>]*>/gi, '\n')
@@ -148,9 +155,9 @@ export function textoDaNoticia(html: string): string {
     .split('\n')
     .map((l) => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
-  const inicio = linhas.findIndex((l) => l.startsWith('Confira os núcleos'))
-  const fim = linhas.findIndex((l, i) => i > inicio && /Compartilh|Voltar/.test(l))
-  return inicio < 0 ? '' : linhas.slice(inicio, fim < 0 ? undefined : fim).join('\n')
+  const de = linhas.findIndex((l) => l.startsWith(inicio))
+  const ate = linhas.findIndex((l, i) => i > de && fim.test(l))
+  return de < 0 ? '' : linhas.slice(de, ate < 0 ? undefined : ate).join('\n')
 }
 
 /**
@@ -195,7 +202,7 @@ export function esportesDoTipo(tipo: string): string[] {
 }
 
 const GENERICAS = new Set(
-  'PRACA QUADRA QUADRAS CAMPO CAMPOS ESPORTE ESPORTES ESPORTIVA ESPORTIVO SOCIETY BAIRRO ENTRE CENTRO COMUNITARIO IGREJA ESCOLA ASSOCIACAO MORADORES PROJETO SOCIAL ARENA PARQUE ESTADUAL GINASIO POLIESPORTIVO MUNICIPAL VILA VELHA'.split(
+  'PRACA QUADRA QUADRAS CAMPO CAMPOS COMPLEXO ESPORTE ESPORTES ESPORTIVA ESPORTIVO SOCIETY BAIRRO ENTRE CENTRO COMUNITARIO IGREJA ESCOLA ASSOCIACAO MORADORES PROJETO SOCIAL ARENA PARQUE ESTADUAL GINASIO POLIESPORTIVO MUNICIPAL VILA VELHA'.split(
     ' ',
   ),
 )

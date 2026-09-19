@@ -29,13 +29,13 @@ export function esporteDaModalidade(modalidade: string): string | null {
   const m = normalizar(modalidade)
   if (/^(MUSCULACAO|ACADEMIA POPULAR)\b/.test(m)) return 'musculacao'
   if (/^JIU/.test(m)) return 'jiu-jitsu'
-  if (/^(FUTEBOL|FUTSAL)\b/.test(m)) return 'futebol'
+  if (/^(FUTEBOL|FUTSAL|BEACH SOCCER)\b/.test(m)) return 'futebol'
   if (/^NATACAO\b/.test(m)) return 'natacao'
   if (/^VOLEI/.test(m)) return 'volei'
   if (/^BASQUETE/.test(m)) return 'basquete'
   if (/^JUDO\b/.test(m)) return 'judo'
   if (/^(CORRIDA|ATLETISMO)\b/.test(m)) return 'corrida'
-  if (/^(BALE|DANCA|AULA DE FORRO)\b/.test(m)) return 'danca'
+  if (/^(BALE|DANCA|AULA DE FORRO|RITMOS)\b/.test(m)) return 'danca'
   return null
 }
 

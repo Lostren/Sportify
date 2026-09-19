@@ -77,6 +77,8 @@ if (args.includes('--publico')) {
   const FRASE = {
     vitoria:
       'Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).',
+    cariacica:
+      'Ramo público: os campos e quadras da camada oficial "PDUI - Áreas públicas em Cariacica" do GeoBases-ES (Prefeitura de Cariacica, levantamento de 2012, publicado em 2018), com o ponto no centro da área e a rua e o bairro do CNEFE mais perto, e os núcleos do Cariacica Saudável com vaga na lista oficial da prefeitura (notícia de 22/07/2026), por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48), como a Estação Cidadania-Esporte (Itanguá), que é de 2019 e não está na camada.',
     'vila-velha':
       'Ramo público: as 58 quadras e campos da relação de quadras e campos esportivos de Vila Velha (planilha de 2020, sem órgão identificado, publicada no Scribd; base do ramo por decisão do mantenedor, 19/09/2026) e os núcleos dos projetos Campeões da Vila e Vila Ativa com vaga na lista oficial da prefeitura (notícia de 09/09/2026), com o ponto do CNEFE ou o do mesmo lugar na relação, por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48).',
   }[pasta as string]

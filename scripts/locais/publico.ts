@@ -31,7 +31,14 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { emTitulo } from './arquivos'
-import { CIDADES, coordenadaDoTexto, type PastaDaCidade } from './candidatos'
+import {
+  areasEsportivas,
+  lerNucleosCariacica,
+  URL_AREAS_PUBLICAS_CARIACICA,
+  URL_AREAS_PUBLICAS_CARIACICA_WFS,
+  URL_NUCLEOS_CARIACICA,
+} from './cariacica'
+import { CIDADES, coordenadaDoTexto, type IndiceCnefe, type PastaDaCidade } from './candidatos'
 import { lerCnefe } from './cnefe'
 import {
   agruparPorLugar,
@@ -49,6 +56,7 @@ import {
   nomeDoNucleo,
   textoDaNoticia,
   URL_NUCLEOS_VILA_VELHA,
+  type Nucleo,
   type QuadraOuCampo,
 } from './vilavelha'
 import {
@@ -65,9 +73,9 @@ const opcao = (nome: string) => {
   return i >= 0 ? args[i + 1] : undefined
 }
 const pasta = args[0] as PastaDaCidade
-if (!['vitoria', 'vila-velha'].includes(pasta)) {
+if (!['vitoria', 'vila-velha', 'cariacica'].includes(pasta)) {
   console.error(
-    'Uso: publico.ts <vitoria|vila-velha> [--so <n,...>] [--atualizar] [--saida <arquivo>]',
+    'Uso: publico.ts <vitoria|vila-velha|cariacica> [--so <n,...>] [--atualizar] [--saida <arquivo>]',
   )
   process.exit(2)
 }
@@ -183,20 +191,19 @@ if (pasta === 'vitoria') {
     }
 }
 
-if (pasta === 'vila-velha') {
-  const cnefe = await lerCnefe(join(CACHE, `cnefe-${CIDADES[pasta].ibge}.csv`))
-  const nucleos = lerNucleos(
-    textoDaNoticia(
-      await fonte(join(CACHE, 'vila-velha', 'nucleos-2026-09.html'), URL_NUCLEOS_VILA_VELHA),
-    ),
-  )
-  const { fonte: urlDaLista, lugares: lista } = JSON.parse(
-    readFileSync(
-      join(import.meta.dirname, 'fontes', 'vila-velha-quadras-campos-2020.json'),
-      'utf8',
-    ),
-  ) as { fonte: string; lugares: QuadraOuCampo[] }
+/**
+ * Vila Velha e Cariacica: os núcleos de programa (ponto do CNEFE pelo endereço ou pelo nome;
+ * senão, o do mesmo lugar na base) e os lugares da base de quadras e campos, pelo próprio ponto.
+ */
+function nucleosEBase(
+  cnefe: IndiceCnefe,
+  nucleos: Nucleo[],
+  urlNucleos: string,
+  lista: QuadraOuCampo[],
+  urlDaLista: string,
+) {
   const fontesDaLista = [{ url: urlDaLista, consultado_em: hoje }]
+  const juntar = (...partes: (string | undefined)[]) => partes.filter(Boolean).join(' — ')
 
   // 1. Os núcleos (programas).
   nucleos.forEach((nucleo, i) => {
@@ -214,8 +221,15 @@ if (pasta === 'vila-velha') {
     // Pela rua e número; senão, pelo nome do lugar no CNEFE (escolas e associações sem número).
     const peloEndereco = endereco ? coordenadaDoTexto(cnefe, endereco) : null
     const peloNome = peloEndereco ? null : cnefe.porNome(nome, nucleo.bairro)
-    // Sem CNEFE, o ponto do mesmo lugar na relação de quadras e campos.
-    const naLista = peloEndereco || peloNome ? undefined : lugarDaLista(nucleo, lista)
+    // Sem CNEFE, o ponto do mesmo lugar na base de quadras e campos. Vôlei e basquete só num
+    // lugar com quadra: o "único do bairro" pode ser um campo.
+    const achado = peloEndereco || peloNome ? undefined : lugarDaLista(nucleo, lista)
+    const naLista =
+      achado &&
+      (!['volei', 'basquete'].includes(nucleo.esporte) ||
+        esportesDoTipo(achado.tipo).includes(nucleo.esporte))
+        ? achado
+        : undefined
     const coordenada =
       peloEndereco ?? peloNome ?? (naLista && { ...naLista, origem: 'fonte-oficial' as const })
     if (!coordenada) {
@@ -223,22 +237,22 @@ if (pasta === 'vila-velha') {
       return
     }
     ;(porEsporte[nucleo.esporte] ??= []).push({
-      // No lugar da relação, o nome dela ("Campo de Barramares", não "Campo society do bairro").
+      // No lugar da base, o nome dela ("Campo de Barramares", não "Campo society do bairro").
       nome: naLista?.nome ?? nome,
       latitude: coordenada.latitude,
       longitude: coordenada.longitude,
       coordenada_origem: coordenada.origem,
-      endereco: `${endereco || emTitulo(peloNome?.endereco ?? '') || naLista?.endereco} — ${nucleo.bairro}`,
+      endereco: juntar(
+        endereco || emTitulo(peloNome?.endereco ?? '') || naLista?.endereco,
+        nucleo.bairro || naLista?.bairro,
+      ),
       origem: 'programa',
       horario: nucleo.horarios.join('; ') || undefined,
-      fontes: [
-        { url: URL_NUCLEOS_VILA_VELHA, consultado_em: hoje },
-        ...(naLista ? fontesDaLista : []),
-      ],
+      fontes: [{ url: urlNucleos, consultado_em: hoje }, ...(naLista ? fontesDaLista : [])],
     })
   })
 
-  // 2. As quadras e campos da relação, com ou sem programa.
+  // 2. As quadras e campos da base, com ou sem programa.
   if (!so)
     for (const l of lista) {
       if (curadoria[`lista-${l.id}`]) {
@@ -250,12 +264,54 @@ if (pasta === 'vila-velha') {
           nome: l.nome,
           latitude: l.latitude,
           longitude: l.longitude,
-          endereco: `${l.endereco} — ${l.bairro}`,
+          endereco: juntar(l.endereco, l.bairro),
           origem: 'equipamento',
           coordenada_origem: 'fonte-oficial',
           fontes: fontesDaLista,
         })
     }
+}
+
+if (pasta === 'vila-velha') {
+  const { fonte: urlDaLista, lugares } = JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, 'fontes', 'vila-velha-quadras-campos-2020.json'),
+      'utf8',
+    ),
+  ) as { fonte: string; lugares: QuadraOuCampo[] }
+  nucleosEBase(
+    await lerCnefe(join(CACHE, `cnefe-${CIDADES[pasta].ibge}.csv`)),
+    lerNucleos(
+      textoDaNoticia(
+        await fonte(join(CACHE, 'vila-velha', 'nucleos-2026-09.html'), URL_NUCLEOS_VILA_VELHA),
+      ),
+    ),
+    URL_NUCLEOS_VILA_VELHA,
+    lugares,
+    urlDaLista,
+  )
+}
+
+if (pasta === 'cariacica') {
+  const cnefe = await lerCnefe(join(CACHE, `cnefe-${CIDADES[pasta].ibge}.csv`))
+  nucleosEBase(
+    cnefe,
+    lerNucleosCariacica(
+      textoDaNoticia(
+        await fonte(join(CACHE, 'cariacica', 'nucleos-2026-07.html'), URL_NUCLEOS_CARIACICA),
+        'Confira as modalidades',
+        /^Mais Notícias/,
+      ),
+    ),
+    URL_NUCLEOS_CARIACICA,
+    areasEsportivas(
+      JSON.parse(
+        await fonte(join(CACHE, 'cariacica', 'areas.json'), URL_AREAS_PUBLICAS_CARIACICA_WFS),
+      ),
+      cnefe,
+    ),
+    URL_AREAS_PUBLICAS_CARIACICA,
+  )
 }
 
 // Um lugar por esporte.

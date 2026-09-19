@@ -92,7 +92,10 @@ export type PontoCnefe = {
   especie: string
   /** DSC_ESTABELECIMENTO e DSC_LOCALIDADE (bairro), normalizados; vazios nos domicílios. */
   estabelecimento?: string
+  /** DSC_LOCALIDADE (o bairro), normalizado. */
   localidade?: string
+  /** A rua como o CNEFE escreve, sem número ("RUA SAPUCAIA"). */
+  logradouro?: string
   /** O endereço como o CNEFE escreve ("RUA SAPUCAIA, 30"), só nos estabelecimentos. */
   endereco?: string
   /** NV_GEO_COORD: 1 e 2 são o endereço; 3 é estimada; 4 a 6, face, localidade e setor. */
@@ -108,22 +111,19 @@ export function lerPontoCnefe(campo: Record<string, string>): PontoCnefe | null 
   if (!campo.CEP || Number.isNaN(latitude) || Number.isNaN(longitude)) return null
   const nome = normalizar(campo.NOM_SEGLOGR ?? '')
   const titulo = normalizar(campo.NOM_TITULO_SEGLOGR ?? '')
+  const logradouro = [campo.NOM_TIPO_SEGLOGR, campo.NOM_TITULO_SEGLOGR, campo.NOM_SEGLOGR]
+    .filter(Boolean)
+    .join(' ')
   return {
     cep: campo.CEP,
     numero: numeroDoEndereco(campo.NUM_ENDERECO ?? ''),
     ruas: titulo ? [nome, `${titulo} ${nome}`] : [nome],
     especie: campo.COD_ESPECIE ?? '',
+    localidade: normalizar(campo.DSC_LOCALIDADE ?? ''),
+    logradouro,
     ...(campo.DSC_ESTABELECIMENTO && {
       estabelecimento: normalizar(campo.DSC_ESTABELECIMENTO),
-      localidade: normalizar(campo.DSC_LOCALIDADE ?? ''),
-      endereco: [
-        [campo.NOM_TIPO_SEGLOGR, campo.NOM_TITULO_SEGLOGR, campo.NOM_SEGLOGR]
-          .filter(Boolean)
-          .join(' '),
-        numeroDoEndereco(campo.NUM_ENDERECO ?? ''),
-      ]
-        .filter(Boolean)
-        .join(', '),
+      endereco: [logradouro, numeroDoEndereco(campo.NUM_ENDERECO ?? '')].filter(Boolean).join(', '),
     }),
     nivel: Number(campo.NV_GEO_COORD),
     latitude,
@@ -172,9 +172,11 @@ export class IndiceCnefe {
   private porRuaNumero = new Map<string, PontoCnefe[]>()
   private numerosPorCep = new Map<string, PontoCnefe[]>()
   private comNome: PontoCnefe[] = []
+  private precisos: PontoCnefe[] = []
 
   constructor(pontos: Iterable<PontoCnefe>) {
     for (const ponto of pontos) {
+      if (ponto.nivel <= 2) this.precisos.push(ponto)
       if (ponto.estabelecimento && ponto.nivel <= 2) this.comNome.push(ponto)
       if (!ponto.numero) continue
       empilhar(this.porCepNumero, `${ponto.cep}|${ponto.numero}`, ponto)
@@ -206,6 +208,22 @@ export class IndiceCnefe {
     if (lugares.size !== 1) return null
     const { latitude, longitude, endereco } = achados[0]!
     return { latitude, longitude, origem: 'cnefe', endereco: endereco ?? '' }
+  }
+
+  /**
+   * A rua e o bairro do endereço do CNEFE mais perto de um ponto, até `raio` metros: o endereço
+   * aproximado de um lugar que a base oficial só dá como polígono (praça, campo).
+   */
+  vizinho(latitude: number, longitude: number, raio = 150): { rua: string; bairro: string } | null {
+    const metros = (p: PontoCnefe) =>
+      Math.hypot(
+        (p.latitude - latitude) * 111_320,
+        (p.longitude - longitude) * 111_320 * Math.cos((latitude * Math.PI) / 180),
+      )
+    let perto: PontoCnefe | undefined
+    for (const p of this.precisos) if (!perto || metros(p) < metros(perto)) perto = p
+    if (!perto || metros(perto) > raio) return null
+    return { rua: perto.logradouro ?? '', bairro: perto.localidade ?? '' }
   }
 
   /** O endereço existe no CNEFE e só tem domicílio: provável professor autônomo, não local. */
