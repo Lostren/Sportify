@@ -214,8 +214,12 @@ tabela e o histórico já conferidos no banco.
 ### 12. `neighborhood` e `avatar_path` são colunas sem feature
 
 Existem em `profiles` desde a migration `002` e nada as escreve — a edição de perfil
-mexe em três colunas, e nenhuma é essas duas. A v2 usa bairro para distância; o avatar
-não tem data. Até lá são campos mortos que o `select` carrega.
+mexe em três colunas, e nenhuma é essas duas. O avatar não tem data.
+
+**O bairro mudou de papel em 19 de setembro de 2026.** A tela de locais mede distância a partir
+do **CEP**, não do bairro: `data/ceps/*.json` dá o ponto e o bairro de cada CEP das quatro
+cidades, tirado do CNEFE, sem geocodificação externa. Quando o cadastro passar a pedir o
+endereço, é o CEP que o perfil guarda, e `neighborhood` vira o bairro que esse CEP resolve.
 
 ---
 
