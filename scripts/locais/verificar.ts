@@ -9,8 +9,9 @@
  *    Instagram tirada do código dele; as outras, a que o Google mostra), e às vezes o
  *    endereço e a modalidade. Sem nome fantasia, o nome vem da razão social (BrasilAPI).
  * 2. O site, lido por código.
- * 3. O Instagram, lido pelo Haiku (1 página), só se ainda faltar endereço, data ou
- *    modalidade. Se não abrir, o candidato fica `pendente-manual`, com o link.
+ * 3. Sem endereço, uma 2ª busca no Serper voltada a ele (`<nome> <cidade> ES endereço`).
+ *    Se ainda faltar endereço, data ou modalidade e houver Instagram ou Facebook, o
+ *    candidato fica `pendente-manual`, com o link, para o mantenedor conferir à mão.
  * 4. Conferência por código (`verificacao.ts`); o `aberto` vai ao Sonnet, que abre a prova,
  *    e é conferido de novo.
  *
@@ -32,13 +33,10 @@ import {
   dataDoSinal,
   dozeMesesAntes,
   extrairDoSite,
-  lerJson,
   lerResposta,
-  modalidadesEm,
   lerBusca,
   montarPedido,
   type Resultado,
-  type ResultadoDeBusca,
 } from './verificacao'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
@@ -171,8 +169,8 @@ async function baixarSite(url: string): Promise<string> {
   }
 }
 
-const texto = (valor: unknown) => (typeof valor === 'string' ? valor.trim() : '')
-const CACHE = dirname(saida)
+// Os caches (Serper, BrasilAPI) ficam sempre aqui, mesmo com `--saida`: um teste não refaz busca.
+const CACHE = join(homedir(), '.cache', 'sportify-locais')
 
 /** A chave do Serper: `SERPER_API_KEY`, ou o arquivo `~/.serper-chave` (umask 077). */
 const CHAVE_SERPER =
@@ -219,17 +217,13 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
 
   // Camada 1: uma busca no Serper, lida por código.
   const nome = await nomeDeBusca(c)
-  let resultados: ResultadoDeBusca[] = []
-  if (nome) {
-    const busca = await buscar(
-      `${nome} ${cidade} ES instagram`,
-      CHAVE_SERPER,
-      join(CACHE, 'serper'),
-    )
-    resultados = busca.resultados
+  const buscarDoLocal = async (termo: string) => {
+    if (!nome) return lerBusca([], nome, hoje)
+    const busca = await buscar(`${nome} ${cidade} ES ${termo}`, CHAVE_SERPER, join(CACHE, 'serper'))
     if (busca.nova) buscasFeitas++
+    return lerBusca(busca.resultados, nome, hoje)
   }
-  const achado = lerBusca(resultados, nome, hoje)
+  const achado = await buscarDoLocal('instagram')
   camadas.push('serper')
   let { endereco, esportes } = achado
   let provaUrl = achado.enderecoUrl
@@ -252,34 +246,32 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
     if (esportes.length === 0) esportes = doSite.esportes
   }
 
-  // Camada 3: o Haiku lê o Instagram, só se ainda faltar endereço, data ou modalidade.
-  let pendente = false
-  if (achado.instagram && (!endereco || !data || esportes.length === 0)) {
-    const lido = lerJson(
-      await pedir('instagram', 'haiku', 'extrair-instagram', ['WebFetch'], {
-        url: achado.instagram,
-        nome,
-      }),
-    )
-    const vazio =
-      !lido ||
-      lido.abriu === false ||
-      (!texto(lido.endereco) && !texto(lido.data) && !(lido.modalidades as unknown[])?.length)
-    if (vazio) pendente = true
-    else {
-      if (!endereco && texto(lido.endereco)) {
-        endereco = texto(lido.endereco)
-        provaUrl = achado.instagram
-      }
-      if (!data && dataDoSinal(texto(lido.data))) {
-        data = texto(lido.data)
-        sinalUrl = achado.instagram
-      }
-      if (esportes.length === 0 && Array.isArray(lido.modalidades)) {
-        esportes = modalidadesEm(lido.modalidades.join(' '))
-      }
+  // Camada 3: sem endereço, uma 2ª busca voltada a ele. O Google mostra o trecho da bio do
+  // Instagram mais perto das palavras buscadas, e é aí que o endereço costuma aparecer.
+  if (!endereco && nome) {
+    const outra = await buscarDoLocal('endereço')
+    camadas.push('serper-endereco')
+    if (outra.endereco) {
+      endereco = outra.endereco
+      provaUrl = outra.enderecoUrl
     }
+    const post = outra.posts[0]
+    if (post && post.data > data) {
+      data = post.data
+      sinalUrl = post.url
+    }
+    if (esportes.length === 0) esportes = outra.esportes
+    achado.instagram ||= outra.instagram
+    achado.facebook ||= outra.facebook
+    achado.site ||= outra.site
   }
+
+  // Faltou algo e há rede social: o mantenedor confere à mão, pelo link.
+  const rede = achado.instagram || achado.facebook
+  const faltam = [!endereco && 'endereço', !data && 'data', esportes.length === 0 && 'modalidade']
+    .filter(Boolean)
+    .join(', ')
+  const pendente = Boolean(rede && faltam)
 
   let resultado: Resultado = conferir(
     {
@@ -299,7 +291,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
       sinal_url: sinalUrl,
       sinal_ativo: '',
       sinal_ativo_data: data,
-      observacao: pendente ? `Instagram não abriu: conferir à mão em ${achado.instagram}` : '',
+      observacao: pendente ? `Falta ${faltam}: conferir à mão em ${rede}` : '',
     },
     desde,
     hoje,

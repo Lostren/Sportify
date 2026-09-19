@@ -89,20 +89,9 @@ export function montarPedido(
   return modelo.replace(/\{(\w+)\}/g, (todo, chave: string) => campos[chave] ?? todo)
 }
 
-/** O primeiro objeto JSON de um texto, que às vezes vem entre crases; `null` se não houver. */
-export function lerJson(texto: string): Record<string, unknown> | null {
-  const achado = /\{[\s\S]*\}/.exec(texto)
-  if (!achado) return null
-  try {
-    return JSON.parse(achado[0]) as Record<string, unknown>
-  } catch {
-    return null
-  }
-}
-
 /**
  * Como cada esporte aparece escrito numa página. Serve ao site lido por código e às
- * modalidades que o Haiku copia do Instagram. Pode dar falso positivo (loja que vende tênis,
+ * snippets da busca. Pode dar falso positivo (loja que vende tênis,
  * notícia de futebol): o Sonnet confere todo `aberto`.
  */
 export const MODALIDADES: Record<(typeof ESPORTES)[number], RegExp> = {
@@ -134,7 +123,7 @@ export function modalidadesEm(texto: string): string[] {
 }
 
 const ENDERECO =
-  /\b(?:rua|r\.|avenida|av\.?|travessa|alameda|rodovia|pra[çc]a)\s+[^,<\n]{3,60}?,?\s*(?:n[º°o.]?\s*)?\d{1,5}\b/i
+  /\b(?:(?:rua|avenida|av\.?|travessa|alameda|rodovia|pra[çc]a)\s+|r[.:]\s*)[^,<\n]{3,60}?,?\s*(?:n[º°o.]?\s*)?\d{1,5}\b/i
 const DATAS = /\b(20\d\d)-(\d\d)(?:-(\d\d))?\b|\b(\d\d)\/(\d\d)\/(20\d\d)\b/g
 
 /** O texto visível de um HTML, sem script, estilo e marcação. */
@@ -288,7 +277,7 @@ export type Achado = {
 /**
  * O que o resultado de uma busca diz do local, sem modelo. Só conta o resultado que traz as
  * palavras distintivas do nome — todas, até duas — no título ou no trecho; sem palavra
- * distintiva, nada conta, e o local vai para a leitura do Instagram pelo Haiku.
+ * distintiva, nada conta.
  */
 export function lerBusca(
   resultados: readonly ResultadoDeBusca[],

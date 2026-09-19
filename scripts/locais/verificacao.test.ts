@@ -10,7 +10,6 @@ import {
   dataDoSinal,
   dozeMesesAntes,
   extrairDoSite,
-  lerJson,
   lerResposta,
   modalidadesEm,
   montarPedido,
@@ -147,16 +146,6 @@ describe('montarPedido e dozeMesesAntes', () => {
   })
 })
 
-describe('lerJson', () => {
-  it('lê o objeto entre crases', () => {
-    expect(lerJson('```json\n{"instagram":"@x"}\n```')).toEqual({ instagram: '@x' })
-  })
-
-  it('devolve null sem JSON', () => {
-    expect(lerJson('nada')).toBeNull()
-  })
-})
-
 describe('modalidadesEm', () => {
   it.each([
     ['Ballet Clássico, Jazz e Contemporâneo', ['danca']],
@@ -280,6 +269,17 @@ describe('lerBusca', () => {
       enderecoUrl: 'https://www.instagram.com/p/DZp_Y9mu7Pk/',
       esportes: ['danca'],
     })
+  })
+
+  it('lê o endereço abreviado da bio do Instagram', () => {
+    const bio = {
+      title: 'Monique Vieira Estação de Dança (@moniquevieiradanca)',
+      link: 'https://www.instagram.com/moniquevieiradanca/',
+      snippet: 'Matrículas abertas! R:José Teixeira 918. Telefones: 27 98874.',
+    }
+    expect(lerBusca([bio], 'MONIQUE VIEIRA ESTACAO DE DANCA', '2026-09-19').endereco).toBe(
+      'R:José Teixeira 918',
+    )
   })
 
   it('nome genérico não aproveita nada', () => {
