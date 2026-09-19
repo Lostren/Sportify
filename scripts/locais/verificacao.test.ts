@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { type Candidato } from './candidatos'
 import {
   conferir,
   dataDoPost,
@@ -10,9 +9,12 @@ import {
   dataDoSinal,
   dozeMesesAntes,
   extrairDoSite,
-  lerResposta,
+  doProprioLocal,
+  julgar,
+  lerJulgamento,
+  mesmoEndereco,
+  type Evidencia,
   modalidadesEm,
-  montarPedido,
   type Resultado,
 } from './verificacao'
 
@@ -33,18 +35,94 @@ function aberto(sobre: Partial<Resultado> = {}): Resultado {
 
 const DESDE = '2025-09-18'
 
-describe('lerResposta', () => {
-  it('lê o JSON entre crases', () => {
-    const texto = '```json\n' + JSON.stringify(aberto()) + '\n```'
-    expect(lerResposta(texto)?.classificacao).toBe('aberto')
+describe('lerJulgamento e julgar', () => {
+  const evidencia = (autor_conferido: boolean) =>
+    ({ sinal: { autor_conferido } }) as unknown as Evidencia
+  const julgamento = {
+    cnpj: '1',
+    endereco_ok: true,
+    sinal_ok: true,
+    esportes: ['danca', 'pilates'],
+    observacao: '',
+  }
+
+  it('lê o array entre crases e recusa texto sem array', () => {
+    expect(lerJulgamento('```json\n' + JSON.stringify([julgamento]) + '\n```')).toEqual([
+      julgamento,
+    ])
+    expect(lerJulgamento('não consegui')).toBeNull()
   })
 
-  it('recusa classificação fora da lista', () => {
-    expect(lerResposta(JSON.stringify(aberto({ classificacao: 'talvez' as never })))).toBeNull()
+  it('fica com os esportes do catálogo que o juiz leu', () => {
+    expect(julgar(aberto(), julgamento, evidencia(false)).esportes).toEqual(['danca'])
   })
 
-  it('recusa texto sem JSON', () => {
-    expect(lerResposta('não consegui')).toBeNull()
+  it('rebaixa o que o juiz não aceitou', () => {
+    const semEndereco = { ...julgamento, endereco_ok: false }
+    expect(julgar(aberto(), semEndereco, evidencia(true)).classificacao).toBe(
+      'endereco-nao-confirmado',
+    )
+    const semSinal = { ...julgamento, sinal_ok: false }
+    expect(julgar(aberto(), semSinal, evidencia(false)).classificacao).toBe('sem-evidencia-recente')
+    expect(julgar(aberto(), semSinal, evidencia(true)).classificacao).toBe('aberto')
+  })
+
+  it('sem julgamento, o mantenedor confere à mão', () => {
+    expect(julgar(aberto(), undefined, evidencia(true)).classificacao).toBe('pendente-manual')
+  })
+})
+
+describe('mesmoEndereco', () => {
+  it('mesma rua e número, escritos de outro jeito', () => {
+    expect(mesmoEndereco('R:José Teixeira 918', 'RUA JOSE TEIXEIRA, 918, CASA TERREO')).toBe(true)
+    expect(mesmoEndereco('Av Maruípe 1655', 'AVENIDA MARUIPE, 1655, PAVMTO2')).toBe(true)
+    expect(mesmoEndereco('R. Dr. Dido Fontes, 775', 'RUA DOUTOR DIDO FONTES, 775')).toBe(true)
+  })
+
+  it('outro número ou outra rua não é o mesmo', () => {
+    expect(
+      mesmoEndereco(
+        'R. Antônio Guilherme do Nascimento, 173',
+        'RUA ANTONIO GUILHERME DO NASCIMENTO, 171, LOJA 01',
+      ),
+    ).toBe(false)
+    expect(mesmoEndereco('Rua Sete, 918', 'RUA JOSE TEIXEIRA, 918')).toBe(false)
+  })
+})
+
+describe('doProprioLocal', () => {
+  const distintivas = ['MONIQUE', 'VIEIRA']
+  it('reconhece o autor pelo perfil ou pelo nome', () => {
+    expect(
+      doProprioLocal(
+        'Pra sempre aluna 11 likes - moniquevieiradanca on April 22, 2026',
+        'moniquevieiradanca',
+        distintivas,
+      ),
+    ).toBe(true)
+    expect(
+      doProprioLocal(
+        'Monique Vieira Estação de Dança on Instagram: "Mais de 20',
+        undefined,
+        distintivas,
+      ),
+    ).toBe(true)
+    expect(
+      doProprioLocal('Bachata! Photo by Monique Vieira Estação on May 2', undefined, distintivas),
+    ).toBe(true)
+  })
+
+  it('menção não é autoria, e sem autor fica incerto', () => {
+    expect(
+      doProprioLocal('Aulas na @moniquevieiradanca on sábado', 'moniquevieiradanca', distintivas),
+    ).toBe(false)
+    expect(
+      doProprioLocal(
+        'Há 25 anos, a dança nos une. Quando eu Monique Vieira',
+        'moniquevieiradanca',
+        distintivas,
+      ),
+    ).toBe(false)
   })
 })
 
@@ -123,24 +201,7 @@ describe('conferir', () => {
   })
 })
 
-describe('montarPedido e dozeMesesAntes', () => {
-  it('preenche os campos do modelo', () => {
-    const c: Candidato = {
-      cnpj: '1',
-      nome_fantasia: 'BALE EXEMPLO',
-      cnae_principal: '8592901',
-      inicio: '2020-01-01',
-      endereco: 'RUA X, 10',
-      bairro: 'CENTRO',
-      cep: '29000000',
-      coordenada: null,
-    }
-    const pedido = montarPedido('{cidade}: {dados} desde {desde}', c, 'Vitória', DESDE)
-    expect(pedido).toBe(
-      'Vitória: BALE EXEMPLO | RUA X, 10, CENTRO, CEP 29000000 | início 2020-01-01 desde 2025-09-18',
-    )
-  })
-
+describe('dozeMesesAntes', () => {
   it('volta um ano', () => {
     expect(dozeMesesAntes('2026-09-18')).toBe('2025-09-18')
   })
@@ -167,7 +228,7 @@ describe('extrairDoSite', () => {
     <p>Postado em 16/06/2026. Atualizado 2025-01-10.</p></body></html>`
 
   it('tira endereço, a data mais recente e as modalidades', () => {
-    expect(extrairDoSite(html)).toEqual({
+    expect(extrairDoSite(html)).toMatchObject({
       endereco: 'Rua Doutor Dido Fontes, 775',
       data: '2026-06-16',
       esportes: ['danca'],
@@ -179,7 +240,7 @@ describe('extrairDoSite', () => {
   })
 
   it('site sem nada', () => {
-    expect(extrairDoSite('')).toEqual({ endereco: '', data: '', esportes: [] })
+    expect(extrairDoSite('')).toEqual({ endereco: '', data: '', esportes: [], trecho: '' })
   })
 })
 
@@ -257,13 +318,17 @@ describe('lerBusca', () => {
   ]
 
   it('acha site, Instagram, post datado, endereço e modalidade do próprio local', () => {
-    expect(lerBusca(resultados, 'ESCOLA DE DANCA MONICA TENORE', '2026-09-19')).toEqual({
+    expect(lerBusca(resultados, 'ESCOLA DE DANCA MONICA TENORE', '2026-09-19')).toMatchObject({
       site: 'https://www.balletenore.com/',
       instagram: 'https://www.instagram.com/escoladedanca_monicatenore/',
       facebook: 'https://www.facebook.com/monicatenore/',
       posts: [
-        { url: 'https://www.facebook.com/monicatenore/posts/123', data: '2026-08-29' },
-        { url: 'https://www.instagram.com/p/DZp_Y9mu7Pk/', data: '2026-06-16' },
+        {
+          url: 'https://www.facebook.com/monicatenore/posts/123',
+          data: '2026-08-29',
+          proprio: false,
+        },
+        { url: 'https://www.instagram.com/p/DZp_Y9mu7Pk/', data: '2026-06-16', proprio: false },
       ],
       endereco: 'R. Dr. Dido Fontes, 775',
       enderecoUrl: 'https://www.instagram.com/p/DZp_Y9mu7Pk/',

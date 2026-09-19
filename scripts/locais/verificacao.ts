@@ -7,7 +7,7 @@
  * modalidade. O que o código consegue verificar ele verifica; o resto vai para a segunda
  * opinião (Sonnet), só nos `aberto`.
  */
-import { normalizar, type Candidato } from './candidatos'
+import { normalizar } from './candidatos'
 
 export const ESPORTES = [
   'basquete',
@@ -66,30 +66,6 @@ const NAO_PROVAM =
   /(^|\.)(apontador|encontravitoria|diariocidade|guiamais|cnpj|econodata|casadosdados|solutudo|telelistas|brasilapi|wellhub|gympass|totalpass|google|openstreetmap|bing|yelp|tripadvisor|foursquare)\./i
 
 /**
- * O pedido a partir de um modelo em `prompts/`: `{cidade}`, `{dados}` (o que o CNPJ diz),
- * `{nome}`, `{desde}` e o que mais vier em `extra` (ex.: `{url}`).
- */
-export function montarPedido(
-  modelo: string,
-  c: Candidato,
-  cidade: string,
-  desde: string,
-  extra: Record<string, string> = {},
-): string {
-  const dados = [c.nome_fantasia, `${c.endereco}, ${c.bairro}, CEP ${c.cep}`, `início ${c.inicio}`]
-    .filter(Boolean)
-    .join(' | ')
-  const campos: Record<string, string> = {
-    cidade,
-    dados,
-    desde,
-    nome: c.nome_fantasia || c.endereco,
-    ...extra,
-  }
-  return modelo.replace(/\{(\w+)\}/g, (todo, chave: string) => campos[chave] ?? todo)
-}
-
-/**
  * Como cada esporte aparece escrito numa página. Serve ao site lido por código e às
  * snippets da busca. Pode dar falso positivo (loja que vende tênis,
  * notícia de futebol): o Sonnet confere todo `aberto`.
@@ -138,12 +114,14 @@ export function textoDoHtml(html: string): string {
 
 /**
  * O que o código tira de um site sem modelo: o primeiro endereço com número, a data mais
- * recente (ISO ou dd/mm/aaaa) e as modalidades escritas. Site raramente tem data.
+ * recente (ISO ou dd/mm/aaaa), as modalidades escritas e, para o juiz, o texto em volta do
+ * endereço e da primeira modalidade. Site raramente tem data.
  */
 export function extrairDoSite(html: string): {
   endereco: string
   data: string
   esportes: string[]
+  trecho: string
 } {
   const texto = textoDoHtml(html)
   const datas: string[] = []
@@ -151,35 +129,15 @@ export function extrairDoSite(html: string): {
     const data = m[1] ? [m[1], m[2], m[3]].filter(Boolean).join('-') : `${m[6]}-${m[5]}-${m[4]}`
     if (dataDoSinal(data)) datas.push(data)
   }
+  const endereco = ENDERECO.exec(texto)
+  const modalidade = ESPORTES.map((e) => MODALIDADES[e].exec(texto)).find(Boolean)
+  const emVolta = (i: number | undefined) =>
+    i === undefined ? '' : texto.slice(Math.max(0, i - 150), i + 150).trim()
   return {
-    endereco: ENDERECO.exec(texto)?.[0].trim() ?? '',
+    endereco: endereco?.[0].trim() ?? '',
     data: datas.sort().at(-1) ?? '',
     esportes: modalidadesEm(texto),
-  }
-}
-
-/** O primeiro objeto JSON do texto do modelo, que às vezes vem entre crases. */
-export function lerResposta(texto: string): Resultado | null {
-  const achado = /\{[\s\S]*\}/.exec(texto)
-  if (!achado) return null
-  try {
-    const bruto = JSON.parse(achado[0]) as Partial<Resultado>
-    if (!CLASSIFICACOES.includes(bruto.classificacao as Classificacao)) return null
-    return {
-      classificacao: bruto.classificacao as Classificacao,
-      esportes: Array.isArray(bruto.esportes) ? bruto.esportes.map(String) : [],
-      fora_do_catalogo: Array.isArray(bruto.fora_do_catalogo)
-        ? bruto.fora_do_catalogo.map(String)
-        : [],
-      prova_url: String(bruto.prova_url ?? ''),
-      endereco_prova: String(bruto.endereco_prova ?? ''),
-      sinal_url: String(bruto.sinal_url ?? ''),
-      sinal_ativo: String(bruto.sinal_ativo ?? ''),
-      sinal_ativo_data: String(bruto.sinal_ativo_data ?? ''),
-      observacao: String(bruto.observacao ?? ''),
-    }
-  } catch {
-    return null
+    trecho: [emVolta(endereco?.index), emVolta(modalidade?.index)].filter(Boolean).join(' … '),
   }
 }
 
@@ -266,13 +224,19 @@ export type Achado = {
   facebook: string
   /**
    * Páginas do próprio local com data, a mais recente primeiro: a do post do Instagram vem do
-   * código dele; as outras, da data que o Google mostra.
+   * código dele; as outras, da data que o Google mostra. `proprio` quando o resultado diz que
+   * o autor é o local ("<perfil> on <data>", "Photo by <nome>", "<nome> on Instagram").
    */
-  posts: { url: string; data: string }[]
+  posts: Post[]
   endereco: string
   enderecoUrl: string
   esportes: string[]
+  /** Título e trecho de cada resultado que contou, para o juiz ler. */
+  trechos: Trecho[]
 }
+
+export type Trecho = { url: string; texto: string }
+export type Post = Trecho & { data: string; proprio: boolean }
 
 /**
  * O que o resultado de uma busca diz do local, sem modelo. Só conta o resultado que traz as
@@ -292,11 +256,11 @@ export function lerBusca(
     endereco: '',
     enderecoUrl: '',
     esportes: [],
+    trechos: [],
   }
   const distintivas = palavrasDistintivas(nome).slice(0, 2)
   if (distintivas.length === 0) return achado
 
-  const textos: string[] = []
   for (const r of resultados) {
     const link = r.link ?? ''
     const texto = `${r.title ?? ''} ${r.snippet ?? ''}`
@@ -331,17 +295,60 @@ export function lerBusca(
     } else {
       continue
     }
-    if (data) achado.posts.push({ url: link, data })
-    textos.push(texto)
+    if (data) achado.posts.push({ url: link, texto, data, proprio: false })
+    achado.trechos.push({ url: link, texto })
     const endereco = ENDERECO.exec(texto)?.[0].trim()
     if (endereco && !achado.endereco) {
       achado.endereco = endereco
       achado.enderecoUrl = link
     }
   }
+  const perfil = /instagram\.com\/([\w.]+)/.exec(achado.instagram)?.[1]?.toLowerCase()
+  for (const post of achado.posts) post.proprio = doProprioLocal(post.texto, perfil, distintivas)
   achado.posts.sort((a, b) => b.data.localeCompare(a.data))
-  achado.esportes = modalidadesEm(textos.join(' '))
+  achado.esportes = modalidadesEm(achado.trechos.map((t) => t.texto).join(' '))
   return achado
+}
+
+/**
+ * O resultado diz que o autor é o local? O Google às vezes mostra "<perfil> on April 22",
+ * "Photo by <nome>" ou "<nome> on Instagram"; muitas vezes não mostra nada, e aí o juiz lê o
+ * trecho. "@<perfil>" sozinho é menção, não autoria.
+ */
+export function doProprioLocal(
+  texto: string,
+  perfil: string | undefined,
+  distintivas: readonly string[],
+): boolean {
+  const minusculo = texto.toLowerCase()
+  if (perfil && new RegExp(`(^|[^@\\w.])${perfil.replace(/\./g, '\\.')} on `).test(minusculo))
+    return true
+  const autor = /photo by (.{3,60}?) on |^(.{3,80}?) on instagram/i.exec(texto)
+  const nome = autor && normalizar(autor[1] ?? autor[2] ?? '')
+  return Boolean(nome && distintivas.every((p) => nome.includes(p)))
+}
+
+/** Palavras de logradouro que não distinguem uma rua de outra. */
+const DO_LOGRADOURO = new Set(
+  'RUA AVENIDA AV TRAVESSA ALAMEDA RODOVIA PRACA DOUTOR DR PROFESSOR PROF GOVERNADOR PRESIDENTE DE DA DO DAS DOS'.split(
+    ' ',
+  ),
+)
+
+/**
+ * O endereço achado é o do CNPJ? Mesmo número e uma palavra da rua em comum. O do CNPJ vem
+ * como "RUA JOSE TEIXEIRA, 918, CASA"; o achado termina no número ("R:José Teixeira 918").
+ */
+export function mesmoEndereco(achado: string, doCnpj: string): boolean {
+  const [ruaDoCnpj = '', numeroDoCnpj = ''] = doCnpj.split(',').map((p) => p.trim())
+  const numero = /(\d{1,5})\D*$/.exec(achado)?.[1]
+  if (!numero || numero !== numeroDoCnpj.replace(/\D/g, '')) return false
+  const palavras = (texto: string) =>
+    normalizar(texto)
+      .split(' ')
+      .filter((p) => p.length >= 3 && !DO_LOGRADOURO.has(p) && !/\d/.test(p))
+  const daRua = new Set(palavras(ruaDoCnpj))
+  return palavras(achado.replace(/\d{1,5}\D*$/, '')).some((p) => daRua.has(p))
 }
 
 /**
@@ -403,4 +410,62 @@ export function conferir(r: Resultado, desde: string, hoje?: string): Resultado 
 /** Doze meses antes de `hoje` (`AAAA-MM-DD`): o começo da janela do sinal de ativo. */
 export function dozeMesesAntes(hoje: string): string {
   return `${Number(hoje.slice(0, 4)) - 1}${hoje.slice(4, 10)}`
+}
+
+/** O que o juiz lê de um candidato `aberto`: só trechos com a URL, montados pelo código. */
+export type Evidencia = {
+  cnpj: string
+  nome: string
+  endereco_cnpj: string
+  endereco: Trecho & { achado: string }
+  /** `autor_conferido`: o código já viu que o post é do próprio local. */
+  sinal: Trecho & { data: string; autor_conferido: boolean }
+  esportes: string[]
+  trechos: Trecho[]
+}
+
+/** O pedido ao juiz: o modelo de `prompts/julgar.md` com a cidade e o lote de evidências. */
+export function pedidoDoJuiz(modelo: string, cidade: string, lote: readonly Evidencia[]): string {
+  return modelo.replace('{cidade}', cidade).replace('{candidatos}', JSON.stringify(lote, null, 1))
+}
+
+export type Julgamento = {
+  cnpj: string
+  endereco_ok: boolean
+  sinal_ok: boolean
+  esportes: string[]
+  observacao: string
+}
+
+/** O array JSON do juiz, que às vezes vem entre crases; `null` se não houver. */
+export function lerJulgamento(texto: string): Julgamento[] | null {
+  const achado = /\[[\s\S]*\]/.exec(texto)
+  if (!achado) return null
+  try {
+    const bruto = JSON.parse(achado[0]) as Partial<Julgamento>[]
+    if (!Array.isArray(bruto)) return null
+    return bruto.map((j) => ({
+      cnpj: String(j.cnpj ?? ''),
+      endereco_ok: j.endereco_ok === true,
+      sinal_ok: j.sinal_ok === true,
+      esportes: Array.isArray(j.esportes) ? j.esportes.map(String) : [],
+      observacao: String(j.observacao ?? ''),
+    }))
+  } catch {
+    return null
+  }
+}
+
+/**
+ * O `aberto` depois do juiz: rebaixa o que ele não aceitou e fica com os esportes que ele leu
+ * nos trechos. Quem classifica é o código; sem julgamento, o mantenedor confere à mão.
+ */
+export function julgar(r: Resultado, j: Julgamento | undefined, e: Evidencia): Resultado {
+  if (!j) return { ...r, classificacao: 'pendente-manual', observacao: 'juiz não respondeu' }
+  const observacao = `[juiz] ${j.observacao}`.trim()
+  if (!j.endereco_ok) return { ...r, classificacao: 'endereco-nao-confirmado', observacao }
+  if (!j.sinal_ok && !e.sinal.autor_conferido)
+    return { ...r, classificacao: 'sem-evidencia-recente', observacao }
+  const esportes = j.esportes.filter((x) => (ESPORTES as readonly string[]).includes(x))
+  return { ...r, esportes, observacao }
 }

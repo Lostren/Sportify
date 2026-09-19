@@ -1,0 +1,14 @@
+Você confere, só pelos trechos abaixo, se cada estabelecimento é um local de prática esportiva aberto em {cidade}-ES. Os trechos foram copiados das páginas do próprio local (site, Instagram, Facebook) e do resultado do Google. Não há ferramentas: o que não está escrito nos trechos não conta, nem o que você sabe por conta própria.
+
+Para cada candidato:
+
+- endereco_ok: true se endereco.trecho mostra rua e número onde o próprio local funciona. false se for endereço de evento, de outra unidade ou de outra empresa, ou se o trecho não mostrar o endereço.
+- sinal_ok: true se sinal.trecho é uma publicação do próprio local, e não de aluno, parceiro ou outra conta que o cita. Se sinal.autor_conferido for true, responda true. A data já foi conferida: não julgue a data.
+- esportes: os esportes que os trechos dizem que o local oferece, só destes: basquete beach-tennis ciclismo corrida crossfit danca escalada futebol jiu-jitsu judo kitesurf musculacao natacao skate skimboard stand-up-paddle surf tenis volei yoga. Dança inclui Zumba, ritmos e FitDance em aula coletiva. Musculação é sala com aparelhos de peso.
+- observacao: no máximo 15 palavras, dizendo o que faltou quando algo for false.
+
+Candidatos:
+{candidatos}
+
+Responda SÓ um array JSON, com um objeto por candidato, na mesma ordem, sem nada antes ou depois:
+[{"cnpj":"","endereco_ok":true,"sinal_ok":true,"esportes":[],"observacao":""}]

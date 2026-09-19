@@ -12,8 +12,9 @@
  * 3. Sem endereço, uma 2ª busca no Serper voltada a ele (`<nome> <cidade> ES endereço`).
  *    Se ainda faltar endereço, data ou modalidade e houver Instagram ou Facebook, o
  *    candidato fica `pendente-manual`, com o link, para o mantenedor conferir à mão.
- * 4. Conferência por código (`verificacao.ts`); o `aberto` vai ao Sonnet, que abre a prova,
- *    e é conferido de novo.
+ * 4. Conferência por código (`verificacao.ts`). O `aberto` vai ao Sonnet, em lotes de 5 e sem
+ *    ferramentas: ele julga só os trechos que o código juntou (`evidencia`, salva no
+ *    registro), e o código rebaixa o que ele não aceitar.
  *
  * Candidatos com `descarte` não são checados; os que dividem CEP e endereço são o mesmo local
  * e são checados uma vez. O resultado vai para `~/.cache/sportify-locais/verificacao-<cidade>.json`
@@ -31,12 +32,17 @@ import { buscar } from './serper'
 import {
   conferir,
   dataDoSinal,
+  dentroDaJanela,
   dozeMesesAntes,
   extrairDoSite,
-  lerResposta,
+  julgar,
   lerBusca,
-  montarPedido,
+  lerJulgamento,
+  mesmoEndereco,
+  pedidoDoJuiz,
+  type Evidencia,
   type Resultado,
+  type Trecho,
 } from './verificacao'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
@@ -88,15 +94,10 @@ const feitos: Record<string, Registro> = existsSync(saida)
   : {}
 
 /**
- * Uma sessão sem tela, sem nada do projeto carregado e só com as ferramentas pedidas. O Haiku
- * roda sem pensamento (`MAX_THINKING_TOKENS=0`): no teste, o pensamento era a maior parte
- * da saída, que é o token mais caro.
+ * Uma sessão do Sonnet sem tela, sem ferramentas e sem nada do projeto carregado: ele só lê
+ * a evidência que vai no pedido.
  */
-function sessao(
-  modelo: 'haiku' | 'sonnet',
-  pedido: string,
-  ferramentas: string[],
-): Promise<{ texto: string; custo: number; tokens: Tokens }> {
+function sessao(pedido: string): Promise<{ texto: string; custo: number; tokens: Tokens }> {
   return new Promise((resolve) => {
     const filho = spawn(
       'claude',
@@ -104,13 +105,11 @@ function sessao(
         '-p',
         pedido,
         '--model',
-        modelo,
+        'sonnet',
         '--effort',
         'low',
         '--tools',
-        ...ferramentas,
-        '--allowedTools',
-        ...ferramentas,
+        '',
         '--strict-mcp-config',
         '--disable-slash-commands',
         '--no-session-persistence',
@@ -119,7 +118,7 @@ function sessao(
         '--max-budget-usd',
         '0.5',
         '--system-prompt',
-        'Você pesquisa estabelecimentos esportivos na web e responde só JSON.',
+        'Você confere estabelecimentos esportivos pelos trechos dados e responde só JSON.',
         '--output-format',
         'json',
       ],
@@ -127,7 +126,6 @@ function sessao(
         cwd: tmpdir(),
         stdio: ['ignore', 'pipe', 'pipe'],
         timeout: 10 * 60 * 1000,
-        env: modelo === 'haiku' ? { ...process.env, MAX_THINKING_TOKENS: '0' } : process.env,
       },
     )
     let bruto = ''
@@ -193,27 +191,11 @@ async function nomeDeBusca(c: Candidato): Promise<string> {
   return dados.razao_social ?? ''
 }
 
-async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
-  let custo = 0
-  let tokens = ZERO
+type Checado = { registro: Registro; evidencia?: Evidencia }
+
+/** Fase 1, só código: Serper, site e 2ª busca. O `aberto` sai com a evidência para o juiz. */
+async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
   const camadas: string[] = []
-  const pedir = async (
-    camada: string,
-    modelo: 'haiku' | 'sonnet',
-    nomeDoPrompt: string,
-    ferramentas: string[],
-    extra: Record<string, string>,
-  ) => {
-    const r = await sessao(
-      modelo,
-      montarPedido(prompt(nomeDoPrompt), c, cidade, desde, extra),
-      ferramentas,
-    )
-    custo += r.custo
-    tokens = somar(tokens, r.tokens)
-    camadas.push(camada)
-    return r.texto
-  }
 
   // Camada 1: uma busca no Serper, lida por código.
   const nome = await nomeDeBusca(c)
@@ -227,22 +209,24 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
   camadas.push('serper')
   let { endereco, esportes } = achado
   let provaUrl = achado.enderecoUrl
-  const ultimoPost = achado.posts[0]
-  let data = ultimoPost?.data ?? ''
-  let sinalUrl = ultimoPost?.url ?? ''
+  const posts = [...achado.posts]
+  const trechos = [...achado.trechos]
+  let enderecoTrecho = achado.trechos.find((t) => t.url === provaUrl)?.texto ?? ''
+  let siteData = ''
+  let siteTrecho = ''
 
   // Camada 2: o site, por código.
   if (achado.site) {
     const doSite = extrairDoSite(await baixarSite(achado.site))
     camadas.push('site')
+    siteTrecho = doSite.trecho
+    if (siteTrecho) trechos.push({ url: achado.site, texto: siteTrecho })
     if (!endereco && doSite.endereco) {
       endereco = doSite.endereco
       provaUrl = achado.site
+      enderecoTrecho = siteTrecho
     }
-    if (dataDoSinal(doSite.data) && doSite.data > data) {
-      data = doSite.data
-      sinalUrl = achado.site
-    }
+    if (dataDoSinal(doSite.data)) siteData = doSite.data
     if (esportes.length === 0) esportes = doSite.esportes
   }
 
@@ -254,26 +238,39 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
     if (outra.endereco) {
       endereco = outra.endereco
       provaUrl = outra.enderecoUrl
+      enderecoTrecho = outra.trechos.find((t) => t.url === provaUrl)?.texto ?? ''
     }
-    const post = outra.posts[0]
-    if (post && post.data > data) {
-      data = post.data
-      sinalUrl = post.url
-    }
+    posts.push(...outra.posts.filter((p) => !posts.some((q) => q.url === p.url)))
+    trechos.push(...outra.trechos.filter((t) => !trechos.some((q) => q.url === t.url)))
     if (esportes.length === 0) esportes = outra.esportes
     achado.instagram ||= outra.instagram
     achado.facebook ||= outra.facebook
     achado.site ||= outra.site
   }
 
-  // Faltou algo e há rede social: o mantenedor confere à mão, pelo link.
+  // O sinal: o post mais recente do próprio local dentro da janela; senão, o mais recente,
+  // que o juiz confere. A data do site só entra se for mais nova.
+  posts.sort((a, b) => b.data.localeCompare(a.data))
+  const post = posts.find((p) => p.proprio && dentroDaJanela(p.data, desde)) ?? posts[0]
+  const doSite = Boolean(siteData && siteData > (post?.data ?? ''))
+  const data = doSite ? siteData : (post?.data ?? '')
+  const sinalUrl = doSite ? achado.site : (post?.url ?? '')
+
+  // Faltou algo e há rede social: o mantenedor confere à mão, pelo link. O endereço que só
+  // veio da rede social tem de ser o do CNPJ: bio antiga ou de outra unidade muda o pino.
   const rede = achado.instagram || achado.facebook
-  const faltam = [!endereco && 'endereço', !data && 'data', esportes.length === 0 && 'modalidade']
+  const daRede = /(^|\.)(instagram|facebook)\.com/.test(provaUrl)
+  const faltam = [
+    !endereco && 'endereço',
+    !data && 'data',
+    esportes.length === 0 && 'modalidade',
+    endereco && daRede && !mesmoEndereco(endereco, c.endereco) && 'endereço igual ao do CNPJ',
+  ]
     .filter(Boolean)
     .join(', ')
   const pendente = Boolean(rede && faltam)
 
-  let resultado: Resultado = conferir(
+  const resultado: Resultado = conferir(
     {
       classificacao: pendente
         ? 'pendente-manual'
@@ -297,29 +294,72 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Registro> {
     hoje,
   )
 
-  // Camada 4: segunda opinião do Sonnet, só no `aberto`.
-  if (resultado.classificacao === 'aberto') {
-    const resposta = await pedir('sonnet', 'sonnet', 'confirmar', ['WebSearch', 'WebFetch'], {
-      anterior: JSON.stringify(resultado),
-      nome,
-    })
-    resultado = conferir(
-      lerResposta(resposta) ?? { ...resultado, classificacao: 'pendente-manual' },
-      desde,
-      hoje,
-    )
-  }
-
-  return {
+  const registro: Registro = {
     cnpj: c.cnpj,
     nome,
     mesmo_local: mesmoLocal,
     ...resultado,
     camadas,
-    custo_usd: Math.round(custo * 1000) / 1000,
-    tokens,
+    custo_usd: 0,
+    tokens: ZERO,
     conferido_em: hoje,
   }
+  if (resultado.classificacao !== 'aberto') return { registro }
+  const corta = (t: Trecho) => ({ url: t.url, texto: t.texto.slice(0, 300) })
+  const sinal = posts.find((p) => p.url === sinalUrl)
+  return {
+    registro,
+    evidencia: {
+      cnpj: c.cnpj,
+      nome,
+      endereco_cnpj: `${c.endereco}, ${c.bairro}`,
+      endereco: { achado: endereco, ...corta({ url: provaUrl, texto: enderecoTrecho }) },
+      sinal: {
+        data,
+        autor_conferido: sinal?.proprio ?? false,
+        ...corta({ url: sinalUrl, texto: sinal?.texto ?? siteTrecho }),
+      },
+      esportes,
+      trechos: trechos.slice(0, 8).map(corta),
+    },
+  }
+}
+
+/**
+ * Fase 2: o Sonnet julga os `aberto` em lotes, sem ferramentas. O custo do lote se divide
+ * entre os candidatos; lote que não volta inteiro é julgado um a um.
+ */
+async function julgarLote(lote: { registro: Registro; evidencia: Evidencia }[]): Promise<void> {
+  const r = await sessao(
+    pedidoDoJuiz(
+      prompt('julgar'),
+      cidade,
+      lote.map((x) => x.evidencia),
+    ),
+  )
+  const julgamentos = lerJulgamento(r.texto)
+  const inteiro =
+    julgamentos?.length === lote.length &&
+    lote.every((x, i) => julgamentos[i]!.cnpj === x.registro.cnpj)
+  if (!inteiro && lote.length > 1) {
+    for (const x of lote) await julgarLote([x])
+    return
+  }
+  const parte = (n: number) => n / lote.length
+  lote.forEach((x, i) => {
+    const julgado = julgar(x.registro, inteiro ? julgamentos![i] : undefined, x.evidencia)
+    Object.assign(x.registro, conferir(julgado, desde, hoje), {
+      evidencia: x.evidencia,
+      camadas: [...x.registro.camadas, 'juiz'],
+      custo_usd: Math.round((x.registro.custo_usd + parte(r.custo)) * 1000) / 1000,
+      tokens: somar(x.registro.tokens, {
+        entrada: parte(r.tokens.entrada),
+        cache_escrita: parte(r.tokens.cache_escrita),
+        cache_leitura: parte(r.tokens.cache_leitura),
+        saida: parte(r.tokens.saida),
+      }),
+    })
+  })
 }
 
 const candidatos = (JSON.parse(readFileSync(arquivo, 'utf8')) as Candidato[]).filter(
@@ -338,22 +378,40 @@ console.error(
 )
 
 let feitosAgora = 0
+const salvar = (registro: Registro) => {
+  feitos[registro.cnpj] = registro
+  writeFileSync(saida, `${JSON.stringify(feitos, null, 1)}\n`)
+  const total = Math.round(Object.values(registro.tokens).reduce((a, b) => a + b, 0))
+  console.error(
+    `  ${++feitosAgora}. ${registro.nome || registro.cnpj}: ${registro.classificacao} [${registro.camadas.join(' > ')}] ${total} tokens, US$ ${registro.custo_usd}`,
+  )
+}
+const aJulgar: { registro: Registro; evidencia: Evidencia }[] = []
 async function trabalhador() {
   for (let grupo = fila.shift(); grupo; grupo = fila.shift()) {
     const [primeiro, ...outros] = grupo
-    const registro = await checar(
+    const { registro, evidencia } = await checar(
       primeiro!,
       outros.map((o) => o.cnpj),
     )
-    feitos[registro.cnpj] = registro
-    writeFileSync(saida, `${JSON.stringify(feitos, null, 1)}\n`)
-    const total = Object.values(registro.tokens).reduce((a, b) => a + b, 0)
-    console.error(
-      `  ${++feitosAgora}. ${registro.nome || registro.cnpj}: ${registro.classificacao} [${registro.camadas.join(' > ')}] ${total} tokens, US$ ${registro.custo_usd}`,
-    )
+    if (evidencia) aJulgar.push({ registro, evidencia })
+    else salvar(registro)
   }
 }
 await Promise.all(Array.from({ length: paralelo }, trabalhador))
+
+const LOTE = 5
+const lotes = Array.from({ length: Math.ceil(aJulgar.length / LOTE) }, (_, i) =>
+  aJulgar.slice(i * LOTE, (i + 1) * LOTE),
+)
+console.error(`Ao juiz: ${aJulgar.length} aberto em ${lotes.length} lote(s).`)
+async function juiz() {
+  for (let lote = lotes.shift(); lote; lote = lotes.shift()) {
+    await julgarLote(lote)
+    lote.forEach((x) => salvar(x.registro))
+  }
+}
+await Promise.all(Array.from({ length: paralelo }, juiz))
 console.error(`Buscas no Serper nesta rodada: ${buscasFeitas}.`)
 
 const todos = Object.values(feitos)
