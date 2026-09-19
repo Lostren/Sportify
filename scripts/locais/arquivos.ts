@@ -4,7 +4,7 @@
  * esporte do catálogo, coordenada do CNEFE (a do candidato quando o endereço da prova é o do
  * CNPJ; senão, a do endereço da prova), um local uma vez por esporte, e o `id` nunca muda.
  */
-import type { ArquivoDeLocais } from '../../data/locais/validacao'
+import { distanciaKm, type ArquivoDeLocais } from '../../data/locais/validacao'
 import type { Candidato, Coordenada } from './candidatos'
 import { ESPORTES, mesmoEndereco, type Resultado } from './verificacao'
 
@@ -111,4 +111,54 @@ export function prioridade(
 export function esportesDoRegistro(registro: RegistroDaChecagem): string[] {
   if (registro.classificacao !== 'aberto') return []
   return registro.esportes.filter((e) => (ESPORTES as readonly string[]).includes(e))
+}
+
+/** Um lugar do ramo `publico`, como `publico.ts` grava em `publico-<cidade>.json`. */
+export type LugarPublico = {
+  codLocal: number
+  nome: string
+  latitude: number
+  longitude: number
+  endereco: string
+  horario?: string
+  percurso?: true
+  fontes: { url: string; consultado_em: string }[]
+}
+
+/** O local do ramo `publico` num esporte: coordenada da base oficial, sem `cnpj`. */
+export function montarLocalPublico(lugar: LugarPublico, esporte: string, pasta: string): Local {
+  return {
+    id: `${pasta}-${esporte}-${slug(lugar.nome)}`,
+    nome: lugar.nome,
+    ramo: 'publico',
+    latitude: lugar.latitude,
+    longitude: lugar.longitude,
+    coordenada_origem: 'fonte-oficial',
+    ...(lugar.percurso && { percurso: true }),
+    endereco: lugar.endereco,
+    ...(lugar.horario && { horario: lugar.horario }),
+    fontes: lugar.fontes,
+  }
+}
+
+/**
+ * Um lugar público já está no arquivo: local do mesmo ramo a até 100 m (a regra de
+ * `agruparPorLugar`) ou com o mesmo nome.
+ */
+export function jaPublicado(arquivo: Local[], lugar: LugarPublico): Local | undefined {
+  return arquivo.find(
+    (l) =>
+      l.ramo === 'publico' &&
+      (slug(l.nome) === slug(lugar.nome) ||
+        distanciaKm(l.latitude, l.longitude, lugar.latitude, lugar.longitude) <= 0.1),
+  )
+}
+
+/** Troca, nas `notas`, a frase de ramo público não pesquisado pela nova; sem ela, acrescenta. */
+export function notasComRamoPublico(notas: string | undefined, frase: string): string {
+  const antiga =
+    /(^|\s)[^.\s][^.]*\b(ramo público|públic[oa]s?)\b[^.]*não pesquisad[oa]s?[^.]*\.\s*/i
+  if (!notas) return frase
+  if (notas.includes(frase)) return notas
+  return antiga.test(notas) ? notas.replace(antiga, `$1${frase} `).trim() : `${notas} ${frase}`
 }

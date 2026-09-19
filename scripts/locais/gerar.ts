@@ -2,12 +2,16 @@
  * Os arquivos `data/locais/<cidade>/<esporte>.json` a partir da checagem (issue #37):
  *
  *   npx vite-node -c vitest.config.ts scripts/locais/gerar.ts -- <cidade> [--escrever] [--pendencias <arquivo.md>]
+ *   npx vite-node -c vitest.config.ts scripts/locais/gerar.ts -- <cidade> --publico [--escrever]
  *
  * Sem `--escrever`, só mostra o que mudaria. Lê `~/.cache/sportify-locais/verificacao-<cidade>.json`,
  * os candidatos e o CNEFE da cidade, e a curadoria de `scripts/locais/curadoria/<cidade>.json`
  * (nome e endereço escritos à mão, por CNPJ, e os excluídos). Local que já está num arquivo nunca
  * sai nem muda de `id`: o script só acrescenta. `--pendencias` escreve o markdown da issue #48:
  * os `pendente-manual` e os `aberto` sem coordenada.
+ *
+ * `--publico` faz o ramo `publico` a partir de `~/.cache/sportify-locais/publico-<cidade>.json`
+ * (`publico.ts`): o lugar que já está no arquivo (mesmo nome, ou a até 100 m) não entra de novo.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -17,6 +21,10 @@ import { fileURLToPath } from 'node:url'
 import type { ArquivoDeLocais } from '../../data/locais/validacao'
 import {
   esportesDoRegistro,
+  jaPublicado,
+  montarLocalPublico,
+  notasComRamoPublico,
+  type LugarPublico,
   montarLocal,
   mesmoLugar,
   prioridade,
@@ -42,6 +50,69 @@ const hoje = new Date().toISOString().slice(0, 10)
 const CACHE = join(homedir(), '.cache', 'sportify-locais')
 const ler = <T>(arquivo: string, padrao: T): T =>
   existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, 'utf8')) as T) : padrao
+const pastaDosArquivos = join(RAIZ, 'data', 'locais', pasta)
+const arquivoVazio = (esporte: string, notas: string): ArquivoDeLocais => ({
+  cidade: cidade.nome,
+  esporte,
+  cobertura: 'parcial',
+  pesquisado_em: hoje,
+  notas,
+  locais: [],
+})
+const gravar = (arquivos: Record<string, ArquivoDeLocais>) => {
+  mkdirSync(pastaDosArquivos, { recursive: true })
+  for (const [esporte, arquivo] of Object.entries(arquivos)) {
+    if (arquivo.locais.length === 0) continue
+    writeFileSync(
+      join(pastaDosArquivos, `${esporte}.json`),
+      `${JSON.stringify(arquivo, null, 2)}\n`,
+    )
+  }
+  console.log(
+    `Escrito em ${pastaDosArquivos}. Rode npx prettier --write e npx vitest run data/locais.`,
+  )
+}
+
+if (args.includes('--publico')) {
+  const FRASE =
+    'Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/' +
+    pasta +
+    '-publico.json).'
+  const { resultado } = ler<{ resultado: Record<string, LugarPublico[]> }>(
+    join(CACHE, `publico-${pasta}.json`),
+    { resultado: {} },
+  )
+  const arquivos: Record<string, ArquivoDeLocais> = {}
+  const novos: string[] = []
+  const repetidos: string[] = []
+  for (const [esporte, lugares] of Object.entries(resultado)) {
+    const arquivo = (arquivos[esporte] = ler<ArquivoDeLocais>(
+      join(pastaDosArquivos, `${esporte}.json`),
+      arquivoVazio(esporte, ''),
+    ))
+    arquivo.notas = notasComRamoPublico(arquivo.notas || undefined, FRASE)
+    for (const lugar of lugares) {
+      const igual = jaPublicado(arquivo.locais, lugar)
+      if (igual) {
+        repetidos.push(`${esporte}: ${lugar.nome} = ${igual.nome}`)
+        continue
+      }
+      const local = montarLocalPublico(lugar, esporte, pasta)
+      if (arquivo.locais.some((l) => l.id === local.id)) local.id = `${local.id}-${lugar.codLocal}`
+      arquivo.locais.push(local)
+      arquivo.pesquisado_em = hoje
+      novos.push(`${esporte}: ${local.nome} — ${local.endereco}`)
+    }
+  }
+  const porEsporte = Object.keys(arquivos).map(
+    (e) => `${e} +${novos.filter((n) => n.startsWith(`${e}:`)).length}`,
+  )
+  console.log(`${cidade.nome}, ramo público: ${novos.length} novos (${porEsporte.join(', ')}).`)
+  console.log(`Já no arquivo (${repetidos.length}):\n  ${repetidos.join('\n  ') || '—'}`)
+  if (args.includes('--novos')) console.log(`Novos:\n  ${novos.join('\n  ')}`)
+  if (escrever) gravar(arquivos)
+  process.exit(0)
+}
 
 const registros = Object.values(
   ler<Record<string, RegistroDaChecagem>>(join(CACHE, `verificacao-${pasta}.json`), {}),
@@ -51,7 +122,6 @@ const candidatos = Object.fromEntries(
 )
 const curadoria = ler<Curadoria>(join(AQUI, 'curadoria', `${pasta}.json`), {})
 const cnefe = await lerCnefe(join(CACHE, `cnefe-${cidade.ibge}.csv`))
-const pastaDosArquivos = join(RAIZ, 'data', 'locais', pasta)
 
 // Os registros `aberto` com esporte do catálogo, na ordem em que disputam um lugar.
 const abertos = registros
@@ -69,15 +139,13 @@ const semCoordenada = new Map<string, { nome: string; endereco: string; esportes
 for (const { registro, candidato } of abertos) {
   for (const esporte of esportesDoRegistro(registro)) {
     const caminho = join(pastaDosArquivos, `${esporte}.json`)
-    const arquivo = (arquivos[esporte] ??= ler<ArquivoDeLocais>(caminho, {
-      cidade: cidade.nome,
-      esporte,
-      cobertura: 'parcial',
-      pesquisado_em: hoje,
-      notas:
+    const arquivo = (arquivos[esporte] ??= ler<ArquivoDeLocais>(
+      caminho,
+      arquivoVazio(
+        esporte,
         'Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.',
-      locais: [],
-    } as ArquivoDeLocais))
+      ),
+    ))
     if (arquivo.locais.some((l) => l.cnpj === registro.cnpj)) continue
     const local = montarLocal(
       registro,
@@ -143,19 +211,7 @@ console.log(
   `Sem coordenada (${semCoordenada.size}):\n  ${[...semCoordenada.values()].map((p) => `${p.nome} — ${p.endereco} (${p.esportes.join(', ')})`).join('\n  ') || '—'}`,
 )
 
-if (escrever) {
-  mkdirSync(pastaDosArquivos, { recursive: true })
-  for (const [esporte, arquivo] of Object.entries(arquivos)) {
-    if (arquivo.locais.length === 0) continue
-    writeFileSync(
-      join(pastaDosArquivos, `${esporte}.json`),
-      `${JSON.stringify(arquivo, null, 2)}\n`,
-    )
-  }
-  console.log(
-    `Escrito em ${pastaDosArquivos}. Rode npx prettier --write e npx vitest run data/locais.`,
-  )
-}
+if (escrever) gravar(arquivos)
 
 if (iPendencias >= 0) {
   const pendentes = registros

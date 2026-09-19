@@ -150,6 +150,7 @@ const resultado = Object.fromEntries(
   Object.entries(porEsporte).map(([esporte, itens]) => [
     esporte,
     agruparPorLugar(itens).map(({ lugar, nome, juntos }) => ({
+      codLocal: lugar.codLocal,
       nome: lugar.origem === 'programa' ? lugar.nome : nomeDoLugar(nome),
       latitude: lugar.latitude,
       longitude: lugar.longitude,

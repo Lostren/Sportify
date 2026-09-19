@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import {
   emTitulo,
+  jaPublicado,
+  montarLocalPublico,
+  notasComRamoPublico,
+  type LugarPublico,
   mesmoLugar,
   montarLocal,
   slug,
@@ -101,5 +105,61 @@ describe('mesmoLugar', () => {
     expect(
       mesmoLugar(a, { ...a, id: 'b', cnpj: '2', latitude: -20.2, endereco: 'Rua Sete, 99' }),
     ).toBe(false)
+  })
+})
+
+describe('ramo público', () => {
+  const lugar: LugarPublico = {
+    codLocal: 3265,
+    nome: 'Academia Popular de Itararé',
+    latitude: -20.29573,
+    longitude: -40.307752,
+    endereco: 'Praça Luis Cozer Filho, 145 — Itararé',
+    horario: 'SEG a SEX 6h–10h e 17h–21h',
+    fontes: [
+      {
+        url: 'https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/1',
+        consultado_em: '2026-09-19',
+      },
+    ],
+  }
+
+  it('monta o local sem cnpj, com coordenada da base oficial', () => {
+    expect(montarLocalPublico(lugar, 'musculacao', 'vitoria')).toEqual({
+      id: 'vitoria-musculacao-academia-popular-de-itarare',
+      nome: 'Academia Popular de Itararé',
+      ramo: 'publico',
+      latitude: -20.29573,
+      longitude: -40.307752,
+      coordenada_origem: 'fonte-oficial',
+      endereco: 'Praça Luis Cozer Filho, 145 — Itararé',
+      horario: 'SEG a SEX 6h–10h e 17h–21h',
+      fontes: lugar.fontes,
+    })
+  })
+
+  it('já publicado: mesmo nome ou a até 100 m, só no ramo público', () => {
+    const publicado = montarLocalPublico(lugar, 'musculacao', 'vitoria')
+    const perto = { ...lugar, nome: 'Outro nome', latitude: lugar.latitude + 0.0005 }
+    const longe = { ...lugar, nome: 'Outro nome', latitude: lugar.latitude + 0.002 }
+    expect(jaPublicado([publicado], perto)).toBe(publicado)
+    expect(jaPublicado([publicado], longe)).toBeUndefined()
+    expect(jaPublicado([{ ...publicado, ramo: 'estabelecimento' }], perto)).toBeUndefined()
+  })
+
+  it('troca a frase de ramo público não pesquisado, ou acrescenta', () => {
+    expect(
+      notasComRamoPublico('Ramo estabelecimento. Ramo público não pesquisado.', 'Público: X.'),
+    ).toBe('Ramo estabelecimento. Público: X.')
+    expect(
+      notasComRamoPublico(
+        'Ramo estabelecimento. Campos e quadras públicos (ramo público) não pesquisados.',
+        'Público: X.',
+      ),
+    ).toBe('Ramo estabelecimento. Público: X.')
+    expect(notasComRamoPublico('Ramo estabelecimento.', 'Público: X.')).toBe(
+      'Ramo estabelecimento. Público: X.',
+    )
+    expect(notasComRamoPublico('A. Público: X.', 'Público: X.')).toBe('A. Público: X.')
   })
 })
