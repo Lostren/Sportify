@@ -30,8 +30,7 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
 | CNEFE do Censo 2022 | Coordenada pelo endereço (`scripts/locais/`) |
 | GeoWeb Vitória, GeoBases-ES | Equipamentos públicos, com coordenada própria (`fonte-oficial`) |
 | Site próprio, Instagram do local, página de prefeitura, notícia | **Prova de existência** — é o que vai em `fontes` |
-| BrasilAPI (`https://brasilapi.com.br/api/cnpj/v1/<cnpj>`) | Razão social e CNAEs, para buscar o candidato. 1 requisição por segundo. Não é prova |
-| Wellhub, TotalPass | **Só para conferir** que está aberto. Nunca em `fontes`, nunca copiar dado |
+| Wellhub, TotalPass | **Só como sinal de ativo.** Nunca em `fontes`, nunca copiar dado |
 | OpenStreetMap, Nominatim, Google Maps, Bing, Esri, MapTiler | **Não usar**, nem para coordenada |
 
 ## Ramo `estabelecimento`
@@ -42,40 +41,37 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
    `npx vite-node -c vitest.config.ts scripts/locais/cli.ts -- <cidade> > <scratchpad>/candidatos-<cidade>.json`.
    Só CNAE esportivo **principal**. Ignore os que têm `descarte` (endereço de contador ou
    residencial), mas conte-os no PR.
-3. **Agrupe antes de buscar.** Candidatos no mesmo CEP, número e complemento são, quase
-   sempre, o mesmo local com dois CNPJs (troca de dono, filial nova): busque uma vez só. Rede
-   com várias unidades (Smart Fit, Vix, Wellness...): ache o site da rede uma vez e procure
-   cada unidade nele.
-4. **Checagem na web, candidato a candidato.** Há um **limite de buscas por sessão** (200 em
-   18/09/2026, somando todos os subagentes), e cada candidato gasta de 2 a 4. Por isso:
-   - no máximo **3 buscas por candidato**; sem achar, é `nao-encontrado`;
-   - no máximo **~50 candidatos por sessão**; o resto fica para a próxima;
-   - BrasilAPI (razão social, quando não há nome fantasia) salva em
-     `~/.cache/sportify-locais/brasilapi/<cnpj>.json`, para não repetir;
-   - lotes de ~25 com subagentes em paralelo, cada um salvando em
-     `~/.cache/sportify-locais/verificacao-<cidade>-<lote>.json`: `{cnpj, razao_social, nome,
-     classificacao, esportes, fora_do_catalogo, prova_url, endereco_prova, sinal_ativo,
-     sinal_ativo_data, conferido_em, observacao}`, com `classificacao: null` no que não foi
-     checado. Antes de começar, leia os arquivos que já existem e pule o que já foi checado.
+3. **Checagem na web: `scripts/locais/verificar.ts`.** Você (a sessão principal) **não
+   pesquisa**: filtre os candidatos do par ou da cidade num JSON e rode
+   `npx vite-node -c vitest.config.ts scripts/locais/verificar.ts -- <cidade> <candidatos.json>`
+   em segundo plano. O script abre uma sessão nova do Claude Code por candidato (`claude -p`,
+   cada uma com o próprio limite de buscas), 5 por vez, e:
+   - agrupa candidatos no mesmo CEP e endereço (o mesmo local com dois CNPJs) e checa uma vez;
+   - roda o **Haiku** em todos, com o pedido de `scripts/locais/prompts/verificar.md`;
+   - **confere por código** (`verificacao.ts`) e rebaixa o `aberto` sem URL de prova, com
+     prova em guia ou agregador, com endereço sem número, sem data na janela, ou com a data do
+     próprio dia da checagem;
+   - pede ao **Sonnet** uma segunda opinião só nos `aberto` que sobram
+     (`prompts/confirmar.md`), e confere de novo;
+   - salva a cada candidato em `~/.cache/sportify-locais/verificacao-<cidade>.json` e pula o
+     que já está lá — se parar, rode de novo.
 
-   Classifique:
-   - `aberto`: exige as **três** coisas —
-     1. **prova de existência** gravável (site próprio, Instagram do local, notícia) que
-        **mostre o endereço** do local de prática. Página de rede vale se listar esta unidade
-        com endereço. Endereço só no CNPJ, ligado pelo nome, não vale;
-     2. **sinal de ativo datado** desde 12 meses atrás: post, notícia, evento ou página com
-        data explícita. Copyright do rodapé, "o site está no ar" e perfil privado não são
-        sinal. Wellhub e TotalPass valem como sinal de ativo (anote em `sinal_ativo`), mas
-        nunca vão para `fontes`;
-     3. **modalidade na página**: quais dos 20 esportes o local oferece, só com prova. O CNAE
-        nunca diz o esporte. Musculação é sala com aparelhos de peso; estúdio só de pilates ou
-        funcional não é.
-   - `sem-evidencia-recente`: existe, mas falta o sinal datado;
-   - `endereco-nao-confirmado`: ativo, mas nenhuma prova mostra o endereço;
-   - `sem-local` (personal, time ou assessoria sem sede de prática; escritório com treino em
-     praça ou praia), `nao-e-esporte`, `nao-encontrado`.
+   Custo medido em 18/09/2026: ~US$ 0,10 por candidato, ~15 candidatos por minuto. Para
+   mudar o critério, mude os prompts e o `verificacao.ts` (com teste), não esta skill.
+
+4. **O critério de `aberto`** (o que os prompts pedem e o código confere):
+   - **endereço na prova**: site próprio, Instagram ou Facebook do local, ou notícia, com rua
+     e número. Endereço só no CNPJ não vale;
+   - **sinal de ativo** desde 12 meses atrás: post, notícia ou evento datado. Pode estar em
+     outra página (`sinal_url`: endereço no site, posts no Instagram). O ano sozinho vale se
+     couber inteiro na janela. Wellhub e TotalPass valem como sinal, nunca como fonte;
+   - **modalidade escrita**. O CNAE nunca diz o esporte. Musculação é sala com aparelhos de
+     peso. Dança inclui Zumba, ritmos e FitDance em aula coletiva de academia.
+   - Outras classes: `endereco-nao-confirmado`, `sem-evidencia-recente`, `sem-local`
+     (personal, time ou assessoria sem sede de prática), `nao-e-esporte`, `nao-encontrado`.
 5. **Só `aberto` entra**, uma vez em cada esporte que oferece, com um `id` diferente em cada
-   arquivo. `ramo: "estabelecimento"`, `cnpj`, e a coordenada do candidato com a origem dele;
+   arquivo. `fontes` leva a `prova_url` e, se for outra, a `sinal_url`.
+   `ramo: "estabelecimento"`, `cnpj`, e a coordenada do candidato com a origem dele;
    se o endereço da prova for outro que o do CNPJ, vale o da prova, e a coordenada sai dele
    (CNEFE pelo endereço da prova, ou pendência manual).
 6. **Um local, um registro.** Dois CNPJs no mesmo local de prática entram uma vez: com o
@@ -84,7 +80,8 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
 
 ## Ramo `publico`
 
-Por esporte, os tipos de local públicos da pré-pesquisa (praça, quadra, pista, orla, academia
+Delegue: um subagente por esporte (modelo `sonnet`), com o que está abaixo; a sessão
+principal só junta o resultado. Por esporte, os tipos de local públicos da pré-pesquisa (praça, quadra, pista, orla, academia
 popular, núcleo de programa municipal). Busque no GeoWeb (Vitória), no GeoBases e nas páginas
 das prefeituras e dos programas (Cariacica Saudável, Estações Cidadania, Campeões da Vila...).
 `ramo: "publico"`, sem `cnpj`. Coordenada: `fonte-oficial` quando a base traz; senão, o
