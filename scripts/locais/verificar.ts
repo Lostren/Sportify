@@ -402,7 +402,8 @@ for (const c of candidatos) {
   const chave = `${c.cep}|${normalizar(c.endereco)}`
   grupos.set(chave, [...(grupos.get(chave) ?? []), c])
 }
-const pendentes = [...grupos.values()].filter(([primeiro]) => !feitos[primeiro!.cnpj])
+// Um grupo já checado por qualquer um dos seus CNPJs não volta à fila.
+const pendentes = [...grupos.values()].filter((grupo) => !grupo.some((c) => feitos[c.cnpj]))
 const lotes: Candidato[][][] = []
 for (let i = 0; i < pendentes.length; i += TAMANHO_DO_LOTE) {
   lotes.push(pendentes.slice(i, i + TAMANHO_DO_LOTE))
