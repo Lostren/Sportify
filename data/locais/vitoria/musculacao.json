@@ -1,0 +1,1108 @@
+{
+  "cidade": "Vitória",
+  "esporte": "musculacao",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-18",
+  "notas": "Ramo público: Academias Populares e Academias Populares da Pessoa Idosa das listas oficiais da SEMESP, com coordenada do GeoWeb Vitória (ago/2020). Fora: os 15 módulos SOE (serviço de saúde da Semus, não local de prática); 4 pontos do GeoWeb que não estão nas listas atuais; o aparelho avulso da Praça Ermandino Basto (Santa Cecília), porque aparelho ao ar livre sem programa é dúvida sem decisão da pré-pesquisa. Pendências de coordenada manual: Academia Popular do Hi-fi (Av. Jerônimo Vervloet, 350, Maria Ortiz), a nova Academia Popular de Musculação do Tancredão (maio/2026, sem endereço na notícia), Vitória Studio Fitness (Av. Hugo Viola, 402), Wellness Club Goiabeiras (Av. Adalberto Simão Nader, 1795), Skyfit Vitória Centro (Av. Princesa Isabel, 478), Vix Academia Jardim da Penha (Av. Anísio Fernandes Coelho, 845) e Smart Fit Reta da Penha (Av. Nossa Senhora da Penha, 2150; CNPJ 23620822000170, ligado à unidade só pelo endereço). Ramo estabelecimento incompleto: dos 375 candidatos de CNAE esportivo principal (fora os 72 descartados), 141 foram checados; faltam 234, a maioria de outros esportes. 36 estão ativos sem endereço confirmado; entre as academias: Vitória Sports, Block Training, MixFit, Icarus, i9, V2, V7, Vix Consolação, Iron Academia, Sigma Clube Studio, MA Espaço Fitness, Health Center e Cia do Corpo. Abertos sem musculação escrita em página própria ficaram fora: Academia Ponto 1 (Fradinhos e Praia do Canto), Academia Hangar (33082732000127), V3 e V5 (Grupo Vix), CT New J2 (só um destaque 'Máquinas') e E+ Studio (musculação terapêutica, em estúdio de fisioterapia). Duplicatas no mesmo local, citadas aqui: X FIT LTDA (64471142000110) = X-Fit Academia; filial 03757783000221 = Academia Jardim Camburi. Fora do catálogo: pilates, funcional, spinning, kickboxing (Vitória Fighter, na Ponto 1 Praia do Canto).",
+  "locais": [
+    {
+      "id": "vitoria-musculacao-top-fitness",
+      "nome": "Top Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.290247,
+      "longitude": -40.291988,
+      "coordenada_origem": "cnefe",
+      "cnpj": "05841029000110",
+      "endereco": "Av. Anísio Fernandes Coelho, 264 — Jardim da Penha",
+      "site": "https://www.topfitness.com.br",
+      "fontes": [
+        {
+          "url": "https://www.topfitness.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-vix-academia-mata-da-praia",
+      "nome": "Vix Academia Mata da Praia",
+      "ramo": "estabelecimento",
+      "latitude": -20.271888,
+      "longitude": -40.288933,
+      "coordenada_origem": "cnefe",
+      "cnpj": "61647097000113",
+      "endereco": "Av. Rozendo Serapião de Souza Filho, 178 — Mata da Praia",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/p/DTbqYfUjfwp/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-vix-academia-jabour",
+      "nome": "Vix Academia Jabour",
+      "ramo": "estabelecimento",
+      "latitude": -20.25684,
+      "longitude": -40.293671,
+      "coordenada_origem": "cnefe",
+      "cnpj": "67993001000155",
+      "endereco": "Rua Professor Carlos Leonardo Kulnig, 20 — Jabour",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/vixacademia/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-studio-fit-trainer",
+      "nome": "Studio Fit Trainer",
+      "ramo": "estabelecimento",
+      "latitude": -20.262598,
+      "longitude": -40.264006,
+      "coordenada_origem": "cnefe",
+      "cnpj": "34812095000160",
+      "endereco": "Rua Ruy Pinto Bandeira, 475 — Jardim Camburi",
+      "site": "https://studiofittrainer.com.br",
+      "fontes": [
+        {
+          "url": "https://studiofittrainer.com.br",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-bodytech-shopping-vitoria",
+      "nome": "Bodytech Shopping Vitória",
+      "ramo": "estabelecimento",
+      "latitude": -20.312155,
+      "longitude": -40.289131,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "24835569000216",
+      "endereco": "Av. Américo Buaiz, 200 — Enseada do Suá",
+      "site": "https://www.bodytech.com.br",
+      "fontes": [
+        {
+          "url": "https://www.bodytech.com.br/academia/shopping-vitoria",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-boa-forma",
+      "nome": "Academia Boa Forma",
+      "ramo": "estabelecimento",
+      "latitude": -20.282658,
+      "longitude": -40.299665,
+      "coordenada_origem": "cnefe",
+      "cnpj": "07711318000120",
+      "endereco": "Av. Hugo Viola, 360 — Jardim da Penha",
+      "site": "https://boaformajp.com.br",
+      "fontes": [
+        {
+          "url": "https://boaformajp.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-x-fit-academia",
+      "nome": "X-Fit Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.256331,
+      "longitude": -40.270147,
+      "coordenada_origem": "cnefe",
+      "cnpj": "40767491000115",
+      "endereco": "Rua Carlos Gomes Lucas, 75 — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/xfit.vix/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-wellness-club-norte-sul",
+      "nome": "Wellness Club Norte Sul",
+      "ramo": "estabelecimento",
+      "latitude": -20.251013,
+      "longitude": -40.27236,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "17881133000117",
+      "endereco": "Av. José Maria Vivácqua Santos, 400 — Jardim Camburi",
+      "site": "https://www.wclub.com.br",
+      "fontes": [
+        {
+          "url": "https://www.wclub.com.br/unidades/norte-sul/index.html",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-helenus",
+      "nome": "Academia Helenus",
+      "ramo": "estabelecimento",
+      "latitude": -20.312033,
+      "longitude": -40.3067,
+      "coordenada_origem": "cnefe",
+      "cnpj": "27249614000168",
+      "endereco": "Av. Cezar Hilal, 526 — Bento Ferreira",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/academiahelenus/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-global-academia",
+      "nome": "Global Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.255531,
+      "longitude": -40.268214,
+      "coordenada_origem": "cnefe",
+      "cnpj": "19094106000120",
+      "endereco": "Rua Belmiro Teixeira Pimenta, 495 — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://ajustes.org.br/ajustes-fecha-convenio-com-global-academia/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-oficina-de-lazer",
+      "nome": "Academia Oficina de Lazer",
+      "ramo": "estabelecimento",
+      "latitude": -20.318101,
+      "longitude": -40.335277,
+      "coordenada_origem": "cnefe",
+      "cnpj": "03484604000149",
+      "endereco": "Rua Graciano Neves, 156, 2º andar — Centro",
+      "fontes": [
+        {
+          "url": "https://centrodevitoria.com.br/academia-oficina-de-lazer/vitoria/noticias/negocios-empresas/negocios-locais/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-jardim-camburi-ct-jc1",
+      "nome": "Academia Jardim Camburi (CT JC1)",
+      "ramo": "estabelecimento",
+      "latitude": -20.263191,
+      "longitude": -40.264501,
+      "coordenada_origem": "cnefe",
+      "cnpj": "03757783000140",
+      "endereco": "Av. Ranulpho Barbosa dos Santos, 145 — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/academiajardimcamburi/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-lion-academia",
+      "nome": "Lion Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.251512,
+      "longitude": -40.267398,
+      "coordenada_origem": "cnefe",
+      "cnpj": "44957053000170",
+      "endereco": "Av. Judith Leão Castello Ribeiro, 360 — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/lion.vix/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-triton-academia",
+      "nome": "Triton Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.248824,
+      "longitude": -40.269803,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "17166429000156",
+      "endereco": "Rua Arquiteto Décio Thevenard, 185 — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://www.facebook.com/TritonAcademia/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-wellness-club-orla-de-camburi",
+      "nome": "Wellness Club Orla de Camburi",
+      "ramo": "estabelecimento",
+      "latitude": -20.284736,
+      "longitude": -40.290678,
+      "coordenada_origem": "cnefe",
+      "cnpj": "30181867000151",
+      "endereco": "Av. Dante Michelini, 991 — Jardim da Penha",
+      "site": "https://www.wclub.com.br",
+      "fontes": [
+        {
+          "url": "https://www.wclub.com.br/unidades/orla-de-camburi/index.html",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-smart-fit-jardim-camburi",
+      "nome": "Smart Fit Jardim Camburi",
+      "ramo": "estabelecimento",
+      "latitude": -20.256605,
+      "longitude": -40.272881,
+      "coordenada_origem": "cnefe",
+      "cnpj": "07594978049509",
+      "endereco": "Rua Carlos Gomes Lucas, 100 — Jardim Camburi",
+      "site": "https://www.smartfit.com.br",
+      "fontes": [
+        {
+          "url": "https://www.smartfit.com.br/academias/jardim-camburi",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-plataforma",
+      "nome": "Academia Plataforma",
+      "ramo": "estabelecimento",
+      "latitude": -20.291489,
+      "longitude": -40.316412,
+      "coordenada_origem": "cnefe",
+      "cnpj": "10362561000194",
+      "endereco": "Av. Manoel Marques, 320 — São Cristóvão",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/academiaplataformavitoria/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-skyfit-academia-bento-ferreira",
+      "nome": "Skyfit Academia Bento Ferreira",
+      "ramo": "estabelecimento",
+      "latitude": -20.310894,
+      "longitude": -40.304791,
+      "coordenada_origem": "cnefe",
+      "cnpj": "56992998000102",
+      "endereco": "Av. Vitória, 3194 — Bento Ferreira",
+      "site": "https://skyfitacademia.com",
+      "fontes": [
+        {
+          "url": "https://skyfitacademia.com/unidades/bento-ferreira-vitoria-es",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-salute-academia",
+      "nome": "Salute Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.257769,
+      "longitude": -40.26857,
+      "coordenada_origem": "cnefe",
+      "cnpj": "06940680000100",
+      "endereco": "Rua Júlia Lacourt Penna, 867 — Jardim Camburi",
+      "site": "http://www.saluteacademia.com.br",
+      "fontes": [
+        {
+          "url": "http://www.saluteacademia.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-ilha-fitness",
+      "nome": "Academia Ilha Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.316106,
+      "longitude": -40.31811,
+      "coordenada_origem": "cnefe",
+      "cnpj": "40080018000165",
+      "endereco": "Rua José de Carvalho, 170 — Ilha de Santa Maria",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/ilhafitness.vix/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-fit-club-bento-ferreira",
+      "nome": "Fit Club Bento Ferreira",
+      "ramo": "estabelecimento",
+      "latitude": -20.315682,
+      "longitude": -40.30969,
+      "coordenada_origem": "cnefe",
+      "cnpj": "11017255000183",
+      "endereco": "Rua Chafic Murad, 660 — Bento Ferreira",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/fitclub_bf/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-acqua-fitness",
+      "nome": "Academia Acqua Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.275249,
+      "longitude": -40.294091,
+      "coordenada_origem": "cnefe",
+      "cnpj": "03399366000173",
+      "endereco": "Av. Desembargador Dermeval Lyrio, 245 — Mata da Praia",
+      "site": "https://www.academiaacquafitness.com.br",
+      "fontes": [
+        {
+          "url": "https://www.academiaacquafitness.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-no-horto-de-maruipe",
+      "nome": "Academia Popular no Horto de Maruípe",
+      "ramo": "publico",
+      "latitude": -20.297255,
+      "longitude": -40.312734,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Maruípe, Da Penha",
+      "horario": "6h20 às 11h20 e 17h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-de-ilha-de-santa-maria",
+      "nome": "Academia Popular de Ilha de Santa Maria",
+      "ramo": "publico",
+      "latitude": -20.314345,
+      "longitude": -40.318185,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Hercília Dias Maciel, 133 Ilha de Santa Maria",
+      "horario": "6h20 às 11h20 e 17h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-de-itarare",
+      "nome": "Academia Popular de Itararé",
+      "ramo": "publico",
+      "latitude": -20.29573,
+      "longitude": -40.307752,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Luis Cozer Filho, 145 Itararé",
+      "horario": "6h20 às 11h20 e 17h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-praca-saudavel-no-tancredao",
+      "nome": "Academia Praça Saudável no Tancredão",
+      "ramo": "publico",
+      "latitude": -20.320585,
+      "longitude": -40.353972,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, 150 Mário Cypreste",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-de-resistencia",
+      "nome": "Academia Popular de Resistência",
+      "ramo": "publico",
+      "latitude": -20.274136,
+      "longitude": -40.317634,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua São Sebastião, 99 Resistência",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-de-santa-martha",
+      "nome": "Academia Popular de Santa Martha",
+      "ramo": "publico",
+      "latitude": -20.285998,
+      "longitude": -40.310567,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Getúlio Miranda, 150 Santa Martha",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-em-santo-antonio",
+      "nome": "Academia Popular em Santo Antônio",
+      "ramo": "publico",
+      "latitude": -20.308124,
+      "longitude": -40.355312,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Stela Vieira Loureiro Coimbra, Santo Antônio",
+      "horario": "6h20 às 11h20 e 17h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-praca-dom-joao-batista",
+      "nome": "Academia Popular - Praça Dom João Batista",
+      "ramo": "publico",
+      "latitude": -20.28032,
+      "longitude": -40.337426,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Dom João Batista, São Pedro",
+      "horario": "6h20 às 11h20 e 17h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-de-tabuazeiro",
+      "nome": "Academia Popular de Tabuazeiro",
+      "ramo": "publico",
+      "latitude": -20.296116,
+      "longitude": -40.322107,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Coronel José Martins de Figueiredo, 685 Tabuazeiro",
+      "horario": "de 17h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academia-popular-espaco-para-aulas-de-musculacao",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://cartadeservicos.vitoria.es.gov.br/areas/20-Esporte/servicos/36-Academia-Popular/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-bairro-bela-vista",
+      "nome": "Academia Popular da Pessoa Idosa - Bairro Bela Vista",
+      "ramo": "publico",
+      "latitude": -20.303579,
+      "longitude": -40.346222,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Gilberto Mendonça Paiva, Bela Vista",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-bento-ferreira",
+      "nome": "Academia Popular da Pessoa Idosa - Bento Ferreira",
+      "ramo": "publico",
+      "latitude": -20.312189,
+      "longitude": -40.30583,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Cezar Hilal, 650 Bento Ferreira",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-jesus-de-nazareth",
+      "nome": "Academia Popular da Pessoa Idosa - Jesus de Nazareth",
+      "ramo": "publico",
+      "latitude": -20.319191,
+      "longitude": -40.305125,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Afonso Sarlo, 260 Bento Ferreira",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-bonfim",
+      "nome": "Academia Popular da Pessoa Idosa - Bonfim",
+      "ramo": "publico",
+      "latitude": -20.300588,
+      "longitude": -40.313972,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Doutor Aluísio de Menezes, 230 ao Lado da EMEF Prezideu Amorim Bonfim",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-alagoano",
+      "nome": "Academia Popular da Pessoa Idosa - Alagoano",
+      "ramo": "publico",
+      "latitude": -20.316745,
+      "longitude": -40.354988,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Antônio Trajano dos Santos, 35 Caratoíra",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-centro-pc-ubaldo-ramalhete",
+      "nome": "Academia Popular da Pessoa Idosa - Centro (Pç Ubaldo Ramalhete)",
+      "ramo": "publico",
+      "latitude": -20.318426,
+      "longitude": -40.336702,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Ubaldo Ramalhete Maia, S/N Centro",
+      "horario": "Seg 5h às 9h e 17h às 22h - Ter a Dom 5h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-consolacao",
+      "nome": "Academia Popular da Pessoa Idosa - Consolação",
+      "ramo": "publico",
+      "latitude": -20.30752,
+      "longitude": -40.312626,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Desembargador José Batalha, S/N Consolação",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-do-quadro",
+      "nome": "Academia Popular da Pessoa Idosa - do Quadro",
+      "ramo": "publico",
+      "latitude": -20.317806,
+      "longitude": -40.349049,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Dr. Athayde, S/N Do Quadro",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-praca-dos-desejos",
+      "nome": "Academia Popular da Pessoa Idosa - Praça dos Desejos",
+      "ramo": "publico",
+      "latitude": -20.304337,
+      "longitude": -40.291415,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Américo Buaiz, S/N Enseada do Suá",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-estrelinha",
+      "nome": "Academia Popular da Pessoa Idosa - Estrelinha",
+      "ramo": "publico",
+      "latitude": -20.293448,
+      "longitude": -40.347007,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Oito de Julho, Estrelinha",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-fradinhos",
+      "nome": "Academia Popular da Pessoa Idosa - Fradinhos",
+      "ramo": "publico",
+      "latitude": -20.306188,
+      "longitude": -40.326658,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc José Áureo Monjardim, S/N Fradinhos",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-centro-esportivo-de-goiabeiras",
+      "nome": "Academia Popular da Pessoa Idosa - Centro Esportivo de Goiabeiras",
+      "ramo": "publico",
+      "latitude": -20.260874,
+      "longitude": -40.29951,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Jerônimo Vervloet, 515 Goiabeiras",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-goiabeiras",
+      "nome": "Academia Popular da Pessoa Idosa - Goiabeiras",
+      "ramo": "publico",
+      "latitude": -20.267592,
+      "longitude": -40.300391,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Darcy José de Sá Filho, S/N Goiabeiras",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-jardim-camburi-pc-mario-elias-da-silva",
+      "nome": "Academia Popular da Pessoa Idosa - Jardim Camburi (Pç Mario Elias da Silva)",
+      "ramo": "publico",
+      "latitude": -20.255268,
+      "longitude": -40.268644,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Mário Elias da Silva, Sn Jardim Camburi",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-jardim-camburi-em-frente-posto-atlantico",
+      "nome": "Academia Popular da Pessoa Idosa - Jardim Camburi - em Frente Posto Atlântico",
+      "ramo": "publico",
+      "latitude": -20.265435,
+      "longitude": -40.264665,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Dante Michelini, S/N Jardim Camburi",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-jardim-da-penha",
+      "nome": "Academia Popular da Pessoa Idosa - Jardim da Penha",
+      "ramo": "publico",
+      "latitude": -20.286326,
+      "longitude": -40.299349,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Anníbal Anthero Martins, 231 Jardim da Penha",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-praia-de-camburi-em-frente-sorveteria",
+      "nome": "Academia Popular da Pessoa Idosa - Praia de Camburi - em Frente Sorveteria",
+      "ramo": "publico",
+      "latitude": -20.283737,
+      "longitude": -40.289861,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Dante Michelini, S/N Jardim da Penha",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-parque-barreiros",
+      "nome": "Academia Popular da Pessoa Idosa - Parque Barreiros",
+      "ramo": "publico",
+      "latitude": -20.28951,
+      "longitude": -40.313449,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, S/N Joana D´arc",
+      "horario": "Seg 7h às 9h e 17 às 22h e Ter a Dom 8h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-jucutuquara",
+      "nome": "Academia Popular da Pessoa Idosa - Jucutuquara",
+      "ramo": "publico",
+      "latitude": -20.311631,
+      "longitude": -40.320314,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Asdrubal Soares, S/N Jucutuquara",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-maria-ortiz-orla",
+      "nome": "Academia Popular da Pessoa Idosa - Maria Ortiz - Orla",
+      "ramo": "publico",
+      "latitude": -20.254033,
+      "longitude": -40.293238,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Ciro Vieira da Cunha, S/N Maria Ortiz",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-tancredao",
+      "nome": "Academia Popular da Pessoa Idosa - Tancredão",
+      "ramo": "publico",
+      "latitude": -20.320016,
+      "longitude": -40.355391,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, S/N Mário Cypreste",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-maruipe",
+      "nome": "Academia Popular da Pessoa Idosa - Maruípe",
+      "ramo": "publico",
+      "latitude": -20.295914,
+      "longitude": -40.318601,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc São José Operário, S/N Maruípe",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-ilha-de-monte-belo",
+      "nome": "Academia Popular da Pessoa Idosa - Ilha de Monte Belo",
+      "ramo": "publico",
+      "latitude": -20.313216,
+      "longitude": -40.313398,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Augusta Mendes, S/N Monte Belo",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-nova-palestina-orla",
+      "nome": "Academia Popular da Pessoa Idosa - Nova Palestina - Orla",
+      "ramo": "publico",
+      "latitude": -20.272627,
+      "longitude": -40.328075,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Pedro Bandeira, S/N Nova Palestina",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-parque-moscoso",
+      "nome": "Academia Popular da Pessoa Idosa - Parque Moscoso",
+      "ramo": "publico",
+      "latitude": -20.318565,
+      "longitude": -40.341898,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Cleto Nunes, S/N Parque Moscoso",
+      "horario": "Seg 5h às 9h e 17h às 22h - Ter a Dom 5h às 22h",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-praia-do-sua",
+      "nome": "Academia Popular da Pessoa Idosa - Praia do Suá",
+      "ramo": "publico",
+      "latitude": -20.314508,
+      "longitude": -40.298236,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc José Francisco Arruela Maio, S/N Praia do Suá",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-baia-noroeste",
+      "nome": "Academia Popular da Pessoa Idosa - Baía Noroeste",
+      "ramo": "publico",
+      "latitude": -20.276751,
+      "longitude": -40.329702,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua da Coragem, S/N Redenção",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-republica",
+      "nome": "Academia Popular da Pessoa Idosa - República",
+      "ramo": "publico",
+      "latitude": -20.271084,
+      "longitude": -40.293441,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Therezinha Grecchi, S/N República",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-romao",
+      "nome": "Academia Popular da Pessoa Idosa - Romão",
+      "ramo": "publico",
+      "latitude": -20.313563,
+      "longitude": -40.323996,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Ormando de Aguiar, S/N Romão",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-santa-tereza",
+      "nome": "Academia Popular da Pessoa Idosa - Santa Tereza",
+      "ramo": "publico",
+      "latitude": -20.312258,
+      "longitude": -40.349894,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua da Constituinte, 60 Santa Tereza",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-santo-andre",
+      "nome": "Academia Popular da Pessoa Idosa - Santo André",
+      "ramo": "publico",
+      "latitude": -20.276708,
+      "longitude": -40.333137,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Vinte e Três de Abril, Santo André",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-santo-antonio",
+      "nome": "Academia Popular da Pessoa Idosa - Santo Antônio",
+      "ramo": "publico",
+      "latitude": -20.308698,
+      "longitude": -40.355887,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Stela Vieira Loureiro Coimbra, S/N Santo Antônio",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-sao-jose",
+      "nome": "Academia Popular da Pessoa Idosa - São José",
+      "ramo": "publico",
+      "latitude": -20.283159,
+      "longitude": -40.332941,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rod Serafim Derenzi, 4570 São José",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-praca-dom-joao-batista",
+      "nome": "Academia Popular da Pessoa Idosa - Praça Dom João Batista",
+      "ramo": "publico",
+      "latitude": -20.280343,
+      "longitude": -40.337438,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Beira-mar, S/N São Pedro",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-solon-borges",
+      "nome": "Academia Popular da Pessoa Idosa - Solon Borges",
+      "ramo": "publico",
+      "latitude": -20.261562,
+      "longitude": -40.29551,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua João Francisco Gomes, S/N Solon Borges",
+      "horario": "Livre",
+      "fontes": [
+        {
+          "url": "https://www.vitoria.es.gov.br/semesp/academias-populares-da-pessoa-idosa",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    }
+  ]
+}
