@@ -94,12 +94,40 @@ export const MODALIDADES: Record<(typeof ESPORTES)[number], RegExp> = {
   yoga: /\byoga|\bioga/i,
 }
 
+/**
+ * Esportes que aparecem nos candidatos mas estão fora dos 20: o local não entra em arquivo
+ * nenhum, e o mantenedor não precisa conferi-lo à mão.
+ */
+export const FORA_DO_CATALOGO: Record<string, RegExp> = {
+  pilates: /pilates/i,
+  boxe: /\bbox(e|ing)\b/i,
+  'muay-thai': /muay ?thai/i,
+  kickboxing: /kick ?boxing/i,
+  rugby: /r[uú]gb[iy]/i,
+  remo: /\bremo\b|canoagem|\bva'?a\b/i,
+  tiro: /\btiro (esportivo|pr[aá]tico)|clube de tiro|armas de fogo/i,
+  capoeira: /capoeira/i,
+  karate: /karat[êe]/i,
+  taekwondo: /taekwondo/i,
+  ginastica: /gin[áa]stica (art[íi]stica|r[íi]tmica|ol[íi]mpica)/i,
+  futevolei: /futev[ôo]lei/i,
+  bocha: /\bbocha\b/i,
+}
+
+export function foraDoCatalogoEm(texto: string): string[] {
+  return Object.keys(FORA_DO_CATALOGO).filter((e) => FORA_DO_CATALOGO[e]!.test(texto))
+}
+
 export function modalidadesEm(texto: string): string[] {
   return ESPORTES.filter((esporte) => MODALIDADES[esporte].test(texto))
 }
 
+/**
+ * Rua e número. O número tem até 4 dígitos (5 é CEP), a rua não atravessa `(`, `@` nem `·`
+ * (vira outro pedaço do resultado, como "69 likes"), e "corrida de rua" não é endereço.
+ */
 const ENDERECO =
-  /\b(?:(?:rua|avenida|av\.?|travessa|alameda|rodovia|pra[çc]a)\s+|r[.:]\s*)[^,<\n]{3,60}?,?\s*(?:n[º°o.]?\s*)?\d{1,5}\b/i
+  /(?<!\bde )\b(?:(?:rua|avenida|av\.?|travessa|alameda|rodovia|pra[çc]a)\s+|r[.:]\s*)[^,<\n(@·]{3,60}?,?\s*(?:n[º°o.]?\s*)?\b\d{1,4}\b(?![-.]?\d)/i
 const DATAS = /\b(20\d\d)-(\d\d)(?:-(\d\d))?\b|\b(\d\d)\/(\d\d)\/(20\d\d)\b/g
 
 /** As entidades de nome que aparecem em site brasileiro; as numéricas são convertidas à parte. */
@@ -150,6 +178,7 @@ export function extrairDoSite(html: string): {
   endereco: string
   data: string
   esportes: string[]
+  foraDoCatalogo: string[]
   trecho: string
 } {
   const texto = textoDoHtml(html)
@@ -166,6 +195,7 @@ export function extrairDoSite(html: string): {
     endereco: endereco?.[0].trim() ?? '',
     data: datas.sort().at(-1) ?? '',
     esportes: modalidadesEm(texto),
+    foraDoCatalogo: foraDoCatalogoEm(texto),
     trecho: [emVolta(endereco?.index), emVolta(modalidade?.index)].filter(Boolean).join(' … '),
   }
 }
@@ -193,12 +223,21 @@ const GENERICAS = new Set(
     'DE DA DO DAS DOS E EM A O AS OS LTDA ME EPP EIRELI SA SS ACADEMIA ACADEMIAS ESCOLA STUDIO ' +
     'ESTUDIO ESPACO CENTRO CT TREINAMENTO FITNESS FIT CLUBE CLUB ARENA BOX GYM ESPORTE ESPORTES ' +
     'ESPORTIVO DANCA BALLET BALE ARTE ARTES SAUDE BEM ESTAR ATIVIDADES FISICAS CONDICIONAMENTO ' +
-    'FISICO ENSINO SERVICOS COMERCIO VITORIA VILA VELHA CARIACICA SERRA ES ESPIRITO SANTO UNIDADE'
+    'FISICO ENSINO SERVICOS COMERCIO VITORIA VILA VELHA CARIACICA SERRA ES ESPIRITO SANTO UNIDADE ' +
+    'GRUPO ASSOCIACAO ASSESSORIA ESPORTIVA PERSONAL TRAINER TRAINING SPORT SPORTS AND CORP ' +
+    'CROSSFIT PILATES BOXE MUSCULACAO NATACAO FUTEBOL FUTSAL VOLEI TENIS BEACH TENNIS SURF SKATE ' +
+    'YOGA JIU JITSU JUDO KARATE CORRIDA CICLISMO ESCALADA FUNCIONAL CAPOEIRA'
   ).split(' '),
 )
 
-/** O que distingue o nome: sem palavra genérica e com pelo menos 3 letras. */
+/**
+ * O que distingue o nome: sem palavra genérica e com pelo menos 3 letras. O que vem depois de
+ * " - " costuma ser a unidade ou o bairro ("CROSSFIT VOICE - JARDIM CAMBURI"), e só conta
+ * se antes dele não sobrar nada.
+ */
 export function palavrasDistintivas(nome: string): string[] {
+  const [marca = ''] = nome.split(' - ')
+  if (marca !== nome && palavrasDistintivas(marca).length > 0) return palavrasDistintivas(marca)
   return normalizar(nome)
     .split(' ')
     .filter((p) => p.length >= 3 && !GENERICAS.has(p) && !/^\d+$/.test(p))
@@ -260,6 +299,7 @@ export type Achado = {
   endereco: string
   enderecoUrl: string
   esportes: string[]
+  foraDoCatalogo: string[]
   /** Título e trecho de cada resultado que contou, para o juiz ler. */
   trechos: Trecho[]
 }
@@ -276,6 +316,7 @@ export function lerBusca(
   resultados: readonly ResultadoDeBusca[],
   nome: string,
   hoje: string,
+  enderecoDoCnpj = '',
 ): Achado {
   const achado: Achado = {
     site: '',
@@ -285,6 +326,7 @@ export function lerBusca(
     endereco: '',
     enderecoUrl: '',
     esportes: [],
+    foraDoCatalogo: [],
     trechos: [],
   }
   const distintivas = palavrasDistintivas(nome).slice(0, 2)
@@ -326,8 +368,10 @@ export function lerBusca(
     }
     if (data) achado.posts.push({ url: link, texto, data, proprio: false })
     achado.trechos.push({ url: link, texto })
+    // Vale o primeiro endereço, ou o primeiro que for o do CNPJ: o local pode ter unidades.
     const endereco = ENDERECO.exec(texto)?.[0].trim()
-    if (endereco && !achado.endereco) {
+    const doCnpj = (e: string) => Boolean(enderecoDoCnpj) && mesmoEndereco(e, enderecoDoCnpj)
+    if (endereco && (!achado.endereco || (doCnpj(endereco) && !doCnpj(achado.endereco)))) {
       achado.endereco = endereco
       achado.enderecoUrl = link
     }
@@ -335,7 +379,9 @@ export function lerBusca(
   const perfil = /instagram\.com\/([\w.]+)/.exec(achado.instagram)?.[1]?.toLowerCase()
   for (const post of achado.posts) post.proprio = doProprioLocal(post.texto, perfil, distintivas)
   achado.posts.sort((a, b) => b.data.localeCompare(a.data))
-  achado.esportes = modalidadesEm(achado.trechos.map((t) => t.texto).join(' '))
+  const todos = achado.trechos.map((t) => t.texto).join(' ')
+  achado.esportes = modalidadesEm(todos)
+  achado.foraDoCatalogo = foraDoCatalogoEm(todos)
   return achado
 }
 

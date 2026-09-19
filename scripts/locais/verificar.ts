@@ -207,10 +207,10 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
   // Camada 1: uma busca no Serper, lida por código.
   const nome = await nomeDeBusca(c)
   const buscarDoLocal = async (termo: string) => {
-    if (!nome) return lerBusca([], nome, hoje)
+    if (!nome) return lerBusca([], nome, hoje, c.endereco)
     const busca = await buscar(`${nome} ${cidade} ES ${termo}`, CHAVE_SERPER, join(CACHE, 'serper'))
     if (busca.nova) buscasFeitas++
-    return lerBusca(busca.resultados, nome, hoje)
+    return lerBusca(busca.resultados, nome, hoje, c.endereco)
   }
   const achado = await buscarDoLocal('instagram')
   camadas.push('serper')
@@ -221,6 +221,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
   let enderecoTrecho = achado.trechos.find((t) => t.url === provaUrl)?.texto ?? ''
   let siteData = ''
   let siteTrecho = ''
+  const foraDoCatalogo = new Set(achado.foraDoCatalogo)
 
   // Camada 2: o site, por código.
   if (achado.site) {
@@ -235,6 +236,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
     }
     if (dataDoSinal(doSite.data)) siteData = doSite.data
     if (esportes.length === 0) esportes = doSite.esportes
+    doSite.foraDoCatalogo.forEach((e) => foraDoCatalogo.add(e))
   }
 
   // Camada 3: sem endereço, uma 2ª busca voltada a ele. O Google mostra o trecho da bio do
@@ -250,6 +252,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
     posts.push(...outra.posts.filter((p) => !posts.some((q) => q.url === p.url)))
     trechos.push(...outra.trechos.filter((t) => !trechos.some((q) => q.url === t.url)))
     if (esportes.length === 0) esportes = outra.esportes
+    outra.foraDoCatalogo.forEach((e) => foraDoCatalogo.add(e))
     achado.instagram ||= outra.instagram
     achado.facebook ||= outra.facebook
     achado.site ||= outra.site
@@ -265,7 +268,9 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
 
   // Faltou algo e há rede social: o mantenedor confere à mão, pelo link. O endereço que só
   // veio da rede social tem de ser o do CNPJ: bio antiga ou de outra unidade muda o pino.
-  const rede = achado.instagram || achado.facebook
+  // Local só com esporte fora do catálogo não entra em arquivo: nem conferência à mão, nem juiz.
+  const soForaDoCatalogo = esportes.length === 0 && foraDoCatalogo.size > 0
+  const rede = soForaDoCatalogo ? '' : achado.instagram || achado.facebook
   const daRede = /(^|\.)(instagram|facebook)\.com/.test(provaUrl)
   const faltam = [
     !endereco && 'endereço',
@@ -289,13 +294,17 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
               ? 'sem-evidencia-recente'
               : 'aberto',
       esportes,
-      fora_do_catalogo: [],
+      fora_do_catalogo: [...foraDoCatalogo],
       prova_url: provaUrl || achado.site || achado.instagram || achado.facebook,
       endereco_prova: endereco,
       sinal_url: sinalUrl,
       sinal_ativo: '',
       sinal_ativo_data: data,
-      observacao: pendente ? `Falta ${faltam}: conferir à mão em ${rede}` : '',
+      observacao: pendente
+        ? `Falta ${faltam}: conferir à mão em ${rede}`
+        : soForaDoCatalogo
+          ? 'Só esporte fora do catálogo: não entra em arquivo, sem juiz.'
+          : '',
     },
     desde,
     hoje,
@@ -311,7 +320,7 @@ async function checar(c: Candidato, mesmoLocal: string[]): Promise<Checado> {
     tokens: ZERO,
     conferido_em: hoje,
   }
-  if (resultado.classificacao !== 'aberto') return { registro }
+  if (resultado.classificacao !== 'aberto' || soForaDoCatalogo) return { registro }
   const corta = (t: Trecho) => ({ url: t.url, texto: t.texto.slice(0, 300) })
   const sinal = posts.find((p) => p.url === sinalUrl)
   return {

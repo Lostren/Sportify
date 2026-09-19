@@ -15,6 +15,7 @@ import {
   lerJulgamento,
   mesmoEndereco,
   type Evidencia,
+  foraDoCatalogoEm,
   modalidadesEm,
   type Resultado,
 } from './verificacao'
@@ -249,7 +250,13 @@ describe('extrairDoSite', () => {
   })
 
   it('site sem nada', () => {
-    expect(extrairDoSite('')).toEqual({ endereco: '', data: '', esportes: [], trecho: '' })
+    expect(extrairDoSite('')).toEqual({
+      endereco: '',
+      data: '',
+      esportes: [],
+      foraDoCatalogo: [],
+      trecho: '',
+    })
   })
 })
 
@@ -380,5 +387,53 @@ describe('dataDaBusca', () => {
   it('o que não reconhece não é data', () => {
     expect(dataDaBusca('', hoje)).toBeNull()
     expect(dataDaBusca('ontem', hoje)).toBeNull()
+  })
+})
+
+describe('ajustes da rodada de Vitória (19/09/2026)', () => {
+  const hoje = '2026-09-19'
+
+  it('A: acha esporte fora do catálogo', () => {
+    expect(foraDoCatalogoEm('Studio de Pilates e treino funcional')).toEqual(['pilates'])
+    expect(foraDoCatalogoEm('o esporte que mais cresce, o BOXE')).toEqual(['boxe'])
+    expect(foraDoCatalogoEm('Aulas de dança e ballet')).toEqual([])
+  })
+
+  it('B: esporte e palavra de razão social não distinguem; o bairro depois de " - " só conta sozinho', () => {
+    expect(palavrasDistintivas('CROSSFIT VOICE - JARDIM CAMBURI')).toEqual(['VOICE'])
+    expect(palavrasDistintivas('GRUPO ANGONAL')).toEqual(['ANGONAL'])
+    expect(palavrasDistintivas('HEALTH AND WELLNESS CORP LTDA')).toEqual(['HEALTH', 'WELLNESS'])
+    expect(palavrasDistintivas('ACADEMIA - JARDIM CAMBURI')).toEqual(['JARDIM', 'CAMBURI'])
+  })
+
+  it('C: com mais de um endereço, fica o do CNPJ', () => {
+    const resultados = [
+      {
+        title: 'MaxZone Jardim Camburi',
+        link: 'https://www.instagram.com/maxzone/',
+        snippet: 'R. Carlos Martins, 825',
+      },
+      {
+        title: 'MaxZone Praia do Canto',
+        link: 'https://www.instagram.com/reel/DWPx5QtjkEV/',
+        snippet: 'R. Celso Calmon, 267 - Praia do Canto',
+      },
+    ]
+    expect(lerBusca(resultados, 'MAXZONE', hoje).endereco).toBe('R. Carlos Martins, 825')
+    expect(lerBusca(resultados, 'MAXZONE', hoje, 'RUA CELSO CALMON, 267').endereco).toBe(
+      'R. Celso Calmon, 267',
+    )
+  })
+
+  it('D: CEP, "corrida de rua" e pedaço de outro resultado não são endereço', () => {
+    const achar = (snippet: string) =>
+      lerBusca(
+        [{ title: 'Remo Adaptar', link: 'https://www.instagram.com/remoadaptar/', snippet }],
+        'REMO ADAPTAR',
+        hoje,
+      ).endereco
+    expect(achar('Av. Dário Lourenço S/N, 29026-000')).toBe('')
+    expect(achar('Treinos de corrida de rua (@rp · 69 likes')).toBe('')
+    expect(achar('Av. Dário Lourenço, 120')).toBe('Av. Dário Lourenço, 120')
   })
 })
