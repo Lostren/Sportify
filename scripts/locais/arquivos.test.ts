@@ -163,3 +163,20 @@ describe('ramo público', () => {
     expect(notasComRamoPublico('A. Público: X.', 'Público: X.')).toBe('A. Público: X.')
   })
 })
+
+describe('ramo público sem endereço', () => {
+  it('o local sai sem o campo, não com texto vazio', () => {
+    const local = montarLocalPublico(
+      {
+        nome: 'Campo do Palmeiras',
+        latitude: -20.24941,
+        longitude: -40.379097,
+        endereco: '',
+        fontes: [{ url: 'https://ide.geobases.es.gov.br/layers/x', consultado_em: '2026-09-19' }],
+      },
+      'futebol',
+      'cariacica',
+    )
+    expect(local).not.toHaveProperty('endereco')
+  })
+})

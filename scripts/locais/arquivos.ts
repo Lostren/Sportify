@@ -137,7 +137,7 @@ export function montarLocalPublico(lugar: LugarPublico, esporte: string, pasta: 
     longitude: lugar.longitude,
     coordenada_origem: lugar.coordenada_origem ?? 'fonte-oficial',
     ...(lugar.percurso && { percurso: true }),
-    endereco: lugar.endereco,
+    ...(lugar.endereco && { endereco: lugar.endereco }),
     ...(lugar.horario && { horario: lugar.horario }),
     fontes: lugar.fontes,
   }
