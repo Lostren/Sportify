@@ -1,0 +1,79 @@
+{
+  "cidade": "Vitória",
+  "esporte": "crossfit",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento: aberto com prova de endereço e sinal de ativo desde 09/2025. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vitoria-crossfit-box-sao-pedro",
+      "nome": "Box São Pedro",
+      "ramo": "estabelecimento",
+      "latitude": -20.280172,
+      "longitude": -40.329055,
+      "coordenada_origem": "cnefe",
+      "cnpj": "38233313000162",
+      "endereco": "Rod. Serafim Derenzi, 5370 — Redenção",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/boxsaopedro/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DYg_GYCxdAF/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-crossfit-cetga-centro-de-treinamento-george-andre",
+      "nome": "CETGA - Centro de Treinamento George André",
+      "ramo": "estabelecimento",
+      "latitude": -20.317599,
+      "longitude": -40.353518,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "47298972000178",
+      "endereco": "Av. Santo Antônio, 394 — Caratoíra",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/george_andre_training/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-crossfit-monai-crossfit",
+      "nome": "Monai CrossFit",
+      "ramo": "estabelecimento",
+      "latitude": -20.270514,
+      "longitude": -40.289435,
+      "coordenada_origem": "cnefe",
+      "cnpj": "65449152000111",
+      "endereco": "Av. Adalberto Simão Nader, 861 — República",
+      "site": "https://www.crossfit.com/gym/22517/monai-crossfit",
+      "fontes": [
+        {
+          "url": "https://www.crossfit.com/gym/22517/monai-crossfit",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-crossfit-top-fitness",
+      "nome": "Top Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.290247,
+      "longitude": -40.291988,
+      "coordenada_origem": "cnefe",
+      "cnpj": "05841029000110",
+      "endereco": "Av. Anísio Fernandes Coelho, 264 — Jardim da Penha",
+      "site": "https://www.topfitness.com.br/",
+      "fontes": [
+        {
+          "url": "https://www.topfitness.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    }
+  ]
+}

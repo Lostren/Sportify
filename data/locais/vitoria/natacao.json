@@ -1,0 +1,113 @@
+{
+  "cidade": "Vitória",
+  "esporte": "natacao",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual (sem ponto no CNEFE): Clube de Natação e Regatas Álvares Cabral (Av. Mal. Mascarenhas de Moraes, 2100, Bento Ferreira) e Clube Ítalo Brasileiro do Espírito Santo (R. Renato Nascimento Daher Carneiro, 1036, Ilha do Boi). Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vitoria-natacao-top-fitness",
+      "nome": "Top Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.290247,
+      "longitude": -40.291988,
+      "coordenada_origem": "cnefe",
+      "cnpj": "05841029000110",
+      "endereco": "Av. Anísio Fernandes Coelho, 264 — Jardim da Penha",
+      "site": "https://www.topfitness.com.br/",
+      "fontes": [
+        {
+          "url": "https://www.topfitness.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-x-fit-academia",
+      "nome": "X-Fit Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.256331,
+      "longitude": -40.270147,
+      "coordenada_origem": "cnefe",
+      "cnpj": "40767491000115",
+      "endereco": "Rua Carlos Gomes Lucas, 75 — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/xfit.vix/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-wellness-club-clube-dos-oficiais",
+      "nome": "Wellness Club - Clube dos Oficiais",
+      "ramo": "estabelecimento",
+      "latitude": -20.282904,
+      "longitude": -40.289878,
+      "coordenada_origem": "cnefe",
+      "cnpj": "30612471000111",
+      "endereco": "Av. Dante Michelini, 1275 — Jardim da Penha",
+      "site": "https://www.wclub.com.br/unidades/clube-dos-oficiais/index.html",
+      "fontes": [
+        {
+          "url": "https://www.wclub.com.br/unidades/clube-dos-oficiais/index.html",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-academia-acqua-fitness",
+      "nome": "Academia Acqua Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.275249,
+      "longitude": -40.294091,
+      "coordenada_origem": "cnefe",
+      "cnpj": "03399366000173",
+      "endereco": "Av. Desembargador Dermeval Lyrio, 245 — Mata da Praia",
+      "site": "https://www.academiaacquafitness.com.br/",
+      "fontes": [
+        {
+          "url": "https://www.academiaacquafitness.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-academia-oficina-de-lazer",
+      "nome": "Academia Oficina de Lazer",
+      "ramo": "estabelecimento",
+      "latitude": -20.318101,
+      "longitude": -40.335277,
+      "coordenada_origem": "cnefe",
+      "cnpj": "03484604000149",
+      "endereco": "Rua Graciano Neves, 156 — Centro",
+      "site": "https://centrodevitoria.com.br/academia-oficina-de-lazer/vitoria/noticias/negocios-empresas/negocios-locais/",
+      "fontes": [
+        {
+          "url": "https://centrodevitoria.com.br/academia-oficina-de-lazer/vitoria/noticias/negocios-empresas/negocios-locais/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-natacao-positiva-acqua",
+      "nome": "Positiva Acqua",
+      "ramo": "estabelecimento",
+      "latitude": -20.269508,
+      "longitude": -40.298407,
+      "coordenada_origem": "cnefe",
+      "cnpj": "53938667000104",
+      "endereco": "Rua Deputado Castelo Mendonça, 87 — Goiabeiras",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/p/C73-gbAuY_M/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DTx_b89Dq_d/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

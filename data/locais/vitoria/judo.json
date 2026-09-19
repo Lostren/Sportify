@@ -1,0 +1,25 @@
+{
+  "cidade": "Vitória",
+  "esporte": "judo",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vitoria-judo-x-fit-academia",
+      "nome": "X-Fit Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.256331,
+      "longitude": -40.270147,
+      "coordenada_origem": "cnefe",
+      "cnpj": "40767491000115",
+      "endereco": "Rua Carlos Gomes Lucas, 75 — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/xfit.vix/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "cidade": "Vitória",
+  "esporte": "tenis",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendência de coordenada manual: Clube de Natação e Regatas Álvares Cabral (Av. Mal. Mascarenhas de Moraes, 2100; sem ponto no CNEFE). Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vitoria-tenis-fast-tennis-praia-do-canto",
+      "nome": "Fast Tennis Praia do Canto",
+      "ramo": "estabelecimento",
+      "latitude": -20.306376,
+      "longitude": -40.295125,
+      "coordenada_origem": "cnefe",
+      "cnpj": "62412928000130",
+      "endereco": "R. José Teixeira, 191 — Praia do Canto",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/fasttennispraiadocanto/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DbBubDWnNok/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

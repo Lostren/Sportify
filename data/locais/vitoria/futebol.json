@@ -1,0 +1,26 @@
+{
+  "cidade": "Vitória",
+  "esporte": "futebol",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Campos e quadras públicos (ramo público) não pesquisados.",
+  "locais": [
+    {
+      "id": "vitoria-futebol-wellness-club-clube-dos-oficiais",
+      "nome": "Wellness Club - Clube dos Oficiais",
+      "ramo": "estabelecimento",
+      "latitude": -20.282904,
+      "longitude": -40.289878,
+      "coordenada_origem": "cnefe",
+      "cnpj": "30612471000111",
+      "endereco": "Av. Dante Michelini, 1275 — Jardim da Penha",
+      "site": "https://www.wclub.com.br/unidades/clube-dos-oficiais/index.html",
+      "fontes": [
+        {
+          "url": "https://www.wclub.com.br/unidades/clube-dos-oficiais/index.html",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    }
+  ]
+}

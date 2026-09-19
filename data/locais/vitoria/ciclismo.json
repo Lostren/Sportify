@@ -1,0 +1,30 @@
+{
+  "cidade": "Vitória",
+  "esporte": "ciclismo",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento: estúdio de bike indoor. Be Cycle tem dois CNPJs no mesmo endereço (55380294000116 e 54712355000132); entra o de início mais recente, e o outro fica citado aqui. Ciclovias (ramo público) não pesquisadas.",
+  "locais": [
+    {
+      "id": "vitoria-ciclismo-be-cycle-studio",
+      "nome": "Be Cycle Studio",
+      "ramo": "estabelecimento",
+      "latitude": -20.297031,
+      "longitude": -40.294266,
+      "coordenada_origem": "cnefe",
+      "cnpj": "55380294000116",
+      "endereco": "R. Celso Calmon, 267 — Praia do Canto",
+      "site": "https://studiobecycle.com/",
+      "fontes": [
+        {
+          "url": "https://studiobecycle.com/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Dak4hulxmV8/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
