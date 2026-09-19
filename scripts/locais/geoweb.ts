@@ -6,6 +6,8 @@
  * O arquivo: https://sistemas7.vitoria.es.gov.br/GeoWebApi/Downloads/shp/equipamento_urbano.zip
  */
 
+import { normalizar } from './candidatos'
+
 /** Os registros do `.dbf` (dBase III), com os campos em texto e sem espaço nas pontas. */
 export function lerDbf(dados: Buffer): Record<string, string>[] {
   const total = dados.readUInt32LE(4)
@@ -116,4 +118,84 @@ export function equipamentos(dbf: Buffer, shp: Buffer): Equipamento[] {
     tipo: r.tipo ?? '',
     ...utmParaGeo(pontos[i]!.x, pontos[i]!.y),
   }))
+}
+
+/**
+ * O que um equipamento é para o ramo `publico` (decisões de 19/09/2026): os esportes em que
+ * entra; `programa` quando os esportes vêm da lista do programa (escolinha, centro esportivo);
+ * `fora` com o motivo.
+ */
+export type Ligacao = { esportes: string[]; programa?: true; fora?: string }
+
+/** Esporte escrito no nome do equipamento. */
+const ESCRITO: [RegExp, string][] = [
+  [/\bFUTEBOL\b|\bFUTSAL\b/, 'futebol'],
+  [/\bVOLEI\b/, 'volei'],
+  [/\bBASQUETE\b/, 'basquete'],
+  [/\bTENIS\b/, 'tenis'],
+  [/\bSKATE\b/, 'skate'],
+  [/\bBICICROSS\b/, 'ciclismo'],
+]
+
+export function ligarAoEsporte(e: Pick<Equipamento, 'nome' | 'tipo'>): Ligacao {
+  const nome = normalizar(e.nome)
+  const tipo = normalizar(e.tipo)
+  if (tipo === 'SERVICO DE ORIENTACAO AO EXERCICIO')
+    return { esportes: [], fora: 'SOE: serviço de saúde, não local de prática' }
+  if (/^ACADEMIA (POPULAR|PRACA SAUDAVEL)/.test(tipo)) return { esportes: ['musculacao'] }
+  if (/\bBOCHA\b/.test(nome)) return { esportes: [], fora: 'bocha: fora dos 20 esportes' }
+  if (/\bPISCINA\b/.test(nome))
+    return /\bRECREACAO\b/.test(nome)
+      ? { esportes: [], fora: 'piscina de recreação' }
+      : { esportes: ['natacao'] }
+  if (
+    /^(NUCLEO ESCOLINHAS|CENTRO DE ESPORTES E LAZER)/.test(tipo) ||
+    /^CENTRO ESPORTIVO/.test(nome)
+  )
+    return { esportes: [], programa: true }
+  const escritos = ESCRITO.filter(([re]) => re.test(nome)).map(([, esporte]) => esporte)
+  if (escritos.length > 0) return { esportes: escritos }
+  // Quadra poliesportiva sem esporte escrito: futebol (futsal), vôlei e basquete.
+  if (/\b(QUADRA|GINASIO)\b/.test(nome)) return { esportes: ['futebol', 'volei', 'basquete'] }
+  return { esportes: [], fora: `sem esporte: ${e.tipo}` }
+}
+
+/** O nome sem o número da unidade: "QUADRA DE TÊNIS 2 - PRAÇA DA CIÊNCIA" → "QUADRA DE TÊNIS - PRAÇA DA CIÊNCIA". */
+export function nomeDoLugar(nome: string): string {
+  return nome
+    .replace(/\s+\d+\s*(?=-)/, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** Distância em metros (aproximação plana, boa para algumas centenas de metros). */
+export function distancia(
+  a: { latitude: number; longitude: number },
+  b: { latitude: number; longitude: number },
+): number {
+  const lat = ((a.latitude + b.latitude) / 2) * (Math.PI / 180)
+  const dy = (a.latitude - b.latitude) * 111_320
+  const dx = (a.longitude - b.longitude) * 111_320 * Math.cos(lat)
+  return Math.hypot(dx, dy)
+}
+
+/**
+ * Um lugar por esporte: os equipamentos de um esporte com o mesmo nome sem número, ou a até
+ * `raio` metros um do outro (quadras 1 a 4 da mesma praça, ginásio e quadra do mesmo
+ * complexo), viram um só, no ponto do primeiro.
+ */
+export function agruparPorLugar<T extends Equipamento>(
+  itens: T[],
+  raio = 100,
+): { lugar: T; nome: string; juntos: T[] }[] {
+  const grupos: { lugar: T; nome: string; juntos: T[] }[] = []
+  for (const item of itens) {
+    const nome = nomeDoLugar(item.nome)
+    const grupo = grupos.find(
+      (g) => normalizar(g.nome) === normalizar(nome) || distancia(g.lugar, item) <= raio,
+    )
+    if (grupo) grupo.juntos.push(item)
+    else grupos.push({ lugar: item, nome, juntos: [item] })
+  }
+  return grupos
 }
