@@ -439,7 +439,8 @@ const DO_LOGRADOURO = new Set(
 export function mesmoEndereco(achado: string, doCnpj: string): boolean {
   const [ruaDoCnpj = '', numeroDoCnpj = ''] = doCnpj.split(',').map((p) => p.trim())
   const numero = /(\d{1,5})\D*$/.exec(achado)?.[1]
-  if (!numero || numero !== numeroDoCnpj.replace(/\D/g, '')) return false
+  // Número como número: "7" e "07" são o mesmo.
+  if (!numero || Number(numero) !== Number(numeroDoCnpj.replace(/\D/g, '') || NaN)) return false
   const palavras = (texto: string) =>
     normalizar(texto)
       .split(' ')

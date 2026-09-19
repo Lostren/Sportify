@@ -80,6 +80,8 @@ describe('mesmoEndereco', () => {
     expect(mesmoEndereco('R:José Teixeira 918', 'RUA JOSE TEIXEIRA, 918, CASA TERREO')).toBe(true)
     expect(mesmoEndereco('Av Maruípe 1655', 'AVENIDA MARUIPE, 1655, PAVMTO2')).toBe(true)
     expect(mesmoEndereco('R. Dr. Dido Fontes, 775', 'RUA DOUTOR DIDO FONTES, 775')).toBe(true)
+    expect(mesmoEndereco('R. Romero Botelho, 7', 'RUA ROMERO LOFEGO BOTELHO, 07')).toBe(true)
+    expect(mesmoEndereco('Rua Humaitá, 12', 'RUA HUMAITA, QUADRA 38, S/N')).toBe(false)
   })
 
   it('outro número ou outra rua não é o mesmo', () => {
