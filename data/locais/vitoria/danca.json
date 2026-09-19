@@ -3,7 +3,7 @@
   "esporte": "danca",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Pendências de coordenada manual: Anchor Escola de Dança (Av. Maruípe, 1655, São Cristóvão; sem ponto no CNEFE), Arquitetura da Dança (R. Antônio Guilherme do Nascimento, 173, Jardim Camburi; o CNPJ diz 171) e Balé da Ilha (R. Constante Sodré, 371, Santa Lúcia; o CNPJ está na R. Chafic Murad, 720). Lenira Borges Ballet Studio ficou para conferência manual (nenhuma página do local mostra rua e número). Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual: Anchor Escola de Dança (Av. Maruípe, 1655, São Cristóvão; sem ponto no CNEFE) e Balé da Ilha (R. Constante Sodré, 371, Santa Lúcia; o CNPJ está na R. Chafic Murad, 720). Lenira Borges Ballet Studio ficou para conferência manual (nenhuma página do local mostra rua e número). Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
   "locais": [
     {
       "id": "vitoria-danca-box-sao-pedro",
@@ -166,6 +166,26 @@
         },
         {
           "url": "https://www.instagram.com/p/DUUde4qkf3K/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-danca-escolinha-de-esportes-pe-de-moleque",
+      "nome": "Escolinha de Esportes - Pé de Moleque",
+      "ramo": "publico",
+      "latitude": -20.319399,
+      "longitude": -40.348788,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Nair Azevedo Silva, 180 — Ilha do Príncipe",
+      "horario": "QUA e SEX 9h20–10h10",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5753",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2908&outFields=*&f=json",
           "consultado_em": "2026-09-19"
         }
       ]

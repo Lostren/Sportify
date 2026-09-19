@@ -3,7 +3,7 @@
   "esporte": "judo",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
   "locais": [
     {
       "id": "vitoria-judo-x-fit-academia",
@@ -18,6 +18,66 @@
         {
           "url": "https://www.instagram.com/xfit.vix/",
           "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-judo-centro-de-artes-e-esportes-unificados-ceu-santo-andre",
+      "nome": "Centro de Artes e Esportes Unificados (Ceu) - Santo André",
+      "ramo": "publico",
+      "latitude": -20.277583,
+      "longitude": -40.333504,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Vinte e Três de Abril, 35 — Ilha das Caieiras",
+      "horario": "SEG e QUA 9h–10h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5693",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3291&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-judo-centro-esportivo-tancredo-de-almeida-neves-tancredao",
+      "nome": "Centro Esportivo Tancredo de Almeida Neves - Tancredão",
+      "ramo": "publico",
+      "latitude": -20.320663,
+      "longitude": -40.354646,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, 150 — Mário Cypreste",
+      "horario": "TER e QUI 18h–20h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5663",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D1703&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-judo-escolinha-de-esportes-ibeves",
+      "nome": "Escolinha de Esportes - Ibeves",
+      "ramo": "publico",
+      "latitude": -20.257499,
+      "longitude": -40.294242,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Antônio Nobre Filho, 285 — Maria Ortiz",
+      "horario": "SAB 9h–11h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/5705",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3635&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
         }
       ]
     }

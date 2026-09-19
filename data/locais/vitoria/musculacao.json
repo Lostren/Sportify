@@ -3,7 +3,7 @@
   "esporte": "musculacao",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo público: Academias Populares e Academias Populares da Pessoa Idosa das listas oficiais da SEMESP, com coordenada do GeoWeb Vitória (ago/2020). Fora: os 15 módulos SOE (serviço de saúde da Semus, não local de prática); 4 pontos do GeoWeb que não estão nas listas atuais; o aparelho avulso da Praça Ermandino Basto (Santa Cecília), porque aparelho ao ar livre sem programa é dúvida sem decisão da pré-pesquisa. Pendências de coordenada manual: Academia Popular do Hi-fi (Av. Jerônimo Vervloet, 350, Maria Ortiz), a nova Academia Popular de Musculação do Tancredão (maio/2026, sem endereço na notícia), Vitória Studio Fitness (Av. Hugo Viola, 402), Wellness Club Goiabeiras (Av. Adalberto Simão Nader, 1795), Skyfit Vitória Centro (Av. Princesa Isabel, 478), Vix Academia Jardim da Penha (Av. Anísio Fernandes Coelho, 845) e Smart Fit Reta da Penha (Av. Nossa Senhora da Penha, 2150; CNPJ 23620822000170, ligado à unidade só pelo endereço). Ramo estabelecimento incompleto: dos 375 candidatos de CNAE esportivo principal (fora os 72 descartados), todos foram checados até 19/09/2026, e 27 ficaram para conferência manual (lista no PR). 36 estão ativos sem endereço confirmado; entre as academias: Vitória Sports, Block Training, MixFit, Icarus, i9, V2, V7, Vix Consolação, Iron Academia, Sigma Clube Studio, MA Espaço Fitness, Health Center e Cia do Corpo. Abertos sem musculação escrita em página própria ficaram fora: Academia Ponto 1 (Fradinhos e Praia do Canto), Academia Hangar (33082732000127), V3 e V5 (Grupo Vix), CT New J2 (só um destaque 'Máquinas') e E+ Studio (musculação terapêutica, em estúdio de fisioterapia). Duplicatas no mesmo local, citadas aqui: X FIT LTDA (64471142000110) = X-Fit Academia; filial 03757783000221 = Academia Jardim Camburi. Fora do catálogo: pilates, funcional, spinning, kickboxing (Vitória Fighter, na Ponto 1 Praia do Canto). Soulfit Pilates, Funcional & Training tem duas lojas no mesmo prédio (28878790000202 e 28878790000121); entra uma vez.",
+  "notas": "Pendências de coordenada manual: Vitória Studio Fitness (Av. Hugo Viola, 402), Wellness Club Goiabeiras (Av. Adalberto Simão Nader, 1795), Skyfit Vitória Centro (Av. Princesa Isabel, 478), Vix Academia Jardim da Penha (Av. Anísio Fernandes Coelho, 845) e Smart Fit Reta da Penha (Av. Nossa Senhora da Penha, 2150; CNPJ 23620822000170, ligado à unidade só pelo endereço). Ramo estabelecimento incompleto: dos 375 candidatos de CNAE esportivo principal (fora os 72 descartados), todos foram checados até 19/09/2026, e 27 ficaram para conferência manual (lista no PR). 36 estão ativos sem endereço confirmado; entre as academias: Vitória Sports, Block Training, MixFit, Icarus, i9, V2, V7, Vix Consolação, Iron Academia, Sigma Clube Studio, MA Espaço Fitness, Health Center e Cia do Corpo. Abertos sem musculação escrita em página própria ficaram fora: Academia Ponto 1 (Fradinhos e Praia do Canto), Academia Hangar (33082732000127), V3 e V5 (Grupo Vix), CT New J2 (só um destaque 'Máquinas') e E+ Studio (musculação terapêutica, em estúdio de fisioterapia). Duplicatas no mesmo local, citadas aqui: X FIT LTDA (64471142000110) = X-Fit Academia; filial 03757783000221 = Academia Jardim Camburi. Fora do catálogo: pilates, funcional, spinning, kickboxing (Vitória Fighter, na Ponto 1 Praia do Canto). Soulfit Pilates, Funcional & Training tem duas lojas no mesmo prédio (28878790000202 e 28878790000121); entra uma vez. Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
   "locais": [
     {
       "id": "vitoria-musculacao-top-fitness",
@@ -1141,6 +1141,76 @@
         },
         {
           "url": "https://www.instagram.com/reel/DVry8acgFS3/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-do-hifi-goiabeiras",
+      "nome": "Academia Popular do Hifi-goiabeiras",
+      "ramo": "publico",
+      "latitude": -20.261866,
+      "longitude": -40.299329,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Avenida Jerônimo Vervloet, S/N — Goiabeiras",
+      "horario": "SEG a SEX 6h–10h e 17h–21h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/3773",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3128&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-do-tancredao",
+      "nome": "Academia Popular do Tancredão",
+      "ramo": "publico",
+      "latitude": -20.264943,
+      "longitude": -40.300507,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosilda Falcão dos Anjos, 150 — Mário Cypreste",
+      "horario": "SEG a SEX 6h–10h e 17h–21h",
+      "fontes": [
+        {
+          "url": "https://vivacidade.vitoria.es.gov.br/inscricao/inscrever/6079",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3658&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-praca-getulio-vargas",
+      "nome": "Academia Popular da Pessoa Idosa - Praça Getulio Vargas",
+      "ramo": "publico",
+      "latitude": -20.320595,
+      "longitude": -40.330945,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Doutor Aristides Campos, S/N — Centro",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3308&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-musculacao-academia-popular-da-pessoa-idosa-horto-de-maruipe",
+      "nome": "Academia Popular da Pessoa Idosa - Horto de Maruípe",
+      "ramo": "publico",
+      "latitude": -20.296819,
+      "longitude": -40.313592,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Maruípe, S/N — Da Penha",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D2929&outFields=*&f=json",
           "consultado_em": "2026-09-19"
         }
       ]

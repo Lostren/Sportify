@@ -3,7 +3,7 @@
   "esporte": "ciclismo",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento: estúdio de bike indoor. Be Cycle tem dois CNPJs no mesmo endereço (55380294000116 e 54712355000132); entra o de início mais recente, e o outro fica citado aqui. Ciclovias (ramo público) não pesquisadas.",
+  "notas": "Ramo estabelecimento: estúdio de bike indoor. Be Cycle tem dois CNPJs no mesmo endereço (55380294000116 e 54712355000132); entra o de início mais recente, e o outro fica citado aqui. Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
   "locais": [
     {
       "id": "vitoria-ciclismo-be-cycle-studio",
@@ -22,6 +22,21 @@
         },
         {
           "url": "https://www.instagram.com/reel/Dak4hulxmV8/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-ciclismo-pista-de-bicicross-danilo-simoes",
+      "nome": "Pista de Bicicross Danilo Simões",
+      "ramo": "publico",
+      "latitude": -20.265138,
+      "longitude": -40.262846,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Dante Michelini, S/N — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3066&outFields=*&f=json",
           "consultado_em": "2026-09-19"
         }
       ]

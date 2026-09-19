@@ -3,7 +3,7 @@
   "esporte": "tenis",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Pendência de coordenada manual: Clube de Natação e Regatas Álvares Cabral (Av. Mal. Mascarenhas de Moraes, 2100; sem ponto no CNEFE). Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Ramo público: turmas vigentes do VIVAcidade (programas da prefeitura) e equipamentos ativos da camada Equipamento Público do GeoWeb (ao vivo), por scripts/locais/publico.ts. Fora: clubes, módulos SOE, bocha, piscina de recreação, áreas militares e o que está em obra (scripts/locais/curadoria/vitoria-publico.json).",
   "locais": [
     {
       "id": "vitoria-tenis-fast-tennis-praia-do-canto",
@@ -42,6 +42,66 @@
         },
         {
           "url": "https://www.instagram.com/reel/DadP1PXNjUJ/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-tenis-quadra-de-tenis-praca-da-ciencia",
+      "nome": "Quadra de Tênis - Praça da Ciência",
+      "ramo": "publico",
+      "latitude": -20.305487,
+      "longitude": -40.291658,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc da Ciência e Tecnologia Nenel Miranda, S/N — Enseada do Suá",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3052&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-tenis-quadra-de-tenis-mata-da-praia-pc-antonio-jacob-saad",
+      "nome": "Quadra de Tênis - Mata da Praia (Pç Antônio Jacob Saad)",
+      "ramo": "publico",
+      "latitude": -20.277669,
+      "longitude": -40.291401,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Antônio Jacob Saad, S/N — Mata da Praia",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3064&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-tenis-quadra-de-tenis-praca-cristovao-jacques",
+      "nome": "Quadra de Tênis - Praça Cristovão Jacques",
+      "ramo": "publico",
+      "latitude": -20.310088,
+      "longitude": -40.294802,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Pc Cristovão Jaques, — Santa Helena",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D660&outFields=*&f=json",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-tenis-quadra-de-tenis-praca-dos-namorados",
+      "nome": "Quadra de Tênis - Praça dos Namorados",
+      "ramo": "publico",
+      "latitude": -20.299879,
+      "longitude": -40.291442,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av Saturnino de Brito, S/N — Praia do Canto",
+      "fontes": [
+        {
+          "url": "https://gis.vitoria.es.gov.br/arcgis/rest/services/Opendata/DadosAbertos/MapServer/0/query?where=codLocal%3D3050&outFields=*&f=json",
           "consultado_em": "2026-09-19"
         }
       ]
