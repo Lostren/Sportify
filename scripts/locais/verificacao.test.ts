@@ -5,7 +5,10 @@ import {
   conferir,
   dataDoSinal,
   dozeMesesAntes,
+  extrairDoSite,
+  lerJson,
   lerResposta,
+  modalidadesEm,
   montarPedido,
   type Resultado,
 } from './verificacao'
@@ -137,5 +140,52 @@ describe('montarPedido e dozeMesesAntes', () => {
 
   it('volta um ano', () => {
     expect(dozeMesesAntes('2026-09-18')).toBe('2025-09-18')
+  })
+})
+
+describe('lerJson', () => {
+  it('lê o objeto entre crases', () => {
+    expect(lerJson('```json\n{"instagram":"@x"}\n```')).toEqual({ instagram: '@x' })
+  })
+
+  it('devolve null sem JSON', () => {
+    expect(lerJson('nada')).toBeNull()
+  })
+})
+
+describe('modalidadesEm', () => {
+  it.each([
+    ['Ballet Clássico, Jazz e Contemporâneo', ['danca']],
+    ['Aulas de Zumba e musculação', ['danca', 'musculacao']],
+    ['Kitesurf em Camburi', ['kitesurf']],
+    ['Escola de surf', ['surf']],
+    ['Futevôlei na praia', []],
+    ['Beach tennis', ['beach-tennis']],
+    ['Hatha Yoga', ['yoga']],
+  ])('%s', (texto, esportes) => {
+    expect(modalidadesEm(texto)).toEqual(esportes)
+  })
+})
+
+describe('extrairDoSite', () => {
+  const html = `<html><head><style>.a{}</style><script>var x = "Rua Falsa, 1"</script></head>
+    <body><h1>Escola de Dança</h1><p>Aulas de Ballet e Jazz.</p>
+    <p>Rua Doutor Dido Fontes, 775 - Jardim da Penha</p>
+    <p>Postado em 16/06/2026. Atualizado 2025-01-10.</p></body></html>`
+
+  it('tira endereço, a data mais recente e as modalidades', () => {
+    expect(extrairDoSite(html)).toEqual({
+      endereco: 'Rua Doutor Dido Fontes, 775',
+      data: '2026-06-16',
+      esportes: ['danca'],
+    })
+  })
+
+  it('ignora o que está em script', () => {
+    expect(extrairDoSite('<script>Rua Falsa, 1</script><p>sem endereço</p>').endereco).toBe('')
+  })
+
+  it('site sem nada', () => {
+    expect(extrairDoSite('')).toEqual({ endereco: '', data: '', esportes: [] })
   })
 })

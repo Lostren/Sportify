@@ -39,6 +39,8 @@ export const CLASSIFICACOES = [
   'sem-local',
   'nao-e-esporte',
   'nao-encontrado',
+  /** O Instagram não abriu para a leitura automática: alguém confere à mão. */
+  'pendente-manual',
 ] as const
 
 export type Classificacao = (typeof CLASSIFICACOES)[number]
@@ -61,17 +63,110 @@ export type Resultado = {
  * como fonte. Wellhub e TotalPass valem como sinal de ativo, mas não como prova.
  */
 const NAO_PROVAM =
-  /(^|\.)(apontador|encontravitoria|diariocidade|guiamais|cnpj|econodata|casadosdados|solutudo|telelistas|brasilapi|wellhub|gympass|totalpass|google|openstreetmap|bing)\./i
+  /(^|\.)(apontador|encontravitoria|diariocidade|guiamais|cnpj|econodata|casadosdados|solutudo|telelistas|brasilapi|wellhub|gympass|totalpass|google|openstreetmap|bing|yelp|tripadvisor|foursquare)\./i
 
-/** O pedido de um candidato, a partir do modelo em `prompts/verificar.md`. */
-export function montarPedido(modelo: string, c: Candidato, cidade: string, desde: string): string {
+/**
+ * O pedido a partir de um modelo em `prompts/`: `{cidade}`, `{dados}` (o que o CNPJ diz),
+ * `{nome}`, `{desde}` e o que mais vier em `extra` (ex.: `{url}`).
+ */
+export function montarPedido(
+  modelo: string,
+  c: Candidato,
+  cidade: string,
+  desde: string,
+  extra: Record<string, string> = {},
+): string {
   const dados = [c.nome_fantasia, `${c.endereco}, ${c.bairro}, CEP ${c.cep}`, `início ${c.inicio}`]
     .filter(Boolean)
     .join(' | ')
-  return modelo
-    .replaceAll('{cidade}', cidade)
-    .replaceAll('{dados}', dados)
-    .replaceAll('{desde}', desde)
+  const campos: Record<string, string> = {
+    cidade,
+    dados,
+    desde,
+    nome: c.nome_fantasia || c.endereco,
+    ...extra,
+  }
+  return modelo.replace(/\{(\w+)\}/g, (todo, chave: string) => campos[chave] ?? todo)
+}
+
+/** O primeiro objeto JSON de um texto, que às vezes vem entre crases; `null` se não houver. */
+export function lerJson(texto: string): Record<string, unknown> | null {
+  const achado = /\{[\s\S]*\}/.exec(texto)
+  if (!achado) return null
+  try {
+    return JSON.parse(achado[0]) as Record<string, unknown>
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Como cada esporte aparece escrito numa página. Serve ao site lido por código e às
+ * modalidades que o Haiku copia do Instagram. Pode dar falso positivo (loja que vende tênis,
+ * notícia de futebol): o Sonnet confere todo `aberto`.
+ */
+export const MODALIDADES: Record<(typeof ESPORTES)[number], RegExp> = {
+  basquete: /basquete|basketball/i,
+  'beach-tennis': /beach ?tennis/i,
+  ciclismo: /ciclismo|mountain ?bike|\bmtb\b/i,
+  corrida: /corrida|running|assessoria esportiva/i,
+  crossfit: /cross ?fit|cross ?training/i,
+  danca:
+    /dan[çc]a|ballet|bal[ée]\b|jazz|zumba|forr[óo]|samba|hip ?hop|contempor[âa]neo|sapateado|fit ?dance/i,
+  escalada: /escalada|boulder/i,
+  futebol: /futebol|futsal|society|soccer/i,
+  'jiu-jitsu': /jiu[- ]?jitsu|\bbjj\b/i,
+  judo: /jud[ôo]\b/i,
+  kitesurf: /kite ?surf/i,
+  musculacao: /muscula[çc][ãa]o/i,
+  natacao: /nata[çc][ãa]o|swim/i,
+  skate: /\bskate/i,
+  skimboard: /skim ?board/i,
+  'stand-up-paddle': /stand ?up ?paddle|\bsup\b/i,
+  surf: /(?<!kite ?)\bsurf(?!e)/i,
+  tenis: /(?<!beach )\bt[êe]nis\b(?! de corrida)/i,
+  volei: /(?<!fute)v[ôo]lei|volleyball/i,
+  yoga: /\byoga|\bioga/i,
+}
+
+export function modalidadesEm(texto: string): string[] {
+  return ESPORTES.filter((esporte) => MODALIDADES[esporte].test(texto))
+}
+
+const ENDERECO =
+  /\b(?:rua|r\.|avenida|av\.?|travessa|alameda|rodovia|pra[çc]a)\s+[^,<\n]{3,60}?,?\s*(?:n[º°o.]?\s*)?\d{1,5}\b/i
+const DATAS = /\b(20\d\d)-(\d\d)(?:-(\d\d))?\b|\b(\d\d)\/(\d\d)\/(20\d\d)\b/g
+
+/** O texto visível de um HTML, sem script, estilo e marcação. */
+export function textoDoHtml(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+}
+
+/**
+ * O que o código tira de um site sem modelo: o primeiro endereço com número, a data mais
+ * recente (ISO ou dd/mm/aaaa) e as modalidades escritas. Site raramente tem data.
+ */
+export function extrairDoSite(html: string): {
+  endereco: string
+  data: string
+  esportes: string[]
+} {
+  const texto = textoDoHtml(html)
+  const datas: string[] = []
+  for (const m of texto.matchAll(DATAS)) {
+    const data = m[1] ? [m[1], m[2], m[3]].filter(Boolean).join('-') : `${m[6]}-${m[5]}-${m[4]}`
+    if (dataDoSinal(data)) datas.push(data)
+  }
+  return {
+    endereco: ENDERECO.exec(texto)?.[0].trim() ?? '',
+    data: datas.sort().at(-1) ?? '',
+    esportes: modalidadesEm(texto),
+  }
 }
 
 /** O primeiro objeto JSON do texto do modelo, que às vezes vem entre crases. */

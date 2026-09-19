@@ -44,20 +44,21 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
 3. **Checagem na web: `scripts/locais/verificar.ts`.** Você (a sessão principal) **não
    pesquisa**: filtre os candidatos do par ou da cidade num JSON e rode
    `npx vite-node -c vitest.config.ts scripts/locais/verificar.ts -- <cidade> <candidatos.json>`
-   em segundo plano. O script abre uma sessão nova do Claude Code por candidato (`claude -p`,
-   cada uma com o próprio limite de buscas), 5 por vez, e:
-   - agrupa candidatos no mesmo CEP e endereço (o mesmo local com dois CNPJs) e checa uma vez;
-   - roda o **Haiku** em todos, com o pedido de `scripts/locais/prompts/verificar.md`;
-   - **confere por código** (`verificacao.ts`) e rebaixa o `aberto` sem URL de prova, com
-     prova em guia ou agregador, com endereço sem número, sem data na janela, ou com a data do
-     próprio dia da checagem;
-   - pede ao **Sonnet** uma segunda opinião só nos `aberto` que sobram
-     (`prompts/confirmar.md`), e confere de novo;
-   - salva a cada candidato em `~/.cache/sportify-locais/verificacao-<cidade>.json` e pula o
-     que já está lá — se parar, rode de novo.
+   em segundo plano. O script checa em **camadas**, e cada candidato sobe só até onde precisa
+   (as de modelo são sessões novas do Claude Code, `claude -p`, cada uma com o próprio limite
+   de buscas, 5 por vez):
+   1. **links** — Haiku, 1 busca, sem abrir página; sem Instagram, mais 1 busca por ele;
+   2. **site por código** — endereço, data e modalidades, sem modelo;
+   3. **Instagram** — Haiku lê 1 página, só para o que o site não deu. **Se não abrir, o
+      candidato fica `pendente-manual`** com o link, para o mantenedor conferir à mão;
+   4. **busca de data** — 1 busca por notícia ou post datado, se ainda faltar;
+   5. **conferência por código** (`verificacao.ts`) e **Sonnet** só nos `aberto`.
 
-   Custo medido em 18/09/2026: ~US$ 0,10 por candidato, ~15 candidatos por minuto. Para
-   mudar o critério, mude os prompts e o `verificacao.ts` (com teste), não esta skill.
+   Agrupa candidatos no mesmo CEP e endereço e checa uma vez; salva a cada candidato em
+   `~/.cache/sportify-locais/verificacao-<cidade>.json` e pula o que já está lá. Medido em
+   18/09/2026: ~13,6 mil tokens e ~US$ 0,07 por candidato. Para mudar o critério, mude
+   `scripts/locais/prompts/` e o `verificacao.ts` (com teste), não esta skill. Os
+   `pendente-manual` vão numa lista no PR.
 
 4. **O critério de `aberto`** (o que os prompts pedem e o código confere):
    - **endereço na prova**: site próprio, Instagram ou Facebook do local, ou notícia, com rua

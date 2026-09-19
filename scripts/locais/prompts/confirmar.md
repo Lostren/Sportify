@@ -11,6 +11,7 @@ Regras:
 - sinal_ativo_data é a data do post, notícia ou evento; nunca a data de hoje nem a da sua consulta.
 - Confira na página: o endereço do local com rua e número; um post, notícia ou evento com data desde {desde} (se só o ano aparecer, informe o ano); e cada esporte, que só fica se a página disser a modalidade.
 - Esportes possíveis: basquete beach-tennis ciclismo corrida crossfit danca escalada futebol jiu-jitsu judo kitesurf musculacao natacao skate skimboard stand-up-paddle surf tenis volei yoga. Dança inclui Zumba, ritmos e FitDance em aula coletiva. Musculação é sala com aparelhos de peso.
+- Se a página não abrir ou pedir login, responda classificacao pendente-manual.
 - Se algo não se confirmar, rebaixe: endereco-nao-confirmado, sem-evidencia-recente, sem-local, nao-e-esporte ou nao-encontrado.
 
 Responda SÓ este JSON, sem nada antes ou depois. sinal_ativo_data em AAAA-MM-DD, AAAA-MM ou só AAAA quando só o ano aparece; observacao com no máximo 20 palavras.
