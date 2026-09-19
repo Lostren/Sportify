@@ -42,20 +42,45 @@ Pode-se pedir só um par (ex.: Vitória + musculação): aí faça os dois ramos
    `npx vite-node -c vitest.config.ts scripts/locais/cli.ts -- <cidade> > <scratchpad>/candidatos-<cidade>.json`.
    Só CNAE esportivo **principal**. Ignore os que têm `descarte` (endereço de contador ou
    residencial), mas conte-os no PR.
-3. **Checagem na web, candidato a candidato.** Em lotes de ~25, com subagentes em paralelo, e
-   o resultado de cada lote salvo em `~/.cache/sportify-locais/verificacao-<cidade>.json` para
-   não refazer. Para cada um:
-   - razão social pela BrasilAPI, quando não há nome fantasia;
-   - busque o local: site, Instagram, notícia, página de prefeitura ou federação;
-   - classifique: `aberto` (local físico de prática, com sinal de ativo datado nos últimos 12
-     meses, ou o que o `sinais_de_ativo` do esporte pedir), `sem-evidencia-recente`,
-     `sem-local` (personal, time ou assessoria sem sede de prática; escritório com treino em
-     praça ou praia), `nao-e-esporte`, `nao-encontrado`;
-   - para `aberto`: quais dos 20 esportes ele oferece, **só com prova** (a página diz a
-     modalidade). O CNAE nunca diz o esporte.
-4. **Só `aberto` entra**, uma vez em cada esporte que oferece, com um `id` diferente em cada
-   arquivo. `ramo: "estabelecimento"`, `cnpj`, e a coordenada do candidato com a origem dele.
-   O endereço vem da prova ou do CNPJ, o que for do local de prática.
+3. **Agrupe antes de buscar.** Candidatos no mesmo CEP, número e complemento são, quase
+   sempre, o mesmo local com dois CNPJs (troca de dono, filial nova): busque uma vez só. Rede
+   com várias unidades (Smart Fit, Vix, Wellness...): ache o site da rede uma vez e procure
+   cada unidade nele.
+4. **Checagem na web, candidato a candidato.** Há um **limite de buscas por sessão** (200 em
+   18/09/2026, somando todos os subagentes), e cada candidato gasta de 2 a 4. Por isso:
+   - no máximo **3 buscas por candidato**; sem achar, é `nao-encontrado`;
+   - no máximo **~50 candidatos por sessão**; o resto fica para a próxima;
+   - BrasilAPI (razão social, quando não há nome fantasia) salva em
+     `~/.cache/sportify-locais/brasilapi/<cnpj>.json`, para não repetir;
+   - lotes de ~25 com subagentes em paralelo, cada um salvando em
+     `~/.cache/sportify-locais/verificacao-<cidade>-<lote>.json`: `{cnpj, razao_social, nome,
+     classificacao, esportes, fora_do_catalogo, prova_url, endereco_prova, sinal_ativo,
+     sinal_ativo_data, conferido_em, observacao}`, com `classificacao: null` no que não foi
+     checado. Antes de começar, leia os arquivos que já existem e pule o que já foi checado.
+
+   Classifique:
+   - `aberto`: exige as **três** coisas —
+     1. **prova de existência** gravável (site próprio, Instagram do local, notícia) que
+        **mostre o endereço** do local de prática. Página de rede vale se listar esta unidade
+        com endereço. Endereço só no CNPJ, ligado pelo nome, não vale;
+     2. **sinal de ativo datado** desde 12 meses atrás: post, notícia, evento ou página com
+        data explícita. Copyright do rodapé, "o site está no ar" e perfil privado não são
+        sinal. Wellhub e TotalPass valem como sinal de ativo (anote em `sinal_ativo`), mas
+        nunca vão para `fontes`;
+     3. **modalidade na página**: quais dos 20 esportes o local oferece, só com prova. O CNAE
+        nunca diz o esporte. Musculação é sala com aparelhos de peso; estúdio só de pilates ou
+        funcional não é.
+   - `sem-evidencia-recente`: existe, mas falta o sinal datado;
+   - `endereco-nao-confirmado`: ativo, mas nenhuma prova mostra o endereço;
+   - `sem-local` (personal, time ou assessoria sem sede de prática; escritório com treino em
+     praça ou praia), `nao-e-esporte`, `nao-encontrado`.
+5. **Só `aberto` entra**, uma vez em cada esporte que oferece, com um `id` diferente em cada
+   arquivo. `ramo: "estabelecimento"`, `cnpj`, e a coordenada do candidato com a origem dele;
+   se o endereço da prova for outro que o do CNPJ, vale o da prova, e a coordenada sai dele
+   (CNEFE pelo endereço da prova, ou pendência manual).
+6. **Um local, um registro.** Dois CNPJs no mesmo local de prática entram uma vez: com o
+   CNPJ cujo nome bate com a marca da prova; empatando, o de início mais recente. O outro vai
+   em `notas`.
 
 ## Ramo `publico`
 
@@ -64,6 +89,14 @@ popular, núcleo de programa municipal). Busque no GeoWeb (Vitória), no GeoBase
 das prefeituras e dos programas (Cariacica Saudável, Estações Cidadania, Campeões da Vila...).
 `ramo: "publico"`, sem `cnpj`. Coordenada: `fonte-oficial` quando a base traz; senão, o
 endereço no CNEFE; senão, pendência de coordenada manual.
+
+- **Prova:** a lista oficial vigente da prefeitura ou do programa vale mesmo com mais de 12
+  meses — equipamento público raramente fecha. Notícia de desativação tira o local.
+- **O GeoWeb é de agosto de 2020.** Ponto que está no GeoWeb mas não em nenhuma lista atual
+  fica de fora; local novo que não está no GeoWeb é pendência de coordenada manual.
+- **Serviço de saúde não é local de prática.** Módulo SOE (avaliação e orientação ao
+  exercício, em Vitória) fica de fora, citado em `notas`.
+- Resultado salvo em `~/.cache/sportify-locais/publico-<cidade>-<esporte>.json`.
 
 **Percursos** (tipo `linha`: ciclovia, calçadão de orla): entram como um ponto de referência,
 o início ou o acesso principal, com `percurso: true` e o trecho no `nome`. O ponto vem de
