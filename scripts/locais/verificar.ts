@@ -175,20 +175,27 @@ const CHAVE_SERPER =
   process.env.SERPER_API_KEY ?? readFileSync(join(homedir(), '.serper-chave'), 'utf8').trim()
 let buscasFeitas = 0
 
-/** Sem nome fantasia, o nome de busca é a razão social, da BrasilAPI (com cache). */
+/**
+ * Sem nome fantasia, o nome de busca é a razão social, da BrasilAPI (com cache). Ela recusa
+ * pedidos em rajada: tenta de novo com espera e, se não der, falha — o candidato não é
+ * gravado e volta na próxima rodada, em vez de virar `nao-encontrado` sem ter sido buscado.
+ */
 async function nomeDeBusca(c: Candidato): Promise<string> {
   if (c.nome_fantasia) return c.nome_fantasia
   const arquivo = join(CACHE, 'brasilapi', `${c.cnpj}.json`)
-  if (!existsSync(arquivo)) {
+  for (let tentativa = 0; !existsSync(arquivo); tentativa++) {
+    if (tentativa === 4) throw new Error(`BrasilAPI não respondeu para ${c.cnpj}`)
+    if (tentativa > 0) await new Promise((r) => setTimeout(r, 5_000 * tentativa))
     const resposta = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${c.cnpj}`, {
       signal: AbortSignal.timeout(30_000),
-    })
-    if (!resposta.ok) return ''
+    }).catch(() => null)
+    if (!resposta?.ok) continue
     mkdirSync(dirname(arquivo), { recursive: true })
     writeFileSync(arquivo, await resposta.text())
   }
   const dados = JSON.parse(readFileSync(arquivo, 'utf8')) as { razao_social?: string }
-  return dados.razao_social ?? ''
+  if (!dados.razao_social) throw new Error(`BrasilAPI sem razão social para ${c.cnpj}`)
+  return dados.razao_social
 }
 
 type Checado = { registro: Registro; evidencia?: Evidencia }
@@ -390,10 +397,18 @@ const aJulgar: { registro: Registro; evidencia: Evidencia }[] = []
 async function trabalhador() {
   for (let grupo = fila.shift(); grupo; grupo = fila.shift()) {
     const [primeiro, ...outros] = grupo
-    const { registro, evidencia } = await checar(
-      primeiro!,
-      outros.map((o) => o.cnpj),
-    )
+    let checado: Checado
+    try {
+      checado = await checar(
+        primeiro!,
+        outros.map((o) => o.cnpj),
+      )
+    } catch (erro) {
+      // Não grava: o candidato volta na próxima rodada.
+      console.error(`  ! ${primeiro!.cnpj}: ${(erro as Error).message}`)
+      continue
+    }
+    const { registro, evidencia } = checado
     if (evidencia) aJulgar.push({ registro, evidencia })
     else salvar(registro)
   }
