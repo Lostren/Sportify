@@ -1,0 +1,43 @@
+{
+  "cidade": "Serra",
+  "esporte": "corrida",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
+  "locais": [
+    {
+      "id": "serra-corrida-pista-de-atletismo-da-estacao-cidadania-esporte-prof-jose-carlos-de-miranda-filho",
+      "nome": "Pista de Atletismo da Estação Cidadania - Esporte Prof. José Carlos de Miranda Filho",
+      "ramo": "publico",
+      "latitude": -20.181474,
+      "longitude": -40.212772,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Alfredo Galeno, s/nº — Vila Nova de Colares",
+      "fontes": [
+        {
+          "url": "https://www.serra.es.gov.br/noticias/serra-oferece-mais-de-900-vagas-gratuitas-em-atividades-esportivas-e-culturais",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-corrida-pista-de-atletismo-da-estacao-conhecimento",
+      "nome": "Pista de Atletismo da Estação Conhecimento",
+      "ramo": "publico",
+      "latitude": -20.212466,
+      "longitude": -40.236148,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Meridional, s/nº — Cidade Continental Setor Europa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "cidade": "Serra",
+  "esporte": "tenis",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
+  "locais": [
+    {
+      "id": "serra-tenis-quadra-de-tenis-do-parque-da-cidade",
+      "nome": "Quadra de Tênis do Parque da Cidade",
+      "ramo": "publico",
+      "latitude": -20.201547,
+      "longitude": -40.259511,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Anchieta, s/nº — Parque Residencial Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-tenis-quadra-de-tenis-da-pc-de-parque-residencial-laranjeiras",
+      "nome": "Quadra de Tênis da Pç. de Parque Residencial Laranjeiras",
+      "ramo": "publico",
+      "latitude": -20.199206,
+      "longitude": -40.249608,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Rui Barbosa x R. Miguel Ângelo x R. Princesa Isabel — Parque Residencial Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

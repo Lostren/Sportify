@@ -3,7 +3,7 @@
   "esporte": "musculacao",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
   "locais": [
     {
       "id": "serra-musculacao-estacao-fitness",
@@ -157,6 +157,1086 @@
         },
         {
           "url": "https://www.instagram.com/reel/DYhbN2XS-hT/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-do-ginasio-poliesportivo-maria-de-fatima-da-costa",
+      "nome": "Academia Popular do Ginásio Poliesportivo Maria de Fátima da Costa",
+      "ramo": "publico",
+      "latitude": -20.227618,
+      "longitude": -40.281297,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Santo André, s/nº — Andre Carloni",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-hezekias-rodrigues-viana",
+      "nome": "Academia Popular da Pç. Hezekias Rodrigues Viana",
+      "ramo": "publico",
+      "latitude": -20.124301,
+      "longitude": -40.189564,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Guarany x R. Todos os Santos x R. Santa Cecília x R. Guarajaras — Bairro das Laranjeiras Jacaraipe",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-libertadores-da-america",
+      "nome": "Academia Popular da Pç. Libertadores da América",
+      "ramo": "publico",
+      "latitude": -20.247443,
+      "longitude": -40.266067,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. José Moreira Martins Rato x R. Olivia Ludgero x R. Mário Batalha — Carapina 1",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-dos-ipes",
+      "nome": "Academia Popular da Pç. dos Ipês",
+      "ramo": "publico",
+      "latitude": -20.171905,
+      "longitude": -40.251771,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Região Nordeste x Av. Londrina x Av. Região Sudeste — Barcelona",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-arlete-anisio-helmer",
+      "nome": "Academia Popular da Pç. Arlete Anisio Helmer",
+      "ramo": "publico",
+      "latitude": -20.235255,
+      "longitude": -40.27921,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Elias Thomas x R. Antonio Gervasio — Boa Vista",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-carmelia-ramos-de-souza",
+      "nome": "Academia Popular da Pç. Carmélia Ramos de Souza",
+      "ramo": "publico",
+      "latitude": -20.139428,
+      "longitude": -40.291035,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Vitória Regia x R. Rouxinol — Campinho da Serra I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-gilson-mendonca",
+      "nome": "Academia Popular da Pç. Gilson Mendonça",
+      "ramo": "publico",
+      "latitude": -20.220691,
+      "longitude": -40.280904,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Maria Rodrigues x Av. Dois x R. Manoel de Jesus — Carapina Grande",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-ubs-de-central-carapina",
+      "nome": "Academia Popular da UBS de Central Carapina",
+      "ramo": "publico",
+      "latitude": -20.218426,
+      "longitude": -40.276114,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Brasil, s/nº — Central Carapina",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-cely-braga-guimaraes",
+      "nome": "Academia Popular da Pç. Cely Braga Guimarães",
+      "ramo": "publico",
+      "latitude": -20.205176,
+      "longitude": -40.247241,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Evaristo Veiga x R. Graça Aranha x R. Guimarães Rosa x Tv. Romero Silvio — Chacara Parreiral",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-cidade-continental-setor-africa",
+      "nome": "Academia Popular da Pç. de Cidade Continental - Setor África",
+      "ramo": "publico",
+      "latitude": -20.218073,
+      "longitude": -40.226935,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Egito x R. Trípoli - Setor África — Cidade Continental",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-gessy-verdan-da-silva-praca-da-amasicc-setor-asia",
+      "nome": "Academia Popular da Pç. Gessy Verdan da Silva (Praça da AMASICC) - Setor Ásia",
+      "ramo": "publico",
+      "latitude": -20.221373,
+      "longitude": -40.228663,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Sibéria x Av. Japão - Setor Ásia — Cidade Continental",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-cidade-continental-setor-europa",
+      "nome": "Academia Popular da Pç. de Cidade Continental - Setor Europa",
+      "ramo": "publico",
+      "latitude": -20.213306,
+      "longitude": -40.231048,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Meridional x Av. dos Bárbaros x Av. Romana - Setor Europa — Cid Continental Europa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-cidade-continental-setor-oceania",
+      "nome": "Academia Popular da Pç. de Cidade Continental - Setor Oceânia",
+      "ramo": "publico",
+      "latitude": -20.21376,
+      "longitude": -40.216232,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Koalas x R. Nova Guiné - Setor Oceânia — Cidade Continental",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-colina-de-laranjerias",
+      "nome": "Academia Popular da Pç. de Colina de Laranjerias",
+      "ramo": "publico",
+      "latitude": -20.187428,
+      "longitude": -40.257947,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Mestre Álvaro x Av. Serra dos Aimorés x Av. Monte Líbano x Av. Monte Carmelo — Colina de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-colina-de-laranjeiras-rotatoria",
+      "nome": "Academia Popular da Pç. de Colina de Laranjeiras (Rotatória)",
+      "ramo": "publico",
+      "latitude": -20.19059,
+      "longitude": -40.265347,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Dom Pedro II x R. Dona Tereza Cristina — Colina de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-do-centro-comunitario-castro-alves",
+      "nome": "Academia Popular do Centro Comunitário Castro Alves",
+      "ramo": "publico",
+      "latitude": -20.243992,
+      "longitude": -40.266768,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. C 2, s/nº — Carapina 1",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-eldorado",
+      "nome": "Academia Popular da Pç. de Eldorado",
+      "ramo": "publico",
+      "latitude": -20.148216,
+      "longitude": -40.263584,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Rio Doce x Av. Martin Pescador — Eldorado",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-do-comite-do-idoso-de-jacaraipe-grupo-para-idosos",
+      "nome": "Academia Popular do Comitê do Idoso de Jacaraípe - Grupo para Idosos",
+      "ramo": "publico",
+      "latitude": -20.147098,
+      "longitude": -40.188831,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Maranhão, nº 415 — Estancia Monazitica",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-do-centro-de-ati-integ-conviver-para-viver-melhor",
+      "nome": "Academia Popular do Centro de Ati. Integ. - Conviver Para Viver Melhor",
+      "ramo": "publico",
+      "latitude": -20.237967,
+      "longitude": -40.276218,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Colibris, s/nº — Eurico Salles",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-helio-ferraz",
+      "nome": "Academia Popular da Pç. de Helio Ferraz",
+      "ramo": "publico",
+      "latitude": -20.241014,
+      "longitude": -40.268068,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Rio Doce x R. Rio Negro x R. Rio Paraná — Helio Ferraz",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-marcus-vinicius-guimaraes-lucas",
+      "nome": "Academia Popular da Pç. Marcus Vinícius Guimarães Lucas",
+      "ramo": "publico",
+      "latitude": -20.129873,
+      "longitude": -40.209491,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Ribeirão Preto x R. Eldorado x Av. São Paulo — Lagoa de Jacaraipe",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-oscar-nunes-de-almeida",
+      "nome": "Academia Popular da Pç. Oscar Nunes de Almeida",
+      "ramo": "publico",
+      "latitude": -20.206269,
+      "longitude": -40.273052,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Dido Fontes x R. 13 de Maio x R. Santa Rita — Jardim Tropical",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-de-manoel-plaza",
+      "nome": "Academia Popular de Manoel Plaza",
+      "ramo": "publico",
+      "latitude": -20.232511,
+      "longitude": -40.269311,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. AB x R. L — Manoel Plaza",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-maringa",
+      "nome": "Academia Popular da Pç. de Maringá",
+      "ramo": "publico",
+      "latitude": -20.162052,
+      "longitude": -40.253605,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Perimetral x R. Um — Maringa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-mata-da-serra",
+      "nome": "Academia Popular da Pç. de Mata da Serra",
+      "ramo": "publico",
+      "latitude": -20.157673,
+      "longitude": -40.245704,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Cacú, s/nº — Mata da Serra",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-rafael-henrique-carvalho-vallim",
+      "nome": "Academia Popular da Pç. Rafael Henrique Carvalho Vallim",
+      "ramo": "publico",
+      "latitude": -20.192437,
+      "longitude": -40.228899,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Copacabana x R. Arpoador — Morada de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-miguel-angelo",
+      "nome": "Academia Popular da Pç. Miguel Ângelo",
+      "ramo": "publico",
+      "latitude": -20.198117,
+      "longitude": -40.247865,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Miguel Ângelo x R. Rafael x R. Renoir — Parque Residencial Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-abraao-felipe",
+      "nome": "Academia Popular da Pç. Abraão Felipe",
+      "ramo": "publico",
+      "latitude": -20.173537,
+      "longitude": -40.282458,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Miguel José x R. Carlos Romão x R. Aristides Corrêa x R. Ornácio Sidônio dos Santos — Pitanga",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-do-trabalhador-bloco-a",
+      "nome": "Academia Popular da Pç. do Trabalhador - Bloco A",
+      "ramo": "publico",
+      "latitude": -20.131799,
+      "longitude": -40.287456,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Bela Vista x R. Continental - Bloco A — Planalto Serrano Bloco A",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-do-portal",
+      "nome": "Academia Popular da Pç. do Portal",
+      "ramo": "publico",
+      "latitude": -20.16632,
+      "longitude": -40.192787,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Japão x R. Hawai x Av. Raul Leão Castello — Portal de Jacaraipe",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-sao-diogo-i",
+      "nome": "Academia Popular da Pç. de São Diogo I",
+      "ramo": "publico",
+      "latitude": -20.217619,
+      "longitude": -40.260807,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Oswaldo Cruz de Souza x R. Euclides da Cunha x R. Joaquim Nabuco — São Diogo",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-de-sao-geraldo",
+      "nome": "Academia Popular de São Geraldo",
+      "ramo": "publico",
+      "latitude": -20.225474,
+      "longitude": -40.264992,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Presdiente Vargas, s/nº — São Geraldo",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-joao-belarmino-de-vasconcelos",
+      "nome": "Academia Popular da Pç. João Belarmino de Vasconcelos",
+      "ramo": "publico",
+      "latitude": -20.138521,
+      "longitude": -40.245187,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Mimosa x Av. Belo Horizonte — Serra Dourada II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-serra-dourada-iii",
+      "nome": "Academia Popular da Pç. de Serra Dourada III",
+      "ramo": "publico",
+      "latitude": -20.136982,
+      "longitude": -40.25345,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Pelicano x Av. São Paulo x R. Gaivota — Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-de-taquara-ii",
+      "nome": "Academia Popular de Taquara II",
+      "ramo": "publico",
+      "latitude": -20.179577,
+      "longitude": -40.25702,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Manoel Lopes, s/n° — Taquara II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-de-pc-de-valparaiso",
+      "nome": "Academia Popular de Pç. de Valparaíso",
+      "ramo": "publico",
+      "latitude": -20.198197,
+      "longitude": -40.260516,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Aloízio Gonçalves Frois x Av. Iriri — Valparaiso",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-vila-nova-de-colares",
+      "nome": "Academia Popular da Pç.de Vila Nova de Colares",
+      "ramo": "publico",
+      "latitude": -20.177675,
+      "longitude": -40.21265,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Colares Junior x R. Alfredo Galeno — Vila Nova de Colares",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-porfiria-maria-da-silva-vailant",
+      "nome": "Academia Popular da Pç. Porfiria Maria da Silva Vailant",
+      "ramo": "publico",
+      "latitude": -20.134074,
+      "longitude": -40.299341,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Argentina x Av. Guarapari — Vista da Serra I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-das-flores",
+      "nome": "Academia Popular da Pç. das Flores",
+      "ramo": "publico",
+      "latitude": -20.174711,
+      "longitude": -40.20799,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Eucaliptos x R. das Margaridas x R. das Avencas x R. Vitória Régia — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-do-mirante",
+      "nome": "Academia Popular da Pç. do Mirante",
+      "ramo": "publico",
+      "latitude": -20.245948,
+      "longitude": -40.269065,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Benedito Soares, s/nº — Carapina 1",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-dr-pedro-feu-rosa",
+      "nome": "Academia Popular da Pç Dr. Pedro Feu Rosa",
+      "ramo": "publico",
+      "latitude": -20.195995,
+      "longitude": -40.271855,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Cedro x R. Peroba do Campo x Bc. do Major — José de Anchieta",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-herondina-de-azevedo",
+      "nome": "Academia Popular da Pç. Herondina de Azevedo",
+      "ramo": "publico",
+      "latitude": -20.193105,
+      "longitude": -40.192607,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. 22 de Abril x Av. 23 de Maio x R. Manoel Bermudes — Manguinhos",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-dos-pescadores",
+      "nome": "Academia Popular da Pç. dos Pescadores",
+      "ramo": "publico",
+      "latitude": -20.056695,
+      "longitude": -40.192372,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Dr. Milton David x Tv. Capitão Bley x Av. Edvaldo Lima x R. Projetada — Nova Almeida Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-aurindo-gomes-da-silva",
+      "nome": "Academia Popular da Pç. Aurindo Gomes da Silva",
+      "ramo": "publico",
+      "latitude": -20.216562,
+      "longitude": -40.245414,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Brasil x R. Pavão — Novo Horizonte",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-jose-pimentel",
+      "nome": "Academia Popular da Pç. José Pimentel",
+      "ramo": "publico",
+      "latitude": -20.157338,
+      "longitude": -40.185252,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Nossa Senhora dos Navegantes x R. Prof. Geraldo Costa Alves x Av. Rômulo Castello — Castelandia",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-planalto-serrano-bloco-b",
+      "nome": "Academia Popular da Pç. de Planalto Serrano - Bloco B",
+      "ramo": "publico",
+      "latitude": -20.126606,
+      "longitude": -40.281607,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Rio de Janeiro x R. Rondônia x Av. São Paulo - Bloco B — Planalto Serrano Bloco B",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-joao-andrade-bloco-c",
+      "nome": "Academia Popular da Pç. João Andrade - Bloco C",
+      "ramo": "publico",
+      "latitude": -20.128081,
+      "longitude": -40.276088,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Guarani x R. Tupinambás - Bloco C — Planalto Serrano Bloco C",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-sargento-manoel-trindade-campos",
+      "nome": "Academia Popular da Pç. Sargento Manoel Trindade Campos",
+      "ramo": "publico",
+      "latitude": -20.152828,
+      "longitude": -40.250684,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Brasília x R. Pica-Pau x R. das Perdizes x R. dos Bem-Te-Vis — Porto Canoa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-praia-de-carapebus",
+      "nome": "Academia Popular da Pç. de Praia de Carapebus",
+      "ramo": "publico",
+      "latitude": -20.233695,
+      "longitude": -40.217623,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Vitória x R. 7 de Setembro — Praia de Carapebus",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-antonio-borges-miguel",
+      "nome": "Academia Popular da Pç. Antônio Borges Miguel",
+      "ramo": "publico",
+      "latitude": -20.125088,
+      "longitude": -40.31432,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Floriano Peixoto x R. Elesbão Alexandre Miranda — Nossa Senhora da Conceição",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-serra-dourada-i",
+      "nome": "Academia Popular da Pç. de Serra Dourada I",
+      "ramo": "publico",
+      "latitude": -20.134989,
+      "longitude": -40.24424,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Vitória, s/nº — Serra Dourada I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-12-de-outubro",
+      "nome": "Academia Popular da Pç. 12 de Outubro",
+      "ramo": "publico",
+      "latitude": -20.182302,
+      "longitude": -40.262381,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Cel. Walfredo Francisco Paiva x R. Ademar Gaspar de Oliveira x R. Dr. Arnaldo Andrade x R. José da Costa Muniz — Taquara I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-vista-da-serra-i",
+      "nome": "Academia Popular da Pç. de Vista da Serra I",
+      "ramo": "publico",
+      "latitude": -20.13588,
+      "longitude": -40.302063,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Mimoso do Sul x R. Marataízes x Tv. Cinco — Vista da Serra I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-paulo-scardine",
+      "nome": "Academia Popular da Pç. Paulo Scardine",
+      "ramo": "publico",
+      "latitude": -20.135227,
+      "longitude": -40.293038,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Eucaliptos x Rod. Governador Mário Costa (lateral) — Vista da Serra II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-albertina-da-penha-barcelos-machado",
+      "nome": "Academia Popular da Pç. Albertina da Penha Barcelos Machado",
+      "ramo": "publico",
+      "latitude": -20.144224,
+      "longitude": -40.267189,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Rio Doce x Av. Laranjeiras — Cidade Pomar",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-estherlita-maria-da-rosa-ozorio",
+      "nome": "Academia Popular da Pç. Estherlita Maria da Rosa Ozorio",
+      "ramo": "publico",
+      "latitude": -20.165944,
+      "longitude": -40.270636,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Cândido da Cunha x Av. Principal x R. Plutão — Barro Branco",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-solar-anchieta",
+      "nome": "Academia Popular da Pç. de Solar Anchieta",
+      "ramo": "publico",
+      "latitude": -20.19801,
+      "longitude": -40.279146,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Moçambique x Av. Fernando Viana Martins — Solar de Anchieta",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-do-jardim-botanico-leonidas-pinto-mori",
+      "nome": "Academia Popular do Jardim Botânico Leônidas Pinto Mori",
+      "ramo": "publico",
+      "latitude": -20.134077,
+      "longitude": -40.309598,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Estudantes, s/n° — Cascata",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-do-parque-da-cidade",
+      "nome": "Academia Popular do Parque da Cidade",
+      "ramo": "publico",
+      "latitude": -20.200601,
+      "longitude": -40.258704,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Anchieta, s/nº — Parque Residencial Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-do-bairro-novo",
+      "nome": "Academia Popular da Pç. do Bairro Novo",
+      "ramo": "publico",
+      "latitude": -20.056832,
+      "longitude": -40.191419,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Nossa Senhora dos Navegantes — Bairro São João",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-antonio-carlos-targino",
+      "nome": "Academia Popular da Pç. Antonio Carlos Targino",
+      "ramo": "publico",
+      "latitude": -20.124383,
+      "longitude": -40.320205,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Aracajú x R. Maceió x R. São Paulo — São Marcos",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-do-centro-de-vivencia-para-idosos-cci",
+      "nome": "Academia Popular do Centro de Vivência para Idosos (CCI)",
+      "ramo": "publico",
+      "latitude": -20.126835,
+      "longitude": -40.305883,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Putiri, s/nº — Serra Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-praca-severiano-dos-santos-silva-severo",
+      "nome": "Academia Popular da Praça Severiano dos Santos Silva - \"Severo\"",
+      "ramo": "publico",
+      "latitude": -20.064671,
+      "longitude": -40.189016,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. São João Batista, s/nº — São João",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-geraldo-lima",
+      "nome": "Academia Popular da Pç. Geraldo Lima",
+      "ramo": "publico",
+      "latitude": -20.13058,
+      "longitude": -40.310278,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Antônio dos Santos, s/nº — Santo Antônio",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-de-reserva-da-morada",
+      "nome": "Academia Popular da Pç. de Reserva da Morada",
+      "ramo": "publico",
+      "latitude": -20.189823,
+      "longitude": -40.218874,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Atlântica, s/nº — Cond Reserva da Morada",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-em-sao-lourenco",
+      "nome": "Academia Popular da Pç. em São Lourenço",
+      "ramo": "publico",
+      "latitude": -20.132084,
+      "longitude": -40.305428,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Alfredo Calmon x R. Manoel Montarroyos x R. Doutor Naly da Encarnação Miranda — São Lourenco",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-maria-marques-de-souza",
+      "nome": "Academia Popular da Pç. Maria Marques de Souza",
+      "ramo": "publico",
+      "latitude": -20.228756,
+      "longitude": -40.286878,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Gonzaga x R. Presidente kennedy — Jardim Carapina",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-praca-do-turco-setor-europa",
+      "nome": "Academia Popular da Praça do Turco - Setor Europa",
+      "ramo": "publico",
+      "latitude": -20.214495,
+      "longitude": -40.233792,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. dos Vikings x R. Paris x R. Madri - Setor Europa — Cidade Continental Setor Europa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-do-ccinter",
+      "nome": "Academia Popular do CCInter",
+      "ramo": "publico",
+      "latitude": -20.173909,
+      "longitude": -40.201412,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Jacarandás, nº 1.035 — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-praca-saudavel-sebastiao-pereira-rosa",
+      "nome": "Academia Popular da Praça Saudável Sebastião Pereira Rosa",
+      "ramo": "publico",
+      "latitude": -20.148644,
+      "longitude": -40.239249,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Varsória x R. Bruxelas x R. Lisboa x R. Madri — Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-praca-em-residencial-vista-do-mestre",
+      "nome": "Academia Popular da Praça em Residencial Vista do Mestre",
+      "ramo": "publico",
+      "latitude": -20.187764,
+      "longitude": -40.27546,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Safira, s/nº — Residencial Vista do Mestre",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-musculacao-academia-popular-da-pc-em-jose-de-anchieta-ii",
+      "nome": "Academia Popular da Pç. em José de Anchieta II",
+      "ramo": "publico",
+      "latitude": -20.197016,
+      "longitude": -40.275054,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Carlos Larica x R. Sergipe x R. Rio Grande do Sul — José de Anchieta",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
           "consultado_em": "2026-09-19"
         }
       ]

@@ -3,7 +3,7 @@
   "esporte": "danca",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento. Pendências de coordenada manual e conferência manual: issue #48. Ramo público: as 58 quadras e campos da relação de quadras e campos esportivos de Vila Velha (planilha de 2020, sem órgão identificado, publicada no Scribd; base do ramo por decisão do mantenedor, 19/09/2026) e os núcleos dos projetos Campeões da Vila e Vila Ativa com vaga na lista oficial da prefeitura (notícia de 09/09/2026), com o ponto do CNEFE ou o do mesmo lugar na relação, por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
   "locais": [
     {
       "id": "vila-velha-danca-prime-academia-praia-da-costa",
@@ -84,6 +84,230 @@
         },
         {
           "url": "https://www.instagram.com/reel/DZ8O41xi1bb/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-praca-esportiva-de-aracas",
+      "nome": "Praça Esportiva de Araçás",
+      "ramo": "publico",
+      "latitude": -20.386357,
+      "longitude": -40.32607,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Montevidéo, Seul e Argel — Araças",
+      "horario": "Segundas e quartas-feiras, das 19h30 às 20h30",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-ginasio-poliesportivo-presidente-joao-goulart-tartarugao",
+      "nome": "Ginásio Poliesportivo Presidente João Goulart (Tartarugão)",
+      "ramo": "publico",
+      "latitude": -20.361918,
+      "longitude": -40.304586,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Itaperuna, 150 — Coqueiral de Itaparica",
+      "horario": "Segundas e quartas-feiras, das 19 às 20 horas; Terças e quintas-feiras, das 7 às 8 horas",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-praca-esportiva-do-ibes",
+      "nome": "Praça Esportiva do Ibes",
+      "ramo": "publico",
+      "latitude": -20.350474,
+      "longitude": -40.314511,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Assis Chateaubriand - Entre as Ruas José Floriano Canal e Assis Chateaubriand — Ibes",
+      "horario": "Segundas e quartas-feiras, das 20 às 21 horas",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-quadra-de-santa-ines",
+      "nome": "Quadra de Santa Inês",
+      "ramo": "publico",
+      "latitude": -20.344481,
+      "longitude": -40.310111,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Deolinda Dadalto - Entre as Ruas São Marcos, São Francisco e Felipe Camarão — Santa Inês",
+      "horario": "Terças e quintas-feiras, das 19h30 às 21h30h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-quadra-de-praia-das-gaivotas",
+      "nome": "Quadra de Praia das Gaivotas",
+      "ramo": "publico",
+      "latitude": -20.374177,
+      "longitude": -40.310885,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Leopoldina Cândida Dias - Entre as Ruas Jorge Risk e Silvia de Oliveira Simões e Av. Pedro Maia de Carvalho — Praia das Gaivotas",
+      "horario": "Segundas e quartas-feiras, das 19 às 21 horas",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-quadra-da-umef-desembargador-ferreira-coelho",
+      "nome": "Quadra da UMEF Desembargador Ferreira Coelho",
+      "ramo": "publico",
+      "latitude": -20.336737,
+      "longitude": -40.308418,
+      "coordenada_origem": "cnefe",
+      "endereco": "Rua Santa Terezinha, nº1 — Glória",
+      "horario": "Segundas e Quartas- feiras, das 19h30 às 20h30",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-quadra-de-jardim-asteca",
+      "nome": "Quadra de Jardim Asteca",
+      "ramo": "publico",
+      "latitude": -20.365581,
+      "longitude": -40.321516,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça das Jardineiras - Entre as Ruas Tulipa e Gardênia — Jardim Asteca",
+      "horario": "Terças e quintas feiras, das 20 às 21",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-umef-ofelia-escobar",
+      "nome": "UMEF Ofélia Escobar",
+      "ramo": "publico",
+      "latitude": -20.340456,
+      "longitude": -40.320484,
+      "coordenada_origem": "cnefe",
+      "endereco": "Rua Ramiro Leal Reis, s/nº — Aribiri",
+      "horario": "Segundas e quartas-feiras, das 19 às 20h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-nucleo-esportivo-barra-do-jucu",
+      "nome": "Núcleo esportivo (Barra do Jucu)",
+      "ramo": "publico",
+      "latitude": -20.427019,
+      "longitude": -40.322593,
+      "coordenada_origem": "cnefe",
+      "endereco": "Av. Anderssem Fidalgo Pereira, 120 — Barra do Jucu",
+      "horario": "Terças e quintas-feiras, das 7 às 8 horas e das 8h10 às 9h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-campo-de-barramares",
+      "nome": "Campo de Barramares",
+      "ramo": "publico",
+      "latitude": -20.437873,
+      "longitude": -40.347587,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Barramares - Av. Califórnia, s/ nº — Barramares",
+      "horario": "Terças e quintas-feiras, das 19 às 20h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-quadra-de-terra-vermelha",
+      "nome": "Quadra de Terra Vermelha",
+      "ramo": "publico",
+      "latitude": -20.442563,
+      "longitude": -40.351066,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça dos Desbravadores - Entre as Ruas Canarinho, Santos Dumont, Andorinhas e Padre Gabriel — Terra Vermelha",
+      "horario": "Terças e quintas-feiras, das 19h30 às 20h30",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-danca-creche-tia-loira",
+      "nome": "Creche Tia Loira",
+      "ramo": "publico",
+      "latitude": -20.429575,
+      "longitude": -40.365085,
+      "coordenada_origem": "cnefe",
+      "endereco": "Rua Carlos Chagas, 711 — Morada da Barra",
+      "horario": "Segundas e quartas-feiras, das 19 às 20h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
           "consultado_em": "2026-09-19"
         }
       ]

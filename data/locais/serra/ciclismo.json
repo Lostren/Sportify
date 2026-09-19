@@ -3,7 +3,7 @@
   "esporte": "ciclismo",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento: academia com bike indoor. Pendências de coordenada manual e conferência manual: issue #48. Ciclovias (ramo público) não pesquisadas.",
+  "notas": "Ramo estabelecimento: academia com bike indoor. Pendências de coordenada manual e conferência manual: issue #48. Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
   "locais": [
     {
       "id": "serra-ciclismo-estacao-fitness",
@@ -21,6 +21,21 @@
         },
         {
           "url": "https://www.instagram.com/p/DPFIFsyERrL/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-ciclismo-pista-de-bicicross-de-novo-porto-canoa",
+      "nome": "Pista de Bicicross de Novo Porto Canoa",
+      "ramo": "publico",
+      "latitude": -20.14393,
+      "longitude": -40.255089,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Rio Amazonas, s/n° — Novo Porto Canoa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
           "consultado_em": "2026-09-19"
         }
       ]

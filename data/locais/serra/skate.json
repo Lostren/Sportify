@@ -1,0 +1,384 @@
+{
+  "cidade": "Serra",
+  "esporte": "skate",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
+  "locais": [
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-rafael-henrique-carvalho-vallim",
+      "nome": "Pista/Rampa de Skate da Pç. Rafael Henrique Carvalho Vallim",
+      "ramo": "publico",
+      "latitude": -20.192222,
+      "longitude": -40.228882,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Copacabana x R. Arpoador — Morada de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-sargento-manoel-trindade-campos",
+      "nome": "Pista/Rampa de Skate da Pç. Sargento Manoel Trindade Campos",
+      "ramo": "publico",
+      "latitude": -20.153291,
+      "longitude": -40.251786,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Brasília x R. Pica-Pau x R. das Perdizes x R. dos Bem-Te-Vis — Porto Canoa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-herondina-de-azevedo",
+      "nome": "Pista/Rampa de Skate da Pç. Herondina de Azevedo",
+      "ramo": "publico",
+      "latitude": -20.193309,
+      "longitude": -40.192253,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. 22 de Abril x Av. 23 de Maio x R. Manoel Bermudes — Manguinhos",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-daniel-souza-simoes-junior-da-pc-joao-belarmino-de-vasconcelos",
+      "nome": "Pista/Rampa de Skate Daniel Souza Simões Junior da Pç. João Belarmino de Vasconcelos",
+      "ramo": "publico",
+      "latitude": -20.13821,
+      "longitude": -40.246023,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Mimosa x Av. Belo Horizonte — Serra Dourada II",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-dos-ipes",
+      "nome": "Pista/Rampa de Skate da Pç. dos Ipês",
+      "ramo": "publico",
+      "latitude": -20.171866,
+      "longitude": -40.252548,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Região Nordeste x Av. Londrina x Av. Região Sudeste — Barcelona",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-de-sao-patricio",
+      "nome": "Pista/Rampa de Skate da Pç. de São Patrício",
+      "ramo": "publico",
+      "latitude": -20.149458,
+      "longitude": -40.19436,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Safira x R. Rubi x R. Turquesa x R. Topázio — São Patricio",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-de-feu-rosa",
+      "nome": "Pista/Rampa de Skate da Pç. de Feu Rosa",
+      "ramo": "publico",
+      "latitude": -20.172078,
+      "longitude": -40.213996,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Flor de Cactus x Av. das Dálias — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-dos-pescadores",
+      "nome": "Pista/Rampa de Skate da Pç. dos Pescadores",
+      "ramo": "publico",
+      "latitude": -20.056245,
+      "longitude": -40.193607,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Dr. Milton David x Tv. Capitão Bley x Av. Edvaldo Lima x R. Projetada — Nova Almeida Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-do-trabalhador-bloco-a",
+      "nome": "Pista/Rampa de Skate da Pç. do Trabalhador - Bloco A",
+      "ramo": "publico",
+      "latitude": -20.13182,
+      "longitude": -40.287684,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Bela Vista x R. Continental - Bloco A — Planalto Serrano Bloco A",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-gessy-verdan-da-silva-praca-da-amasicc-setor-asia",
+      "nome": "Pista/Rampa de Skate da Pç. Gessy Verdan da Silva (Praça da AMASICC) - Setor Ásia",
+      "ramo": "publico",
+      "latitude": -20.221638,
+      "longitude": -40.228181,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Sibéria x Av. Japão - Setor Ásia — Cidade Continental",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-adauto-ferreira-silva",
+      "nome": "Pista/Rampa de Skate da Pç. Adauto Ferreira Silva",
+      "ramo": "publico",
+      "latitude": -20.162797,
+      "longitude": -40.270047,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Salvador x R. Adauto Ferreira Silva x R. Ilheus x R. Camaçari — Parque Residencial Mestre Alvaro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-de-colina-de-laranjeiras-rotatoria",
+      "nome": "Pista/Rampa de Skate da Pç. de Colina de Laranjeiras (Rotatória)",
+      "ramo": "publico",
+      "latitude": -20.190476,
+      "longitude": -40.265254,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Dom Pedro II x R. Dona Tereza Cristina — Colina de Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-modesto-dantas-de-araujo",
+      "nome": "Pista/Rampa de Skate da Pç. Modesto Dantas de Araújo",
+      "ramo": "publico",
+      "latitude": -20.174361,
+      "longitude": -40.20728,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. dos Cravos x R. dos Eucaliptos x R. das Avencas x R. das Margaridas — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-sebastiana-goncalves-da-silva",
+      "nome": "Pista/Rampa de Skate da Pç. Sebastiana Gonçalves da Silva",
+      "ramo": "publico",
+      "latitude": -20.117617,
+      "longitude": -40.31012,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Doze x R. Onze x R. Treze x Tv. Quatorze — Jardim Bela Vista",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-aurindo-gomes-da-silva",
+      "nome": "Pista/Rampa de Skate da Pç. Aurindo Gomes da Silva",
+      "ramo": "publico",
+      "latitude": -20.215736,
+      "longitude": -40.2448,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Brasil x R. Tiê x R. Pavão x R. Quetzal — Novo Horizonte",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-encontro-das-aguas",
+      "nome": "Pista/Rampa de Skate da Pç. Encontro das Águas",
+      "ramo": "publico",
+      "latitude": -20.155644,
+      "longitude": -40.184644,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Abido Saadi x R. Irene Terezinha Grechi Basílio — Parque Jacaraipe",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-abraao-felipe",
+      "nome": "Pista/Rampa de Skate da Pç. Abraão Felipe",
+      "ramo": "publico",
+      "latitude": -20.173881,
+      "longitude": -40.282285,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Miguel José x R. Carlos Romão x R. Aristides Corrêa x R. Ornácio Sidônio dos Santos — Pitanga",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-de-planicie-da-serra",
+      "nome": "Pista/Rampa de Skate da Pç. de Planície da Serra",
+      "ramo": "publico",
+      "latitude": -20.150771,
+      "longitude": -40.244497,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. C x R. F x R. G — Planicie da Serra",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-de-sao-diogo-i",
+      "nome": "Pista/Rampa de Skate da Pç. de São Diogo I",
+      "ramo": "publico",
+      "latitude": -20.217404,
+      "longitude": -40.261082,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Oswaldo Cruz de Souza x R. Euclides da Cunha x R. Joaquim Nabuco — São Diogo I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-de-serra-dourada-iii",
+      "nome": "Pista/Rampa de Skate da Pç. de Serra Dourada III",
+      "ramo": "publico",
+      "latitude": -20.137875,
+      "longitude": -40.253341,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Pelicano x Av. São Paulo x R. Gaivota — Serra Dourada III",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-carmelia-ramos-de-souza",
+      "nome": "Pista/Rampa de Skate da Pç. Carmélia Ramos de Souza",
+      "ramo": "publico",
+      "latitude": -20.139119,
+      "longitude": -40.291071,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Vitória Regia x R. Rouxinol — Campinho da Serra I",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-do-parque-caminho-do-mar",
+      "nome": "Pista/Rampa de Skate do Parque Caminho do Mar",
+      "ramo": "publico",
+      "latitude": -20.212755,
+      "longitude": -40.21203,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Bicanga, s/nº",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-do-bairro-novo",
+      "nome": "Pista/Rampa de Skate da Pç. do Bairro Novo",
+      "ramo": "publico",
+      "latitude": -20.056247,
+      "longitude": -40.19221,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Nossa Senhora dos Navegantes — Nova Almeida Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-do-parque-da-cidade",
+      "nome": "Pista/Rampa de Skate do Parque da Cidade",
+      "ramo": "publico",
+      "latitude": -20.202371,
+      "longitude": -40.261357,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Anchieta, s/nº — Parque Residencial Laranjeiras",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-skate-pista-rampa-de-skate-da-pc-da-familia",
+      "nome": "Pista/Rampa de Skate da Pç. da Família",
+      "ramo": "publico",
+      "latitude": -20.234412,
+      "longitude": -40.288041,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Afonso Claúdio x R. Guarapari x R. Águia Branca — Jardim Carapina",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

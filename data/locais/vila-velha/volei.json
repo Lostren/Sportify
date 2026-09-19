@@ -1,0 +1,495 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "volei",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: as 58 quadras e campos da relação de quadras e campos esportivos de Vila Velha (planilha de 2020, sem órgão identificado, publicada no Scribd; base do ramo por decisão do mantenedor, 19/09/2026) e os núcleos dos projetos Campeões da Vila e Vila Ativa com vaga na lista oficial da prefeitura (notícia de 09/09/2026), com o ponto do CNEFE ou o do mesmo lugar na relação, por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
+  "locais": [
+    {
+      "id": "vila-velha-volei-ginasio-poliesportivo-presidente-joao-goulart-tartarugao",
+      "nome": "Ginásio Poliesportivo Presidente João Goulart (Tartarugão)",
+      "ramo": "publico",
+      "latitude": -20.361918,
+      "longitude": -40.304586,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Itaperuna, nº 150 — Coqueiral de Itaparica",
+      "horario": "Terças e quartas-feiras, das 8 às 10h / Terças e quintas-feiras, das 14 às 16h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-umef-paulo-mares-guia",
+      "nome": "UMEF Paulo Mares Guia",
+      "ramo": "publico",
+      "latitude": -20.355317,
+      "longitude": -40.357728,
+      "coordenada_origem": "cnefe",
+      "endereco": "Praça Arariús, 163 — Cobilândia",
+      "horario": "Terças, quintas e sextas-feiras, das 11:30 às 13:00h (de 10 a 17 anos)",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-praia-das-gaivotas",
+      "nome": "Quadra de Praia das Gaivotas",
+      "ramo": "publico",
+      "latitude": -20.374177,
+      "longitude": -40.310885,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Leopoldina Cândida Dias - Entre as Ruas Jorge Risk e Silvia de Oliveira Simões e Av. Pedro Maia de Carvalho — Praia das Gaivotas",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-praca-esportiva-de-coqueiral-de-itaparica",
+      "nome": "Praça Esportiva de Coqueiral de Itaparica",
+      "ramo": "publico",
+      "latitude": -20.364323,
+      "longitude": -40.303769,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Coqueiral - Entre a Av. Santa Leopoldina e as Ruas Três, Quatro e C — Coqueiral de Itaparica",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-boa-vista-ii",
+      "nome": "Quadra de Boa Vista II",
+      "ramo": "publico",
+      "latitude": -20.35508,
+      "longitude": -40.302166,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Dep. Argilano Dário - Entre as Ruas Raul Pompéia e Gonçalves Dias — Boa Vista II",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-da-gloria",
+      "nome": "Quadra da Glória",
+      "ramo": "publico",
+      "latitude": -20.335228,
+      "longitude": -40.308821,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Eng. Jorge Siqueira - Entre as Ruas Santa Terezinha, Itapagipe, Agenor Barbato e Ruth Yee Onofre — Glória",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-novo-mexico",
+      "nome": "Quadra de Novo México",
+      "ramo": "publico",
+      "latitude": -20.37043,
+      "longitude": -40.318462,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Djalma Miranda Rodrigues - Entre as Ruas Rosa de Prata, do Beijo, Eudálio Fontes Correia e Clodoalda Pimentel de Azevedo — Novo México",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-praca-esportiva-do-ibes",
+      "nome": "Praça Esportiva do Ibes",
+      "ramo": "publico",
+      "latitude": -20.350474,
+      "longitude": -40.314511,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Assis Chateaubriand - Entre as Ruas José Floriano Canal e Assis Chateaubriand — Ibes",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-do-parque-de-cocal",
+      "nome": "Quadra do Parque de Cocal",
+      "ramo": "publico",
+      "latitude": -20.35886,
+      "longitude": -40.304281,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Parque de Cocal - Rua dos Artistas — Cocal",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-santos-dumont",
+      "nome": "Quadra de Santos Dumont",
+      "ramo": "publico",
+      "latitude": -20.35764,
+      "longitude": -40.318054,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Gil Bernardes da Silveira - Rua Gil Bernardes da Silveira — Santos Dumont",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-jardim-guaranhuns",
+      "nome": "Quadra de Jardim Guaranhuns",
+      "ramo": "publico",
+      "latitude": -20.380344,
+      "longitude": -40.321898,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça José Bento Filho - Entre a Av. Sérgio Cardoso e as Ruas Dr. Afonso Schwab, Ceciliano Abel de Almeida e Dr. Dório Silva — Jardim Guaranhuns",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-jardim-asteca",
+      "nome": "Quadra de Jardim Asteca",
+      "ramo": "publico",
+      "latitude": -20.365581,
+      "longitude": -40.321516,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça das Jardineiras - Entre as Ruas Tulipa e Gardênia — Jardim Asteca",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-jardim-colorado",
+      "nome": "Quadra de Jardim Colorado",
+      "ramo": "publico",
+      "latitude": -20.360545,
+      "longitude": -40.31535,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Rosa, Jasmim, Lírio e Saudade — Jardim Colorado",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-praca-esportiva-de-aracas",
+      "nome": "Praça Esportiva de Araçás",
+      "ramo": "publico",
+      "latitude": -20.386357,
+      "longitude": -40.32607,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Montevidéo, Seul e Argel — Araçás",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-jardim-guadalajara",
+      "nome": "Quadra de Jardim Guadalajara",
+      "ramo": "publico",
+      "latitude": -20.354344,
+      "longitude": -40.314589,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Jardim Guadalajara - Entre as Ruas Tuiuti, J e João Tomás Junior — Jardim Guadalajara",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-vila-nova",
+      "nome": "Quadra de Vila Nova",
+      "ramo": "publico",
+      "latitude": -20.364095,
+      "longitude": -40.313816,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Centro Comunitário de Vila Nova - Entre a Av. Junior Marangoni e Ruas Vinte e Dois, Vinte e Três e Trinta e Três — Vila Nova",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-santa-ines",
+      "nome": "Quadra de Santa Inês",
+      "ramo": "publico",
+      "latitude": -20.344481,
+      "longitude": -40.310111,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Deolinda Dadalto - Entre as Ruas São Marcos, São Francisco e Felipe Camarão — Santa Inês",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-praca-esportiva-de-paul",
+      "nome": "Praça Esportiva de Paul",
+      "ramo": "publico",
+      "latitude": -20.327302,
+      "longitude": -40.338464,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Antenor Fassarela - Entre a Av. Jerônimo Monteiro e a Rua José David Moscon — Paul",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-cavalieri",
+      "nome": "Quadra de Cavalieri",
+      "ramo": "publico",
+      "latitude": -20.340645,
+      "longitude": -40.324892,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Egisto Tomazini, Ambrosina Rabbi e Piauí — Cavalieri",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-argolas",
+      "nome": "Quadra de Argolas",
+      "ramo": "publico",
+      "latitude": -20.327259,
+      "longitude": -40.343826,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Senador Monjardim — Argolas",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-dom-joao-batista",
+      "nome": "Quadra de Dom João Batista",
+      "ramo": "publico",
+      "latitude": -20.337639,
+      "longitude": -40.319072,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua São José — Dom João Batista",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-praca-esportiva-de-ilha-das-flores",
+      "nome": "Praça Esportiva de Ilha das Flores",
+      "ramo": "publico",
+      "latitude": -20.334638,
+      "longitude": -40.330983,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça da Quadra de Esportes - Entre as Ruas Zequinha de Abreu e Pedrolino Nascimento — Ilha das Flores",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-santa-rita",
+      "nome": "Quadra de Santa Rita",
+      "ramo": "publico",
+      "latitude": -20.354684,
+      "longitude": -40.334047,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Carlos Lindenberg - abaixo do viaduto — Santa Rita",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-praca-esportiva-de-cobilandia",
+      "nome": "Praça Esportiva de Cobilândia",
+      "ramo": "publico",
+      "latitude": -20.355305,
+      "longitude": -40.356146,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Vereador Sebastião Cibien - Entre as Avenidas João Francisco Gonçalves, Mal. Humberto Castelo Branco e Jacinto Admiral e Rua Papa João XXIII — Cobilândia",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-jardim-marilandia",
+      "nome": "Quadra de Jardim Marilândia",
+      "ramo": "publico",
+      "latitude": -20.356743,
+      "longitude": -40.349346,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça da Igreja Católica - Entre a Rua Piracicaba e a Av. Mal. Humberto Castelo Branco — Jardim Marilândia",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-praca-esportiva-de-vale-encantado",
+      "nome": "Praça Esportiva de Vale Encantado",
+      "ramo": "publico",
+      "latitude": -20.37555,
+      "longitude": -40.348441,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Álvaro Rocha (Praça Cristalina) - Entre as Ruas São Gonçalo e Cedrolândia — Vale Encantado",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-nova-america",
+      "nome": "Quadra de Nova América",
+      "ramo": "publico",
+      "latitude": -20.345926,
+      "longitude": -40.356508,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Nova América - Entre a Av. Otávio Borin e a Rua Florânia — Nova América",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-ginasio-poliesportivo-municipal-osvaldo-ruy",
+      "nome": "Ginásio Poliesportivo Municipal Osvaldo Ruy",
+      "ramo": "publico",
+      "latitude": -20.329196,
+      "longitude": -40.350353,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Osvaldo Ruy — São Torquato",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-planalto",
+      "nome": "Quadra de Planalto",
+      "ramo": "publico",
+      "latitude": -20.351383,
+      "longitude": -40.339731,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Esportes Dair Araújo Prado - Entre as Ruas Castro Alves e Rui Barbosa — Planalto",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-riviera-da-barra",
+      "nome": "Quadra de Riviera da Barra",
+      "ramo": "publico",
+      "latitude": -20.430409,
+      "longitude": -40.338332,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Getúlio Vargas - Entre as Avenidas Espírito Santo e Vitória — Riviera da Barra",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-da-barra-do-jucu",
+      "nome": "Quadra da Barra do Jucu",
+      "ramo": "publico",
+      "latitude": -20.427352,
+      "longitude": -40.327099,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça dos Pássaros - Entre as Rua das Garças e das Andorinhas — Barra do Jucu",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-volei-quadra-de-terra-vermelha",
+      "nome": "Quadra de Terra Vermelha",
+      "ramo": "publico",
+      "latitude": -20.442563,
+      "longitude": -40.351066,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça dos Desbravadores - Entre as Ruas Canarinho, Santos Dumont, Andorinhas e Padre Gabriel — Terra Vermelha",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}

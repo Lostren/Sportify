@@ -3,7 +3,7 @@
   "esporte": "natacao",
   "cobertura": "parcial",
   "pesquisado_em": "2026-09-19",
-  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público não pesquisado.",
+  "notas": "Ramo estabelecimento, gerado por scripts/locais/gerar.ts. Pendências de coordenada e de conferência manual: issue #48. Ramo público: a camada \"Equipamento Público Comunitário - Esporte\" do portal Serra em Mapas (Prefeitura da Serra, ao vivo) e os núcleos com vaga na lista oficial da prefeitura (notícia de 10/09/2026), por scripts/locais/publico.ts. Fora: equipamento particular, dentro de escola (é dos alunos), em construção ou reforma, autódromo e bocha. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
   "locais": [
     {
       "id": "serra-natacao-acqua-serra",
@@ -17,6 +17,51 @@
       "fontes": [
         {
           "url": "https://www.instagram.com/reel/DU87WqUEWUj/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-natacao-piscina-da-estacao-conhecimento",
+      "nome": "Piscina da Estação Conhecimento",
+      "ramo": "publico",
+      "latitude": -20.211546,
+      "longitude": -40.234761,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Meridional, s/nº — Bicanga",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-natacao-piscina-do-centro-de-vivencia-para-idosos-cci",
+      "nome": "Piscina do Centro de Vivência para Idosos (CCI)",
+      "ramo": "publico",
+      "latitude": -20.126808,
+      "longitude": -40.305623,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Putiri, s/nº — Serra Centro",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "serra-natacao-piscina-do-ccinter",
+      "nome": "Piscina do CCInter",
+      "ramo": "publico",
+      "latitude": -20.174073,
+      "longitude": -40.201492,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "R. Jacarandás, nº 1.035 — Feu Rosa",
+      "fontes": [
+        {
+          "url": "https://mapas.serra.es.gov.br/server/rest/services/GeoSerra_v02/Equipamento_Publico_Comunitario_Esporte/FeatureServer/60",
           "consultado_em": "2026-09-19"
         }
       ]

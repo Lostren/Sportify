@@ -1,0 +1,839 @@
+{
+  "cidade": "Vila Velha",
+  "esporte": "futebol",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo público: as 58 quadras e campos da relação de quadras e campos esportivos de Vila Velha (planilha de 2020, sem órgão identificado, publicada no Scribd; base do ramo por decisão do mantenedor, 19/09/2026) e os núcleos dos projetos Campeões da Vila e Vila Ativa com vaga na lista oficial da prefeitura (notícia de 09/09/2026), com o ponto do CNEFE ou o do mesmo lugar na relação, por scripts/locais/publico.ts. Núcleo sem ponto é pendência de coordenada manual (issue #48).",
+  "locais": [
+    {
+      "id": "vila-velha-futebol-campo-de-barramares",
+      "nome": "Campo de Barramares",
+      "ramo": "publico",
+      "latitude": -20.437873,
+      "longitude": -40.347587,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Avenidas Califórnia, Pres. Kennedy e Boa Vista e Rua Botafogo — Barramares",
+      "horario": "Segundas e quartas-feiras, das 14 às 16h30; Sábado, das 9 às 11h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-normilia-da-cunha",
+      "nome": "Campo de Normília da Cunha",
+      "ramo": "publico",
+      "latitude": -20.44628,
+      "longitude": -40.354021,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Antônio Elias do Espírito Santo — Normília da Cunha",
+      "horario": "Terças e quintas-feiras, das 7 às 9h30 e das 16 às 19h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-morada-da-barra",
+      "nome": "Campo de Morada da Barra",
+      "ramo": "publico",
+      "latitude": -20.428715,
+      "longitude": -40.368285,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Dez de Agosto e José do Patrocínio e Avenidas Independência e Central — Morada da Barra",
+      "horario": "Segundas e quartas-feiras, das 7 às 9h30 e das 16 às 19 h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-ginasio-poliesportivo-presidente-joao-goulart-tartarugao",
+      "nome": "Ginásio Poliesportivo Presidente João Goulart (Tartarugão)",
+      "ramo": "publico",
+      "latitude": -20.361918,
+      "longitude": -40.304586,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Itaperuna, nº 150 — Arena Tartarugão",
+      "horario": "Segundas e quartas-feiras, das 8 às 9h, das 9 às 10h, das 16 às 17h e das 17 às 18h",
+      "fontes": [
+        {
+          "url": "https://www.vilavelha.es.gov.br/noticias/2026/09/prefeitura-oferece-mais-de-3-mil-vagas-em-atividades-fisicas-nos-bairros-47015",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-praia-das-gaivotas",
+      "nome": "Campo de Praia das Gaivotas",
+      "ramo": "publico",
+      "latitude": -20.377691,
+      "longitude": -40.314419,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Benedito Marques Lima (Bené) - Entre as Ruas Orminda Machado Duarte e Itabaiana — Praia das Gaivotas",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-praia-das-gaivotas",
+      "nome": "Quadra de Praia das Gaivotas",
+      "ramo": "publico",
+      "latitude": -20.374177,
+      "longitude": -40.310885,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Leopoldina Cândida Dias - Entre as Ruas Jorge Risk e Silvia de Oliveira Simões e Av. Pedro Maia de Carvalho — Praia das Gaivotas",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-do-nacional",
+      "nome": "Campo do Nacional",
+      "ramo": "publico",
+      "latitude": -20.356803,
+      "longitude": -40.29751,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Aroldo Pereira do Nascimento — Coqueiral de Itaparica",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-boa-vista-i",
+      "nome": "Campo de Boa Vista I",
+      "ramo": "publico",
+      "latitude": -20.353532,
+      "longitude": -40.30156,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rubem Braga — Boa Vista I",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-da-prainha",
+      "nome": "Campo da Prainha",
+      "ramo": "publico",
+      "latitude": -20.328711,
+      "longitude": -40.292369,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Parque Estadual da Prainha - Av. Antônio Ferreira de Queiroz — Centro",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-praca-esportiva-de-coqueiral-de-itaparica",
+      "nome": "Praça Esportiva de Coqueiral de Itaparica",
+      "ramo": "publico",
+      "latitude": -20.364323,
+      "longitude": -40.303769,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Coqueiral - Entre a Av. Santa Leopoldina e as Ruas Três, Quatro e C — Coqueiral de Itaparica",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-jockey-de-itaparica",
+      "nome": "Campo de Jockey de Itaparica",
+      "ramo": "publico",
+      "latitude": -20.385531,
+      "longitude": -40.320112,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça do Jockey de Itaparica - Av. Piauí — Jockey de Itaparica",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-boa-vista-ii",
+      "nome": "Quadra de Boa Vista II",
+      "ramo": "publico",
+      "latitude": -20.35508,
+      "longitude": -40.302166,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Dep. Argilano Dário - Entre as Ruas Raul Pompéia e Gonçalves Dias — Boa Vista II",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-da-gloria",
+      "nome": "Quadra da Glória",
+      "ramo": "publico",
+      "latitude": -20.335228,
+      "longitude": -40.308821,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Eng. Jorge Siqueira - Entre as Ruas Santa Terezinha, Itapagipe, Agenor Barbato e Ruth Yee Onofre — Glória",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-novo-mexico",
+      "nome": "Quadra de Novo México",
+      "ramo": "publico",
+      "latitude": -20.37043,
+      "longitude": -40.318462,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Djalma Miranda Rodrigues - Entre as Ruas Rosa de Prata, do Beijo, Eudálio Fontes Correia e Clodoalda Pimentel de Azevedo — Novo México",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-praca-esportiva-do-ibes",
+      "nome": "Praça Esportiva do Ibes",
+      "ramo": "publico",
+      "latitude": -20.350474,
+      "longitude": -40.314511,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Assis Chateaubriand - Entre as Ruas José Floriano Canal e Assis Chateaubriand — Ibes",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-vila-nova",
+      "nome": "Campo de Vila Nova",
+      "ramo": "publico",
+      "latitude": -20.364445,
+      "longitude": -40.313232,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Tio Souza - Entre a Av. Junior Marangoni e Ruas Dois, Três e Nove — Vila Nova",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-do-parque-de-cocal",
+      "nome": "Quadra do Parque de Cocal",
+      "ramo": "publico",
+      "latitude": -20.35886,
+      "longitude": -40.304281,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Parque de Cocal - Rua dos Artistas — Cocal",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-santos-dumont",
+      "nome": "Quadra de Santos Dumont",
+      "ramo": "publico",
+      "latitude": -20.35764,
+      "longitude": -40.318054,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Gil Bernardes da Silveira - Rua Gil Bernardes da Silveira — Santos Dumont",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-jardim-guaranhuns",
+      "nome": "Quadra de Jardim Guaranhuns",
+      "ramo": "publico",
+      "latitude": -20.380344,
+      "longitude": -40.321898,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça José Bento Filho - Entre a Av. Sérgio Cardoso e as Ruas Dr. Afonso Schwab, Ceciliano Abel de Almeida e Dr. Dório Silva — Jardim Guaranhuns",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-pontal-de-garcas",
+      "nome": "Campo de Pontal de Garças",
+      "ramo": "publico",
+      "latitude": -20.393469,
+      "longitude": -40.340873,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Pontal das Garças - Entre as Ruas Tucano, Faisão, Pavão e Mutum — Pontal de Garças",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-jardim-asteca",
+      "nome": "Quadra de Jardim Asteca",
+      "ramo": "publico",
+      "latitude": -20.365581,
+      "longitude": -40.321516,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça das Jardineiras - Entre as Ruas Tulipa e Gardênia — Jardim Asteca",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-santa-monica-popular",
+      "nome": "Campo de Santa Mônica Popular",
+      "ramo": "publico",
+      "latitude": -20.364753,
+      "longitude": -40.310738,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça do Abrigo - Entre as Ruas Tanego Piratininga de Barros, Targina Maria do Nascimento Sobrinho e Projetada — Santa Mônica Popular",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-jardim-colorado",
+      "nome": "Quadra de Jardim Colorado",
+      "ramo": "publico",
+      "latitude": -20.360545,
+      "longitude": -40.31535,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Rosa, Jasmim, Lírio e Saudade — Jardim Colorado",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-praca-esportiva-de-aracas",
+      "nome": "Praça Esportiva de Araçás",
+      "ramo": "publico",
+      "latitude": -20.386357,
+      "longitude": -40.32607,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Montevidéo, Seul e Argel — Araçás",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-pontal-das-garcas",
+      "nome": "Campo de Pontal das Garças",
+      "ramo": "publico",
+      "latitude": -20.390556,
+      "longitude": -40.334823,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre a Av. Gaivotas e Rua Arara — Pontal das Garças",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-jardim-asteca",
+      "nome": "Campo de Jardim Asteca",
+      "ramo": "publico",
+      "latitude": -20.365703,
+      "longitude": -40.324639,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Açucena e dos Anjos — Jardim Asteca",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-novo-mexico",
+      "nome": "Campo de Novo México",
+      "ramo": "publico",
+      "latitude": -20.370761,
+      "longitude": -40.321585,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Rosa Vermelha — Novo México",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-brisamar",
+      "nome": "Campo de Brisamar",
+      "ramo": "publico",
+      "latitude": -20.358852,
+      "longitude": -40.314367,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Jasmim — Brisamar",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-ilha-dos-bentos",
+      "nome": "Campo de Ilha dos Bentos",
+      "ramo": "publico",
+      "latitude": -20.36887,
+      "longitude": -40.314082,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua dos Laranjais — Ilha dos Bentos",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-jardim-guadalajara",
+      "nome": "Quadra de Jardim Guadalajara",
+      "ramo": "publico",
+      "latitude": -20.354344,
+      "longitude": -40.314589,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Jardim Guadalajara - Entre as Ruas Tuiuti, J e João Tomás Junior — Jardim Guadalajara",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-santa-ines",
+      "nome": "Quadra de Santa Inês",
+      "ramo": "publico",
+      "latitude": -20.344481,
+      "longitude": -40.310111,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Deolinda Dadalto - Entre as Ruas São Marcos, São Francisco e Felipe Camarão — Santa Inês",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-praca-esportiva-de-paul",
+      "nome": "Praça Esportiva de Paul",
+      "ramo": "publico",
+      "latitude": -20.327302,
+      "longitude": -40.338464,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Antenor Fassarela - Entre a Av. Jerônimo Monteiro e a Rua José David Moscon — Paul",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-santa-rita",
+      "nome": "Campo de Santa Rita",
+      "ramo": "publico",
+      "latitude": -20.348645,
+      "longitude": -40.330759,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Emygdio Ferreira do Sacramento e Laurentino Ferreira — Santa Rita",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-vila-garrido",
+      "nome": "Campo de Vila Garrido",
+      "ramo": "publico",
+      "latitude": -20.340567,
+      "longitude": -40.336424,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas São Sebastião, Jupter e Capitão Vieira de Melo — Vila Garrido",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-do-santos",
+      "nome": "Campo do Santos",
+      "ramo": "publico",
+      "latitude": -20.34072,
+      "longitude": -40.320028,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Ramiro Leal Reis — Aribiri",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-cavalieri",
+      "nome": "Quadra de Cavalieri",
+      "ramo": "publico",
+      "latitude": -20.340645,
+      "longitude": -40.324892,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Egisto Tomazini, Ambrosina Rabbi e Piauí — Cavalieri",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-argolas",
+      "nome": "Quadra de Argolas",
+      "ramo": "publico",
+      "latitude": -20.327259,
+      "longitude": -40.343826,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Senador Monjardim — Argolas",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-dom-joao-batista",
+      "nome": "Quadra de Dom João Batista",
+      "ramo": "publico",
+      "latitude": -20.337639,
+      "longitude": -40.319072,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua São José — Dom João Batista",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-praca-esportiva-de-ilha-das-flores",
+      "nome": "Praça Esportiva de Ilha das Flores",
+      "ramo": "publico",
+      "latitude": -20.334638,
+      "longitude": -40.330983,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça da Quadra de Esportes - Entre as Ruas Zequinha de Abreu e Pedrolino Nascimento — Ilha das Flores",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-santa-rita",
+      "nome": "Quadra de Santa Rita",
+      "ramo": "publico",
+      "latitude": -20.354684,
+      "longitude": -40.334047,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Av. Carlos Lindenberg - abaixo do viaduto — Santa Rita",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-do-ataide",
+      "nome": "Campo do Ataíde",
+      "ramo": "publico",
+      "latitude": -20.345274,
+      "longitude": -40.32709,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Prof. Humberto de Campos — Ataíde",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-praca-esportiva-de-cobilandia",
+      "nome": "Praça Esportiva de Cobilândia",
+      "ramo": "publico",
+      "latitude": -20.355305,
+      "longitude": -40.356146,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Vereador Sebastião Cibien - Entre as Avenidas João Francisco Gonçalves, Mal. Humberto Castelo Branco e Jacinto Admiral e Rua Papa João XXIII — Cobilândia",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-jardim-marilandia",
+      "nome": "Quadra de Jardim Marilândia",
+      "ramo": "publico",
+      "latitude": -20.356743,
+      "longitude": -40.349346,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça da Igreja Católica - Entre a Rua Piracicaba e a Av. Mal. Humberto Castelo Branco — Jardim Marilândia",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-praca-esportiva-de-vale-encantado",
+      "nome": "Praça Esportiva de Vale Encantado",
+      "ramo": "publico",
+      "latitude": -20.37555,
+      "longitude": -40.348441,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Álvaro Rocha (Praça Cristalina) - Entre as Ruas São Gonçalo e Cedrolândia — Vale Encantado",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-nova-america",
+      "nome": "Quadra de Nova América",
+      "ramo": "publico",
+      "latitude": -20.345926,
+      "longitude": -40.356508,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Nova América - Entre a Av. Otávio Borin e a Rua Florânia — Nova América",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-ginasio-poliesportivo-municipal-osvaldo-ruy",
+      "nome": "Ginásio Poliesportivo Municipal Osvaldo Ruy",
+      "ramo": "publico",
+      "latitude": -20.329196,
+      "longitude": -40.350353,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Osvaldo Ruy — São Torquato",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-planalto",
+      "nome": "Quadra de Planalto",
+      "ramo": "publico",
+      "latitude": -20.351383,
+      "longitude": -40.339731,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Esportes Dair Araújo Prado - Entre as Ruas Castro Alves e Rui Barbosa — Planalto",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-riviera-da-barra",
+      "nome": "Quadra de Riviera da Barra",
+      "ramo": "publico",
+      "latitude": -20.430409,
+      "longitude": -40.338332,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça Getúlio Vargas - Entre as Avenidas Espírito Santo e Vitória — Riviera da Barra",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-do-retiro-do-congo",
+      "nome": "Campo do Retiro do Congo",
+      "ramo": "publico",
+      "latitude": -20.467863,
+      "longitude": -40.368767,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Rua Eupídio Biasutti — Retiro do Congo",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-cidade-da-barra",
+      "nome": "Campo de Cidade da Barra",
+      "ramo": "publico",
+      "latitude": -20.436772,
+      "longitude": -40.340331,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Entre as Ruas Manuel Bandeira, Olavo Bilac e Raimundo Correa — Cidade da Barra",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-santa-paula-ii",
+      "nome": "Campo de Santa Paula II",
+      "ramo": "publico",
+      "latitude": -20.415147,
+      "longitude": -40.337151,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça de Santa Paula II - Entre a Av. Doutor Dório Silva e a Rua Santa Inês — Santa Paula II",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-da-barra-do-jucu",
+      "nome": "Quadra da Barra do Jucu",
+      "ramo": "publico",
+      "latitude": -20.427352,
+      "longitude": -40.327099,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça dos Pássaros - Entre as Rua das Garças e das Andorinhas — Barra do Jucu",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-quadra-de-terra-vermelha",
+      "nome": "Quadra de Terra Vermelha",
+      "ramo": "publico",
+      "latitude": -20.442563,
+      "longitude": -40.351066,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Praça dos Desbravadores - Entre as Ruas Canarinho, Santos Dumont, Andorinhas e Padre Gabriel — Terra Vermelha",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vila-velha-futebol-campo-de-nova-ponta-da-fruta",
+      "nome": "Campo de Nova Ponta da Fruta",
+      "ramo": "publico",
+      "latitude": -20.525941,
+      "longitude": -40.370471,
+      "coordenada_origem": "fonte-oficial",
+      "endereco": "Na Avenida Atlântica — Nova Ponta da Fruta",
+      "fontes": [
+        {
+          "url": "https://pt.scribd.com/document/806755194/RELACAO-DE-QUADRAS-E-CAMPOS-ESPORTIVOS-DE-VILA-VELHA",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
