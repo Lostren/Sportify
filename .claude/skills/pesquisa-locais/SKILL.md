@@ -114,25 +114,36 @@ subagente com WebSearch/WebFetch não (teste de skate em Vitória, 19/09/2026: ~
 para 3 locais). Esportes com tipo público na pré-pesquisa: musculação, vôlei, basquete, futebol,
 skate, ciclismo, corrida, dança, jiu-jitsu, natação, tênis, yoga e beach tennis.
 
-1. **Bases oficiais, por código:** GeoWeb de Vitória (camada Equipamento Urbano,
-   `equipamento_urbano.zip`, agosto de 2020) e GeoBases-ES. Dão a coordenada (`fonte-oficial`)
-   e o tipo do equipamento.
-2. **Listas vigentes das prefeituras e dos programas** (Cariacica Saudável, Estações
+1. **Bases oficiais, por código:** em Vitória, a camada Equipamento Público do GeoWeb, ao vivo
+   no serviço de dados abertos (`scripts/locais/geoweb.ts`; não o shapefile de download, que é
+   de agosto de 2020); nas outras cidades, o GeoBases-ES. Dão a coordenada (`fonte-oficial`) e
+   o tipo do equipamento.
+2. **Listas vigentes das prefeituras e dos programas:** em Vitória, as turmas do VIVAcidade,
+   portal de inscrições da prefeitura (`scripts/locais/vivacidade.ts`), com local, modalidade,
+   horário e o `codLocal` do ponto na camada. Nas outras cidades (Cariacica Saudável, Estações
    Cidadania, Campeões da Vila...): achadas pelo Serper, lidas por código, guardadas no cache.
 3. **Casamento** lista × base: com ponto na base, `fonte-oficial`; senão, o endereço no CNEFE;
    senão, pendência de coordenada manual.
 4. **Juiz** (Sonnet, sem ferramentas) só para o ambíguo: equipamento sem esporte escrito,
    núcleo sem endereço.
 
-`ramo: "publico"`, sem `cnpj`. Resultado em `~/.cache/sportify-locais/publico-<cidade>.json`.
+Vitória sai inteira de `scripts/locais/publico.ts` (`--so <codLocal,...>` para teste), sem Serper e
+sem juiz. `ramo: "publico"`, sem `cnpj`. Resultado em `~/.cache/sportify-locais/publico-<cidade>.json`.
 Cota do Serper para o ramo: **150 buscas** (decisão de 19/09/2026).
 
 **Regras (decisões de 19/09/2026):**
 - **Prova:** a lista oficial vigente da prefeitura ou do programa vale mesmo com mais de 12
   meses — equipamento público raramente fecha. Notícia de desativação tira o local.
-- **Quadra, pista ou campo da base sem programa entra:** o ponto do GeoWeb é a fonte, salvo
-  notícia de demolição ou desativação; `notas` do arquivo diz que a base é de 2020. Local novo
-  que não está na base sai do CNEFE ou é pendência de coordenada manual.
+- **Programa:** entra o local com turma vigente de esporte escrito na modalidade (ginástica,
+  hidroginástica, funcional e "lutas" não contam). A prova é a página de inscrição da turma; o
+  horário vai resumido ("SEG a SEX 6h–10h e 17h–21h"). Núcleo em escola ou colégio particular
+  entra: o programa é público e gratuito.
+- **Quadra, pista ou campo da base sem programa entra:** o ponto da base é a fonte, salvo
+  notícia de demolição ou desativação. Quadra poliesportiva sem esporte escrito entra em
+  futebol, vôlei e basquete; pista de bicicross, em ciclismo; bocha e piscina de recreação
+  ficam fora. As unidades do mesmo lugar (quadras 1 a 4, ginásio e quadra do mesmo complexo, a
+  até 100 m) entram uma vez por esporte. Local novo que não está na base sai do CNEFE ou é
+  pendência de coordenada manual.
 - **Aula pública** (yoga, dança, beach tennis em praça ou orla) entra, no ponto da praça, se o
   programa publica o horário.
 - **Serviço de saúde não é local de prática.** Módulo SOE (avaliação e orientação ao

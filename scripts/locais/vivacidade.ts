@@ -83,3 +83,49 @@ export function locaisDasTurmas(turmas: Turma[], hoje: string): LocalDoPrograma[
   }
   return [...locais.values()]
 }
+
+const DIAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB']
+
+/** "SEG, TER, QUA, QUI e SEX" → "SEG a SEX"; dias soltos ficam como vêm. */
+function resumirDias(dias: string): string {
+  const lista = dias.split(/,\s*|\s+e\s+/).map((d) => d.trim().toUpperCase())
+  const indices = lista.map((d) => DIAS.indexOf(d.replace('Á', 'A')))
+  const seguidos = indices.every((d, i) => d >= 0 && (i === 0 || d === indices[i - 1]! + 1))
+  return seguidos && lista.length >= 3 ? `${lista[0]} a ${lista.at(-1)}` : dias
+}
+
+/** "06:00h" → minutos; 360. */
+const minutos = (hora: string) => {
+  const [h, m] = hora.replace('h', '').split(':').map(Number)
+  return h! * 60 + (m ?? 0)
+}
+/** 360 → "6h"; 405 → "6h45". */
+const hora = (min: number) =>
+  `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`
+
+/**
+ * Os horários das turmas num texto curto: as faixas seguidas dos mesmos dias viram uma.
+ * ["SEG e QUA 06:00h às 07:00h", "SEG e QUA 07:00h às 08:00h"] → "SEG e QUA 6h–8h".
+ */
+export function resumirHorarios(horarios: string[]): string {
+  const porDias = new Map<string, [number, number][]>()
+  for (const texto of horarios) {
+    const achado = /^(.*?)\s+(\d{1,2}:\d{2}h?)\s+às\s+(\d{1,2}:\d{2}h?)$/.exec(texto.trim())
+    if (!achado) continue
+    const faixas = porDias.get(achado[1]!) ?? []
+    faixas.push([minutos(achado[2]!), minutos(achado[3]!)])
+    porDias.set(achado[1]!, faixas)
+  }
+  return [...porDias.entries()]
+    .map(([dias, faixas]) => {
+      faixas.sort((a, b) => a[0] - b[0])
+      const juntas: [number, number][] = []
+      for (const [inicio, fim] of faixas) {
+        const ultima = juntas.at(-1)
+        if (ultima && inicio <= ultima[1]) ultima[1] = Math.max(ultima[1], fim)
+        else juntas.push([inicio, fim])
+      }
+      return `${resumirDias(dias)} ${juntas.map(([i, f]) => `${hora(i)}–${hora(f)}`).join(' e ')}`
+    })
+    .join('; ')
+}

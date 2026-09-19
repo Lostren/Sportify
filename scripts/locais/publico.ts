@@ -26,7 +26,13 @@ import {
   URL_EQUIPAMENTO_PUBLICO,
   type Equipamento,
 } from './geoweb'
-import { locaisDasTurmas, URL_TURMAS, URL_VIVACIDADE, type Turma } from './vivacidade'
+import {
+  locaisDasTurmas,
+  resumirHorarios,
+  URL_TURMAS,
+  URL_VIVACIDADE,
+  type Turma,
+} from './vivacidade'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
 const opcao = (nome: string) => {
@@ -101,7 +107,7 @@ for (const local of locaisDasTurmas(turmas, hoje)) {
       nome: local.nome,
       endereco: `${local.endereco} — ${local.bairro}`,
       origem: 'programa',
-      horario: local.horarios[esporte]?.join('; ') || undefined,
+      horario: resumirHorarios(local.horarios[esporte] ?? []) || undefined,
       fontes: [
         {
           url: `${URL_VIVACIDADE}inscricao/inscrever/${local.turmas[esporte]}`,

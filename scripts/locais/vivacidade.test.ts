@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { esporteDaModalidade, locaisDasTurmas, type Turma } from './vivacidade'
+import { esporteDaModalidade, locaisDasTurmas, resumirHorarios, type Turma } from './vivacidade'
 
 describe('esporteDaModalidade', () => {
   it('só o esporte escrito na modalidade', () => {
@@ -54,5 +54,25 @@ describe('locaisDasTurmas', () => {
       },
       turmas: { futebol: 1, natacao: 2 },
     })
+  })
+})
+
+describe('resumirHorarios', () => {
+  it('junta as faixas seguidas dos mesmos dias e resume a semana', () => {
+    expect(
+      resumirHorarios([
+        'SEG, TER, QUA, QUI e SEX 06:00h às 07:00h',
+        'SEG, TER, QUA, QUI e SEX 07:00h às 08:00h',
+        'SEG, TER, QUA, QUI e SEX 18:00h às 19:00h',
+        'SEG, TER, QUA, QUI e SEX 17:00h às 18:00h',
+        'TER e QUI 14:40h às 15:30h',
+      ]),
+    ).toBe('SEG a SEX 6h–8h e 17h–19h; TER e QUI 14h40–15h30')
+  })
+
+  it('faixas com intervalo ficam separadas', () => {
+    expect(
+      resumirHorarios(['SEG, QUA e SEX 07:00h às 07:40h', 'SEG, QUA e SEX 07:45h às 08:25h']),
+    ).toBe('SEG, QUA e SEX 7h–7h40 e 7h45–8h25')
   })
 })
