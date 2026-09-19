@@ -1,0 +1,130 @@
+{
+  "cidade": "Vitória",
+  "esporte": "yoga",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Pendência de coordenada manual: VIX Academia Jardim da Penha (Av. Anísio Fernandes Coelho, 845). Qualytá tem dois CNPJs; entra o do endereço da prova (Rua Florêncio Baptista, 485). Ramo público (yoga em praça e orla) não pesquisado.",
+  "locais": [
+    {
+      "id": "vitoria-yoga-top-fitness",
+      "nome": "Top Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.290247,
+      "longitude": -40.291988,
+      "coordenada_origem": "cnefe",
+      "cnpj": "05841029000110",
+      "endereco": "Av. Anísio Fernandes Coelho, 264 — Jardim da Penha",
+      "site": "https://www.topfitness.com.br/",
+      "fontes": [
+        {
+          "url": "https://www.topfitness.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-yoga-academia-boa-forma",
+      "nome": "Academia Boa Forma",
+      "ramo": "estabelecimento",
+      "latitude": -20.282658,
+      "longitude": -40.299665,
+      "coordenada_origem": "cnefe",
+      "cnpj": "07711318000120",
+      "endereco": "Av. Hugo Viola, 360 — Jardim da Penha",
+      "site": "https://boaformajp.com.br/",
+      "fontes": [
+        {
+          "url": "https://boaformajp.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-yoga-bodytech-shopping-vitoria",
+      "nome": "Bodytech Shopping Vitória",
+      "ramo": "estabelecimento",
+      "latitude": -20.312155,
+      "longitude": -40.289131,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "24835569000216",
+      "endereco": "Av. Américo Buaiz, 200 — Enseada do Suá",
+      "site": "https://www.bodytech.com.br/academia/shopping-vitoria",
+      "fontes": [
+        {
+          "url": "https://www.bodytech.com.br/academia/shopping-vitoria",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-yoga-reverence-studio-de-danca",
+      "nome": "Reverence Studio de Dança",
+      "ramo": "estabelecimento",
+      "latitude": -20.285678,
+      "longitude": -40.293571,
+      "coordenada_origem": "cnefe",
+      "cnpj": "21633764000194",
+      "endereco": "Rua Dr. Cyro Lopes Pereira, 509 — Jardim da Penha",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/reverencestudio/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-yoga-salute-academia",
+      "nome": "Salute Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.257769,
+      "longitude": -40.26857,
+      "coordenada_origem": "cnefe",
+      "cnpj": "06940680000100",
+      "endereco": "Rua Júlia Lacourt Penna, 867 — Jardim Camburi",
+      "site": "http://www.saluteacademia.com.br/",
+      "fontes": [
+        {
+          "url": "http://www.saluteacademia.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-yoga-academia-acqua-fitness",
+      "nome": "Academia Acqua Fitness",
+      "ramo": "estabelecimento",
+      "latitude": -20.275249,
+      "longitude": -40.294091,
+      "coordenada_origem": "cnefe",
+      "cnpj": "03399366000173",
+      "endereco": "Av. Desembargador Dermeval Lyrio, 245 — Mata da Praia",
+      "site": "https://www.academiaacquafitness.com.br/",
+      "fontes": [
+        {
+          "url": "https://www.academiaacquafitness.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-yoga-qualyta",
+      "nome": "Qualytá",
+      "ramo": "estabelecimento",
+      "latitude": -20.245597,
+      "longitude": -40.270648,
+      "coordenada_origem": "cnefe",
+      "cnpj": "21180917000276",
+      "endereco": "Rua Florêncio Baptista, 485 — Jardim Camburi",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/qualyta_centrodetreinamento/",
+          "consultado_em": "2026-09-18"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DTaYc6yjad3/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    }
+  ]
+}

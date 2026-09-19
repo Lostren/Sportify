@@ -1,0 +1,86 @@
+{
+  "cidade": "Vitória",
+  "esporte": "jiu-jitsu",
+  "cobertura": "parcial",
+  "pesquisado_em": "2026-09-19",
+  "notas": "Ramo estabelecimento. Ramo público não pesquisado.",
+  "locais": [
+    {
+      "id": "vitoria-jiu-jitsu-b-fight-house",
+      "nome": "B Fight House",
+      "ramo": "estabelecimento",
+      "latitude": -20.282437,
+      "longitude": -40.301689,
+      "coordenada_origem": "cnefe-aproximada",
+      "cnpj": "54889214000190",
+      "endereco": "Av. Fernando Ferrari, 510 — Jardim da Penha",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/bfighthouse/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DcokjuAJjAS/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-jiu-jitsu-centro-de-lutas-jardim-da-penha",
+      "nome": "Centro de Lutas Jardim da Penha",
+      "ramo": "estabelecimento",
+      "latitude": -20.286487,
+      "longitude": -40.297304,
+      "coordenada_origem": "cnefe",
+      "cnpj": "30021483000171",
+      "endereco": "Rua Eugenílio Ramos, 665 — Jardim da Penha",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/centrodelutasjdpenha/reels/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/p/Dc8yvtpnHsX/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-jiu-jitsu-salute-academia",
+      "nome": "Salute Academia",
+      "ramo": "estabelecimento",
+      "latitude": -20.257769,
+      "longitude": -40.26857,
+      "coordenada_origem": "cnefe",
+      "cnpj": "06940680000100",
+      "endereco": "Rua Júlia Lacourt Penna, 867 — Jardim Camburi",
+      "site": "http://www.saluteacademia.com.br/",
+      "fontes": [
+        {
+          "url": "http://www.saluteacademia.com.br/",
+          "consultado_em": "2026-09-18"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-jiu-jitsu-villela-fight-club",
+      "nome": "Villela Fight Club",
+      "ramo": "estabelecimento",
+      "latitude": -20.267522,
+      "longitude": -40.298599,
+      "coordenada_origem": "cnefe",
+      "cnpj": "66671192000176",
+      "endereco": "Av. Fernando Ferrari, 2102 — Goiabeiras",
+      "fontes": [
+        {
+          "url": "https://www.instagram.com/villelafightclub/",
+          "consultado_em": "2026-09-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DanPmGYgLs3/",
+          "consultado_em": "2026-09-19"
+        }
+      ]
+    }
+  ]
+}
