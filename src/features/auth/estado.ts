@@ -2,23 +2,10 @@
  * Estado devolvido pelas Server Actions de auth para as telas.
  *
  * Fica em módulo próprio porque um arquivo `'use server'` só pode exportar funções
- * assíncronas — as constantes de estado inicial não caberiam lá.
+ * assíncronas — as constantes de estado inicial não caberiam lá. A forma genérica saiu
+ * daqui para `@/lib/formulario` quando a comunidade passou a usá-la também.
  */
-export type EstadoDeFormulario<Campo extends string, Status extends string> = {
-  status: 'inicial' | 'erro' | Status
-  /** Mensagem geral, anunciada por `role="alert"` no topo do formulário. */
-  mensagem?: string
-  /** Erros por campo, no formato do `flatten().fieldErrors` do Zod. */
-  erros?: Partial<Record<Campo, string[]>>
-  /**
-   * O que o usuário digitou, devolvido para repovoar os campos. Senha nunca entra
-   * aqui: voltaria no payload da resposta e no HTML da página.
-   *
-   * O React 19 limpa o formulário depois de uma action, então repovoar por
-   * `defaultValue` é o que impede o usuário de redigitar tudo por causa de um erro.
-   */
-  valores?: Partial<Record<Campo, string>>
-}
+import type { EstadoDeFormulario } from '@/lib/formulario'
 
 /**
  * Os campos de endereço, compartilhados pelo cadastro e pela edição de perfil.

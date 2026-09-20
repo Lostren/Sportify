@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { DatalistField, TextField } from '@/components/ui/field'
 import type { ModoDeEndereco } from '@/features/locations/endereco'
 
-import { useValorDoServidor } from './usar-valor-do-servidor'
+import { useValorDoServidor } from '@/lib/usar-valor-do-servidor'
 
 type Props = {
   /** Os bairros de cada cidade, na chave do `id` da cidade. */

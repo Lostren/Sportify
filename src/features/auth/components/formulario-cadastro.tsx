@@ -10,7 +10,7 @@ import type { Cidade } from '@/features/cities/queries'
 import { cadastrar } from '../actions'
 import { ESTADO_INICIAL_DO_CADASTRO } from '../estado'
 import { CampoDeEndereco } from './campo-de-endereco'
-import { useValorDoServidor } from './usar-valor-do-servidor'
+import { useSelectDoServidor } from '@/lib/usar-valor-do-servidor'
 
 type Props = {
   cidades: readonly Cidade[]
@@ -30,7 +30,7 @@ export function FormularioDeCadastro({ cidades, bairrosPorCidade, proximo }: Pro
 
   // Controlado porque o campo de endereço mostra os bairros desta cidade, e precisa saber
   // qual é antes do envio.
-  const [cityId, setCityId] = useValorDoServidor(estado.valores?.cityId ?? '')
+  const [cityId, setCityId, refCidade] = useSelectDoServidor(estado.valores?.cityId ?? '')
 
   if (estado.status === 'confirmar-email') {
     return (
@@ -122,6 +122,7 @@ export function FormularioDeCadastro({ cidades, bairrosPorCidade, proximo }: Pro
           autoComplete="address-level2"
           required
           placeholder="Escolha…"
+          ref={refCidade}
           value={cityId}
           onChange={(evento) => setCityId(evento.target.value)}
           erro={estado.erros?.cityId}

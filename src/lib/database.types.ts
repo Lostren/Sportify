@@ -94,6 +94,137 @@ export type Database = {
           },
         ]
       }
+      group_members: {
+        Row: {
+          group_id: string
+          joined_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          group_id: string
+          joined_at?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          group_id?: string
+          joined_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "group_stats"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          city_id: string
+          contact_url: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          level: string | null
+          location_id: string | null
+          meets_days: number[] | null
+          meets_time: string | null
+          name: string
+          sport_slug: string
+        }
+        Insert: {
+          city_id: string
+          contact_url?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          level?: string | null
+          location_id?: string | null
+          meets_days?: number[] | null
+          meets_time?: string | null
+          name: string
+          sport_slug: string
+        }
+        Update: {
+          city_id?: string
+          contact_url?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          level?: string | null
+          location_id?: string | null
+          meets_days?: number[] | null
+          meets_time?: string | null
+          name?: string
+          sport_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "groups_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "groups_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "groups_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "groups_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "sport_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "groups_sport_slug_fkey"
+            columns: ["sport_slug"]
+            isOneToOne: false
+            referencedRelation: "sports"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -175,6 +306,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_submissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -259,9 +397,36 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      group_stats: {
+        Row: {
+          group_id: string | null
+          member_count: number | null
+        }
+        Relationships: []
+      }
+      public_profiles: {
+        Row: {
+          avatar_path: string | null
+          display_name: string | null
+          id: string | null
+        }
+        Insert: {
+          avatar_path?: string | null
+          display_name?: string | null
+          id?: string | null
+        }
+        Update: {
+          avatar_path?: string | null
+          display_name?: string | null
+          id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      dias_de_encontro_validos: { Args: { dias: number[] }; Returns: boolean }
+      is_admin: { Args: { target_group: string }; Returns: boolean }
+      is_member: { Args: { target_group: string }; Returns: boolean }
       nearby_locations: {
         Args: {
           p_lat: number
@@ -283,6 +448,7 @@ export type Database = {
           website: string
         }[]
       }
+      shares_group_with: { Args: { target: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
