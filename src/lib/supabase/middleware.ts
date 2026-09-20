@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { ROTA_DA_NOVA_SENHA } from '@/features/auth/proximo'
+import { ROTA_DA_COMUNIDADE } from '@/features/community/rotas'
 import type { Database } from '@/lib/database.types'
 
 import { supabaseEnv } from './env'
@@ -11,8 +12,18 @@ import { supabaseEnv } from './env'
  *
  * `/esporte/[slug]` fica de fora de propósito — a página de detalhe é pública e
  * indexável (Fase 4), e é ela que dá ao produto alguma superfície de busca.
+ *
+ * `/comunidade` entra inteira. Grupo é aberto para quem tem conta, não para quem não
+ * tem (decisão A, §8): todas as policies da migration 010 comparam com `auth.uid()`,
+ * então sem sessão a tela renderizaria uma lista vazia em vez de pedir login.
  */
-const ROTAS_PRIVADAS = ['/quiz', '/resultado', '/perfil', ROTA_DA_NOVA_SENHA] as const
+const ROTAS_PRIVADAS = [
+  '/quiz',
+  '/resultado',
+  '/perfil',
+  ROTA_DA_COMUNIDADE,
+  ROTA_DA_NOVA_SENHA,
+] as const
 
 /**
  * Telas de entrada: quem já tem sessão não deveria vê-las.

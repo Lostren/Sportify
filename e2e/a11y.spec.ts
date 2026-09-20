@@ -79,6 +79,33 @@ test('as telas com sessão passam no axe', async ({ page, usuario }) => {
   await conferir(page, `/resultado/${await ultimaSubmissaoId(usuario)}`)
   await conferir(page, '/perfil')
   await conferir(page, '/perfil/editar')
+  await conferir(page, '/comunidade')
+  await conferir(page, '/comunidade/novo')
+})
+
+/**
+ * A página do grupo tem o que nenhuma outra tela com sessão tem: uma lista de pessoas
+ * e dois botões que são `<form>` de uma linha. Vale conferir com um grupo de verdade —
+ * a tela vazia esconde justamente a lista.
+ */
+test('a página de um grupo passa no axe', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+
+  await page.goto('/comunidade/novo')
+  await page.getByLabel('Nome do grupo').fill('Corrida da orla, sábado 7h')
+  await page.getByLabel('Esporte').selectOption({ label: 'Corrida' })
+  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
+  await page.getByRole('checkbox', { name: 'Ter' }).check()
+  await page.getByLabel('Horário').fill('06:00')
+  await page.getByLabel('Como é o treino').fill('5 km em ritmo leve, do quiosque 5.')
+  await page.getByLabel('Link do grupo').fill('https://chat.whatsapp.com/AbC123xyz')
+  await page.getByRole('button', { name: 'Criar grupo' }).click()
+  await page.waitForURL(/\/comunidade\/[0-9a-f-]{36}$/)
+
+  await conferir(page, page.url())
+  // A edição tem o campo de dias, que é um grupo de caixas com rótulo próprio — o
+  // arranjo que o axe reprova quando o `role="group"` fica sem nome acessível.
+  await conferir(page, `${page.url()}/editar`)
 })
 
 /**

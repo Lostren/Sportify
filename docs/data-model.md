@@ -300,6 +300,47 @@ create view group_stats with (security_invoker = off) as
 identidade. É a exceção que confirma a regra, e por isso está escrita em vez de
 implícita.
 
+### Como o grupo se encontra (migration 012)
+
+Quatro colunas que o plano original não previa, e que existem porque a v3 sem elas não
+fechava o ciclo: dava para descobrir um grupo, entrar e ver uma lista de nomes — e não
+havia como combinar de aparecer.
+
+```sql
+alter table groups
+  add column description  text check (char_length(description) <= 600),
+  add column contact_url  text,
+  add column meets_days   smallint[],   -- ISO-8601: 1 = segunda … 7 = domingo
+  add column meets_time   time;         -- hora de relógio, sem fuso
+```
+
+**`time` e não `timestamptz`.** "Sábado 7h" é um compromisso semanal que se repete, não
+um ponto na linha do tempo. Com fuso seria preciso escolher uma data para ancorá-lo, e o
+horário andaria sozinho no horário de verão. O fuso é implícito e único — o produto
+inteiro é Grande Vitória.
+
+**Dias em array, não em tabela.** "Terça e quinta 6h" é o caso comum, e uma
+`group_meetings` custaria um join em toda listagem. O que isto **não** cobre é horário
+diferente por dia ("terça 6h, sábado 8h"), e o caminho de volta não é aditivo: migraria
+dado existente. Se aparecer grupo assim, é sinal de que a tabela era a escolha certa.
+
+**Dias e hora andam juntos ou nenhum** (`groups_encontro_completo`): meio horário é pior
+que nenhum, porque parece informação.
+
+⚠️ **`contact_url` tem allowlist de domínios, no banco e na action.** O grupo é aberto
+(decisão A) e o site é público: qualquer conta cria um grupo e vira admin dele por
+trigger. URL livre aqui seria um campo de phishing hospedado por nós. Só `wa.me`,
+`chat.whatsapp.com`, `api.whatsapp.com` e `instagram.com` — acrescentar um domínio custa
+uma linha; descobrir que aceitamos qualquer coisa não tem conserto barato.
+
+**Por que isto, e não chat.** O chat da v4 (§6) resolveria o mesmo problema, e é a peça
+mais cara do plano e a que mais encosta no escopo negativo do brief §5 ("não é rede
+social"). A pesquisa que embasou o grupo aberto achou o argumento contra construí-lo
+agora: o grupo informal mais bem estudado da região não tem estrutura institucional e já
+conversa no WhatsApp. `contact_url` leva até lá em vez de competir — e mantém o Sportify
+como camada de descoberta, que é onde ele tem vantagem. Chat continua no plano; deixou de
+ser pré-requisito para a v3 servir para alguma coisa.
+
 ## 6. v4 — Chat e eventos
 
 ```sql
@@ -533,13 +574,14 @@ Ver §7.
 | `007` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade (`nearby_locations`) — aplicada em produção em 18/09/2026 | v2 |
 | `008` | coluna `kind` em `sport_locations` (estabelecimento ou público) e `nearby_locations` devolvendo-a (issue #37) — aplicada em produção em 18/09/2026 | v2 |
 | `009` | `profiles.postal_code` e o `update` estreitado para incluí-la (issue #37) — aplicada em produção em 19/09/2026 | v2 |
-| `010` | `closed_at` em `sport_locations`, ignorada por `nearby_locations` e pela leitura pública (issue #40) | v2 |
-| `011` | `location_reports` | v2 |
-| `012` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
-| `013` | `shares_group_with()`, view `public_profiles` | v3 |
-| `014` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
-| `015` | `events`, `event_rsvps` | v4 |
-| `016` | buckets de storage e policies | v4 |
+| `010` | `groups`, `group_members`, `is_member()`, `is_admin()`, `add_creator_as_admin()`, `group_stats`, RLS | v3 |
+| `011` | `shares_group_with()`, view `public_profiles` | v3 |
+| `012` | `groups.description`, `contact_url`, `meets_days`, `meets_time`; allowlist de domínios | v3 |
+| `013` | `closed_at` em `sport_locations`, ignorada por `nearby_locations` e pela leitura pública (issue #40) | v2 |
+| `014` | `location_reports` | v2 |
+| `015` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
+| `016` | `events`, `event_rsvps` | v4 |
+| `017` | buckets de storage e policies | v4 |
 
 Quatro migrations não estavam neste plano, e cada uma empurrou o resto um número abaixo.
 As duas de correção da Fase 5 (`004` e `005`) foram as primeiras. Depois a pesquisa de
@@ -548,8 +590,23 @@ de equipamentos públicos, e a `009`, quando a tela de locais precisou do CEP gu
 perfil para abrir já listando. Ficam registradas em vez de renumeradas: migration aplicada
 não muda de nome, e a numeração do plano nunca foi promessa — é ordem.
 
-Por isso `location_reports`, que o plano original chamava de `009`, é hoje a `011`, e o
-`closed_at` da issue #40 ocupa a `010`.
+A v3 mexeu na tabela por dois motivos. O primeiro é o caso limpo da regra: as duas
+migrations da comunidade estavam no plano, como `012` e `013`, e nenhuma migration nova
+apareceu — elas só foram construídas antes das duas da v2 que ainda faltavam. Então são a
+`010` e a `011`.
+
+O segundo é uma migration que o plano **não** previa, a `012`. Ela existe porque a v3, do
+jeito que o plano a desenhava, não fechava o ciclo: dava para descobrir um grupo, entrar
+nele e ver uma lista de nomes — e não havia como combinar de aparecer. O plano jogava isso
+inteiro para o chat da v4, e chat é a peça mais cara e a que mais encosta no escopo negativo
+do brief §5. A `012` resolve por outro caminho, muito mais barato: o grupo diz quando treina
+e aponta para onde ele já conversa. Ver §5.
+
+Com ela, `closed_at` e `location_reports` descem três números, e a v4 inteira desce um.
+Ordem se reordena; o que nunca muda de nome é migration já aplicada, e nenhuma destas foi.
+
+Por isso `location_reports`, que o plano original chamava de `009`, é hoje a `012`, e o
+`closed_at` da issue #40 ocupa a `011`.
 
 Toda migration cria a tabela **e** habilita RLS com suas políticas, no mesmo arquivo.
 Nunca como passo manual no painel — foi assim que as políticas de `profiles` e

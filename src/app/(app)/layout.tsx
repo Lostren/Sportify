@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { BotaoDeSair } from '@/features/auth/components/botao-sair'
 import { usuarioAtual } from '@/features/auth/queries'
+import { ROTA_DA_COMUNIDADE } from '@/features/community/rotas'
 
 /**
  * Moldura das telas com sessão. O grupo `(app)` não vira segmento de URL — `/quiz` e
@@ -26,8 +27,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
 
           <div className="flex items-center gap-4">
+            {/* O primeiro item de menu de verdade. Entra porque a comunidade não tem
+                outra porta: sem ele, `/comunidade` só se alcança digitando a URL, e uma
+                tela que ninguém encontra não está no ar. */}
+            <Link
+              href={ROTA_DA_COMUNIDADE}
+              className="text-text-3 hover:text-text-1 text-sm underline-offset-4 hover:underline"
+            >
+              Comunidade
+            </Link>
+
             {/* O nome é o caminho para o perfil: dá o destino sem gastar um item de menu
-                num cabeçalho que ainda não tem menu. */}
+                a mais. */}
             {usuario ? (
               <Link
                 href="/perfil"

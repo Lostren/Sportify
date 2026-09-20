@@ -61,6 +61,11 @@ contagem (linha, consulta, tabelas) as (
     ('A-contagem|public.cities',           'select count(*) as n from public.cities',           array['public.cities']),
     ('A-contagem|public.profiles',         'select count(*) as n from public.profiles',         array['public.profiles']),
     ('A-contagem|public.quiz_submissions', 'select count(*) as n from public.quiz_submissions', array['public.quiz_submissions']),
+    -- A comunidade (migration 010). Entram aqui, e `sport_locations` não, porque estas duas
+    -- guardam o que só o usuário produziu: grupo perdido na restauração não volta de
+    -- importação nenhuma.
+    ('A-contagem|public.groups',           'select count(*) as n from public.groups',           array['public.groups']),
+    ('A-contagem|public.group_members',    'select count(*) as n from public.group_members',    array['public.group_members']),
     ('A-contagem|auth.users',              'select count(*) as n from auth.users',              array['auth.users']),
     ('A-contagem|auth.identities',         'select count(*) as n from auth.identities',         array['auth.identities']),
     -- O ledger vem num dump à parte (docs/rollback.md §5.5). Esquecê-lo dá `?ausente`.
@@ -76,7 +81,16 @@ contagem (linha, consulta, tabelas) as (
      array['auth.users', 'auth.identities']),
     ('B-reverso|auth.users|sem-perfil',
      'select count(*) as n from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id)',
-     array['auth.users', 'public.profiles'])
+     array['auth.users', 'public.profiles']),
+    -- Grupo sem nenhum membro é grupo que ninguém administra: o trigger `groups_creator_admin`
+    -- não rodou, ou o último membro saiu. Nenhuma FK vigia isso, e a carga roda com as FKs
+    -- desligadas de qualquer forma. Não tem de ser zero — tem de coincidir com a origem.
+    ('B-reverso|public.groups|sem-membro',
+     'select count(*) as n from public.groups g where not exists (select 1 from public.group_members m where m.group_id = g.id)',
+     array['public.groups', 'public.group_members']),
+    ('B-reverso|public.groups|sem-admin',
+     'select count(*) as n from public.groups g where not exists (select 1 from public.group_members m where m.group_id = g.id and m.role = ''admin'')',
+     array['public.groups', 'public.group_members'])
 
   union all
 
@@ -395,10 +409,13 @@ retrato as (
   union all
 
   -- 8. Funções de `public`, pela assinatura, com security definer, search_path, ACL e
-  --    dono. As três do projeto são `set search_path = ''`, e `handle_new_user` é
-  --    security definer — roda como o DONO, então trocar o dono muda quem ela é. O
-  --    corpo entra como hash da definição inteira: corpo trocado com os mesmos atributos
-  --    passava limpo.
+  --    dono. Todas as do projeto são `set search_path = ''`, e várias são security
+  --    definer — rodam como o DONO, então trocar o dono muda quem elas são. Nas da
+  --    comunidade (010 e 011) isso é a própria razão de existirem: `is_member`,
+  --    `is_admin` e `shares_group_with` só quebram a recursão da RLS porque rodam fora
+  --    dela, e `add_creator_as_admin` escreve papel de admin, então a ACL dela tem de
+  --    seguir só do dono. O corpo entra como hash da definição inteira: corpo trocado
+  --    com os mesmos atributos passava limpo.
   select '8-funcao|' || p.oid::regprocedure::text
        || '|secdef=' || p.prosecdef::text
        || '|config=' || coalesce(array_to_string(p.proconfig, ','), '-')

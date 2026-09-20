@@ -4,7 +4,15 @@ import { entrar, expect, test } from './apoio/fixtures'
  * O middleware é a primeira linha, antes do render. Estas rotas eram verificadas à mão
  * a cada mudança; aqui elas passam a falhar sozinhas.
  */
-for (const rota of ['/quiz', '/resultado', '/perfil', '/perfil/editar', '/nova-senha']) {
+for (const rota of [
+  '/quiz',
+  '/resultado',
+  '/perfil',
+  '/perfil/editar',
+  '/comunidade',
+  '/comunidade/novo',
+  '/nova-senha',
+]) {
   test(`${rota} exige sessão`, async ({ page }) => {
     const resposta = await page.goto(rota)
 
