@@ -112,3 +112,31 @@ test('o token da própria pessoa não reescreve coluna fora das quatro', async (
     expect(recusado.texto).toContain('42501')
   }
 })
+
+/**
+ * Regressão de um defeito que estava no ar.
+ *
+ * Um `<select>` controlado não sobrevive ao reset de formulário do React 19: o reset
+ * devolve a seleção a `option.defaultSelected`, que o React escreve na montagem e nunca
+ * mais, e como a prop `value` não muda entre o envio e o erro, ele não reescreve o DOM.
+ * O sintoma era mudo e perigoso — quem trocava de cidade e errava o CEP via a cidade
+ * voltar sozinha para a anterior, pronta para ser salva sem ninguém notar.
+ *
+ * Foi encontrado construindo a tela de criar grupo, que tem três `<select>`, e o
+ * conserto vive em `useSelectDoServidor`. Este teste é a rede das duas telas.
+ */
+test('erro de validação não desfaz a cidade escolhida', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto('/perfil/editar')
+
+  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
+  await expect(page.getByLabel('Cidade')).toHaveValue(/.+/)
+  const escolhida = await page.getByLabel('Cidade').inputValue()
+
+  // CEP que não é de nenhuma das quatro cidades: erro de campo, com `valores` de volta.
+  await page.getByLabel('Seu CEP').fill('99999999')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+
+  await expect(page.getByText('Esse CEP não é de')).toBeVisible()
+  await expect(page.getByLabel('Cidade')).toHaveValue(escolhida)
+})

@@ -10,7 +10,7 @@ import type { Cidade } from '@/features/cities/queries'
 import { atualizarPerfil } from '../actions'
 import { ESTADO_INICIAL_DO_PERFIL } from '../estado'
 import { CampoDeEndereco } from './campo-de-endereco'
-import { useValorDoServidor } from './usar-valor-do-servidor'
+import { useSelectDoServidor } from '@/lib/usar-valor-do-servidor'
 
 type Props = {
   cidades: readonly Cidade[]
@@ -52,7 +52,7 @@ export function FormularioDePerfil({ cidades, bairrosPorCidade, atual }: Props) 
   }
 
   // Controlado porque o campo de endereço mostra os bairros desta cidade.
-  const [cityId, setCityId] = useValorDoServidor(valor.cityId)
+  const [cityId, setCityId, refCidade] = useSelectDoServidor(valor.cityId)
 
   return (
     <form action={acao} className="space-y-5">
@@ -113,6 +113,7 @@ export function FormularioDePerfil({ cidades, bairrosPorCidade, atual }: Props) 
           autoComplete="address-level2"
           required
           placeholder="Escolha…"
+          ref={refCidade}
           value={cityId}
           onChange={(evento) => setCityId(evento.target.value)}
           erro={estado.erros?.cityId}
