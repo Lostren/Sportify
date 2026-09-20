@@ -35,7 +35,7 @@ function carregar(): Promise<Indice> {
     for (const pasta of PASTAS) {
       const bruto = await readFile(join(process.cwd(), 'data', 'ceps', `${pasta}.json`), 'utf8')
       const arquivo = JSON.parse(bruto) as ArquivoDeCeps
-      const pontos = arquivo.ceps.map((c) => ({ ...c, cidade: arquivo.cidade }))
+      const pontos = canonizarBairros(arquivo.ceps.map((c) => ({ ...c, cidade: arquivo.cidade })))
 
       for (const ponto of pontos) porCep.set(ponto.cep, ponto)
       porCidade.set(arquivo.cidade, bairrosDoArquivo(pontos))
@@ -65,6 +65,93 @@ export async function pontoDoCep(cep: string): Promise<PontoDeCep | null> {
 export type Bairro = {
   nome: string
   cep: string
+}
+
+/**
+ * As grafias do bairro, unificadas.
+ *
+ * O bairro vem do `DSC_LOCALIDADE` do CNEFE, que é texto livre digitado endereço por endereço,
+ * e o CNEFE não tem código de bairro — `COD_SETOR` é setor censitário, mais fino. O
+ * `gerar-ceps.ts` já faz voto majoritário, mas **por CEP**: se "Consolacao" ganha em 27 CEPs e
+ * "Consoacao" em 1, as duas sobrevivem, porque ninguém comparou um CEP com o outro.
+ *
+ * Aqui o voto acontece por cidade. São só duas regras, e as duas são conservadoras de
+ * propósito: das 111 grafias parecidas nas quatro cidades, a maioria é bairro **de verdade
+ * diferente** — "Serra Dourada I/II/III", "Santa Lucia" e "Santa Luiza", "Moscoso" e "Parque
+ * Moscoso". Juntar por semelhança apagaria bairro real, então não se junta por semelhança.
+ *
+ *   1. Numeral romano e arábico no último termo são a mesma subdivisão: "Taquara I" e
+ *      "Taquara 1".
+ *   2. "Bairro X" é "X" — mas só quando "X" existe sozinho naquela cidade. Sem essa condição,
+ *      "Bairro de Lourdes" viraria "de Lourdes", e ele é o nome de verdade.
+ *
+ * O que fica na tela é a grafia mais frequente do grupo, e não a primeira nem a mais curta.
+ * Os erros de digitação que sobram ("Consoacao", "Vila Nova de Colres") continuam à vista: são
+ * ~46 pares que exigem decisão humana, e inventá-la aqui seria pior que mostrá-los.
+ */
+const ROMANOS: Record<string, string> = { I: '1', II: '2', III: '3', IV: '4', V: '5' }
+
+function chaveDoBairro(nome: string): string {
+  const termos = nome
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, ' ')
+    .trim()
+    .split(' ')
+
+  const ultimo = termos[termos.length - 1]
+  const arabico = ultimo ? ROMANOS[ultimo] : undefined
+  if (arabico) termos[termos.length - 1] = arabico
+
+  return termos.join(' ')
+}
+
+function canonizarBairros(pontos: readonly PontoDeCep[]): PontoDeCep[] {
+  const porChave = new Map<string, Map<string, number>>()
+  for (const ponto of pontos) {
+    const chave = chaveDoBairro(ponto.bairro)
+    const nomes = porChave.get(chave) ?? new Map<string, number>()
+    nomes.set(ponto.bairro, (nomes.get(ponto.bairro) ?? 0) + 1)
+    porChave.set(chave, nomes)
+  }
+
+  // Regra 2, e a condição que a torna segura: só cai o "Bairro " que deixa para trás um nome
+  // que a cidade já usa sozinho.
+  const grupoDe = new Map<string, string>()
+  for (const chave of porChave.keys()) {
+    const semPrefixo = chave.replace(/^BAIRRO /, '')
+    grupoDe.set(chave, semPrefixo !== chave && porChave.has(semPrefixo) ? semPrefixo : chave)
+  }
+
+  const nomesDoGrupo = new Map<string, Map<string, number>>()
+  for (const [chave, nomes] of porChave) {
+    const grupo = grupoDe.get(chave) ?? chave
+    const acumulado = nomesDoGrupo.get(grupo) ?? new Map<string, number>()
+    for (const [nome, quantos] of nomes) acumulado.set(nome, (acumulado.get(nome) ?? 0) + quantos)
+    nomesDoGrupo.set(grupo, acumulado)
+  }
+
+  const vencedor = new Map<string, string>()
+  for (const [grupo, nomes] of nomesDoGrupo) {
+    // Quando o grupo tem uma forma sem o "Bairro " da frente, é ela que aparece: a regra 2 só
+    // junta depois de provar que o nome existe sozinho na cidade, e aí o prefixo é ruído de
+    // digitação do recenseamento — "Monte Belo", e não "Bairro Monte Belo".
+    const todos = [...nomes]
+    const semPrefixo = todos.filter(([nome]) => !/^bairro /i.test(nome))
+    const candidatos = semPrefixo.length > 0 ? semPrefixo : todos
+
+    // Mais CEPs ganha; empate sai em ordem alfabética, para o resultado não depender da ordem
+    // de leitura do arquivo.
+    const melhor = candidatos.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))[0]
+    if (melhor) vencedor.set(grupo, melhor[0])
+  }
+
+  return pontos.map((ponto) => {
+    const grupo = grupoDe.get(chaveDoBairro(ponto.bairro))
+    const nome = grupo ? vencedor.get(grupo) : undefined
+    return nome ? { ...ponto, bairro: nome } : ponto
+  })
 }
 
 /** Índice por cidade, construído junto com a tabela de CEPs e guardado com ela. */

@@ -109,3 +109,52 @@ export function SelectField({
     </Envelope>
   )
 }
+
+/**
+ * Um campo de texto com lista de sugestões: `<input list>` mais `<datalist>`.
+ *
+ * Existe para o bairro, que em Serra tem 178 opções. Um `<select>` desse tamanho obriga a
+ * rolar procurando, e o CNEFE ainda deixa grafias parecidas na lista (`ceps.ts` junta o que dá
+ * sem adivinhar). Digitando, quem mora em Jardim Camburi escreve "cambu" e acha — e as duas
+ * grafias que sobraram param de importar, porque as duas aparecem e as duas levam ao mesmo
+ * lugar.
+ *
+ * Nativo, e não uma combobox própria: filtra sem JavaScript nosso, o teclado funciona como o
+ * usuário já espera e não há foco para gerenciar à mão. O preço é que o navegador não valida
+ * o que foi digitado — quem valida é o servidor, que confere o par cidade/bairro de qualquer
+ * jeito.
+ */
+export function DatalistField({
+  label,
+  name,
+  erro,
+  dica,
+  className,
+  opcoes,
+  ...props
+}: Base &
+  Omit<ComponentProps<'input'>, 'name' | 'id' | 'list'> & {
+    opcoes: readonly string[]
+  }) {
+  const lista = `${name}-lista`
+
+  return (
+    <Envelope label={label} name={name} erro={erro} dica={dica}>
+      <input
+        id={name}
+        name={name}
+        list={lista}
+        autoComplete="off"
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={descritoPor(name, erro, dica)}
+        className={cn(CONTROLE, className)}
+        {...props}
+      />
+      <datalist id={lista}>
+        {opcoes.map((opcao) => (
+          <option key={opcao} value={opcao} />
+        ))}
+      </datalist>
+    </Envelope>
+  )
+}

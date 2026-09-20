@@ -1,6 +1,8 @@
 'use client'
 
-import { SelectField, TextField } from '@/components/ui/field'
+import { useState } from 'react'
+
+import { DatalistField, TextField } from '@/components/ui/field'
 import type { ModoDeEndereco } from '@/features/locations/endereco'
 
 import { useValorDoServidor } from './usar-valor-do-servidor'
@@ -49,10 +51,18 @@ export function CampoDeEndereco({
 
   const bairros = bairrosPorCidade[cityId] ?? []
 
-  // Trocar de cidade invalida o bairro escolhido antes — "Jardim Camburi" não existe em
-  // Cariacica. Corrigir no render, e não num efeito, evita o quadro em que a tela mostra um
+  // Trocar de cidade invalida o bairro escrito antes — "Jardim Camburi" não existe em
+  // Cariacica. Limpar no render, e não num efeito, evita o quadro em que a tela mostra um
   // bairro da cidade errada.
-  const bairroEscolhido = bairros.includes(bairro) ? bairro : ''
+  //
+  // Limpa só na troca, e não a cada tecla: o campo é de texto, e descartar o que não está na
+  // lista apagaria o que a pessoa ainda está digitando. Quem escrever um bairro que não existe
+  // ouve isso do servidor, que confere o par cidade/bairro.
+  const [cidadeVista, setCidadeVista] = useState(cityId)
+  if (cidadeVista !== cityId) {
+    setCidadeVista(cityId)
+    setBairro('')
+  }
 
   return (
     <fieldset className="border-border space-y-4 rounded-xl border p-4">
@@ -100,18 +110,22 @@ export function CampoDeEndereco({
           erro={erroCep}
         />
       ) : (
-        <SelectField
+        <DatalistField
           label="Seu bairro"
           name="bairro"
           autoComplete="address-level3"
-          placeholder={cityId ? 'Escolha…' : 'Escolha sua cidade primeiro'}
+          placeholder={cityId ? 'Comece a digitar…' : 'Escolha sua cidade primeiro'}
           required
           disabled={!cityId}
-          value={bairroEscolhido}
+          value={bairro}
           onChange={(evento) => setBairro(evento.target.value)}
-          dica={cityId ? 'Medimos a partir do centro do bairro.' : undefined}
+          dica={
+            cityId
+              ? `${bairros.length} bairros nesta cidade. Medimos a partir do centro do que você escolher.`
+              : undefined
+          }
           erro={erroBairro}
-          opcoes={bairros.map((nome) => ({ value: nome, label: nome }))}
+          opcoes={bairros}
         />
       )}
     </fieldset>

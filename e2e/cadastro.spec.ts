@@ -65,7 +65,9 @@ test('quem não sabe o CEP escolhe o bairro, e o perfil mostra o bairro', async 
   await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
 
   await page.getByRole('radio', { name: 'Não sei meu CEP' }).check()
-  await page.getByLabel('Seu bairro').selectOption('Jardim Camburi')
+  // Campo de texto com `<datalist>`, e não `<select>`: a lista de Vitória tem 90 bairros, e
+  // digitar é o que faz a pessoa achar o dela.
+  await page.getByLabel('Seu bairro').fill('Jardim Camburi')
 
   await page.getByRole('button', { name: 'Criar conta' }).click()
 
