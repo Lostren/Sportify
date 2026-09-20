@@ -194,3 +194,55 @@ test('o mapa pede tile vetorial de verdade, e não só monta o HTML', async ({ p
 
   expect((await tile).url()).toContain('tiles.openfreemap.org')
 })
+
+/**
+ * O cruzamento da v2 com a v3.
+ *
+ * A base de 961 locais é o que nenhum concorrente genérico copia, e `groups.location_id`
+ * é o que a transforma em comunidade (data-model §8, decisão B). Sem estes dois links, o
+ * gancho existia no banco e não tinha porta na interface.
+ */
+test('a tela de locais leva à comunidade, pelo local e pelo esporte', async ({ page }) => {
+  await page.goto('/locais/musculacao?cep=29055-350')
+
+  // O link geral usa o filtro que a comunidade já tem — sem rota nova.
+  await expect(page.getByRole('link', { name: /Ver grupos de musculação/ })).toHaveAttribute(
+    'href',
+    '/comunidade?esporte=musculacao',
+  )
+
+  // E cada local leva ao formulário já apontando para ele.
+  const primeiro = page.getByRole('listitem').first()
+  const criar = primeiro.getByRole('link', { name: /Criar grupo aqui/ })
+  await expect(criar).toHaveAttribute('href', /^\/comunidade\/novo\?local=[0-9a-f-]{36}$/)
+})
+
+/**
+ * A tela de locais é pública e `/comunidade/novo` não. O visitante sem sessão não pode
+ * cair num 404 nem numa tela vazia: o middleware o manda ao login guardando o destino,
+ * e ele volta para o formulário certo depois de entrar.
+ */
+test('visitante que clica em criar grupo entra e volta para o local certo', async ({
+  page,
+  usuario,
+}) => {
+  await page.goto('/locais/musculacao?cep=29055-350')
+
+  const criar = page
+    .getByRole('listitem')
+    .first()
+    .getByRole('link', { name: /Criar grupo aqui/ })
+  const destino = await criar.getAttribute('href')
+  await criar.click()
+
+  await expect(page).toHaveURL(`/entrar?proximo=${encodeURIComponent(destino ?? '')}`)
+
+  await page.getByLabel('E-mail').fill(usuario.email)
+  await page.getByLabel('Senha', { exact: true }).fill(usuario.senha)
+  await page.getByRole('button', { name: 'Entrar' }).click()
+
+  await expect(page).toHaveURL(destino ?? '')
+  // O formulário abre com o esporte e a cidade do local, e diz qual local é.
+  await expect(page.getByLabel('Esporte')).toHaveValue('musculacao')
+  await expect(page.getByText('Este grupo vai ficar ancorado em')).toBeVisible()
+})

@@ -14,6 +14,7 @@ import {
   cepBemFormado,
   digitosDoCep,
 } from '@/features/locations/endereco'
+import { ROTA_DA_COMUNIDADE } from '@/features/community/rotas'
 import { coberturaDoEsporte, locaisProximos } from '@/features/locations/queries'
 import { findSport } from '@/features/sports/catalog'
 
@@ -156,12 +157,22 @@ export default async function LocaisPage({ params, searchParams }: Props) {
         </p>
       )}
 
-      <p className="border-border border-t pt-6 text-sm">
+      <p className="border-border flex flex-wrap gap-x-6 gap-y-2 border-t pt-6 text-sm">
         <Link
           href={`/esporte/${sport.slug}`}
           className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           Ver como é praticar {sport.name.toLowerCase()}
+        </Link>
+
+        {/* Saber onde praticar e não saber com quem é metade da resposta. O filtro por
+            esporte já existe na comunidade, então o link leva direto para os grupos
+            deste esporte — sem inventar rota nova. */}
+        <Link
+          href={`${ROTA_DA_COMUNIDADE}?esporte=${sport.slug}`}
+          className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          Ver grupos de {sport.name.toLowerCase()}
         </Link>
       </p>
     </article>

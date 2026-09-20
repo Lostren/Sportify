@@ -1,3 +1,7 @@
+import Link from 'next/link'
+
+import { ROTA_DO_GRUPO_NOVO } from '@/features/community/rotas'
+
 import { distanciaEscrita } from '../domain/distancia'
 import type { LocalProximo } from '../queries'
 
@@ -44,8 +48,8 @@ export function ListaDeLocais({ locais }: { locais: LocalProximo[] }) {
               <p className="text-text-3 text-sm">{local.opening_hours}</p>
             ) : null}
 
-            {local.website ? (
-              <p className="text-sm">
+            <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {local.website ? (
                 <a
                   href={local.website}
                   className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -55,8 +59,24 @@ export function ListaDeLocais({ locais }: { locais: LocalProximo[] }) {
                   Site do local
                   <span className="sr-only"> ({local.name}, abre em nova aba)</span>
                 </a>
-              </p>
-            ) : null}
+              ) : null}
+
+              {/* O cruzamento da v2 com a v3: a base de locais é o que nenhum
+                  concorrente genérico copia, e é aqui que ela vira comunidade. O local
+                  viaja na URL e o formulário já abre com o esporte e a cidade dele —
+                  a action confere os três antes de gravar (migration 010, decisão B).
+
+                  A tela é pública e `/comunidade/novo` não: quem não tem sessão vai
+                  parar no login com `?proximo=` e volta para cá depois. É o funil certo
+                  — criar grupo é exatamente a hora de ter conta. */}
+              <Link
+                href={`${ROTA_DO_GRUPO_NOVO}?local=${local.id}`}
+                className="text-text-2 hover:text-text-1 focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Criar grupo aqui
+                <span className="sr-only"> (em {local.name})</span>
+              </Link>
+            </p>
           </li>
         )
       })}
