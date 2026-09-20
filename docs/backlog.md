@@ -18,7 +18,7 @@ Atualizado em 20 de setembro de 2026.
 
 ## O que a varredura achou
 
-Vinte e sete itens. Sete deles **não são tarefa** — são trocas decididas de olhos
+Trinta e um itens. Sete deles **não são tarefa** — são trocas decididas de olhos
 abertos, e estão separadas no fim de propósito: tratá-las como dívida a pagar seria
 desfazer decisão sem ninguém ter mudado de ideia.
 
@@ -28,10 +28,16 @@ desfazer decisão sem ninguém ter mudado de ideia.
 | P1 | 3 | Princípio escrito que o produto não cumpre, ou dado que não temos |
 | P2 | 4 | Atrito e qualidade do que já existe |
 | P3 | 2 | Destravou a v2 — os dois fecharam |
-| v2 | 5 | O trabalho vivo, e a única faixa que ainda cresce |
+| v2 | 5 | Os locais, ainda abertos |
+| v3 | 4 | O trabalho vivo: a comunidade subiu, e sobrou o que ela abriu |
 | Documentos | 3 | Baratos, e um deles é risco |
 | Decidido, não pendente | 7 | Não fazer é a decisão |
 | Perguntas de produto | 4 | Não se resolvem com código |
+
+A v3 da comunidade subiu em 20 de setembro de 2026 e ganhou faixa própria pelo mesmo
+motivo da v2: os itens dela não saíram de varredura, saíram de construir. Três deles são
+coisas que a própria v3 abriu, e o quarto é a pergunta de produto que o mantenedor
+decidiu validar à parte.
 
 **A varredura acima é de dívida da v1**, feita em 12 de setembro de 2026. A v2 dos locais
 nasceu e subiu depois dela, entre 18 e 20 de setembro, e por isso ganhou faixa própria: os
@@ -297,10 +303,64 @@ A pesquisa de percursos também não foi feita.
 
 ---
 
+## v3 — o que a comunidade abriu
+
+Subiu em 20 de setembro de 2026: migrations `010`–`012` em produção, quatro telas, o PR
+[#62](https://github.com/Lostren/Sportify/pull/62) e dois commits diretos na `main`. O que
+segue não é dívida herdada — é o que construí-la deixou à vista.
+
+### 18. Interação dentro do grupo: validar antes de construir
+
+**Decisão do mantenedor, em sessão própria.** A hipótese registrada é que **não vale**: o
+WhatsApp vai ser a conversa de qualquer jeito, e o Sportify ganha mais sendo a descoberta
+que leva até lá do que competindo com ela.
+
+A `012` já resolveu o problema imediato — o grupo diz quando treina e aponta o link — e
+por isso chat deixou de ser pré-requisito para a v3 servir. O `data-model.md` §6 mantém o
+desenho inteiro (`messages`, `events`, `event_rsvps`) para quando a resposta for sim.
+
+É a pergunta certa a fazer antes de escrever a peça mais cara do plano, e a que mais
+encosta no escopo negativo do `product-brief.md` §5 ("não é rede social").
+
+### 19. Promover a admin não tem tela, e o último admin pode sair
+
+A policy de delete de `group_members` é `auth.uid() = user_id`, sem exceção para admin — e
+é assim de propósito: barrar prenderia quem criou o grupo dentro dele, já que não existe
+caminho para passar o papel adiante.
+
+O resultado é que um grupo pode ficar sem ninguém que o edite. O `verifica-banco.sql`
+vigia o estado (`B-reverso|public.groups|sem-admin`), mas o app não o impede e a tela só
+avisa. A saída é uma tela de promover, e aí sim faz sentido barrar a saída do último admin.
+
+### 20. Os rádios de endereço podem ter o defeito que o `<select>` tinha
+
+Construir o formulário de grupo revelou que um `<select>` controlado não sobrevive ao
+reset de formulário do React 19 — e que o mesmo vale para caixa de seleção. Os dois foram
+medidos e consertados (`useSelectDoServidor`, `useCaixasDoServidor`), com regressão em
+`e2e/perfil.spec.ts`.
+
+Os rádios de `enderecoModo` têm o mesmo mecanismo (`defaultChecked`) e **não foram
+verificados**. O sintoma seria trocar de "sei meu CEP" para "não sei", errar outro campo,
+e o modo voltar sozinho. É barato: um teste que reproduz, e o conserto já existe pronto ao
+lado.
+
+### 21. `avatar_path` está na view e ninguém a escreve
+
+A decisão C do `data-model.md` §8 recorta `public_profiles` em três colunas — id, nome e
+foto — e a foto é a única que não funciona: o bucket `avatars` é migration de v4, e a `005`
+deixou `avatar_path` fora do grant de update de propósito.
+
+A lista de membros mostra a inicial do nome no lugar. **Não é defeito, é promessa adiada**
+— mas se a foto for aparecer numa demonstração, o bucket precisa subir antes da v4.
+
+---
+
 ## Documentos — baratos, e um deles é risco
 
 - **A conta de teste da jornada continua em produção**
-  (`jornada-nuvem-20260909221845@example.com`). Sai pelo painel, ou pelo item 4.
+  (`jornada-nuvem-20260909221845@example.com`). Sai pelo painel, ou pelo item 4. ⚠️ Desde
+  a `010`, apagar conta que tenha criado grupo **falha** — esta não criou nenhum, mas a
+  regra agora existe (`status.md` §6).
 - ~~**O `deploy.md` §6 está desatualizado**~~ — corrigido em 16 de setembro de 2026: os
   dois itens que caíram ficam riscados com o motivo, e o que sobrou aponta para o item 6.
 - ~~**O diagrama do `rebuild-plan.md` §2 põe `middleware.ts` na raiz.**~~ — corrigido em
@@ -334,7 +394,13 @@ As quatro do `product-brief.md` §11, na ordem em que mudam o produto:
    conta para salvar reduz o atrito de entrada. É a única das quatro que mexe no caminho
    crítico, e o item 5 é o que daria evidência para decidir.
 2. **Qual o critério editorial para entrar no catálogo?** Hoje são 20 esportes, sem
-   regra escrita. Vira urgente quando alguém pedir o vigésimo primeiro.
+   regra escrita. Deixou de ser hipotética em 20 de setembro de 2026: **a comunidade está
+   no ar, e o catálogo é a lista de esportes que um grupo pode ter.** A pesquisa da
+   expansão encontrou grupo informal de verdade justamente na cauda longa que falta —
+   calistenia e skate —, e não há Va'a, futevôlei, slackline, remo nem vela. Quem quiser
+   criar o grupo de calistenia da praia hoje não tem onde encaixá-lo. O buraco era
+   invisível enquanto o catálogo só alimentava o quiz; com grupos reais, ele aparece na
+   primeira tentativa de uso.
 3. **O público-alvo da seção 2 se confirma em entrevista?**
 4. **Existe prazo acadêmico ou de banca fixando a data da v1?** Esta muda a ordem de
    tudo que está acima: com prazo curto, os itens 8, 3 e 5 sobem — são os que se

@@ -20,6 +20,7 @@ Atualizado em 20 de setembro de 2026.
 | 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
 | 5 — Polimento | A11y, responsivo, metadados, deploy | Concluída — a jornada autenticada na nuvem fechou o último item (§4) |
 | v2 — Locais | Pesquisa, carga, tela por CEP e mapa (issue #37) | No ar — falta a conferência manual da #48 e os esportes sem arquivo (§5) |
+| v3 — Comunidade | Grupos abertos, horário, link de contato, cruzamento com os locais | **No ar** — migrations `010`–`012` aplicadas em produção em 20 de setembro de 2026 (§5) |
 
 ## 2. O que existe hoje
 
@@ -651,6 +652,57 @@ emite erro nenhum**. O sintoma é um retângulo cinza calado, que já custou sem
 teste `o mapa pede tile vetorial de verdade` existe para pegar exatamente essa regressão, e foi
 visto falhar na 6.10.0 e passar na 5.24.0 antes de entrar na suíte.
 
+### v3 — comunidade, em 20 de setembro de 2026
+
+**A v3 está de pé e no ar.** Três migrations em produção (`010`, `011`, `012`), quatro
+telas e a camada de dados, num PR ([#62](https://github.com/Lostren/Sportify/pull/62))
+mais dois commits diretos na `main`.
+
+O que ela entrega: descobrir um grupo com filtro por esporte, cidade e nível; entrar e
+sair sozinho; ver quem está lá; saber quando o grupo treina; e falar com ele. Grupo é
+**aberto** — qualquer conta autenticada descobre e entra, sem aprovação (`data-model.md`
+§8, decisão A).
+
+O que o banco ganhou:
+
+- `010` — `groups`, `group_members`, `is_member()`, `is_admin()`, o trigger
+  `add_creator_as_admin()`, a view `group_stats` e a RLS de grupo aberto;
+- `011` — `shares_group_with()` e a view `public_profiles`;
+- `012` — `description`, `contact_url`, `meets_days` e `meets_time` em `groups`.
+
+**A `012` não estava no plano, e é a decisão de produto desta etapa.** A v3 como o §9 do
+`data-model.md` a desenhava não fechava o ciclo: dava para descobrir um grupo, entrar e
+ver uma lista de nomes — e não havia como combinar de aparecer. O plano jogava isso para
+o chat da v4, que é a peça mais cara e a que mais encosta no escopo negativo do brief §5
+("não é rede social"). A `012` resolve por outro caminho: o grupo diz quando treina e
+aponta para onde ele já conversa. A pesquisa da expansão sustenta a escolha — o grupo
+informal mais bem estudado da região não tem estrutura institucional e já vive no
+WhatsApp. **Chat continua no plano; deixou de ser pré-requisito para a v3 servir.**
+
+O cruzamento com a v2, que é o que nenhum concorrente genérico copia: `groups.location_id`
+referencia `sport_locations`, a tela de locais leva ao formulário já apontando para a
+quadra (`/comunidade/novo?local=<id>`), e a página do grupo mostra os outros grupos do
+mesmo local. Onde não há local, o grupo fica na cidade e a interface degrada.
+
+**Um defeito de produção saiu daqui.** Construindo o formulário apareceu que um `<select>`
+controlado não sobrevive ao reset de formulário do React 19 — em `/perfil/editar`, quem
+trocava de cidade e errava o CEP via a cidade voltar sozinha, pronta para ser salva
+errada. Estava no ar desde a migration `005`. Conserto em `useSelectDoServidor`, com
+regressão em `e2e/perfil.spec.ts`.
+
+O que falta, em ordem:
+
+1. **Validar se interação dentro do grupo vale a pena** — decisão do mantenedor, em
+   sessão própria. A hipótese registrada é que não: o WhatsApp vai ser a conversa de
+   qualquer jeito, e o Sportify ganha mais sendo a descoberta que leva até lá.
+2. **Os rádios de endereço do cadastro** têm o mesmo mecanismo de reset do `<select>`
+   (`defaultChecked` em vez de `defaultSelected`). Não foi verificado nem consertado.
+3. **Promover outra pessoa a admin** não tem tela, e por isso o último admin pode sair e
+   deixar o grupo sem quem o edite. O `verifica-banco.sql` vigia o estado
+   (`B-reverso|public.groups|sem-admin`); o app não o impede.
+4. **`avatar_path` está em `public_profiles` e ninguém o escreve** — o bucket `avatars` é
+   migration de v4. A decisão C promete foto que a v3 ainda não mostra.
+
 ### A confirmação de e-mail foi desligada
 
 Em 9 de setembro de 2026, `enable_confirmations` passou a `false` **nos dois ambientes**.
@@ -702,11 +754,15 @@ abertos. A fila, com os itens dos outros documentos cruzados e postos em ordem, 
 | `role="meter"` tem suporte irregular | É o papel certo para a barra dos eixos, e o `aria-valuetext` cobre o caso de o leitor não anunciar o valor sozinho. Se a leitura em campo mostrar que não serve, o caminho é texto visível em vez de mais ARIA |
 | Não dá para trocar de e-mail | A tela de perfil edita nome, ano e cidade. Trocar e-mail exige confirmar o novo endereço antes de ele valer, e isso é fluxo próprio — não campo num formulário que salva tudo de uma vez |
 | Abrir o link de recuperação em outro navegador queima o link | Consequência do PKCE + token de uso único; a mensagem explica e oferece pedir outro, mas o usuário perde a tentativa |
-| Não existe caminho para apagar a conta | O banco faz cascade quando a linha some de `auth.users`, mas nenhuma tela chega lá — `deleteUser` só aparece nos helpers de teste. O `product-brief.md` §4 tem "coletar o mínimo" como princípio, e o produto guarda ano de nascimento e cidade: um princípio escrito sem porta de saída se lê mal |
+| Não existe caminho para apagar a conta, e a `010` **estreitou** o que havia | O banco fazia cascade quando a linha some de `auth.users`, mas nenhuma tela chega lá — `deleteUser` só aparece nos helpers de teste. O `product-brief.md` §4 tem "coletar o mínimo" como princípio, e o produto guarda ano de nascimento e cidade: um princípio escrito sem porta de saída se lê mal. **Desde 20 de setembro de 2026 é pior:** `groups.created_by` referencia `profiles` sem `on delete`, então apagar a conta de quem criou um grupo **falha** com erro de chave estrangeira — inclusive pelo painel. Foi decisão (`cascade` levaria o grupo dos outros membros; `set null` mentiria sobre a autoria), e o preço está no `rollback.md` §4 |
 | A recuperação de senha ainda passa pelo limite de 2 e-mails por hora | É o único caminho do produto que manda e-mail depois de a confirmação sair. Deixou de ser bloqueador porque não está mais no caminho de todo mundo — só de quem esquece a senha —, mas a terceira pessoa a esquecer na mesma hora espera. Se isso incomodar, o runbook do SMTP continua pronto em [deploy.md §7](./deploy.md) |
 | Se um dia houver SMTP próprio, sem domínio ele assina com o domínio do provedor | Decisão de 9 de setembro de 2026: não comprar domínio. O custo seria entregabilidade — cair em spam é real, e não é erro de configuração. Fica registrado porque a decisão sobrevive ao SMTP ter deixado de ser urgente |
 | Nada avisa se a entrega de e-mail parar | Vale para a recuperação de senha, que ainda manda e-mail. Não há monitoramento, e a tela não distingue "aceito", "recusado por limite" e "falhou" — ela diz "o link já está a caminho" nos três casos |
 | O cadastro não tem CAPTCHA nem defesa contra abuso | Ficou **pior** com a confirmação desligada: antes, cada cadastro automatizado esbarrava no limite de e-mail, que servia de freio acidental. Agora um laço de requisições cria contas na velocidade da rede. Nenhuma delas alcança dado de ninguém — a RLS não muda —, mas enchem `auth.users` e `profiles` |
 | 46 grafias de bairro do CNEFE seguem duplicadas | O `DSC_LOCALIDADE` é digitado endereço por endereço, e o CNEFE não tem código de bairro — `COD_SETOR` é setor censitário, mais fino. `canonizarBairros` (`ceps.ts`) junta as 18 que dá para provar: numeral romano/arábico, e "Bairro X" só quando "X" existe sozinho na cidade. As outras exigem julgamento — erro de digitação ("Consoacao", "Vila Nova de Colres"), abreviação ("V N de Colares") — e **juntar por semelhança apagaria bairro real**: dos 111 pares parecidos, a maioria é bairro diferente de verdade ("Serra Dourada I/II/III", "Santa Lucia" e "Santa Luiza"). É cosmético: as duas grafias levam a CEPs no mesmo lugar, e o erro de distância é ruído perto do raio de 5 km. O campo que filtra digitando tira o incômodo sem inventar decisão |
 | O plano de rollback nunca foi ensaiado contra dados de produção | Escrito em 11 de setembro de 2026 em [rollback.md](./rollback.md), e ensaiado inteiro até 17 de setembro, pela issue #30: a §7.1 no Supabase local, a §7.2 contra seis projetos descartáveis da nuvem. Nas duas últimas passagens a carga completou, `auth` voltou a ponto de uma conta restaurada entrar com a senha de antes, a mutação plantada não sobreviveu à restauração num alvo novo, e o comparador aprovou. **Toda origem de ensaio foi sintética** — o Supabase local semeado —, e produção entrou só por leitura de catálogo. O que segue sem prova, e não se prova fora de um incidente: uma carga de produção de verdade, um alvo da mesma leva de identificador que produção contra a trava do alvo, e o fechamento das escritas com a Vercel no caminho |
+| Os rádios de endereço podem ter o mesmo reset do `<select>` | O defeito consertado em 20 de setembro de 2026 (`useSelectDoServidor`) vale para tudo cujo estado de reset mora num atributo `default*` que o React não mantém. `<select>` e caixa de seleção foram medidos e consertados; os rádios de `enderecoModo` têm o mesmo mecanismo (`defaultChecked`) e **não foram verificados**. O sintoma seria trocar de "sei meu CEP" para "não sei", errar outro campo, e o modo voltar sozinho |
+| `apagarUsuario` dos fixtures de e2e falha em silêncio | `auth.admin.deleteUser` é chamado sem conferir o erro, e desde a `010` ele falha quando a conta criou um grupo (a mesma FK restrita acima). Não acumula entre execuções — o `globalSetup` recria o banco —, mas torna falsa a promessa de que cada teste limpa o que criou. Apareceu ao semear dados de demonstração e achar seis contas "Ana Souza" vivas |
+| `sport_locations` não entra no `A-contagem` do `verifica-banco.sql` | São 961 linhas em produção e nenhuma contagem as vigia numa restauração. A lista foi escrita na v1 e nunca cresceu para a v2; `groups` e `group_members` entraram em 20 de setembro de 2026 porque são dado que só o usuário produz. Local é reconstruível por importação, o que explica a prioridade — não a ausência |
+| O snapshot anterior ao `db push` da v3 ficou sem manifesto | Em 20 de setembro de 2026 os passos 5 e 6 do `rollback.md` §3.3 foram pulados: os cinco dumps saíram, o retrato de conferência e o `cmp` não. A janela fechou quando o push rodou, e sem manifesto as travas da §5 recusariam restaurar a partir daquele snapshot. Os arquivos existem e são um backup real; o que falta é a prova de que vieram do mesmo instante. Um snapshot completo e certificado foi tirado logo depois, sobre o estado já migrado |
 | A landing virou dinâmica ao ler a sessão | Enquanto não há cabeçalho do app, é a única superfície onde dá para sair. Quando a indexação importar (Fase 5), o trecho de sessão sai para um cabeçalho próprio |
