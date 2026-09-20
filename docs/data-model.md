@@ -532,17 +532,24 @@ Ver §7.
 | `006` | `sports` + seed do catálogo, verificação no CI — aplicada em produção em 18/09/2026 | v2 |
 | `007` | `sport_locations`, `city_sport_coverage`, índice GIST, RPC de proximidade (`nearby_locations`) — aplicada em produção em 18/09/2026 | v2 |
 | `008` | coluna `kind` em `sport_locations` (estabelecimento ou público) e `nearby_locations` devolvendo-a (issue #37) — aplicada em produção em 18/09/2026 | v2 |
-| `009` | `location_reports` | v2 |
-| `010` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
-| `011` | `shares_group_with()`, view `public_profiles` | v3 |
-| `012` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
-| `013` | `events`, `event_rsvps` | v4 |
-| `014` | buckets de storage e policies | v4 |
+| `009` | `profiles.postal_code` e o `update` estreitado para incluí-la (issue #37) — aplicada em produção em 19/09/2026 | v2 |
+| `010` | `closed_at` em `sport_locations`, ignorada por `nearby_locations` e pela leitura pública (issue #40) | v2 |
+| `011` | `location_reports` | v2 |
+| `012` | `groups`, `group_members`, `is_member()`, `is_admin()`, `group_stats`, RLS | v3 |
+| `013` | `shares_group_with()`, view `public_profiles` | v3 |
+| `014` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
+| `015` | `events`, `event_rsvps` | v4 |
+| `016` | buckets de storage e policies | v4 |
 
-As duas migrations de correção não estavam neste plano, e empurraram tudo abaixo delas
-em dois números. A `008` também não estava: a pesquisa de locais (issue #37) separou
-estabelecimentos de equipamentos públicos, e empurrou o resto em mais um. Ficam registradas em vez de renumeradas: migration aplicada não muda de
-nome, e a numeração do plano nunca foi promessa — é ordem.
+Quatro migrations não estavam neste plano, e cada uma empurrou o resto um número abaixo.
+As duas de correção da Fase 5 (`004` e `005`) foram as primeiras. Depois a pesquisa de
+locais (issue #37) trouxe outras duas: a `008`, quando a pesquisa separou estabelecimentos
+de equipamentos públicos, e a `009`, quando a tela de locais precisou do CEP guardado no
+perfil para abrir já listando. Ficam registradas em vez de renumeradas: migration aplicada
+não muda de nome, e a numeração do plano nunca foi promessa — é ordem.
+
+Por isso `location_reports`, que o plano original chamava de `009`, é hoje a `011`, e o
+`closed_at` da issue #40 ocupa a `010`.
 
 Toda migration cria a tabela **e** habilita RLS com suas políticas, no mesmo arquivo.
 Nunca como passo manual no painel — foi assim que as políticas de `profiles` e

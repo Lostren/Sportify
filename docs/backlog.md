@@ -12,7 +12,7 @@ ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as mé
 escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
 depois; preço da tarefa.
 
-Atualizado em 18 de setembro de 2026.
+Atualizado em 20 de setembro de 2026.
 
 ---
 
@@ -27,10 +27,19 @@ desfazer decisão sem ninguém ter mudado de ideia.
 | P0 | 3 | O produto está aberto na internet e isso cobra agora |
 | P1 | 3 | Princípio escrito que o produto não cumpre, ou dado que não temos |
 | P2 | 4 | Atrito e qualidade do que já existe |
-| P3 | 2 | Destrava a v2 |
+| P3 | 2 | Destravou a v2 — os dois fecharam |
+| v2 | 5 | O trabalho vivo, e a única faixa que ainda cresce |
 | Documentos | 3 | Baratos, e um deles é risco |
 | Decidido, não pendente | 7 | Não fazer é a decisão |
 | Perguntas de produto | 4 | Não se resolvem com código |
+
+**A varredura acima é de dívida da v1**, feita em 12 de setembro de 2026. A v2 dos locais
+nasceu e subiu depois dela, entre 18 e 20 de setembro, e por isso ganhou faixa própria: os
+itens dela não saíram de varredura nenhuma, saíram das issues
+[#37](https://github.com/Lostren/Sportify/issues/37),
+[#40](https://github.com/Lostren/Sportify/issues/40),
+[#43](https://github.com/Lostren/Sportify/issues/43) e
+[#48](https://github.com/Lostren/Sportify/issues/48).
 
 ---
 
@@ -115,9 +124,10 @@ passagem não conseguiu, por diferença de privilégio padrão entre a origem lo
 caminho ela derrubou a identidade do retrato, a conferência do fechamento das escritas e as
 duas travas de projeto, cada uma delas procedimento que alguém teria seguido.
 
-**O que falta.** Fechar o PR #29 e a issue #30. Depois disso, o que segue sem prova é o que não
-se prova fora de um incidente: uma carga de **produção** de verdade — toda origem de ensaio foi
-sintética —, um alvo da mesma leva de identificador que produção contra a trava do alvo, e o
+**O que falta.** ~~Fechar o PR #29 e a issue #30~~ — os dois fecharam em 18 de setembro de 2026.
+O que segue sem prova é o que não se prova fora de um incidente: uma carga de **produção** de
+verdade — toda origem de ensaio foi sintética —, um alvo da mesma leva de identificador que
+produção contra a trava do alvo, e o
 fechamento das escritas com a Vercel no caminho. Está escrito no topo do `rollback.md` e no fim
 da §7.9.
 
@@ -193,9 +203,12 @@ importar.
 
 ---
 
-## P3 — destrava a v2
+## P3 — destravou a v2 (fechado)
 
-### 11. Migration `006`: `sports` + seed do catálogo + verificação no CI
+Os dois itens desta faixa fecharam, e com eles a v2 ficou livre para nascer. Ficam aqui pelo
+registro; a fila viva está na faixa v2, logo abaixo.
+
+### 11. ~~Migration `006`~~: `sports` + seed do catálogo + verificação no CI
 
 Prevista no `data-model.md` §2 e §9: a tabela existe para as tabelas da v2 poderem ter
 chave estrangeira para esporte, e o teste de CI compara a tabela com
@@ -211,7 +224,7 @@ diff entre os retratos de antes e depois é só a `sports` e a linha nova do his
 O `db push --db-url` aplicou e não terminou depois do `COMMIT`; foi encerrado à mão, com a
 tabela e o histórico já conferidos no banco.
 
-### 12. `neighborhood` e `avatar_path` são colunas sem feature
+### 12. `neighborhood` e `avatar_path` são colunas sem feature — metade resolvida
 
 Existem em `profiles` desde a migration `002` e nada as escreve. O avatar não tem data.
 
@@ -224,6 +237,63 @@ O que o cadastro passou a guardar é **só o CEP**, em `profiles.postal_code` (m
 `neighborhood` continua sem ninguém que a escreva, e de propósito: o bairro sai do CEP na
 leitura (`pontoDoCep`), e gravá-lo junto seria uma segunda cópia da mesma informação, livre
 para discordar da primeira. A coluna sobrou; removê-la é o que falta decidir.
+
+---
+
+## v2 — a fila viva dos locais
+
+A v2 está no ar desde 19 de setembro de 2026: pesquisa, carga, tela por CEP e mapa, com o
+banco de produção carregado — 961 locais. O que sobra é o que a base ainda não cobre, e a ordem abaixo
+segue o mesmo critério do resto do documento — o que o usuário vê primeiro vem primeiro.
+
+### 13. Conferência manual da #48, e as duas peças que faltam para ela virar arquivo
+
+**O que é.** 62 locais que a busca direta achou e o script não conseguiu decidir: 9 sem ponto
+no CNEFE, 23 escolas de praia e 30 sem endereço publicado. A conferência é trabalho de gente,
+entregue aos poucos pelo mantenedor nos comentários da
+[#48](https://github.com/Lostren/Sportify/issues/48).
+
+**Por que é o primeiro da faixa.** É o maior bloco parado, e cada item conferido vira local
+na tela.
+
+**O que bloqueia do lado do código, e não existe ainda.** Duas peças: o script que aplica a
+conferência ao cache (`~/.cache/sportify-locais/verificacao-<cidade>.json`) e aos arquivos de
+`data/locais/`, e um campo de coordenada na curadoria. Sem as duas, a resposta do mantenedor
+não tem para onde ir. **Fazê-las antes da primeira leva evita retrabalho.**
+
+### 14. Esportes sem arquivo, e o motivo de cada buraco
+
+**O que é.** Vitória cobre 15 de 20 esportes; Vila Velha 12, Serra 12, Cariacica 7.
+
+**O motivo está medido, não suposto** (issue #37, comentário de 19 de setembro): o ramo
+estabelecimento só pega 5 CNAEs esportivos, e escalada, SUP e yoga têm outro; escola de surf
+e kite na praia não tem CNPJ; e pico, rocha e área de mar são tipo `area`, que a skill deixa
+de fora por não ter ponto de acesso.
+
+**A decisão que a tarefa exige.** Qual é a regra do ponto de acesso de um pico de surf. Sem
+ela, esportes de água não entram por caminho nenhum.
+
+### 15. Ponto manual da Estação Cidadania de Cariacica
+
+Resolve skate, corrida e dança de uma vez, na cidade de menor cobertura. É o item mais barato
+da faixa.
+
+### 16. `location_reports` e `closed_at` — a issue #40
+
+A tabela de correção de local pelo usuário está prevista na migration 007 e não tem tela
+nenhuma. Junto vem a migration `008` da issue: `closed_at` em `sport_locations`, para local
+fechado sumir da busca sem nada ser apagado — `location_reports` apaga em cascata e
+`groups.location_id` bloqueia o delete.
+
+**Por que importa.** A base curada é a vantagem defensável do produto (`product-brief.md`), e
+hoje ninguém tem como avisar que um local fechou ou que o endereço está errado.
+
+### 17. Percursos como linha — a issue #43
+
+Ciclovia e orla entram hoje como **um ponto** de referência, com `percurso: true` só no
+arquivo. A `sport_locations` guarda `geography(point)` e a busca por proximidade se apoia
+nele, então o app ainda não sabe que o local é trajeto. Exige migration com coluna de linha.
+A pesquisa de percursos também não foi feita.
 
 ---
 

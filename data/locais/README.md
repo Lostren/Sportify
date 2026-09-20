@@ -90,6 +90,47 @@ npm run db:locais                                  # no Supabase local
 npx vite-node -c vitest.config.ts scripts/locais/carregar.ts > carga.sql   # só gera o SQL
 ```
 
+### Em produção
+
+O `npm run db:locais` é **só do ambiente local**: ele canaliza a saída para o `psql` de dentro
+do container `supabase_db`. Em produção muda o executor, não o SQL.
+
+As credenciais ficam fora do repositório, em `~/.sportify-prod.env` com permissão `600`, que
+define `URL_PRODUCAO` (a URI de conexão direta do painel) e `SENHA_PRODUCAO`. Exige o `psql`
+instalado na máquina — `postgresql-client-16` — porque aqui não há container.
+
+**Gere o SQL num arquivo antes de aplicar.** Canalizar `carregar.ts` direto no `psql` esconde
+uma falha do gerador: o `psql` recebe um SQL truncado e aplica o pedaço que chegou. Com o
+arquivo no meio, o gerador falha antes de o `psql` abrir conexão, e dá para conferir o que vai
+ser aplicado.
+
+```sh
+# 1. gerar e conferir
+npx vite-node -c vitest.config.ts scripts/locais/carregar.ts > /tmp/carga-locais.sql
+grep -oE '^(insert into|delete from|update|truncate) [a-z_.]+' /tmp/carga-locais.sql | sort | uniq -c
+
+# 2. aplicar, com a trava conferindo que o alvo é mesmo produção
+set -a && . ~/.sportify-prod.env && set +a && \
+PGPASSWORD="$SENHA_PRODUCAO" scripts/trava.sh origem "$URL_PRODUCAO" fwveqgtatklrgfaeamfx && \
+PGPASSWORD="$SENHA_PRODUCAO" psql "$URL_PRODUCAO" -v ON_ERROR_STOP=1 -q -f /tmp/carga-locais.sql
+```
+
+O SQL é um `begin`/`commit` só, com dois `insert ... on conflict` — um em `sport_locations` e
+um em `city_sport_coverage`. Nenhum `delete`, nenhum `truncate`: a poda é o `--podar`, à parte.
+
+Conferência depois:
+
+```sh
+set -a && . ~/.sportify-prod.env && set +a && \
+PGPASSWORD="$SENHA_PRODUCAO" psql "$URL_PRODUCAO" -X -At \
+  -c "select kind, count(*) from public.sport_locations group by kind" \
+  -c "select count(*)||' locais em 5 km' from public.nearby_locations('musculacao', -20.29995, -40.294295, 5000)"
+```
+
+**Feita em 19 de setembro de 2026**, por este caminho: 961 locais (839 públicos, 122 de
+estabelecimento), 47 linhas de `city_sport_coverage` todas em `parcial`, e a RPC devolvendo 50
+locais em 5 km da Praia do Canto.
+
 A carga é idempotente, porque o `id` do arquivo é o `source_external_id`: rodar de novo
 atualiza e acrescenta, nunca duplica. Local apagado de um arquivo continua no banco até alguém
 rodar com `--podar`, que apaga o que não está mais em arquivo nenhum (só `source = 'manual'`).

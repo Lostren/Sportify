@@ -5,7 +5,7 @@ Registro corrente da reconstrução. O [product-brief.md](./product-brief.md) de
 [data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**, e o
 [backlog.md](./backlog.md) **o que vem agora**, em ordem.
 
-Atualizado em 19 de setembro de 2026.
+Atualizado em 20 de setembro de 2026.
 
 ---
 
@@ -19,6 +19,7 @@ Atualizado em 19 de setembro de 2026.
 | 3 — Quiz e resultado | Telas, persistência, feedback | Concluída |
 | 4 — Detalhe e perfil | Página do esporte, histórico | Concluída |
 | 5 — Polimento | A11y, responsivo, metadados, deploy | Concluída — a jornada autenticada na nuvem fechou o último item (§4) |
+| v2 — Locais | Pesquisa, carga, tela por CEP e mapa (issue #37) | No ar — falta a conferência manual da #48 e os esportes sem arquivo (§5) |
 
 ## 2. O que existe hoje
 
@@ -42,6 +43,7 @@ A fronteira do domínio é imposta por lint (`no-restricted-imports` em
 | `20260918000006_sports.sql` | `sports` só com o slug, leitura pública, seed dos 20 do catálogo (v2). Em produção desde 18 de setembro de 2026 |
 | `20260918000007_locais.sql` | `sport_locations`, `city_sport_coverage` e a RPC `nearby_locations`, leitura pública para `anon` (v2). Em produção desde 18 de setembro de 2026 |
 | `20260918000008_ramo_dos_locais.sql` | Coluna `kind` em `sport_locations` (`estabelecimento` ou `publico`) e `nearby_locations` devolvendo-a (v2, issue #37). Em produção desde 18 de setembro de 2026 |
+| `20260919000009_cep_no_perfil.sql` | `profiles.postal_code` e o `update` estreitado para incluí-la, para a tela de locais abrir já listando (v2, issue #37). Em produção desde 19 de setembro de 2026 |
 
 Três notas sobre as migrations. A primeira: as de Fase 2 ganharam o `grant` que faltava. RLS decide *quais linhas* uma role
 enxerga; o `grant` decide *se ela alcança a tabela*. Sem ele o PostgREST recusava com
@@ -264,6 +266,7 @@ Quatro coisas que o código faz de propósito e não são óbvias na leitura:
 | Tela | `/locais/[esporte]`, `src/features/locations/` | Busca por CEP em `<form method="get">`, lista por distância com ramo, endereço, horário e site, e aviso vindo de `city_sport_coverage` |
 | CEP → ponto | `data/ceps/*.json`, `scripts/locais/gerar-ceps.ts` | 14.172 CEPs com bairro e coordenada, do CNEFE do Censo 2022. Sem geocodificação externa: o projeto não usa Google nem Nominatim |
 | Endereço no perfil | `profiles.postal_code` (migration 009), `src/features/locations/endereco.ts` | O cadastro e `/perfil/editar` pedem o endereço por dois caminhos — digitar o CEP ou escolher o bairro —, e os dois gravam um CEP. Com sessão, `/locais/[slug]` abre já listando a partir dele |
+| Mapa | `src/features/locations/components/mapa-dos-locais.tsx` e `mapa.tsx` | MapLibre GL JS com tiles do OpenFreeMap, marcador por ramo, origem destacada e `fitBounds`. Carregado por `next/dynamic`, fora do First Load JS (issue #60, PR #61) |
 | Grafia do bairro | `canonizarBairros` em `src/features/locations/ceps.ts` | O `DSC_LOCALIDADE` do CNEFE é texto livre e o arquivo não tem código de bairro, então a mesma rua aparece como "Consolacao" e "Consoacao". Duas regras conservadoras unificam 18 grafias (514 → 496); o campo do bairro é `<input list>`, que filtra digitando |
 
 Três ramos alimentam os arquivos: `estabelecimento` (CNPJ da Receita + checagem na web),
@@ -281,8 +284,14 @@ que isso introduz é a metade do diâmetro de um bairro, pequeno perto do raio d
 a cidade são conferidos um contra o outro: CEP de Vitória com Cariacica escolhida é recusado,
 porque nenhum atributo HTML sabe de que cidade é um CEP.
 
-**A tabela está vazia em produção.** A carga lá ainda não foi feita: precisa de conexão direta
-como `postgres` no Supabase hospedado. No local ela roda a cada e2e, pelo `setup-global`.
+**A carga em produção foi feita em 19 de setembro de 2026**, por conexão direta como `postgres`
+no Supabase hospedado — a migration 007 revoga escrita de todo papel da API, então
+`service_role` não serve. O banco lá tem **961 locais** (839 públicos, 122 de estabelecimento),
+as 47 linhas de `city_sport_coverage` todas em `parcial`, e a RPC `nearby_locations` devolve 50
+locais em 5 km da Praia do Canto. Conferido de fora em 20 de setembro contra
+`https://sportify-cyan.vercel.app`: musculação pelo CEP 29055-350 lista, com o primeiro a 570 m.
+O procedimento está no [`data/locais/README.md`](../data/locais/README.md). No ambiente local a
+carga roda a cada e2e, pelo `setup-global`.
 
 ## 3. Como rodar localmente
 
@@ -583,24 +592,43 @@ implementação.
    jornada com sessão também. **Chamar a v1 de pronta é só decisão** — não falta
    verificação nenhuma para tomá-la, e o §6 não tem mais nada além de dívida conhecida.
 
-### v2 — locais (issue #37), em 19 de setembro de 2026
+### v2 — locais (issue #37), em 20 de setembro de 2026
 
-A pesquisa, a carga e a tela estão no `main` (PRs #55, #56 e #57). O que falta, em ordem:
+**A v2 está de pé e no ar.** Pesquisa, carga, tela e mapa estão no `main`, e o banco de
+produção tem os locais — a tela hospedada lista de verdade. O caminho inteiro percorreu
+dezesseis PRs, do #44 ao #61, entre 18 e 19 de setembro de 2026.
 
-1. **Carga em produção.** A tela lá diz "nenhum local" até isso acontecer. `npm run db:locais`
-   aponta para o banco local; em produção muda só a conexão, que tem de ser como `postgres`.
-2. ~~**Endereço no cadastro.**~~ — **feito** em 19 de setembro de 2026. `profiles.postal_code`
-   (migration `009`) guarda o CEP; o cadastro e `/perfil/editar` o pedem por dois caminhos, e
-   com sessão a tela de locais abre já listando. `neighborhood` segue sem escrita, por decisão:
-   o bairro é derivado do CEP na leitura.
-3. **Conferência manual da [#48](https://github.com/Lostren/Sportify/issues/48)**, 62 itens da
-   busca direta, entregue aos poucos pelo mantenedor. Quando a primeira leva chegar, faltam
-   duas peças: o script que aplica a conferência ao cache e um campo de coordenada na curadoria.
+O que já fechou:
+
+- ~~**Pesquisa.**~~ 47 arquivos em `data/locais/`, 961 locais nas 4 cidades, por três ramos
+  (estabelecimento, público e busca direta por esporte).
+- ~~**Carga.**~~ Idempotente pelo `id` do arquivo. **Em produção desde 19 de setembro de
+  2026**, com 961 locais (§2).
+- ~~**Tela.**~~ `/locais/[esporte]`, busca por CEP, distância, ramo e aviso de cobertura.
+- ~~**Endereço no cadastro.**~~ `profiles.postal_code` (migration `009`); o cadastro e
+  `/perfil/editar` o pedem por dois caminhos, e com sessão a tela abre já listando.
+  `neighborhood` segue sem escrita, por decisão: o bairro é derivado do CEP na leitura.
+- ~~**Mapa.**~~ [#60](https://github.com/Lostren/Sportify/issues/60), fechada pelo PR #61,
+  mesclado em 19 de setembro de 2026.
+
+O que falta, em ordem:
+
+1. **Conferência manual da [#48](https://github.com/Lostren/Sportify/issues/48)**, 62 itens da
+   busca direta (9 sem ponto no CNEFE, 23 escolas de praia, 30 sem endereço), entregue aos
+   poucos pelo mantenedor. Faltam duas peças para o resultado virar arquivo, e **nenhuma das
+   duas existe**: o script que aplica a conferência ao cache e um campo de coordenada na
+   curadoria.
+2. **Esportes sem arquivo**, sobretudo os de água (surf, kite, SUP, skimboard), escalada e
+   Cariacica inteira. O motivo está medido, não suposto: CNAE de outro ramo, ausência de CNPJ
+   e pico ou praia serem tipo `area`, que a skill deixa de fora sem ponto de acesso.
+3. **Ponto manual da Estação Cidadania de Cariacica**, que resolve skate, corrida e dança
+   de uma vez.
 4. **`location_reports`** (correção de local pelo usuário), prevista na migration 007 e sem
-   tela nenhuma.
-
-5. **Mapa** ([#60](https://github.com/Lostren/Sportify/issues/60)), na branch `mapa-dos-locais`,
-   pronto e à espera de PR.
+   tela nenhuma — é a issue [#40](https://github.com/Lostren/Sportify/issues/40) junto com
+   `closed_at` e a cobertura.
+5. **Percursos como linha** ([#43](https://github.com/Lostren/Sportify/issues/43)): ciclovia e
+   orla entram hoje como um ponto de referência, e a `sport_locations` só guarda
+   `geography(point)`.
 
 Até 19 de setembro de 2026, esta seção terminava afirmando que mapa era "fora de escopo por
 decisão, não por falta de tempo". **Estava errado, e contradizia o próprio brief:** o `product-brief.md:169`
@@ -664,7 +692,7 @@ abertos. A fila, com os itens dos outros documentos cruzados e postos em ordem, 
 
 | Pendência | Origem |
 | --- | --- |
-| O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz | O Next exige que ele seja irmão de `app/`; está em `src/middleware.ts` |
+| ~~O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz~~ | Corrigido em 16 de setembro de 2026: o `rebuild-plan.md:87` já o mostra em `src/middleware.ts`, irmão de `app/` |
 | ~~A migration do `sports` + seed do catálogo traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)`~~ | Escrita em 18 de setembro de 2026 como `006`, com o `e2e/catalogo-no-banco.spec.ts`. Aplicada em produção no mesmo dia (backlog item 11) |
 | O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
 | Baixar o navegador do Playwright falhou nesta rede | `cdn.playwright.dev` deu timeout em 5 tentativas, inclusive com 300s de folga, e o `npx playwright install` **sai com codigo 0 mesmo assim** — o erro so aparece na hora de rodar. A versao 1.62.0 foi escolhida por casar com um build ja presente na maquina. Ao subir a versao, conte com esse download; no CI ele vem do cache ou da rede do runner, que nao tem esse problema |
