@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { classesDeBotao } from '@/components/ui/button'
+import { TicketDeDupla } from '@/features/buddy/components/ticket-de-dupla'
 import { Eixos } from '@/features/sports/components/eixos'
 import { AXIS_META, REQUIREMENT_META, type Axis } from '@/features/sports/domain/axes'
 
@@ -101,6 +102,13 @@ export function Resultado({ submissao, atual }: Props) {
           </ul>
         </section>
       ) : null}
+
+      {/* O buddy ticket, entre o ranking e o método: o pódio já foi lido inteiro, e o que
+          vem abaixo é explicação. Não disputa atenção com o resultado e não é rodapé.
+
+          Só na tentativa atual. Num permalink antigo a tela já avisa que aquelas respostas
+          eram as de outro dia — oferecer a aula do esporte daquele dia contradiz o aviso. */}
+      {atual && destaques[0] ? <TicketDeDupla esporte={destaques[0].sport} /> : null}
 
       <section className="space-y-4">
         <h2 className="text-lg font-bold tracking-tight">Seu perfil</h2>
