@@ -599,8 +599,29 @@ A pesquisa, a carga e a tela estão no `main` (PRs #55, #56 e #57). O que falta,
 4. **`location_reports`** (correção de local pelo usuário), prevista na migration 007 e sem
    tela nenhuma.
 
-Fora de escopo por decisão, não por falta de tempo: **mapa** — o tile viria de OSM, MapTiler ou
-Google, que a pesquisa não usa como fonte, e isso é decisão de produto à parte.
+5. **Mapa** ([#60](https://github.com/Lostren/Sportify/issues/60)), na branch `mapa-dos-locais`,
+   pronto e à espera de PR.
+
+Até 19 de setembro de 2026, esta seção terminava afirmando que mapa era "fora de escopo por
+decisão, não por falta de tempo". **Estava errado, e contradizia o próprio brief:** o `product-brief.md:169`
+traz "locais reais **no mapa**" como a entrega da v2 desde sempre. A decisão real era outra e
+muito mais estreita — recusar OSM, MapTiler ou Google como **fonte de tile**, tomada dentro da
+#37 —, e ao ser escrita aqui virou uma decisão de produto que ninguém chegou a tomar. Fica o
+registro de como aconteceu, porque o modo de errar é mais útil que o erro.
+
+O mapa em si: MapLibre GL JS com tiles do OpenFreeMap (estilo Positron), marcador por local com
+a cor do ramo, origem destacada, enquadramento sobre origem e locais, e carga por `next/dynamic`
+para ficar fora do First Load JS — a rota segue em 108 kB, e os 276 KB do mapa só descem depois
+que a página aparece. Cinco testes e2e afirmam **DOM**, nunca pixel do canvas, e o axe passa nas
+duas larguras com o mapa na tela.
+
+**O `maplibre-gl` está preso em `^5.24.0` de propósito, e subir para a 6 quebra o mapa.** A 6.x
+distribui o worker como módulo ES à parte (`maplibre-gl-worker.mjs`, que ainda importa um
+`maplibre-gl-shared.mjs` irmão), e o bundler do Next não emite nenhum dos dois: o worker nasce
+mudo, os pedidos de tile entram e nunca voltam, nenhum `.pbf` é requisitado — e **o MapLibre não
+emite erro nenhum**. O sintoma é um retângulo cinza calado, que já custou semanas uma vez. O
+teste `o mapa pede tile vetorial de verdade` existe para pegar exatamente essa regressão, e foi
+visto falhar na 6.10.0 e passar na 5.24.0 antes de entrar na suíte.
 
 ### A confirmação de e-mail foi desligada
 

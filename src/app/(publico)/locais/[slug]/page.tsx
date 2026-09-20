@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { cepDoPerfil } from '@/features/auth/queries'
 import { BuscaPorCep } from '@/features/locations/components/busca-por-cep'
 import { ListaDeLocais } from '@/features/locations/components/lista-de-locais'
+import { Mapa } from '@/features/locations/components/mapa'
 import { pontoDoCep } from '@/features/locations/ceps'
 import { avisoDeCobertura } from '@/features/locations/domain/distancia'
 import {
@@ -124,7 +125,16 @@ export default async function LocaisPage({ params, searchParams }: Props) {
             </p>
           ) : null}
 
-          {locais.length > 0 ? <ListaDeLocais locais={locais} /> : null}
+          {/* O mapa responde "qual desses fica do meu lado da cidade", que a ordem por distância
+              sozinha não responde — o terceiro mais perto pode estar do lado oposto. A lista
+              continua sendo a informação: ela tem endereço, horário e site, funciona sem
+              JavaScript e é o que o leitor de tela lê. */}
+          {locais.length > 0 ? (
+            <>
+              <Mapa origem={origem} locais={locais} />
+              <ListaDeLocais locais={locais} />
+            </>
+          ) : null}
 
           {/* Aumentar o raio é um link, e não um botão com estado: a busca inteira já vive na
               URL, e assim continua funcionando sem JavaScript. */}

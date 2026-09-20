@@ -113,3 +113,84 @@ test('a página do esporte leva aos locais', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/locais\/musculacao$/)
 })
+
+/**
+ * O mapa (issue #60).
+ *
+ * Tudo aqui afirma **DOM**, e nada afirma pixel do canvas. O MapLibre desenha inteiramente
+ * dentro do `requestAnimationFrame`, que o navegador suspende em aba oculta — e a aba do
+ * Playwright pode estar oculta. Um teste de pixel reprovaria sempre, e pela razão errada:
+ * foi exatamente esse artefato que escondeu o defeito real da #60 por semanas.
+ *
+ * Marcador, controle de zoom e atribuição são HTML posicionado por cima do canvas, criados
+ * fora do ciclo de pintura. Esses aparecem com ou sem quadro, e por isso valem como medida.
+ */
+const MAPA = { name: /^Mapa com \d+ locais? e o seu ponto de partida$/ }
+
+test('a tela traz o mapa, com um marcador por local mais a origem', async ({ page }) => {
+  await page.goto('/locais/musculacao?cep=29055-350')
+
+  const mapa = page.getByRole('region', MAPA)
+  await expect(mapa).toBeVisible()
+
+  // Cada local da lista tem um `h3`; a conta amarra o mapa à lista em vez de a um número
+  // fixo, que mudaria junto com os dados de `data/locais/`.
+  const quantosLocais = await page.getByRole('heading', { level: 3 }).count()
+  expect(quantosLocais).toBeGreaterThan(0)
+
+  await expect(mapa.locator('.maplibregl-marker')).toHaveCount(quantosLocais + 1)
+  await expect(mapa.locator('.maplibregl-ctrl-zoom-in')).toBeVisible()
+})
+
+/**
+ * A atribuição vem do TileJSON do OpenFreeMap, e o controle padrão a mostra sozinho. O teste
+ * existe para o dia em que alguém "melhorar" isso escrevendo o crédito à mão: aí aparecem duas
+ * cópias, livres para discordar da fonte, e creditar o OSM é obrigação da licença, não enfeite.
+ */
+test('o mapa credita o OpenStreetMap, numa cópia só', async ({ page }) => {
+  await page.goto('/locais/musculacao?cep=29055-350')
+
+  const atribuicao = page.locator('.maplibregl-ctrl-attrib-inner')
+  await expect(atribuicao).toHaveCount(1)
+  await expect(atribuicao).toContainText('OpenStreetMap')
+})
+
+test('sem local para mostrar, não há mapa', async ({ page }) => {
+  await page.goto('/locais/escalada?cep=29055-350')
+
+  await expect(page.getByRole('region', MAPA)).toHaveCount(0)
+})
+
+/**
+ * O aviso de falha só deve existir quando o mapa falha de verdade. Ele é contado por um relógio
+ * que só corre com a aba visível — se essa guarda quebrar, ele passa a aparecer em toda execução
+ * automatizada, e este teste é quem avisa.
+ */
+test('o mapa que carrega não acusa falha', async ({ page }) => {
+  await page.goto('/locais/musculacao?cep=29055-350')
+
+  await expect(page.getByRole('region', MAPA)).toBeVisible()
+  await expect(page.getByText('Não foi possível carregar o mapa')).toHaveCount(0)
+})
+
+/**
+ * A prova de que o basemap chega — sem olhar um pixel.
+ *
+ * Os testes acima passariam com o mapa **quebrado**: marcador, controle e atribuição são DOM da
+ * thread principal, e continuam ali mesmo quando nenhum tile carrega. Foi assim que a #60 pareceu
+ * quase pronta por semanas, e é o buraco que este teste fecha.
+ *
+ * O que separa o mapa vivo do morto é o pedido do tile vetorial, que sai de dentro do worker do
+ * MapLibre — e foi exatamente ele que sumiu quando o worker parou de ser empacotado junto
+ * (`maplibre-gl` 6.x distribui o worker como arquivo à parte, que o bundler do Next não emite).
+ * O Playwright enxerga a requisição do worker; o `performance.getEntriesByType('resource')` da
+ * página, não. Daí a medida ser aqui, e não dentro do navegador.
+ */
+test('o mapa pede tile vetorial de verdade, e não só monta o HTML', async ({ page }) => {
+  const tile = page.waitForRequest(/\.pbf(\?|$)/, { timeout: 30_000 })
+
+  await page.goto('/locais/musculacao?cep=29055-350')
+  await expect(page.getByRole('region', MAPA)).toBeVisible()
+
+  expect((await tile).url()).toContain('tiles.openfreemap.org')
+})
