@@ -739,6 +739,28 @@ era a errada: primeiro o que se cola, depois o que ele custa.
 é `drop table public.sports`, sem perda — o catálogo de verdade vive no repositório, em
 `src/features/sports/catalog/`. A tabela é cópia, não fonte.
 
+#### As três da comunidade (`010`, `011`, `012`)
+
+Escritas em 20 de setembro de 2026, e nesta tabela **antes** de subirem, que é a ordem
+certa: quem lê isto durante um incidente não deveria estar descobrindo o preço na hora.
+Mesma regra das outras — a coluna do meio é o que se digita, e nenhuma linha traz comando.
+
+| Migration | Reverter significa | Cuidado |
+| --- | --- | --- |
+| `010` — `groups`, `group_members`, RLS | **Apaga todo grupo e toda participação.** É dado que só o usuário produziu, e não há outra cópia | `group_members` cai por `cascade` com `groups`; as três funções e o trigger ficam para trás e saem à mão, como na `002` |
+| `011` — `public_profiles` | **Sem perda de dado** — são uma view e uma função. Mas a lista de membros para de resolver nomes, e a tela quebra em vez de degradar | É a única reversão barata das três. Se o app não for revertido junto, `membrosDoGrupo` passa a lançar |
+| `012` — colunas de encontro em `groups` | **Apaga descrição, contato e horário de todo grupo.** `drop column` não pede confirmação e não volta | Os grupos sobrevivem; só param de dizer quando treinam. É a perda mais fácil de não notar, porque nada quebra |
+
+⚠️ **A `010` muda o que já existe, e não só acrescenta.** `groups.created_by` referencia
+`profiles` sem `on delete`, portanto restrito: **a partir dela, apagar em produção a conta
+de alguém que criou um grupo falha**, com erro de chave estrangeira. Não há caminho de
+exclusão de conta no app, mas o do painel passa a esbarrar nisso — e o sintoma é um erro
+do Postgres no meio de uma operação de suporte, não uma mensagem que explique.
+
+Foi decisão, não descuido: `cascade` levaria junto o grupo dos outros membros, e
+`set null` mentiria sobre a autoria. Quando existir exclusão de conta, ela é que decide —
+provavelmente transferindo o papel de admin antes de apagar.
+
 #### Reverter a `001`, a `002` ou a `003`
 
 > **Pare antes de copiar.** A `002` e a `003` apagam linhas de gente real, e nenhuma delas
