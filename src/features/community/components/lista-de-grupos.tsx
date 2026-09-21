@@ -1,7 +1,13 @@
 import Link from 'next/link'
 
-import { contagemDeMembros, horarioEscrito, ondeTreina, rotuloDoNivel } from '../domain/grupo'
-import type { Grupo } from '../queries'
+import {
+  contagemDeMembros,
+  horarioEscrito,
+  ondeTreina,
+  rotuloDoNivel,
+  rotuloDoPapel,
+} from '../domain/grupo'
+import type { Grupo, GrupoComPapel } from '../queries'
 import { rotaDoGrupo } from '../rotas'
 
 /**
@@ -14,8 +20,17 @@ import { rotaDoGrupo } from '../rotas'
  * A contagem aparece **antes** de entrar, e a lista de nomes não. É a razão de
  * `group_stats` existir como view separada (data-model §5); aqui isso vira uma linha
  * de texto onde poderia ter virado uma consulta que vaza a lista inteira.
+ *
+ * `mostrarPapel` só vale para uma lista que já é de grupos meus — o tipo exige
+ * `GrupoComPapel`, então pedir o papel de uma lista de descoberta não compila. É
+ * ligado no perfil, onde a pergunta é "de que eu faço parte, e por onde eu respondo",
+ * e desligado na comunidade, onde o papel não ajuda a escolher grupo nenhum.
  */
-export function ListaDeGrupos({ grupos }: { grupos: readonly Grupo[] }) {
+export function ListaDeGrupos(
+  props: { grupos: readonly Grupo[] } | { grupos: readonly GrupoComPapel[]; mostrarPapel: true },
+) {
+  const { grupos } = props
+  const mostrarPapel = 'mostrarPapel' in props
   return (
     <ul className="space-y-3">
       {grupos.map((grupo) => (
@@ -61,10 +76,15 @@ export function ListaDeGrupos({ grupos }: { grupos: readonly Grupo[] }) {
             </p>
           ) : null}
 
-          <p className="text-text-3 text-xs">
+          <p className="text-text-3 flex flex-wrap gap-2 text-xs">
             <span className="border-border rounded-full border px-2 py-0.5">
               {rotuloDoNivel(grupo.nivel)}
             </span>
+            {mostrarPapel && 'meuPapel' in grupo ? (
+              <span className="border-border rounded-full border px-2 py-0.5">
+                {rotuloDoPapel(grupo.meuPapel)}
+              </span>
+            ) : null}
           </p>
         </li>
       ))}

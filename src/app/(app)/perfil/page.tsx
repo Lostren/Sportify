@@ -4,6 +4,9 @@ import { redirect } from 'next/navigation'
 
 import { classesDeBotao } from '@/components/ui/button'
 import { perfilCompleto } from '@/features/auth/queries'
+import { ListaDeGrupos } from '@/features/community/components/lista-de-grupos'
+import { meusGrupos } from '@/features/community/queries'
+import { ROTA_DA_COMUNIDADE } from '@/features/community/rotas'
 import { historicoDeSubmissoes, type ItemDoHistorico } from '@/features/quiz/queries'
 import type { Feedback } from '@/features/quiz/schemas'
 
@@ -21,7 +24,13 @@ const AVALIACAO: Record<Feedback, { emoji: string; rotulo: string }> = {
 }
 
 export default async function PerfilPage() {
-  const [perfil, historico] = await Promise.all([perfilCompleto(), historicoDeSubmissoes()])
+  // As três são independentes e vão juntas: encadeá-las somaria três idas ao banco em
+  // série para montar uma página que mostra as três de uma vez.
+  const [perfil, grupos, historico] = await Promise.all([
+    perfilCompleto(),
+    meusGrupos(),
+    historicoDeSubmissoes(),
+  ])
 
   // Não é checagem de sessão — disso cuida o middleware. É o caso raro de o perfil não
   // ser legível; mandar para a home é melhor que renderizar uma página sem nome.
@@ -49,6 +58,28 @@ export default async function PerfilPage() {
           </Link>
         </p>
       </header>
+
+      {/* Os grupos vêm antes do histórico de propósito: são compromisso em aberto
+          ("sábado, 7h") e o histórico é registro do que já passou. Quem abre o perfil
+          para agir age sobre os grupos; quem abre para conferir lê o histórico, e esse
+          pode esperar a rolagem. */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="text-lg font-bold tracking-tight">Seus grupos</h2>
+          <Link href={ROTA_DA_COMUNIDADE} className={classesDeBotao('secundaria')}>
+            {grupos.length > 0 ? 'Ver a comunidade' : 'Descobrir grupos'}
+          </Link>
+        </div>
+
+        {grupos.length === 0 ? (
+          <p className="text-text-2">
+            Você ainda não entrou em nenhum grupo. Todos são abertos: dá para entrar sozinho, sem
+            pedir autorização a ninguém.
+          </p>
+        ) : (
+          <ListaDeGrupos grupos={grupos} mostrarPapel />
+        )}
+      </section>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-3">

@@ -11,6 +11,7 @@ import {
   ondeTreina,
   PAPEIS,
   rotuloDoNivel,
+  rotuloDoPapel,
 } from './grupo'
 
 describe('níveis e papéis', () => {
@@ -36,6 +37,21 @@ describe('níveis e papéis', () => {
 
   it('distingue "não informou" de "aceita todo mundo"', () => {
     expect(rotuloDoNivel(null)).not.toBe(rotuloDoNivel('todos'))
+  })
+
+  it('todo papel tem rótulo, e nenhum deles é o texto cru da coluna', () => {
+    for (const papel of PAPEIS) {
+      expect(rotuloDoPapel(papel)).not.toBe(papel)
+      expect(rotuloDoPapel(papel).length).toBeGreaterThan(0)
+    }
+  })
+
+  it('escreve o papel na voz de quem lê o próprio perfil, e separa os dois', () => {
+    // Não é o crachá da lista de membros: lá "admin" fica ao lado do nome de outra
+    // pessoa. Aqui a frase é sobre quem está lendo, e as duas nunca coincidem.
+    expect(rotuloDoPapel('admin')).not.toBe(rotuloDoPapel('membro'))
+    expect(rotuloDoPapel('admin')).toMatch(/^Você /)
+    expect(rotuloDoPapel('membro')).toMatch(/^Você /)
   })
 })
 

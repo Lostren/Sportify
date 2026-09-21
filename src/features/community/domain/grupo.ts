@@ -26,6 +26,23 @@ export function ehPapel(valor: unknown): valor is Papel {
   return typeof valor === 'string' && PAPEIS.includes(valor as Papel)
 }
 
+const ROTULOS_DO_PAPEL: Record<Papel, string> = {
+  membro: 'Você participa',
+  admin: 'Você administra',
+}
+
+/**
+ * O papel escrito na voz de quem está lendo o próprio perfil.
+ *
+ * Não é o mesmo rótulo da lista de membros, que fala de terceiros ("admin" ao lado de
+ * um nome). Aqui a frase é sobre quem olha, e a diferença importa: "admin" é um crachá,
+ * "Você administra" é uma responsabilidade — e é ela que a pessoa precisa reconhecer ao
+ * varrer a lista dos próprios grupos.
+ */
+export function rotuloDoPapel(papel: Papel): string {
+  return ROTULOS_DO_PAPEL[papel]
+}
+
 const ROTULOS_DO_NIVEL: Record<Nivel, string> = {
   iniciante: 'Para quem está começando',
   intermediario: 'Nível intermediário',

@@ -140,3 +140,46 @@ test('erro de validação não desfaz a cidade escolhida', async ({ page, usuari
   await expect(page.getByText('Esse CEP não é de')).toBeVisible()
   await expect(page.getByLabel('Cidade')).toHaveValue(escolhida)
 })
+
+/**
+ * `/perfil` — a seção "Seus grupos".
+ *
+ * O perfil não conhecia a comunidade: `meusGrupos()` existia desde a migration 010 e
+ * só era consumida por `/comunidade`. O que estes casos medem é o papel chegando à
+ * tela, e é a única superfície do produto onde ele aparece — a lista da comunidade
+ * busca `meuPapel` e o descarta, e a lista de membros fala de terceiros ("Admin" ao
+ * lado de um nome), nunca de quem está lendo.
+ */
+
+test('sem grupo, o perfil convida em vez de mostrar lista vazia', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto('/perfil')
+
+  await expect(page.getByRole('heading', { name: 'Seus grupos' })).toBeVisible()
+  await expect(page.getByText('Você ainda não entrou em nenhum grupo')).toBeVisible()
+  // O botão muda de frase conforme o estado, e é o que dá saída para quem está em zero.
+  await expect(page.getByRole('link', { name: 'Descobrir grupos' })).toBeVisible()
+})
+
+test('quem cria o grupo vê "Você administra" no próprio perfil', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+
+  await page.goto('/comunidade/novo')
+  await page.getByLabel('Nome do grupo').fill('Vôlei da Curva da Jurema')
+  await page.getByLabel('Esporte').selectOption({ label: 'Vôlei' })
+  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
+  await page.getByRole('button', { name: 'Criar grupo' }).click()
+  await page.waitForURL(/\/comunidade\/[0-9a-f-]{36}$/)
+
+  await page.goto('/perfil')
+
+  const cartao = page.getByRole('listitem').filter({ hasText: 'Vôlei da Curva da Jurema' })
+  await expect(cartao).toBeVisible()
+  // O papel sai do trigger `groups_creator_admin`, nunca de insert do cliente — a
+  // policy de `group_members` recusa `role` que não seja 'membro' vindo de fora.
+  await expect(cartao).toContainText('Você administra')
+
+  await expect(page.getByRole('link', { name: 'Ver a comunidade' })).toBeVisible()
+  // A seção nova não empurrou o histórico para fora da página.
+  await expect(page.getByRole('heading', { name: 'Seus resultados' })).toBeVisible()
+})
