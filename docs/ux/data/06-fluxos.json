@@ -1,0 +1,2223 @@
+{
+  "schemaVersion": 1,
+  "phase": "06",
+  "slug": "fluxos",
+  "title": "Fluxos de tarefa",
+  "nav": "Fluxos",
+  "status": "validado",
+  "date": "2026-09-21",
+  "sources": [
+    "src/lib/supabase/middleware.ts",
+    "src/app/auth/callback/route.ts",
+    "src/features/auth/actions.ts",
+    "src/features/auth/components/*.tsx",
+    "src/features/locations/endereco.ts",
+    "src/features/quiz/actions.ts",
+    "src/features/quiz/components/*.tsx",
+    "src/app/(app)/**",
+    "src/app/(auth)/**",
+    "src/app/page.tsx",
+    "supabase/config.toml"
+  ],
+  "headline": "Seis desvios de tarefas diferentes terminam no mesmo lugar, a pergunta 1 do quiz em branco: **quando algo sai do caminho, o produto não devolve a pessoa ao que ela estava fazendo, devolve ao começo.**",
+  "summary": "Sete fluxos, um por tarefa-chave das jornadas: criar conta, chegar pelo esporte, responder o quiz, avaliar, voltar ao resultado, recuperar a senha e editar o perfil. O caminho feliz de cada um funciona e, no cadastro e no envio do quiz, os erros preservam o que foi digitado. O problema está nos desvios: sessão que cai, link vencido, senha trocada e até o link para trocar a senha levam ao destino padrão, `/quiz`, sem as respostas, sem aviso e sem o contexto de onde a pessoa vinha. Nada aqui vem de dado de uso: a frequência de cada ramo é desconhecida (E042).",
+  "metrics": [
+    {
+      "value": "7",
+      "label": "fluxos detalhados",
+      "note": "comunidade, locais e convite de dupla ficaram fora por decisão de escopo"
+    },
+    {
+      "value": "6",
+      "label": "desvios que terminam no quiz em branco",
+      "note": "sessão no envio, avaliação sem sessão, link vencido com sessão, senha trocada, trocar senha logado e login com histórico"
+    },
+    {
+      "value": "6",
+      "label": "recusas possíveis só no endereço do cadastro",
+      "note": "3 do CEP e 3 do bairro, todas antes da primeira pergunta e todas com a senha apagada"
+    },
+    {
+      "value": "2",
+      "label": "becos sem saída",
+      "note": "sessão expirada em Nova senha e o link de senha em Editar perfil"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FLX-01",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E037",
+        "E056",
+        "E080",
+        "E078",
+        "E013",
+        "E076"
+      ],
+      "title": "Seis desvios de tarefas diferentes terminam na pergunta 1 do quiz em branco",
+      "what": "O destino padrão depois de qualquer passagem pela conta é `/quiz` (E037). Chegam lá: quem perde a sessão ao enviar o quiz e entra de novo (F03, E056); quem avalia o resultado sem sessão, porque o redirecionamento não guarda de onde veio (F04, E080); quem abre um link de recuperação vencido num navegador ainda logado, sem ver o aviso (F06, E078); quem acaba de trocar a senha (F06, E013); quem clica para trocar a senha em Editar perfil (F07, E076); e quem entra tendo resultado guardado (F05).",
+      "why": "Em todos esses casos a pessoa estava no meio de outra coisa (salvar o resultado, avaliar, trocar a senha, rever o que já fez) e recebe dez perguntas em branco, sem nenhuma frase que explique por que está ali. O código já sabe para onde ela ia: o middleware guarda o destino em `proximo`, mas três desses caminhos não o usam.",
+      "impact": "É a mesma raiz de PER-01, JOR-02 e EMO-02, agora vista nos ramos de erro: não basta mudar o destino do login (Q-PER-01), é preciso decidir o que significa \"voltar\" depois de cada desvio (Q-FLX-01)."
+    },
+    {
+      "id": "FLX-02",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E054",
+        "E046",
+        "E085",
+        "E086",
+        "E084",
+        "E083"
+      ],
+      "title": "No cadastro, cada recusa custa um envio inteiro e a senha, e o conflito entre CEP e cidade é devolvido para a pessoa resolver",
+      "what": "O cadastro tem três camadas de recusa: o balão do navegador (E083), a validação do servidor com as seis recusas do endereço (E046) e as falhas do serviço de contas, que chegam como uma frase no topo sem campo destacado (E084). Em qualquer uma que passe pelo servidor, o formulário volta com a senha em branco (E054). Quando o CEP é de outra cidade, o servidor já sabe qual é, mas recusa com \"Confira os dois\" e marca só o campo de CEP (E085); se a pessoa corrigir a cidade, o bairro digitado é apagado (E086). Quem descobre que já tinha conta precisa achar \"Entrar\" no rodapé e digitar o e-mail de novo (E084).",
+      "why": "É o fluxo pelo qual passa todo estreante, antes da primeira pergunta. Cada volta ao formulário é um novo envio completo, e a recusa mais provável (o endereço) é num dado que o quiz não usa (EMO-01).",
+      "impact": "O pior momento do mapa de emoções (M04) acontece aqui e se repete a cada tentativa. Conferir CEP e cidade no próprio campo e manter a senha tiraria a maior parte das voltas sem decidir ainda se o endereço sai do cadastro (Q-EMO-01)."
+    },
+    {
+      "id": "FLX-03",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E008",
+        "E082",
+        "E056",
+        "E037"
+      ],
+      "title": "O quiz tem quatro saídas que apagam as respostas sem aviso e uma mensagem que promete salvar o que vai se perder",
+      "what": "Durante o quiz, o cabeçalho continua com o logo, \"Comunidade\", o próprio nome e Sair, e nenhum deles avisa antes de sair (E082); recarregar ou fechar a aba tem o mesmo efeito, porque as respostas só existem na memória da página (E008). No envio, se a sessão caiu, a tela diz \"Entre de novo para salvar o resultado\" sem link (E056); o único jeito de entrar é recarregar ou clicar no cabeçalho, e depois de entrar a pessoa volta à pergunta 1 (E037). Em contraste, a falha ao gravar mantém as respostas e deixa tentar de novo.",
+      "why": "São os pontos em que o estreante já investiu as dez respostas e está a um clique do pico do produto (EMO-03). A saída pelo cabeçalho não aparecia nas fases anteriores: são quatro links sempre visíveis numa tela que deveria ser uma tarefa fechada.",
+      "impact": "Cada saída acidental é um recomeço completo, e o banco não registra quem parou no meio (E043). A decisão de guardar as respostas (Q-JOR-03, Q-EMO-03) resolve os quatro casos de uma vez; sem ela, cada saída precisaria de aviso próprio."
+    },
+    {
+      "id": "FLX-04",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E076",
+        "E037"
+      ],
+      "title": "Trocar a senha com sessão é um laço: o único caminho leva ao quiz",
+      "what": "Editar perfil explica que \"trocar a senha começa em recuperar senha\" e aponta para `/recuperar-senha` (E076). Essa rota é reservada a quem não tem sessão, e o middleware manda quem está logado para `/quiz` (E037). A troca nem começa, e não há mensagem.",
+      "why": "Quem está logado e quer trocar a senha segue a instrução da própria tela e cai na pergunta 1 do quiz. O único caminho que funciona é sair (o que encerra a sessão em todos os aparelhos) e usar \"Esqueci minha senha\", que o produto não sugere.",
+      "impact": "Baixa frequência provável (hipótese, E042), mas é um beco criado pelo próprio texto de ajuda. A correção depende de escolher como a pessoa logada troca a senha (Q-FLX-02); o serviço de contas hoje permite trocar com a sessão ativa, sem pedir a senha atual."
+    },
+    {
+      "id": "FLX-05",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E077",
+        "E052",
+        "E078",
+        "E079",
+        "E087",
+        "E088",
+        "E013",
+        "E014"
+      ],
+      "title": "A recuperação de senha tem dois becos, perde o e-mail duas vezes e termina sem confirmação",
+      "what": "\"Esqueci minha senha\" abre um campo de e-mail vazio (E087). A confirmação de envio não diz que o link vale uma hora nem oferece reenviar (E088, E079). Com o link vencido, Entrar diz \"Peça um novo abaixo\", mas abaixo só há o login (E052); e se o navegador ainda tem sessão, o aviso nem aparece: a pessoa cai no quiz (E078). Em Nova senha, se a sessão de recuperação expira, a tela manda pedir um link novo sem oferecer link, e a única saída é o logo (E077). Quando dá certo, a pessoa vai ao quiz sem o aviso \"Senha alterada\", que existe e nunca é enviado (E013, E014).",
+      "why": "É o fluxo de quem já chega frustrado por ter esquecido a senha (P4). Três das mensagens apontam para algo que não está na tela, e o fim não diz se a troca funcionou.",
+      "impact": "Cada passo que falha empurra a pessoa de volta ao começo do fluxo, digitando o e-mail de novo. As correções são de tela e de texto, sem decisão de produto pendente (ver proposta de F06)."
+    },
+    {
+      "id": "FLX-06",
+      "severity": "baixa",
+      "confidence": "E",
+      "evidence": [
+        "E081",
+        "E017",
+        "E080"
+      ],
+      "title": "A avaliação não mostra que está enviando e, quando falha, confirma a escolha antiga",
+      "what": "Os botões 👍 🤔 👎 não mudam enquanto a avaliação é gravada (E081). Se a gravação falha, nada aparece (E017); se a pessoa estava trocando uma avaliação anterior, a antiga continua marcada com \"Anotado. Obrigado — isso muda o modelo de verdade.\" (E081). Sem sessão, a avaliação se perde e a pessoa vai para Entrar e depois para o quiz (E080).",
+      "why": "A avaliação é a única voz da pessoa sobre o resultado (E063) e a única medida de qualidade do match. Uma confirmação que aparece quando nada foi gravado é pior do que nenhuma.",
+      "impact": "Avaliações perdidas não deixam rastro na tela nem no banco; só no log do servidor. Em números absolutos é raro, mas distorce a métrica que o produto usa para corrigir o modelo."
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q-FLX-01",
+      "question": "Depois de um desvio pela conta (sessão que caiu, link, troca de senha), a pessoa deve voltar à tela em que estava, com o que já tinha feito?",
+      "context": "FLX-01: seis desvios terminam no quiz em branco. Três deles (avaliação sem sessão, link vencido, senha trocada) nem guardam o destino. Relaciona-se a Q-PER-01 (destino de quem entra com histórico) e Q-EMO-03 (respostas do quiz na sessão que cai).",
+      "options": [
+        "Voltar à tela de origem em todos os desvios, com o destino guardado",
+        "Voltar à tela de origem e também restaurar o que estava em andamento (respostas, avaliação)",
+        "Manter o destino padrão e só explicar, na chegada, por que a pessoa está ali"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-FLX-02",
+      "question": "Como quem está logado troca a senha?",
+      "context": "FLX-04: o link de Editar perfil leva a uma rota que o middleware fecha para quem tem sessão. O serviço de contas hoje permite trocar a senha com a sessão ativa, sem pedir a atual.",
+      "options": [
+        "Editar perfil leva direto a Nova senha, que já exige sessão",
+        "Abrir a recuperação por e-mail também para quem está logado",
+        "Tela própria que pede a senha atual antes da nova"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-FLX-03",
+      "question": "Quando o CEP é de uma cidade e a pessoa escolheu outra, quem decide?",
+      "context": "FLX-02: o servidor já sabe a cidade do CEP e recusa o envio pedindo que a pessoa confira os dois campos. Só faz sentido se o endereço continuar no cadastro (Q-EMO-01).",
+      "options": [
+        "O sistema ajusta a cidade pela do CEP e avisa",
+        "O campo oferece \"Usar <cidade do CEP>\" antes do envio",
+        "Pedir só o CEP e deduzir a cidade dele",
+        "Manter a recusa como está"
+      ],
+      "recommendation": ""
+    }
+  ],
+  "handoff": {
+    "next": [
+      "07 · Telas: estados que os fluxos pedem em cada tela. S02: senha mantida e CEP conferido no campo antes do envio (F01). S07: retomada das respostas e link de Entrar no erro de sessão (F03). S08: estado de envio e erro da avaliação (F04). S03: botão \"Pedir novo link\" quando há aviso de link (F06). S04: e-mail herdado de Entrar e validade do link na confirmação (F06). S05: link para pedir novo link no erro de sessão e confirmação \"Senha alterada\" (F06). S11: texto da cidade coerente com o do endereço e link de senha que funcione (F07).",
+      "07 · Telas: o cabeçalho durante o quiz (FLX-03) precisa de tratamento próprio se a moldura única da fase 05 for adotada.",
+      "Discussão: Q-FLX-01 fecha junto com Q-PER-01 e Q-EMO-03; Q-FLX-03 só existe se Q-EMO-01 mantiver o endereço no cadastro; Q-FLX-02 é independente e pequena."
+    ]
+  },
+  "data": {
+    "scope": "Sete fluxos das jornadas da fase 03. Comunidade, locais e convite de dupla ficaram sem fluxo dedicado, por decisão de escopo (as fases 00 e 01 são anteriores a eles); quando um passo toca uma dessas rotas, ela aparece pelo endereço. Os passos descrevem o código atual.",
+    "flows": [
+      {
+        "id": "F01",
+        "name": "Criar conta pela landing e chegar à primeira pergunta",
+        "profile": "P1",
+        "trigger": "Na landing, sem sessão, clica em \"Criar conta\".",
+        "steps": [
+          {
+            "id": "1",
+            "type": "screen",
+            "label": "Landing sem sessão: \"Criar conta\" e \"Entrar\"",
+            "screen": "S01",
+            "evidence": [
+              "E004"
+            ],
+            "next": [
+              {
+                "to": "2",
+                "condition": "clica em Criar conta"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "type": "screen",
+            "label": "Criar conta: \"Seis campos e você já pode fazer o quiz\"",
+            "screen": "S02",
+            "evidence": [
+              "E044"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "type": "action",
+            "label": "Preenche nome, e-mail, senha, ano de nascimento, cidade e, em \"De onde você sai\", o CEP ou (em \"Não sei meu CEP\") o bairro, que só libera depois da cidade",
+            "screen": "S02",
+            "evidence": [
+              "E044",
+              "E045",
+              "E086"
+            ],
+            "next": [
+              {
+                "to": "4",
+                "condition": "clica em Criar conta"
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "type": "decision",
+            "label": "O navegador aceita os campos? (obrigatórios, e-mail, senha com 8 ou mais, ano entre 1900 e 2020)",
+            "screen": "S02",
+            "evidence": [
+              "E083"
+            ],
+            "next": [
+              {
+                "to": "5",
+                "condition": "sim"
+              },
+              {
+                "to": "3",
+                "condition": "não: balão do navegador no primeiro campo inválido; nada é enviado"
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "type": "system",
+            "label": "O servidor valida os cinco campos e resolve o endereço mesmo que outro campo já tenha falhado (A01)",
+            "screen": "S02",
+            "evidence": [
+              "E053"
+            ],
+            "next": [
+              {
+                "to": "6",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "6",
+            "type": "decision",
+            "label": "Campos e endereço válidos?",
+            "screen": "S02",
+            "evidence": [
+              "E046"
+            ],
+            "next": [
+              {
+                "to": "8",
+                "condition": "sim"
+              },
+              {
+                "to": "7",
+                "condition": "não: CEP mal escrito, de fora das quatro cidades ou de cidade diferente da escolhida; bairro sem cidade, vazio ou fora da lista; ou outro campo inválido"
+              }
+            ]
+          },
+          {
+            "id": "7",
+            "type": "screen",
+            "label": "O formulário volta com \"Confira os campos destacados.\", o erro embaixo de cada campo, os valores mantidos e a senha em branco; no conflito de cidade, só o CEP fica marcado",
+            "screen": "S02",
+            "evidence": [
+              "E053",
+              "E054",
+              "E085"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": "corrige e digita a senha de novo"
+              }
+            ]
+          },
+          {
+            "id": "8",
+            "type": "system",
+            "label": "Cria a conta no serviço de contas, com os dados do perfil",
+            "screen": "S02",
+            "evidence": [
+              "E018"
+            ],
+            "next": [
+              {
+                "to": "9",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "9",
+            "type": "decision",
+            "label": "O serviço aceitou?",
+            "screen": "S02",
+            "next": [
+              {
+                "to": "11",
+                "condition": "sim: a conta nasce ativa, com sessão, sem confirmação de e-mail"
+              },
+              {
+                "to": "10",
+                "condition": "não"
+              }
+            ]
+          },
+          {
+            "id": "10",
+            "type": "screen",
+            "label": "Uma frase no topo, sem campo destacado e com a senha em branco: \"Esse e-mail já tem conta. Entre em vez de criar outra.\", \"Escolha uma senha mais forte.\", \"Muitas tentativas seguidas…\", \"O cadastro está temporariamente fechado.\" ou \"Não foi possível criar a conta agora…\"",
+            "screen": "S02",
+            "evidence": [
+              "E084",
+              "E054"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": "tenta de novo"
+              },
+              {
+                "to": "12",
+                "condition": "e-mail já tem conta: acha \"Já tem conta? Entrar\" no rodapé"
+              }
+            ]
+          },
+          {
+            "id": "11",
+            "type": "system",
+            "label": "Redireciona para o destino guardado; vindo da landing, `/quiz`",
+            "screen": "S02",
+            "evidence": [
+              "E018",
+              "E037"
+            ],
+            "next": [
+              {
+                "to": "13",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "12",
+            "type": "end",
+            "label": "Entrar, com o destino guardado e o e-mail em branco; segue como em F05",
+            "screen": "S03",
+            "evidence": [
+              "E084"
+            ],
+            "next": []
+          },
+          {
+            "id": "13",
+            "type": "end",
+            "label": "Pergunta 1 de 10, sem confirmação de que a conta foi criada",
+            "screen": "S07",
+            "evidence": [
+              "E039"
+            ],
+            "next": []
+          }
+        ],
+        "issues": [
+          {
+            "step": "7",
+            "kind": "perda de contexto",
+            "text": "Toda recusa que passa pelo servidor devolve a senha em branco: corrigir um CEP custa digitar a senha de novo.",
+            "evidence": [
+              "E054"
+            ]
+          },
+          {
+            "step": "7",
+            "kind": "decisão empurrada",
+            "text": "No CEP de outra cidade, o servidor sabe qual é a cidade certa e pede que a pessoa confira os dois campos; só o CEP fica marcado, embora o erro possa estar na cidade.",
+            "evidence": [
+              "E085",
+              "E046"
+            ]
+          },
+          {
+            "step": "3",
+            "kind": "perda de contexto",
+            "text": "Corrigir a cidade depois de uma recusa apaga o bairro já escolhido.",
+            "evidence": [
+              "E086"
+            ]
+          },
+          {
+            "step": "4",
+            "kind": "ramo sem mensagem do produto",
+            "text": "A primeira camada de recusa é o balão do navegador, com texto e estilo dele; a segunda, do servidor, fala com a voz do produto. São duas linguagens de erro no mesmo formulário.",
+            "evidence": [
+              "E083"
+            ]
+          },
+          {
+            "step": "10",
+            "kind": "perda de contexto",
+            "text": "\"Esse e-mail já tem conta\" não traz link, e o link do rodapé leva a Entrar sem o e-mail digitado.",
+            "evidence": [
+              "E084"
+            ]
+          },
+          {
+            "step": "13",
+            "kind": "fim sem confirmação",
+            "text": "O fluxo termina na pergunta 1 sem dizer que a conta foi criada nem quanto falta até o resultado.",
+            "evidence": [
+              "E039"
+            ]
+          }
+        ],
+        "proposed": {
+          "summary": "Mesmo caminho, com as recusas resolvidas no próprio campo e sem custar a senha. Não decide se o endereço sai do cadastro (Q-EMO-01) nem quem resolve o conflito de cidade (Q-FLX-03).",
+          "steps": [
+            {
+              "id": "1",
+              "type": "screen",
+              "label": "Criar conta",
+              "screen": "S02",
+              "next": [
+                {
+                  "to": "2",
+                  "condition": ""
+                }
+              ]
+            },
+            {
+              "id": "2",
+              "type": "action",
+              "label": "Preenche os campos; CEP e cidade são conferidos ao sair do campo, com o aviso no campo certo",
+              "screen": "S02",
+              "next": [
+                {
+                  "to": "3",
+                  "condition": "envia"
+                }
+              ]
+            },
+            {
+              "id": "3",
+              "type": "decision",
+              "label": "O servidor aceitou?",
+              "screen": "S02",
+              "next": [
+                {
+                  "to": "5",
+                  "condition": "sim"
+                },
+                {
+                  "to": "4",
+                  "condition": "não"
+                }
+              ]
+            },
+            {
+              "id": "4",
+              "type": "screen",
+              "label": "Erros no campo, com todos os valores mantidos, inclusive a senha; \"e-mail já tem conta\" traz o link para Entrar com o e-mail preenchido",
+              "screen": "S02",
+              "next": [
+                {
+                  "to": "2",
+                  "condition": "corrige só o que foi recusado"
+                }
+              ]
+            },
+            {
+              "id": "5",
+              "type": "end",
+              "label": "Quiz, com uma linha dizendo que a conta foi criada e quanto falta até o resultado",
+              "screen": "S07",
+              "next": []
+            }
+          ],
+          "changes": [
+            {
+              "step": "2",
+              "text": "Conferir CEP e cidade antes do envio.",
+              "why": "D01: a recusa do endereço é o pior momento do estreante (EMO-01), e hoje só aparece depois de um envio completo."
+            },
+            {
+              "step": "4",
+              "text": "Manter a senha (ou o que der para manter) quando o formulário volta com erro.",
+              "why": "D02, FLX-02: toda recusa custa a senha digitada (E054)."
+            },
+            {
+              "step": "4",
+              "text": "Transformar \"Entre em vez de criar outra\" em link, com o e-mail preenchido.",
+              "why": "FLX-02: quem já tinha conta digita o e-mail duas vezes (E084)."
+            },
+            {
+              "step": "5",
+              "text": "Confirmar a conta criada na chegada ao quiz.",
+              "why": "Fim de fluxo sem confirmação (E039); implicação da jornada de P1."
+            }
+          ]
+        }
+      },
+      {
+        "id": "F02",
+        "name": "Chegar por uma página de esporte e começar o quiz",
+        "profile": "P2",
+        "trigger": "Numa página de esporte, sem sessão, clica em \"Ver se combina com você\" (fim da página) ou \"Fazer o quiz\" (cabeçalho).",
+        "steps": [
+          {
+            "id": "1",
+            "type": "screen",
+            "label": "Página do esporte, com a moldura pública (logo e \"Fazer o quiz\")",
+            "screen": "S12",
+            "evidence": [
+              "E047",
+              "E066"
+            ],
+            "next": [
+              {
+                "to": "2",
+                "condition": "clica num dos dois botões"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "type": "system",
+            "label": "Sem sessão em `/quiz`, o middleware manda a `/entrar?proximo=/quiz`; o esporte não vai junto",
+            "screen": "S12",
+            "evidence": [
+              "E041",
+              "E047"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "type": "screen",
+            "label": "Entrar: e-mail, senha e \"Seu resultado do quiz fica na conta, não no navegador.\"; a moldura só tem o logo",
+            "screen": "S03",
+            "evidence": [
+              "E041",
+              "E059",
+              "E073"
+            ],
+            "next": [
+              {
+                "to": "4",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "type": "decision",
+            "label": "Já tem conta?",
+            "screen": "S03",
+            "next": [
+              {
+                "to": "5",
+                "condition": "sim"
+              },
+              {
+                "to": "6",
+                "condition": "não: acha \"Ainda não tem conta? Criar conta\" no rodapé"
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "type": "action",
+            "label": "Entra com e-mail e senha, com os ramos de erro de F05",
+            "screen": "S03",
+            "evidence": [
+              "E064"
+            ],
+            "next": [
+              {
+                "to": "8",
+                "condition": "entrou: vai ao destino `/quiz`"
+              }
+            ]
+          },
+          {
+            "id": "6",
+            "type": "screen",
+            "label": "Criar conta, com `proximo=/quiz` preservado",
+            "screen": "S02",
+            "evidence": [
+              "E041"
+            ],
+            "next": [
+              {
+                "to": "7",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "7",
+            "type": "action",
+            "label": "Preenche os seis campos, com os mesmos ramos de recusa de F01",
+            "screen": "S02",
+            "evidence": [
+              "E044",
+              "E046"
+            ],
+            "next": [
+              {
+                "to": "8",
+                "condition": "conta criada"
+              },
+              {
+                "to": "6",
+                "condition": "recusa (ver F01)"
+              }
+            ]
+          },
+          {
+            "id": "8",
+            "type": "end",
+            "label": "Pergunta 1 de 10, igual à de quem veio da landing; nem o quiz nem o resultado sabem de que esporte a pessoa veio",
+            "screen": "S07",
+            "evidence": [
+              "E047",
+              "E023"
+            ],
+            "next": []
+          }
+        ],
+        "issues": [
+          {
+            "step": "2",
+            "kind": "perda de contexto",
+            "text": "O link e o destino guardado são só `/quiz`: o esporte que trouxe a pessoa se perde no primeiro clique.",
+            "evidence": [
+              "E047"
+            ]
+          },
+          {
+            "step": "3",
+            "kind": "passo que não entrega nada",
+            "text": "Quem nunca teve conta recebe uma tela de login e precisa achar o convite no rodapé; são duas telas de conta antes da primeira pergunta.",
+            "evidence": [
+              "E041"
+            ]
+          },
+          {
+            "step": "3",
+            "kind": "beco sem saída",
+            "text": "Em Entrar e em Criar conta, a moldura só tem o logo, que leva à landing: não há caminho de volta ao esporte além do botão do navegador.",
+            "evidence": [
+              "E073"
+            ]
+          },
+          {
+            "step": "8",
+            "kind": "perda de contexto",
+            "text": "Se o esporte de origem ficar fora das oito posições exibidas, ele não aparece no resultado.",
+            "evidence": [
+              "E023"
+            ]
+          }
+        ],
+        "proposed": null
+      },
+      {
+        "id": "F03",
+        "name": "Responder o quiz e ver o primeiro resultado",
+        "profile": "P3",
+        "trigger": "Chega à pergunta 1 logo depois de criar a conta.",
+        "steps": [
+          {
+            "id": "1",
+            "type": "screen",
+            "label": "\"Pergunta N de 10\", barra de progresso, enunciado e três opções; o cabeçalho mostra logo, Comunidade, o próprio nome e Sair",
+            "screen": "S07",
+            "evidence": [
+              "E055",
+              "E082"
+            ],
+            "next": [
+              {
+                "to": "2",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "type": "action",
+            "label": "Escolhe uma opção; \"Avançar\" só libera depois disso",
+            "screen": "S07",
+            "evidence": [
+              "E055"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "type": "decision",
+            "label": "O que acontece em seguida?",
+            "screen": "S07",
+            "next": [
+              {
+                "to": "1",
+                "condition": "Avançar ou Voltar, antes da décima"
+              },
+              {
+                "to": "4",
+                "condition": "recarrega, fecha a aba ou o celular descarta a página"
+              },
+              {
+                "to": "5",
+                "condition": "clica no logo, em Comunidade, no próprio nome ou em Sair"
+              },
+              {
+                "to": "6",
+                "condition": "na décima, clica em \"Ver meu resultado\""
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "type": "system",
+            "label": "As respostas só existiam na memória da página: tudo volta à pergunta 1, sem aviso",
+            "screen": "S07",
+            "evidence": [
+              "E008"
+            ],
+            "next": [
+              {
+                "to": "1",
+                "condition": "recomeça"
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "type": "end",
+            "label": "Sai do quiz sem confirmação; as respostas se perdem e voltar é recomeçar",
+            "screen": "/comunidade, S10 ou S01",
+            "evidence": [
+              "E082",
+              "E008"
+            ],
+            "next": []
+          },
+          {
+            "id": "6",
+            "type": "system",
+            "label": "\"Calculando…\": o servidor valida as respostas, confere a sessão, calcula o match e grava a tentativa (A07)",
+            "screen": "S07",
+            "next": [
+              {
+                "to": "7",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "7",
+            "type": "decision",
+            "label": "Como terminou o envio?",
+            "screen": "S07",
+            "next": [
+              {
+                "to": "8",
+                "condition": "gravou"
+              },
+              {
+                "to": "9",
+                "condition": "sessão expirada"
+              },
+              {
+                "to": "10",
+                "condition": "falha ao gravar"
+              },
+              {
+                "to": "11",
+                "condition": "resposta faltando (só burlando a navegação)"
+              }
+            ]
+          },
+          {
+            "id": "8",
+            "type": "end",
+            "label": "Resultado: \"<Esporte> é o que mais combina com você.\", pódio, \"Também combinam\", convite de dupla, eixos, avaliação e \"Refazer o quiz\"",
+            "screen": "S08",
+            "evidence": [
+              "E057",
+              "E020",
+              "E049"
+            ],
+            "next": []
+          },
+          {
+            "id": "9",
+            "type": "screen",
+            "label": "\"Sua sessão expirou. Entre de novo para salvar o resultado.\", sem link; as respostas continuam marcadas",
+            "screen": "S07",
+            "evidence": [
+              "E056"
+            ],
+            "next": [
+              {
+                "to": "12",
+                "condition": "recarrega ou clica no cabeçalho para entrar"
+              }
+            ]
+          },
+          {
+            "id": "10",
+            "type": "screen",
+            "label": "\"Não foi possível salvar seu resultado agora. Tente de novo em instantes.\", com as respostas mantidas",
+            "screen": "S07",
+            "evidence": [
+              "E056"
+            ],
+            "next": [
+              {
+                "to": "6",
+                "condition": "tenta de novo"
+              }
+            ]
+          },
+          {
+            "id": "11",
+            "type": "screen",
+            "label": "Mensagem geral de validação no topo",
+            "screen": "S07",
+            "next": [
+              {
+                "to": "1",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "12",
+            "type": "system",
+            "label": "O middleware manda a Entrar com o destino da rota atual; depois de entrar, a pessoa volta ao quiz em branco (ou ao perfil, se clicou no nome)",
+            "screen": "S03",
+            "evidence": [
+              "E001",
+              "E037",
+              "E008"
+            ],
+            "next": [
+              {
+                "to": "1",
+                "condition": "responde as dez de novo"
+              }
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "step": "4",
+            "kind": "perda de contexto",
+            "text": "Recarregar ou perder a aba apaga as dez respostas, sem aviso nem retomada.",
+            "evidence": [
+              "E008"
+            ]
+          },
+          {
+            "step": "5",
+            "kind": "perda de contexto",
+            "text": "Quatro links do cabeçalho saem do quiz sem perguntar; nenhum arquivo avisa antes de descartar as respostas.",
+            "evidence": [
+              "E082"
+            ]
+          },
+          {
+            "step": "9",
+            "kind": "ramo sem saída",
+            "text": "A mensagem de sessão expirada manda entrar de novo, mas não tem link; a pessoa precisa descobrir que recarregar leva a Entrar.",
+            "evidence": [
+              "E056"
+            ]
+          },
+          {
+            "step": "12",
+            "kind": "loop",
+            "text": "A mensagem promete salvar o resultado; o caminho que ela indica leva à pergunta 1 em branco.",
+            "evidence": [
+              "E056",
+              "E037"
+            ]
+          }
+        ],
+        "proposed": {
+          "summary": "As respostas sobrevivem até o envio, e a sessão que cai no envio leva a Entrar e de volta ao envio. O mecanismo (navegador ou servidor) é Q-JOR-03 e Q-EMO-03; a forma do fluxo é a mesma nos dois.",
+          "steps": [
+            {
+              "id": "1",
+              "type": "screen",
+              "label": "Pergunta N de 10, retomando da última respondida",
+              "screen": "S07",
+              "next": [
+                {
+                  "to": "2",
+                  "condition": ""
+                }
+              ]
+            },
+            {
+              "id": "2",
+              "type": "decision",
+              "label": "O que acontece?",
+              "screen": "S07",
+              "next": [
+                {
+                  "to": "1",
+                  "condition": "avança ou volta"
+                },
+                {
+                  "to": "3",
+                  "condition": "recarrega ou sai e volta depois"
+                },
+                {
+                  "to": "4",
+                  "condition": "envia na décima"
+                }
+              ]
+            },
+            {
+              "id": "3",
+              "type": "system",
+              "label": "As respostas estão guardadas; a pessoa volta à pergunta em que parou",
+              "screen": "S07",
+              "next": [
+                {
+                  "to": "1",
+                  "condition": ""
+                }
+              ]
+            },
+            {
+              "id": "4",
+              "type": "decision",
+              "label": "Como terminou o envio?",
+              "screen": "S07",
+              "next": [
+                {
+                  "to": "7",
+                  "condition": "gravou"
+                },
+                {
+                  "to": "5",
+                  "condition": "sessão expirada"
+                },
+                {
+                  "to": "4",
+                  "condition": "falha ao gravar: tenta de novo, respostas mantidas"
+                }
+              ]
+            },
+            {
+              "id": "5",
+              "type": "screen",
+              "label": "Entrar, com o aviso de que as respostas estão guardadas",
+              "screen": "S03",
+              "next": [
+                {
+                  "to": "6",
+                  "condition": "entra"
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "type": "system",
+              "label": "Volta ao quiz com as dez respostas e reenvia",
+              "screen": "S07",
+              "next": [
+                {
+                  "to": "7",
+                  "condition": ""
+                }
+              ]
+            },
+            {
+              "id": "7",
+              "type": "end",
+              "label": "Resultado",
+              "screen": "S08",
+              "next": []
+            }
+          ],
+          "changes": [
+            {
+              "step": "3",
+              "text": "Guardar as respostas até o envio e retomar de onde parou.",
+              "why": "D04, FLX-03: é a zona de abandono do mapa de emoções (M07–M08), e resolve de uma vez recarregar e sair pelo cabeçalho."
+            },
+            {
+              "step": "5",
+              "text": "Na sessão expirada, levar a Entrar com o destino e voltar ao envio com as respostas.",
+              "why": "D04, FLX-01: a mensagem atual promete salvar e o caminho apaga."
+            }
+          ]
+        }
+      },
+      {
+        "id": "F04",
+        "name": "Avaliar o resultado",
+        "profile": "P3",
+        "trigger": "No resultado, responde \"Esse resultado faz sentido pra você?\" com 👍, 🤔 ou 👎.",
+        "steps": [
+          {
+            "id": "1",
+            "type": "screen",
+            "label": "Bloco de avaliação com três botões e \"Dá para mudar de ideia depois\"",
+            "screen": "S08",
+            "evidence": [
+              "E063"
+            ],
+            "next": [
+              {
+                "to": "2",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "type": "action",
+            "label": "Clica numa opção; o botão não mostra que está enviando (A08)",
+            "screen": "S08",
+            "evidence": [
+              "E081"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "type": "decision",
+            "label": "Tem sessão?",
+            "screen": "S08",
+            "next": [
+              {
+                "to": "4",
+                "condition": "sim"
+              },
+              {
+                "to": "7",
+                "condition": "não"
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "type": "system",
+            "label": "Grava a avaliação na tentativa e atualiza resultado, tentativa e perfil",
+            "screen": "S08",
+            "next": [
+              {
+                "to": "5",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "type": "decision",
+            "label": "Gravou?",
+            "screen": "S08",
+            "next": [
+              {
+                "to": "6",
+                "condition": "sim"
+              },
+              {
+                "to": "8",
+                "condition": "não"
+              }
+            ]
+          },
+          {
+            "id": "6",
+            "type": "end",
+            "label": "Botão marcado e \"Anotado. Obrigado — isso muda o modelo de verdade.\"",
+            "screen": "S08",
+            "evidence": [
+              "E063"
+            ],
+            "next": []
+          },
+          {
+            "id": "7",
+            "type": "system",
+            "label": "Redireciona a `/entrar` sem destino guardado; depois de entrar, a pessoa vai ao quiz em branco e a avaliação não foi gravada",
+            "screen": "S03",
+            "evidence": [
+              "E080",
+              "E037"
+            ],
+            "next": [
+              {
+                "to": "9",
+                "condition": "entra"
+              }
+            ]
+          },
+          {
+            "id": "8",
+            "type": "end",
+            "label": "Nada na tela: sem avaliação anterior, nenhum botão marcado; com avaliação anterior, a antiga continua marcada, com \"Anotado\"",
+            "screen": "S08",
+            "evidence": [
+              "E017",
+              "E081"
+            ],
+            "next": []
+          },
+          {
+            "id": "9",
+            "type": "end",
+            "label": "Pergunta 1 do quiz",
+            "screen": "S07",
+            "evidence": [
+              "E037"
+            ],
+            "next": []
+          }
+        ],
+        "issues": [
+          {
+            "step": "2",
+            "kind": "ramo sem mensagem",
+            "text": "Nada muda enquanto a avaliação é gravada; um segundo clique envia de novo.",
+            "evidence": [
+              "E081"
+            ]
+          },
+          {
+            "step": "8",
+            "kind": "ramo sem mensagem",
+            "text": "A falha só vai para o log, e numa troca de avaliação a tela confirma a escolha antiga.",
+            "evidence": [
+              "E017",
+              "E081"
+            ]
+          },
+          {
+            "step": "7",
+            "kind": "perda de contexto",
+            "text": "O desvio para Entrar não guarda de onde a pessoa veio: ela não volta ao resultado e a avaliação se perde.",
+            "evidence": [
+              "E080"
+            ]
+          }
+        ],
+        "proposed": {
+          "summary": "A avaliação mostra que está sendo gravada, diz quando falhou e sobrevive a uma sessão que caiu.",
+          "steps": [
+            {
+              "id": "1",
+              "type": "action",
+              "label": "Clica numa opção; o botão mostra que está gravando",
+              "screen": "S08",
+              "next": [
+                {
+                  "to": "2",
+                  "condition": ""
+                }
+              ]
+            },
+            {
+              "id": "2",
+              "type": "decision",
+              "label": "Gravou?",
+              "screen": "S08",
+              "next": [
+                {
+                  "to": "3",
+                  "condition": "sim"
+                },
+                {
+                  "to": "4",
+                  "condition": "falhou"
+                },
+                {
+                  "to": "5",
+                  "condition": "sem sessão"
+                }
+              ]
+            },
+            {
+              "id": "3",
+              "type": "end",
+              "label": "Botão marcado e \"Anotado\"",
+              "screen": "S08",
+              "next": []
+            },
+            {
+              "id": "4",
+              "type": "screen",
+              "label": "\"Não salvamos sua avaliação. Tente de novo.\", com a escolha feita ainda visível",
+              "screen": "S08",
+              "next": [
+                {
+                  "to": "1",
+                  "condition": "tenta de novo"
+                }
+              ]
+            },
+            {
+              "id": "5",
+              "type": "screen",
+              "label": "Entrar, com o resultado de origem como destino",
+              "screen": "S03",
+              "next": [
+                {
+                  "to": "6",
+                  "condition": "entra"
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "type": "end",
+              "label": "De volta ao mesmo resultado, para avaliar de novo",
+              "screen": "S08",
+              "next": []
+            }
+          ],
+          "changes": [
+            {
+              "step": "1",
+              "text": "Estado de envio nos três botões.",
+              "why": "FLX-06: hoje nada muda durante a gravação (E081)."
+            },
+            {
+              "step": "4",
+              "text": "Mensagem de falha no lugar do silêncio.",
+              "why": "D07, FLX-06: a promessa \"isso muda o modelo\" só deve aparecer quando for verdade."
+            },
+            {
+              "step": "5",
+              "text": "Guardar o resultado de origem no desvio para Entrar.",
+              "why": "FLX-01: é um dos seis desvios que terminam no quiz (E080)."
+            }
+          ]
+        }
+      },
+      {
+        "id": "F05",
+        "name": "Voltar dias depois para rever o resultado",
+        "profile": "P4",
+        "trigger": "Abre o Sportify para rever o esporte que o resultado indicou.",
+        "steps": [
+          {
+            "id": "1",
+            "type": "decision",
+            "label": "Ainda tem sessão neste navegador?",
+            "evidence": [
+              "E060"
+            ],
+            "next": [
+              {
+                "to": "2",
+                "condition": "não"
+              },
+              {
+                "to": "9",
+                "condition": "sim (provável no mesmo aparelho)"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "type": "screen",
+            "label": "Landing de visitante: \"Criar conta\" e \"Entrar\"; nada fala de resultado guardado",
+            "screen": "S01",
+            "evidence": [
+              "E004"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": "clica em Entrar"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "type": "screen",
+            "label": "Entrar: \"Seu resultado do quiz fica na conta, não no navegador.\"",
+            "screen": "S03",
+            "evidence": [
+              "E059"
+            ],
+            "next": [
+              {
+                "to": "4",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "type": "action",
+            "label": "Digita e-mail e senha (A02)",
+            "screen": "S03",
+            "next": [
+              {
+                "to": "5",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "type": "decision",
+            "label": "Entrou?",
+            "screen": "S03",
+            "next": [
+              {
+                "to": "10",
+                "condition": "sim: vai ao destino padrão, `/quiz`"
+              },
+              {
+                "to": "6",
+                "condition": "não"
+              },
+              {
+                "to": "8",
+                "condition": "esqueceu a senha: clica em \"Esqueci minha senha\""
+              }
+            ]
+          },
+          {
+            "id": "6",
+            "type": "screen",
+            "label": "\"E-mail ou senha incorretos.\" (também quando o serviço falha), com o e-mail mantido e a senha em branco",
+            "screen": "S03",
+            "evidence": [
+              "E064"
+            ],
+            "next": [
+              {
+                "to": "4",
+                "condition": "tenta de novo"
+              },
+              {
+                "to": "8",
+                "condition": "desiste da senha"
+              }
+            ]
+          },
+          {
+            "id": "8",
+            "type": "end",
+            "label": "Segue F06",
+            "screen": "S04",
+            "evidence": [
+              "E087"
+            ],
+            "next": []
+          },
+          {
+            "id": "9",
+            "type": "screen",
+            "label": "Landing com sessão: \"Olá, <nome>. Dez perguntas…\", só \"Fazer o quiz\" e Sair",
+            "screen": "S01",
+            "evidence": [
+              "E038"
+            ],
+            "next": [
+              {
+                "to": "10",
+                "condition": "clica em Fazer o quiz"
+              }
+            ]
+          },
+          {
+            "id": "10",
+            "type": "screen",
+            "label": "Pergunta 1 de 10 em branco; nada diz que há um resultado guardado",
+            "screen": "S07",
+            "evidence": [
+              "E037",
+              "E039"
+            ],
+            "next": [
+              {
+                "to": "11",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "11",
+            "type": "decision",
+            "label": "Percebe que o resultado está no perfil?",
+            "screen": "S07",
+            "next": [
+              {
+                "to": "12",
+                "condition": "sim: clica no próprio nome, sem rótulo, ao lado de Comunidade"
+              },
+              {
+                "to": "14",
+                "condition": "não: responde de novo"
+              }
+            ]
+          },
+          {
+            "id": "12",
+            "type": "screen",
+            "label": "Perfil: dados da conta, \"Seus grupos\" e só então \"Seus resultados\", com o pódio de cada tentativa",
+            "screen": "S10",
+            "evidence": [
+              "E051",
+              "E061"
+            ],
+            "next": [
+              {
+                "to": "13",
+                "condition": "rola e clica em \"Ver o resultado completo\""
+              }
+            ]
+          },
+          {
+            "id": "13",
+            "type": "end",
+            "label": "Reencontra o resultado atual",
+            "screen": "S08",
+            "evidence": [
+              "E061"
+            ],
+            "next": []
+          },
+          {
+            "id": "14",
+            "type": "end",
+            "label": "Ganha um resultado novo; o anterior vira item do histórico, sem explicação da diferença",
+            "screen": "S08",
+            "evidence": [
+              "E062",
+              "E025"
+            ],
+            "next": []
+          }
+        ],
+        "issues": [
+          {
+            "step": "5",
+            "kind": "decisão empurrada",
+            "text": "O sistema sabe se a pessoa tem tentativa (usa isso no perfil e em `/resultado`), mas o login manda todos ao quiz; é a pessoa quem precisa decidir procurar o resultado.",
+            "evidence": [
+              "E037",
+              "E040",
+              "E016"
+            ]
+          },
+          {
+            "step": "10",
+            "kind": "passo que não entrega nada",
+            "text": "A promessa de Entrar (\"seu resultado fica na conta\") é seguida da pergunta 1 em branco.",
+            "evidence": [
+              "E059",
+              "E039"
+            ]
+          },
+          {
+            "step": "6",
+            "kind": "ramo sem mensagem",
+            "text": "Falha do serviço aparece como senha errada, e empurra para a recuperação sem necessidade.",
+            "evidence": [
+              "E064"
+            ]
+          },
+          {
+            "step": "12",
+            "kind": "perda de contexto",
+            "text": "O caminho até o histórico é um nome sem rótulo e uma rolagem além dos grupos.",
+            "evidence": [
+              "E048",
+              "E051"
+            ]
+          },
+          {
+            "step": "9",
+            "kind": "beco sem saída",
+            "text": "Com sessão, a landing não tem cabeçalho e só oferece o quiz: perfil e resultado ficam a dois cliques, passando pelo quiz.",
+            "evidence": [
+              "E038",
+              "E065"
+            ]
+          }
+        ],
+        "proposed": {
+          "summary": "O resultado ganha item próprio na navegação, visível também na landing, como recomenda a fase 05 (N1, N6). O destino do login continua em aberto (Q-PER-01), mas deixa de ser o único caminho.",
+          "steps": [
+            {
+              "id": "1",
+              "type": "decision",
+              "label": "Tem sessão?",
+              "next": [
+                {
+                  "to": "2",
+                  "condition": "não"
+                },
+                {
+                  "to": "5",
+                  "condition": "sim"
+                }
+              ]
+            },
+            {
+              "id": "2",
+              "type": "screen",
+              "label": "Entrar, pelo cabeçalho de qualquer tela",
+              "screen": "S03",
+              "next": [
+                {
+                  "to": "3",
+                  "condition": ""
+                }
+              ]
+            },
+            {
+              "id": "3",
+              "type": "action",
+              "label": "Entra; falha do serviço tem mensagem própria",
+              "screen": "S03",
+              "next": [
+                {
+                  "to": "4",
+                  "condition": "entrou"
+                }
+              ]
+            },
+            {
+              "id": "4",
+              "type": "decision",
+              "label": "Tem tentativa? (destino definido por Q-PER-01)",
+              "next": [
+                {
+                  "to": "6",
+                  "condition": "sim, se Q-PER-01 escolher o resultado"
+                },
+                {
+                  "to": "5",
+                  "condition": "não, ou se o destino continuar sendo o quiz"
+                }
+              ]
+            },
+            {
+              "id": "5",
+              "type": "screen",
+              "label": "Qualquer tela com a moldura única, com o item \"Seu resultado\"",
+              "next": [
+                {
+                  "to": "6",
+                  "condition": "clica em Seu resultado"
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "type": "end",
+              "label": "Resultado atual, com o histórico a um clique",
+              "screen": "S08",
+              "next": []
+            }
+          ],
+          "changes": [
+            {
+              "step": "5",
+              "text": "Item \"Seu resultado\" em todas as molduras, inclusive na landing com sessão.",
+              "why": "ARQ-01, recomendação N6 da fase 05 (validada) e D09: o resultado sai de três cliques e uma rolagem para um."
+            },
+            {
+              "step": "4",
+              "text": "Usar o histórico que o sistema já conhece para decidir o destino do login.",
+              "why": "D08, FLX-01; a decisão em si é Q-PER-01."
+            },
+            {
+              "step": "3",
+              "text": "Separar falha do serviço de senha errada.",
+              "why": "D11: hoje a falha do servidor se disfarça de senha errada (E064)."
+            }
+          ]
+        }
+      },
+      {
+        "id": "F06",
+        "name": "Recuperar a senha pelo e-mail",
+        "profile": "P4",
+        "trigger": "Em Entrar, clica em \"Esqueci minha senha\".",
+        "steps": [
+          {
+            "id": "1",
+            "type": "screen",
+            "label": "Recuperar senha: campo de e-mail vazio; o e-mail digitado em Entrar não vem junto",
+            "screen": "S04",
+            "evidence": [
+              "E087"
+            ],
+            "next": [
+              {
+                "to": "2",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "type": "action",
+            "label": "Informa o e-mail e clica em \"Enviar link\" (A03)",
+            "screen": "S04",
+            "next": [
+              {
+                "to": "3",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "type": "decision",
+            "label": "E-mail bem escrito?",
+            "screen": "S04",
+            "next": [
+              {
+                "to": "4",
+                "condition": "sim"
+              },
+              {
+                "to": "1",
+                "condition": "não: \"Confira os campos destacados.\""
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "type": "screen",
+            "label": "\"Confira seu e-mail\" e \"Se existir conta para <e-mail>, o link de redefinição já está a caminho.\"; só \"Voltar para a entrada\", sem validade do link nem reenvio",
+            "screen": "S04",
+            "evidence": [
+              "E088",
+              "E079"
+            ],
+            "next": [
+              {
+                "to": "5",
+                "condition": "abre o link no e-mail"
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "type": "system",
+            "label": "O link passa pelo retorno do e-mail, que troca o código por uma sessão",
+            "screen": "S06",
+            "next": [
+              {
+                "to": "6",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "6",
+            "type": "decision",
+            "label": "Link válido?",
+            "screen": "S06",
+            "evidence": [
+              "E079"
+            ],
+            "next": [
+              {
+                "to": "9",
+                "condition": "sim: cria a sessão e vai a Nova senha"
+              },
+              {
+                "to": "7",
+                "condition": "não: passou de uma hora ou já foi usado"
+              }
+            ]
+          },
+          {
+            "id": "7",
+            "type": "decision",
+            "label": "O navegador ainda tem uma sessão ativa?",
+            "screen": "S06",
+            "evidence": [
+              "E078"
+            ],
+            "next": [
+              {
+                "to": "8",
+                "condition": "não"
+              },
+              {
+                "to": "16",
+                "condition": "sim"
+              }
+            ]
+          },
+          {
+            "id": "8",
+            "type": "screen",
+            "label": "Entrar com \"Esse link expirou. Peça um novo abaixo.\"; abaixo só há o login e \"Esqueci minha senha\"",
+            "screen": "S03",
+            "evidence": [
+              "E052"
+            ],
+            "next": [
+              {
+                "to": "1",
+                "condition": "acha \"Esqueci minha senha\" e digita o e-mail de novo"
+              }
+            ]
+          },
+          {
+            "id": "9",
+            "type": "screen",
+            "label": "Nova senha: senha e confirmação, numa moldura só com o logo",
+            "screen": "S05",
+            "evidence": [
+              "E073"
+            ],
+            "next": [
+              {
+                "to": "10",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "10",
+            "type": "action",
+            "label": "Clica em \"Salvar senha\" (A04)",
+            "screen": "S05",
+            "next": [
+              {
+                "to": "11",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "11",
+            "type": "decision",
+            "label": "Como terminou?",
+            "screen": "S05",
+            "next": [
+              {
+                "to": "12",
+                "condition": "senha trocada"
+              },
+              {
+                "to": "9",
+                "condition": "senhas diferentes, curta demais ou igual à atual; ou falha do serviço: mensagem e campos em branco"
+              },
+              {
+                "to": "13",
+                "condition": "a sessão de recuperação expirou"
+              }
+            ]
+          },
+          {
+            "id": "12",
+            "type": "system",
+            "label": "Redireciona ao quiz; o aviso \"Senha alterada. Entre com a nova.\" existe e não é enviado",
+            "screen": "S05",
+            "evidence": [
+              "E013",
+              "E014"
+            ],
+            "next": [
+              {
+                "to": "15",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "13",
+            "type": "screen",
+            "label": "\"Sua sessão de recuperação expirou. Peça um link novo.\", sem link; a única saída é o logo, que leva à landing",
+            "screen": "S05",
+            "evidence": [
+              "E077",
+              "E073"
+            ],
+            "next": [
+              {
+                "to": "14",
+                "condition": "clica no logo"
+              }
+            ]
+          },
+          {
+            "id": "14",
+            "type": "end",
+            "label": "Landing: para pedir um link novo, precisa ir a Entrar e achar \"Esqueci minha senha\"",
+            "screen": "S01",
+            "evidence": [
+              "E077"
+            ],
+            "next": []
+          },
+          {
+            "id": "15",
+            "type": "end",
+            "label": "Pergunta 1 do quiz em branco, sem confirmação de que a senha mudou",
+            "screen": "S07",
+            "evidence": [
+              "E013",
+              "E039"
+            ],
+            "next": []
+          },
+          {
+            "id": "16",
+            "type": "end",
+            "label": "O middleware tira a pessoa de Entrar e a manda ao quiz; o aviso de link vencido não aparece",
+            "screen": "S07",
+            "evidence": [
+              "E078"
+            ],
+            "next": []
+          }
+        ],
+        "issues": [
+          {
+            "step": "1",
+            "kind": "perda de contexto",
+            "text": "O e-mail digitado em Entrar não passa para a recuperação; depois de um link vencido, é digitado pela terceira vez.",
+            "evidence": [
+              "E087"
+            ]
+          },
+          {
+            "step": "4",
+            "kind": "ramo sem mensagem",
+            "text": "A confirmação não diz que o link vale uma hora nem deixa reenviar.",
+            "evidence": [
+              "E088",
+              "E079"
+            ]
+          },
+          {
+            "step": "8",
+            "kind": "ramo sem saída",
+            "text": "\"Peça um novo abaixo\" aponta para um campo que não existe.",
+            "evidence": [
+              "E052"
+            ]
+          },
+          {
+            "step": "16",
+            "kind": "ramo sem mensagem",
+            "text": "Com uma sessão já aberta, o aviso de link vencido some e a pessoa cai no quiz sem saber o que aconteceu.",
+            "evidence": [
+              "E078"
+            ]
+          },
+          {
+            "step": "13",
+            "kind": "beco sem saída",
+            "text": "A tela manda pedir um link novo e não oferece como; a moldura só tem o logo.",
+            "evidence": [
+              "E077",
+              "E073"
+            ]
+          },
+          {
+            "step": "15",
+            "kind": "fim sem confirmação",
+            "text": "A troca termina no quiz sem dizer que funcionou, embora a mensagem exista no código.",
+            "evidence": [
+              "E013",
+              "E014"
+            ]
+          }
+        ],
+        "proposed": {
+          "summary": "O mesmo fluxo, com cada mensagem correspondendo ao que está na tela e um fim que confirma a troca. Não depende de decisão de produto; o destino final segue Q-PER-01.",
+          "steps": [
+            {
+              "id": "1",
+              "type": "screen",
+              "label": "Recuperar senha, com o e-mail de Entrar já preenchido",
+              "screen": "S04",
+              "next": [
+                {
+                  "to": "2",
+                  "condition": "envia"
+                }
+              ]
+            },
+            {
+              "id": "2",
+              "type": "screen",
+              "label": "Confirmação com a validade do link (uma hora) e \"Reenviar\"",
+              "screen": "S04",
+              "next": [
+                {
+                  "to": "3",
+                  "condition": "abre o link"
+                }
+              ]
+            },
+            {
+              "id": "3",
+              "type": "decision",
+              "label": "Link válido?",
+              "screen": "S06",
+              "next": [
+                {
+                  "to": "5",
+                  "condition": "sim"
+                },
+                {
+                  "to": "4",
+                  "condition": "não, com ou sem sessão ativa"
+                }
+              ]
+            },
+            {
+              "id": "4",
+              "type": "screen",
+              "label": "Aviso de link vencido com o botão \"Pedir novo link\", que abre a recuperação com o e-mail",
+              "screen": "S04",
+              "next": [
+                {
+                  "to": "2",
+                  "condition": "pede de novo"
+                }
+              ]
+            },
+            {
+              "id": "5",
+              "type": "screen",
+              "label": "Nova senha; se a sessão expirar, a mensagem traz \"Pedir novo link\"",
+              "screen": "S05",
+              "next": [
+                {
+                  "to": "6",
+                  "condition": "salva"
+                },
+                {
+                  "to": "4",
+                  "condition": "sessão expirada"
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "type": "end",
+              "label": "\"Senha alterada\" na chegada; destino conforme Q-PER-01",
+              "next": []
+            }
+          ],
+          "changes": [
+            {
+              "step": "1",
+              "text": "Levar o e-mail de Entrar para a recuperação.",
+              "why": "FLX-05: o e-mail é digitado até três vezes (E087)."
+            },
+            {
+              "step": "2",
+              "text": "Dizer a validade do link e permitir reenviar.",
+              "why": "FLX-05: o link vence em uma hora sem que nenhuma tela diga (E079, E088)."
+            },
+            {
+              "step": "4",
+              "text": "Botão \"Pedir novo link\" onde a mensagem diz \"abaixo\", e o aviso também para quem tem sessão aberta.",
+              "why": "D11, FLX-05: hoje a mensagem aponta para algo que não existe (E052) ou some (E078)."
+            },
+            {
+              "step": "5",
+              "text": "Link para pedir novo link no erro de sessão de Nova senha.",
+              "why": "FLX-05, ARQ-06: é um beco sem saída (E077)."
+            },
+            {
+              "step": "6",
+              "text": "Mostrar \"Senha alterada\" ao terminar.",
+              "why": "D11, INV-06: a confirmação existe no código e nunca aparece (E014)."
+            }
+          ]
+        }
+      },
+      {
+        "id": "F07",
+        "name": "Editar o perfil e tentar trocar a senha com sessão",
+        "profile": "P4",
+        "trigger": "No perfil, clica em \"Editar perfil\".",
+        "steps": [
+          {
+            "id": "1",
+            "type": "screen",
+            "label": "Perfil",
+            "screen": "S10",
+            "next": [
+              {
+                "to": "2",
+                "condition": "clica em Editar perfil"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "type": "screen",
+            "label": "Editar perfil: o texto diz que a cidade está ali \"para o dia em que o Sportify indicar onde praticar\"; campos de nome, ano, cidade e o mesmo bloco de endereço do cadastro",
+            "screen": "S11",
+            "evidence": [
+              "E089"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": "altera e clica em Salvar"
+              },
+              {
+                "to": "8",
+                "condition": "clica em \"recuperar senha\" para trocar a senha"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "type": "action",
+            "label": "Salva (A05)",
+            "screen": "S11",
+            "next": [
+              {
+                "to": "4",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "type": "decision",
+            "label": "Como terminou?",
+            "screen": "S11",
+            "next": [
+              {
+                "to": "5",
+                "condition": "salvo"
+              },
+              {
+                "to": "6",
+                "condition": "campo ou endereço recusado, ou falha do serviço"
+              },
+              {
+                "to": "7",
+                "condition": "sessão expirada"
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "type": "end",
+            "label": "\"Perfil salvo. Voltar ao perfil.\" na mesma tela, com os valores mantidos",
+            "screen": "S11",
+            "evidence": [
+              "E090"
+            ],
+            "next": []
+          },
+          {
+            "id": "6",
+            "type": "screen",
+            "label": "\"Confira os campos destacados.\" (ou falha genérica), com erro no campo e os valores mantidos",
+            "screen": "S11",
+            "evidence": [
+              "E046",
+              "E085"
+            ],
+            "next": [
+              {
+                "to": "3",
+                "condition": "corrige"
+              }
+            ]
+          },
+          {
+            "id": "7",
+            "type": "screen",
+            "label": "\"Sua sessão expirou. Entre de novo para salvar as mudanças.\", sem link",
+            "screen": "S11",
+            "evidence": [
+              "E091"
+            ],
+            "next": [
+              {
+                "to": "9",
+                "condition": "recarrega ou navega"
+              }
+            ]
+          },
+          {
+            "id": "8",
+            "type": "system",
+            "label": "O link aponta para `/recuperar-senha`, que o middleware reserva a quem não tem sessão: manda ao quiz",
+            "screen": "S11",
+            "evidence": [
+              "E076"
+            ],
+            "next": [
+              {
+                "to": "10",
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "id": "9",
+            "type": "system",
+            "label": "Entrar, com o destino guardado; depois de entrar, volta a Editar perfil com os dados gravados, não os digitados",
+            "screen": "S03",
+            "evidence": [
+              "E091",
+              "E001"
+            ],
+            "next": [
+              {
+                "to": "2",
+                "condition": "digita tudo de novo"
+              }
+            ]
+          },
+          {
+            "id": "10",
+            "type": "end",
+            "label": "Pergunta 1 do quiz; a troca de senha não começou",
+            "screen": "S07",
+            "evidence": [
+              "E076"
+            ],
+            "next": []
+          }
+        ],
+        "issues": [
+          {
+            "step": "8",
+            "kind": "loop",
+            "text": "O único caminho oferecido para trocar a senha com sessão leva ao quiz; para trocar, é preciso sair da conta em todos os aparelhos e usar a recuperação.",
+            "evidence": [
+              "E076"
+            ]
+          },
+          {
+            "step": "2",
+            "kind": "ramo sem mensagem",
+            "text": "O texto da página diz que os locais ainda não existem; o bloco de endereço, logo abaixo, diz que o CEP serve para medir a distância até eles.",
+            "evidence": [
+              "E089"
+            ]
+          },
+          {
+            "step": "9",
+            "kind": "perda de contexto",
+            "text": "A sessão expirada não tem link, e voltar depois de entrar mostra os dados antigos: o que foi digitado se perde.",
+            "evidence": [
+              "E091"
+            ]
+          }
+        ],
+        "proposed": null
+      }
+    ]
+  }
+}

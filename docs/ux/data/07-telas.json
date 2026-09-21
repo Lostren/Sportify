@@ -1,0 +1,1357 @@
+{
+  "schemaVersion": 1,
+  "phase": "07",
+  "slug": "telas",
+  "title": "Estrutura de telas",
+  "nav": "Telas",
+  "status": "validado",
+  "date": "2026-09-21",
+  "sources": [
+    "docs/ux/data/00-inventario.json a 06-fluxos.json",
+    "src/app/page.tsx",
+    "src/app/(auth)/**",
+    "src/app/(app)/layout.tsx",
+    "src/app/(app)/quiz/page.tsx",
+    "src/app/(app)/resultado/**",
+    "src/app/(app)/perfil/**",
+    "src/app/(publico)/layout.tsx",
+    "src/app/(publico)/esporte/[slug]/page.tsx",
+    "src/features/auth/**",
+    "src/features/quiz/**",
+    "src/features/buddy/**"
+  ],
+  "headline": "O conteúdo de que cada tela precisa quase sempre já existe, mas fora de ordem: **quem volta atravessa landing, entrada e quiz, que só oferecem responder de novo, e no resultado o único botão principal leva para fora do produto, com uma aula grátis num local que não existe.**",
+  "summary": "Foram estruturadas as onze telas do inventário (o retorno do e-mail não tem tela), a listagem de esportes que a arquitetura propõe e o cabeçalho comum. Os blocos que resolvem os piores momentos das fases 03 a 06 já estão no código: o pódio no histórico, o link para os locais, as mensagens de erro do cadastro. O problema é a posição e o peso: o que a pessoa veio buscar aparece depois de blocos secundários, e falhas do banco se apresentam como telas vazias.",
+  "metrics": [
+    {
+      "value": "11 + 1",
+      "label": "telas estruturadas",
+      "note": "as do inventário sem o retorno do e-mail, mais a listagem Esportes (nova) e o cabeçalho comum"
+    },
+    {
+      "value": "3",
+      "label": "próximos passos disputando o resultado",
+      "note": "Chamar dupla (o único botão principal), os links dos esportes e Refazer o quiz"
+    },
+    {
+      "value": "0",
+      "label": "telas com carregamento, erro e 404 próprios",
+      "note": "e em três telas a falha de leitura do banco aparece como estado vazio"
+    },
+    {
+      "value": "7",
+      "label": "blocos antes do link para os locais",
+      "note": "na página do esporte, o link é texto pequeno no penúltimo bloco"
+    }
+  ],
+  "findings": [
+    {
+      "id": "TEL-01",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E092",
+        "E058",
+        "E049",
+        "E050",
+        "E062",
+        "E021"
+      ],
+      "title": "No resultado, três próximos passos concorrem, e o único botão principal sai do produto prometendo uma aula grátis num local fictício",
+      "what": "Depois do pódio, a tela oferece ao mesmo tempo os links para as páginas dos esportes (que terminam em \"Ver se combina com você\", o quiz em branco, E021), o convite de dupla no meio da tela (E049) e \"Refazer o quiz\" no rodapé (E062). Dos três, só \"Chamar dupla\" tem o estilo de botão principal, e ele abre o WhatsApp (E050) com a frase \"Sua primeira aula de <esporte> é de graça — e a de quem for com você também\" (E092), para um local que o código define como fictício (E058).",
+      "why": "O resultado é o pico do produto (M09) e o momento em que a pessoa decide o que fazer com ele. A ação mais visível é a única que não fica no produto e a única que promete algo que ninguém vai cumprir: quem chamar alguém e ligar para o local não vai encontrá-lo (inferência a partir de E058).",
+      "impact": "É a frustração mais provável depois do pico, e ela acontece fora da tela, onde o produto não fica sabendo (E050). Enquanto Q-JOR-01 (qual é o próximo passo) e Q-TEL-01 (o que o convite pode prometer) não fecharem, qualquer redesenho do resultado vai só reorganizar três chamadas que se anulam."
+    },
+    {
+      "id": "TEL-02",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E038",
+        "E059",
+        "E037",
+        "E039",
+        "E048",
+        "E051"
+      ],
+      "title": "Quem volta passa por três telas cuja única ação é o quiz antes de achar o resultado, e no perfil ele vem depois dos grupos",
+      "what": "Com sessão, a landing só oferece \"Fazer o quiz\" e Sair (E038). Sem sessão, Entrar promete que \"o resultado fica na conta\" (E059) e leva ao quiz (E037). O quiz não mostra que existe resultado guardado (E039). O caminho até ele é o próprio nome no cabeçalho, sem rótulo (E048), e no perfil \"Seus resultados\" vem depois de \"Seus grupos\", que para quem nunca entrou num grupo é um convite vazio (E051).",
+      "why": "Nenhuma dessas telas tem um bloco para a pessoa que já tem resultado, embora o código saiba quem ela é em todas as três que leem a sessão. É o achado típico desta fase, repetido em série: o que a pessoa veio buscar aparece depois de blocos secundários, ou não aparece.",
+      "impact": "É a tradução, tela a tela, de PER-01, JOR-02, EMO-02 e ARQ-01. A mudança de destino do login (Q-PER-01) resolve só uma das três telas; as outras precisam do bloco \"Seu resultado\" em cima."
+    },
+    {
+      "id": "TEL-03",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E044",
+        "E045",
+        "E046",
+        "E054",
+        "E085",
+        "E086"
+      ],
+      "title": "O cadastro fala mais do endereço do que do quiz, e o maior bloco do formulário é o único que o quiz não usa",
+      "what": "A frase de abertura gasta metade com o endereço (\"Do endereço, só o CEP — ou o bairro…\", E044). O bloco \"De onde você sai\" é o maior do formulário: moldura própria, dois modos, explicação e campo (E045). É também o único que diz para que serve, e o que diz são os locais, não o quiz. É ali que moram as recusas que o servidor devolve depois do envio (E046, E085), com a senha em branco (E054) e o bairro apagado se a pessoa trocar a cidade (E086).",
+      "why": "A tela existe para levar à primeira pergunta, e a hierarquia dela diz o contrário: o dado mais explicado e mais pesado é o menos necessário para o objetivo. É o momento de verdade do primeiro compromisso (M02) e da primeira falha (M04).",
+      "impact": "Enquanto o endereço ficar no cadastro, toda recusa custa um envio e a senha. A estrutura recomendada funciona nas três opções de Q-EMO-01, mas a ordem dos blocos só fica curta se o endereço sair."
+    },
+    {
+      "id": "TEL-04",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E047",
+        "E021",
+        "E071",
+        "E022",
+        "E005"
+      ],
+      "title": "Na página do esporte, o link para os locais é texto pequeno no penúltimo bloco, e o botão principal manda para o quiz genérico",
+      "what": "A página tem nove blocos. O link \"Ver locais de <esporte> perto de você\" fica dentro de \"Onde se pratica\", o penúltimo, depois de uma lista de tipos de lugar genéricos com o mesmo título (E047, E071). O único botão é \"Ver se combina com você\", no fim, que leva ao quiz sem o esporte, também para quem já tem a porcentagem (E021). A página é estática e não sabe quem está lendo (E022).",
+      "why": "Para quem chega pela busca (P2), a descrição do site promete \"onde praticar\" (E005), e é exatamente o que fica escondido. Para quem vem do resultado, a pergunta é \"e agora?\" (JOR-04), e a resposta mais concreta do produto está abaixo da curiosidade e dos benefícios.",
+      "impact": "Os locais, a funcionalidade mais recente, ficam a um bloco do fim da tela mais funda da árvore (ARQ-02). A ação principal depende de Q-TEL-02 e de Q-OBJ-03."
+    },
+    {
+      "id": "TEL-05",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E009",
+        "E095",
+        "E096",
+        "E097",
+        "E010",
+        "E081",
+        "E017"
+      ],
+      "title": "Nenhuma tela tem carregamento, erro ou 404 próprios, e nas telas do resultado a falha do banco se apresenta como \"você nunca respondeu\"",
+      "what": "Não há telas próprias de carregamento, erro ou página inexistente (E009). Quando a leitura do banco falha, o perfil diz \"Você ainda não respondeu o quiz\" (E095), `/resultado` manda ao quiz em branco e a tentativa antiga vira 404 (E096, E010); com o perfil ilegível, a pessoa volta à landing sem aviso (E097). A avaliação não mostra que está enviando e falha em silêncio (E081, E017).",
+      "why": "Estado de erro disfarçado de estado vazio é pior que erro genérico: a pessoa não pensa \"deu problema, tento depois\", pensa \"perdi meu resultado\". É o mesmo medo que a fase 04 mapeou em M16, agora causado pela infraestrutura e não pela navegação.",
+      "impact": "Cada tela da tabela de estados abaixo precisa distinguir vazio de falha. Sem medição (E042), não se sabe com que frequência isso acontece; basta acontecer uma vez para contradizer a promessa de Entrar (E059)."
+    },
+    {
+      "id": "TEL-06",
+      "severity": "baixa",
+      "confidence": "E",
+      "evidence": [
+        "E089",
+        "E093",
+        "E076",
+        "E030"
+      ],
+      "title": "Editar perfil contradiz a si mesmo e mostra um CEP que a pessoa não digitou",
+      "what": "O texto do topo diz que a cidade está ali \"para o dia em que o Sportify indicar onde praticar\", e o bloco de endereço logo abaixo diz que serve \"para medir a distância até os locais\" (E089). Quem se cadastrou pelo bairro encontra o formulário em \"Sei meu CEP\", com um CEP que nunca digitou e o bairro vazio (E093). O link para trocar a senha leva ao quiz (E076), e o e-mail da conta não aparece (E030).",
+      "why": "É a tela em que a pessoa confere os próprios dados. Três dos seus blocos dizem coisas que não batem com o que ela sabe ou com o que acontece ao clicar.",
+      "impact": "Baixa frequência provável (hipótese, E042). Mas a tela recebe o endereço, que sai do cadastro se Q-EMO-01 for por esse caminho: nesse caso, ela vira a porta dos locais e precisa estar coerente antes."
+    },
+    {
+      "id": "TEL-07",
+      "severity": "baixa",
+      "confidence": "E",
+      "evidence": [
+        "E052",
+        "E077",
+        "E088",
+        "E087",
+        "E014"
+      ],
+      "title": "Nas telas de recuperação, as mensagens mandam fazer algo que a tela não oferece",
+      "what": "Entrar diz \"Peça um novo abaixo\" e abaixo só há o login (E052). Nova senha diz \"Peça um link novo\" sem link (E077). A confirmação de envio não diz a validade nem permite reenviar (E088), e \"Esqueci minha senha\" chega com o e-mail vazio (E087). O aviso \"Senha alterada\" existe e nenhuma tela o mostra (E014).",
+      "why": "Em cada uma, a mensagem é o bloco mais importante do momento e aponta para uma ação ausente. A pessoa precisa traduzir o texto em outro caminho.",
+      "impact": "Resolve-se com um bloco de ação ao lado de cada mensagem, sem mudar fluxo. Complementa FLX-05 e D11."
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q-TEL-01",
+      "question": "O convite de dupla pode continuar dizendo que a primeira aula é de graça enquanto os locais são fictícios?",
+      "context": "TEL-01: a promessa (E092) é feita em nome de um local inventado de propósito (E058), no botão mais visível do resultado. Depende de Q-JOR-01 (próximo passo) e de Q-ARQ-04 (nome do convite).",
+      "options": [
+        "Tirar a gratuidade e o local até haver acordo com um parceiro: o convite vira só \"chame alguém para ir com você\"",
+        "Manter, sinalizando na própria tela que é uma demonstração",
+        "Trocar o local fixo pelos locais reais daquele esporte, sem promessa de aula grátis",
+        "Tirar o convite do resultado até existir o parceiro"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-TEL-02",
+      "question": "Qual é a ação principal da página do esporte: ver onde praticar ou ver se combina?",
+      "context": "TEL-04: hoje o botão é o quiz genérico e os locais são um link de texto no penúltimo bloco. Para quem já tem resultado, depende de Q-OBJ-03 (mostrar a porcentagem na página estática).",
+      "options": [
+        "Onde praticar como ação principal, perto do topo; o quiz como segunda saída",
+        "Ver se combina como ação principal, com os locais promovidos a botão secundário no mesmo bloco",
+        "Uma para cada leitor: visitante vê o quiz, quem tem resultado vê os locais (exige ler a sessão, Q-ARQ-02)"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-TEL-03",
+      "question": "A landing deve mostrar o que o quiz devolve antes de pedir a conta?",
+      "context": "S01: a landing não mostra esporte nenhum nem uma prévia do resultado (E004, E075), e pede seis campos logo em seguida (TEL-03). O pódio é o pico do produto (M09). Relaciona-se a Q-INV-01 e Q-INV-02.",
+      "options": [
+        "Um pódio de exemplo, com porcentagem e motivo, logo abaixo da promessa",
+        "Uma faixa com alguns esportes do catálogo, ligada à listagem Esportes",
+        "Manter só a promessa e os números"
+      ],
+      "recommendation": ""
+    }
+  ],
+  "handoff": {
+    "next": [
+      "08 · Plano de design: a ordem sugerida de redesenho é S08 (pico e próximo passo), S10 e o cabeçalho (a volta), S02 (a entrada) e S12 (os locais). Cada tela tem em `data.screens[].recommended` os blocos em ordem e em `states` o que o brief precisa cobrir.",
+      "Discussão: as telas S01, S03, S07 e S10 só fecham depois de Q-PER-01 e Q-ARQ-01; S08 depois de Q-JOR-01 e Q-TEL-01; S02 depois de Q-EMO-01; S12 depois de Q-TEL-02 e Q-OBJ-03; o cabeçalho depois de Q-ARQ-02.",
+      "Brief para o Claude Design: usar `recommended` como espinha de conteúdo, não como layout, e tratar a coluna `today` de `states` como o que já existe e não pode se perder (por exemplo, erros todos de uma vez no cadastro e o pódio no item do histórico)."
+    ]
+  },
+  "data": {
+    "scope": "Telas do inventário (fase 00) com os IDs de lá, descritas como estão hoje no código, incluindo o que chegou depois do inventário: CEP e bairro no cadastro e em Editar perfil, link para os locais na página do esporte, convite de dupla no resultado, \"Seus grupos\" no perfil e \"Comunidade\" no cabeçalho. As rotas /comunidade, /locais/[slug] e /dupla não têm estrutura própria aqui, por decisão de escopo. S06 (retorno do e-mail) não tem tela. A listagem Esportes usa o ID N2 da árvore recomendada da fase 05. O cabeçalho entra como CAB por ser comum a todas.",
+    "screens": [
+      {
+        "id": "CAB",
+        "route": "(cabeçalho de todas as telas)",
+        "new": false,
+        "name": "Cabeçalho comum",
+        "goal": "Dizer onde a pessoa está e levá-la às seções do produto em um clique, com ou sem sessão.",
+        "primaryAction": "Ir à seção que a pessoa procura; para quem tem histórico, \"Seu resultado\".",
+        "emotionalTarget": "No controle",
+        "current": [
+          "Landing: sem cabeçalho, só a marca e o selo \"em reconstrução\"",
+          "Moldura pública (esporte, locais, convite): logo para / e botão \"Fazer o quiz\", igual para todos",
+          "Moldura de entrada (entrar, cadastro, recuperação, nova senha): só o logo",
+          "Moldura com sessão (quiz, resultado, perfil, comunidade): logo para /, \"Comunidade\", o próprio nome (link para o perfil) e Sair"
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Marca",
+            "content": "Leva ao Início, que passa a ter o mesmo cabeçalho.",
+            "why": "ARQ-03, E065: hoje, com sessão, o logo leva a um beco."
+          },
+          {
+            "order": 2,
+            "block": "Esportes",
+            "content": "Item para a listagem N2.",
+            "why": "ARQ-02, INV-01; depende de Q-INV-02."
+          },
+          {
+            "order": 3,
+            "block": "Seu resultado (ou Quiz, para quem não tem)",
+            "content": "Com histórico, aponta para o resultado atual; sem histórico, para o quiz. Um nome só, o mesmo usado no fim do resultado.",
+            "why": "TEL-02, ARQ-01, D06, D09; nome e destino dependem de Q-ARQ-01 e Q-OBJ-01."
+          },
+          {
+            "order": 4,
+            "block": "Comunidade",
+            "content": "Mesmo rótulo em todos os links que levam a ela; para o visitante, o item diz que pede conta.",
+            "why": "ARQ-04, ARQ-05, E068; Q-ARQ-05."
+          },
+          {
+            "order": 5,
+            "block": "Sua conta / Entrar e Criar conta",
+            "content": "Com sessão, um item com nome em vez do próprio nome, e Sair dentro da conta. Sem sessão, Entrar e Criar conta em todas as telas.",
+            "why": "ARQ-01, ARQ-05, E048, E074; N10, N12 e N13 da fase 05."
+          },
+          {
+            "order": 6,
+            "block": "Variante do quiz",
+            "content": "Durante o quiz, sair por qualquer item avisa que as respostas vão se perder, ou elas ficam guardadas.",
+            "why": "FLX-03, E082; depende de Q-JOR-03."
+          }
+        ],
+        "states": [
+          {
+            "kind": "variante",
+            "today": "Quatro molduras diferentes (E065, E066, E073).",
+            "expected": "Visitante: Esportes, Quiz, Comunidade (pede conta), Entrar, Criar conta."
+          },
+          {
+            "kind": "variante",
+            "today": "O cabeçalho não distingue quem tem histórico.",
+            "expected": "Com sessão e sem tentativa: Quiz no lugar de Seu resultado."
+          },
+          {
+            "kind": "variante",
+            "today": "Idem.",
+            "expected": "Com histórico: Seu resultado."
+          },
+          {
+            "kind": "parcial",
+            "today": "Nas páginas estáticas, o cabeçalho não sabe da sessão (E022).",
+            "expected": "Sem piscar de itens: a solução depende de Q-ARQ-02."
+          }
+        ],
+        "findings": [
+          "TEL-02",
+          "ARQ-01",
+          "ARQ-03",
+          "ARQ-04",
+          "FLX-03"
+        ]
+      },
+      {
+        "id": "S01",
+        "route": "/",
+        "new": false,
+        "name": "Início (landing)",
+        "goal": "Mostrar o que o quiz devolve e levar a começá-lo; para quem já tem resultado, levar de volta a ele.",
+        "primaryAction": "Visitante: começar (hoje, Criar conta). Com sessão e resultado: Ver seu resultado.",
+        "emotionalTarget": "Curioso",
+        "current": [
+          "Marca e selo \"em reconstrução\"",
+          "Título \"Descubra seu esporte ideal.\"",
+          "Frase: visitante, \"Dez perguntas honestas e um match que você consegue conferir…\"; com sessão, \"Olá, <nome>. Dez perguntas, e você vê o que combina com você.\"",
+          "Ações: visitante, Criar conta e Entrar; com sessão, Fazer o quiz e Sair",
+          "Números sem link: esportes mapeados, perguntas, 3min para descobrir"
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Cabeçalho comum",
+            "content": "Com Entrar e Criar conta para o visitante; com as seções para quem tem sessão.",
+            "why": "ARQ-03 e o beco de S01 com sessão (fase 05, orphans)."
+          },
+          {
+            "order": 2,
+            "block": "Título e promessa",
+            "content": "Mantém \"Dez perguntas honestas…\". Com resultado, a frase passa a falar dele: \"Seu esporte: <1º lugar>\".",
+            "why": "É o que atrai (forças da fase 04, E004); D10 para quem volta."
+          },
+          {
+            "order": 3,
+            "block": "Uma ação principal por estado",
+            "content": "Visitante: começar. Com sessão sem tentativa: Fazer o quiz. Com resultado: Ver seu resultado, e Refazer como secundária. Sair sai daqui e vai para Sua conta.",
+            "why": "TEL-02, D10, E038."
+          },
+          {
+            "order": 4,
+            "block": "Prévia do que o quiz devolve",
+            "content": "Um pódio de exemplo com porcentagem e motivo, ou alguns esportes do catálogo.",
+            "why": "M01: não há prévia do resultado, e o pódio é o pico (M09). Proposta; decisão em Q-TEL-03."
+          },
+          {
+            "order": 5,
+            "block": "Números",
+            "content": "\"20 esportes mapeados\" vira link para Esportes.",
+            "why": "E075, ARQ-02."
+          },
+          {
+            "order": 6,
+            "block": "Selo \"em reconstrução\"",
+            "content": "Desce para o rodapé ou sai.",
+            "why": "E003: é a segunda coisa que o visitante lê, logo antes de um pedido de seis dados (inferência)."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "Tela padrão do Next (E009).",
+            "expected": "Carregamento com a marca."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "Tela de erro padrão do Next (E009).",
+            "expected": "Página de erro com a marca e caminho para Início e Esportes."
+          },
+          {
+            "kind": "variante",
+            "today": "Visitante: Criar conta e Entrar.",
+            "expected": "Visitante: começar, com a prévia."
+          },
+          {
+            "kind": "vazio",
+            "today": "Com sessão e sem tentativa, igual a com histórico (E038).",
+            "expected": "Fazer o quiz."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Com histórico, só Fazer o quiz e Sair (E038).",
+            "expected": "Seu resultado em destaque."
+          }
+        ],
+        "findings": [
+          "TEL-02",
+          "INV-01",
+          "PER-01",
+          "ARQ-02"
+        ]
+      },
+      {
+        "id": "S02",
+        "route": "/cadastro",
+        "new": false,
+        "name": "Criar conta",
+        "goal": "Criar a conta com o mínimo necessário e seguir direto para a primeira pergunta.",
+        "primaryAction": "Criar conta",
+        "emotionalTarget": "Confiante",
+        "current": [
+          "Marca (para /)",
+          "Título \"Criar conta\" e \"Seis campos e você já pode fazer o quiz. Do endereço, só o CEP — ou o bairro…\"",
+          "Mensagem geral de erro (depois do envio)",
+          "Nome",
+          "E-mail",
+          "Senha (\"Pelo menos 8 caracteres.\")",
+          "Ano de nascimento e Cidade, lado a lado",
+          "Bloco \"De onde você sai\": explicação dos locais, \"Sei meu CEP\" ou \"Não sei meu CEP\", e o campo de CEP ou de bairro",
+          "Botão Criar conta",
+          "\"Já tem conta? Entrar\""
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Título e o que vem depois",
+            "content": "Diz que a próxima tela é a primeira das dez perguntas; não fala do endereço.",
+            "why": "TEL-03, M02, D03."
+          },
+          {
+            "order": 2,
+            "block": "Mensagem geral",
+            "content": "No topo, como hoje. Quando o e-mail já tem conta, traz o link Entrar levando o e-mail digitado.",
+            "why": "E084, FLX-02."
+          },
+          {
+            "order": 3,
+            "block": "Nome, e-mail e senha",
+            "content": "Os três de que a conta precisa. A senha não volta em branco depois de um erro.",
+            "why": "D02, E054."
+          },
+          {
+            "order": 4,
+            "block": "Ano e cidade, se ficarem",
+            "content": "Cada um diz para que serve, ou sai do cadastro.",
+            "why": "D03, OBJ-05; Q-OBJ-05."
+          },
+          {
+            "order": 5,
+            "block": "Endereço",
+            "content": "Sai do cadastro e é pedido nos locais, ou fica opcional e por último. Se ficar, CEP e cidade são conferidos no próprio campo, dizendo qual trocar, e trocar a cidade não apaga o bairro sem aviso.",
+            "why": "TEL-03, D01, E085, E086; Q-EMO-01 e Q-FLX-03."
+          },
+          {
+            "order": 6,
+            "block": "Criar conta",
+            "content": "Mantém \"Criando conta…\" durante o envio.",
+            "why": "Estado que já funciona (fase 04, matriz de S02)."
+          },
+          {
+            "order": 7,
+            "block": "Já tem conta? Entrar",
+            "content": "Mantém; leva o destino e o e-mail.",
+            "why": "E084."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "\"Criando conta…\" com o botão desabilitado.",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do usuário",
+            "today": "Primeiro o balão do navegador (E083); depois todos os erros de uma vez, com os valores mantidos (E053), menos a senha (E054). CEP de outra cidade marca só o CEP (E085).",
+            "expected": "Mensagens do produto em vez do balão; senha mantida; CEP × cidade marca os dois campos e diz de que cidade é o CEP."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "Frase única no topo, sem campo destacado (E084).",
+            "expected": "Manter a frase; no caso de e-mail já cadastrado, oferecer Entrar com o e-mail."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Vai direto à pergunta 1, sem boas-vindas (M05).",
+            "expected": "Manter o caminho direto; o quiz pode abrir com uma linha de boas-vindas."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "Com sessão, vai ao quiz (E002).",
+            "expected": "Com histórico, vai ao resultado (Q-PER-01)."
+          }
+        ],
+        "findings": [
+          "TEL-03",
+          "EMO-01",
+          "JOR-01",
+          "FLX-02",
+          "OBJ-05"
+        ]
+      },
+      {
+        "id": "S03",
+        "route": "/entrar",
+        "new": false,
+        "name": "Entrar",
+        "goal": "Entrar e chegar ao que a pessoa veio buscar: o resultado guardado ou a tela que pediu login.",
+        "primaryAction": "Entrar",
+        "emotionalTarget": "Confiante",
+        "current": [
+          "Marca",
+          "Título \"Entrar\" e \"Seu resultado do quiz fica na conta, não no navegador.\"",
+          "Aviso de link (\"Esse link expirou. Peça um novo abaixo.\")",
+          "Mensagem de erro",
+          "E-mail",
+          "Senha",
+          "Botão Entrar",
+          "\"Esqueci minha senha\"",
+          "\"Ainda não tem conta? Criar conta\""
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Título e frase conforme a origem",
+            "content": "Quem veio de um link privado numa página pública lê \"Para fazer o quiz, entre ou crie uma conta\", com Criar conta no mesmo peso. A promessa do resultado guardado fica só se o destino a cumprir.",
+            "why": "PER-02, E041 (Q-PER-02); E059 e D10 (Q-PER-01)."
+          },
+          {
+            "order": 2,
+            "block": "Aviso de link",
+            "content": "Com o botão \"Pedir novo link\" dentro da própria mensagem.",
+            "why": "TEL-07, D11, E052."
+          },
+          {
+            "order": 3,
+            "block": "Mensagem de erro",
+            "content": "Falha do serviço separada de e-mail ou senha errados.",
+            "why": "E064, D11."
+          },
+          {
+            "order": 4,
+            "block": "E-mail e senha",
+            "content": "Como hoje.",
+            "why": "Sem achado."
+          },
+          {
+            "order": 5,
+            "block": "Entrar",
+            "content": "Mantém \"Entrando…\".",
+            "why": "Estado que já funciona."
+          },
+          {
+            "order": 6,
+            "block": "Esqueci minha senha",
+            "content": "Leva o e-mail digitado para a recuperação.",
+            "why": "E087."
+          },
+          {
+            "order": 7,
+            "block": "Criar conta",
+            "content": "Sobe para o bloco 1 quando a origem é pública; nos outros casos, fica no rodapé.",
+            "why": "PER-02."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "\"Entrando…\".",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do usuário",
+            "today": "\"E-mail ou senha incorretos.\"",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "Também \"E-mail ou senha incorretos.\" (E064).",
+            "expected": "Mensagem própria de falha, que não mande à recuperação."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Vai ao destino guardado ou ao quiz em branco (E037).",
+            "expected": "Com histórico e sem destino, vai ao resultado (D08, Q-PER-01)."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "Link vencido com o navegador ainda logado: some o aviso e a pessoa cai no quiz (E078).",
+            "expected": "O aviso aparece no destino."
+          }
+        ],
+        "findings": [
+          "TEL-02",
+          "TEL-07",
+          "EMO-02",
+          "PER-02",
+          "FLX-05"
+        ]
+      },
+      {
+        "id": "S04",
+        "route": "/recuperar-senha",
+        "new": false,
+        "name": "Recuperar senha",
+        "goal": "Pedir o link sem redigitar nada e saber o que esperar dele.",
+        "primaryAction": "Enviar link",
+        "emotionalTarget": "Tranquilo",
+        "current": [
+          "Marca",
+          "Título \"Recuperar senha\" e \"Informe seu e-mail e mandamos um link…\"",
+          "Mensagem de erro",
+          "E-mail (vazio)",
+          "Botão Enviar link",
+          "\"Voltar para a entrada\"",
+          "Depois do envio: \"Confira seu e-mail\", \"Se existir conta para <e-mail>…\" e \"Voltar para a entrada\""
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Título e instrução",
+            "content": "Como hoje.",
+            "why": "Sem achado."
+          },
+          {
+            "order": 2,
+            "block": "E-mail",
+            "content": "Já preenchido com o que veio de Entrar.",
+            "why": "E087, FLX-05."
+          },
+          {
+            "order": 3,
+            "block": "Enviar link",
+            "content": "Mantém \"Enviando…\".",
+            "why": "Estado que já funciona."
+          },
+          {
+            "order": 4,
+            "block": "Confirmação",
+            "content": "O e-mail usado, a validade de uma hora e \"Reenviar\"; depois, Voltar para a entrada.",
+            "why": "E088, E079, TEL-07."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "\"Enviando…\".",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do usuário",
+            "today": "\"Confira os campos destacados.\"",
+            "expected": "Manter."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Sem validade e sem reenviar (E088).",
+            "expected": "Com validade e reenviar."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "Com sessão, o middleware manda ao quiz; é o destino do link de senha de Editar perfil (E076).",
+            "expected": "Quem tem sessão troca a senha em Sua conta (Q-FLX-02)."
+          }
+        ],
+        "findings": [
+          "TEL-07",
+          "FLX-04",
+          "FLX-05"
+        ]
+      },
+      {
+        "id": "S05",
+        "route": "/nova-senha",
+        "new": false,
+        "name": "Nova senha",
+        "goal": "Trocar a senha e saber que trocou.",
+        "primaryAction": "Salvar senha",
+        "emotionalTarget": "Tranquilo",
+        "current": [
+          "Marca (moldura de entrada, sem outro caminho)",
+          "Título \"Nova senha\" e \"Escolha uma senha nova para a sua conta.\"",
+          "Mensagem de erro",
+          "Nova senha (\"Pelo menos 8 caracteres.\")",
+          "Repita a nova senha",
+          "Botão Salvar senha"
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Cabeçalho da área logada",
+            "content": "A pessoa tem sessão ali.",
+            "why": "ARQ-06, E073; N15 da fase 05."
+          },
+          {
+            "order": 2,
+            "block": "Título",
+            "content": "Como hoje.",
+            "why": "Sem achado."
+          },
+          {
+            "order": 3,
+            "block": "Mensagem de erro",
+            "content": "Com sessão expirada, traz o link \"Pedir novo link\".",
+            "why": "E077, TEL-07."
+          },
+          {
+            "order": 4,
+            "block": "Campos e Salvar senha",
+            "content": "Como hoje, com \"Salvando…\".",
+            "why": "Estado que já funciona."
+          },
+          {
+            "order": 5,
+            "block": "Confirmação no destino",
+            "content": "\"Senha alterada\" na tela seguinte, que é o resultado ou a tela de origem, não o quiz.",
+            "why": "E013, E014, PER-05; Q-FLX-01."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "\"Salvando…\".",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do usuário",
+            "today": "Senhas diferentes; mesma senha atual.",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "\"Não foi possível trocar a senha agora. Tente de novo em instantes.\"",
+            "expected": "Manter."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "\"Sua sessão de recuperação expirou. Peça um link novo.\", sem link (E077).",
+            "expected": "Com o link."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Vai ao quiz sem confirmação (E013, E014).",
+            "expected": "Confirmação e destino útil."
+          }
+        ],
+        "findings": [
+          "TEL-07",
+          "FLX-05",
+          "ARQ-06",
+          "PER-05"
+        ]
+      },
+      {
+        "id": "S07",
+        "route": "/quiz",
+        "new": false,
+        "name": "Quiz",
+        "goal": "Responder as dez perguntas até o resultado, sem perder nada no caminho.",
+        "primaryAction": "Responder e avançar; na última, Ver meu resultado.",
+        "emotionalTarget": "Confiante",
+        "current": [
+          "Cabeçalho com sessão: logo, Comunidade, o próprio nome e Sair, que saem sem aviso",
+          "Título invisível \"Quiz do Sportify\"",
+          "\"Pergunta N de 10\", porcentagem e barra",
+          "Mensagem de erro",
+          "Emoji, enunciado e explicação",
+          "Opções em cartões",
+          "Voltar e Avançar",
+          "\"Ver meu resultado\" na última"
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Aviso de resultado guardado",
+            "content": "Só para quem tem histórico: \"Você já tem um resultado de <data>: <1º lugar>\", com link para ele.",
+            "why": "TEL-02, D08, E039."
+          },
+          {
+            "order": 2,
+            "block": "Aviso de retomada",
+            "content": "Quando houver respostas guardadas: continuar da pergunta N ou recomeçar.",
+            "why": "D04, E008; depende de Q-JOR-03."
+          },
+          {
+            "order": 3,
+            "block": "Progresso",
+            "content": "Como hoje.",
+            "why": "M06: é o que deixa a pessoa confiante (E055)."
+          },
+          {
+            "order": 4,
+            "block": "Pergunta e opções",
+            "content": "Como hoje; continuam sendo o centro da tela.",
+            "why": "Sem achado."
+          },
+          {
+            "order": 5,
+            "block": "Voltar e Avançar / Ver meu resultado",
+            "content": "Como hoje.",
+            "why": "E055."
+          },
+          {
+            "order": 6,
+            "block": "Erro de envio",
+            "content": "Sessão expirada com link para entrar que devolve ao envio com as respostas, ou mensagem que diga que elas vão se perder.",
+            "why": "E056, D04; Q-EMO-03."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "\"Calculando…\" no botão.",
+            "expected": "Manter."
+          },
+          {
+            "kind": "vazio",
+            "today": "Para quem tem histórico, o quiz não diz que existe resultado (E039).",
+            "expected": "Aviso no topo (bloco 1)."
+          },
+          {
+            "kind": "erro do usuário",
+            "today": "Avançar só libera com resposta (E055).",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "\"Não foi possível salvar seu resultado agora…\", com as respostas mantidas (E056).",
+            "expected": "Manter."
+          },
+          {
+            "kind": "parcial",
+            "today": "Recarregar ou sair pelo cabeçalho perde as respostas (E008, E082).",
+            "expected": "Respostas guardadas ou aviso antes de sair."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "\"Entre de novo para salvar o resultado.\", sem link (E056).",
+            "expected": "Bloco 6."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Vai ao resultado.",
+            "expected": "Manter."
+          }
+        ],
+        "findings": [
+          "TEL-02",
+          "EMO-03",
+          "FLX-03",
+          "JOR-05",
+          "PER-01"
+        ]
+      },
+      {
+        "id": "S08",
+        "route": "/resultado",
+        "new": false,
+        "name": "Seu resultado",
+        "goal": "Entregar o esporte que mais combina, com o motivo, e um próximo passo claro.",
+        "primaryAction": "Um só próximo passo depois do pódio; hoje disputam Chamar dupla, os links dos esportes e Refazer o quiz (Q-JOR-01).",
+        "emotionalTarget": "Realizado",
+        "current": [
+          "Cabeçalho com sessão",
+          "Sobretítulo \"Seu resultado\"",
+          "\"<Esporte> é o que mais combina com você.\" e como ler a porcentagem",
+          "Pódio: três cartões com posição, nome (link para o esporte), chamada, porcentagem, motivo e curiosidade",
+          "\"Também combinam\": posições 4 a 8, com link e porcentagem",
+          "Convite de dupla (\"Buddy Ticket\"): aula grátis no 1º lugar, local fixo e o botão principal \"Chamar dupla\", que abre o WhatsApp",
+          "\"Seu perfil\": os seis eixos da pessoa",
+          "\"Ficaram de fora\": esportes excluídos por requisito",
+          "Avaliação 👍 🤔 👎",
+          "\"Refazer o quiz\" (botão secundário) e \"Refazer não apaga este resultado — … seu histórico\""
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Título com o 1º lugar e como ler a porcentagem",
+            "content": "Como hoje.",
+            "why": "M09, D05, E057: é o pico e não pode ser diluído."
+          },
+          {
+            "order": 2,
+            "block": "Pódio",
+            "content": "Como hoje.",
+            "why": "EMO-04, D05."
+          },
+          {
+            "order": 3,
+            "block": "Próximo passo com o 1º lugar",
+            "content": "Um bloco, uma ação principal, dentro do produto: onde praticar aquele esporte. O convite de dupla, se ficar, entra aqui como segunda ação, com um nome só e sem prometer o que o local não dá.",
+            "why": "TEL-01, JOR-04, ARQ-02 (locais a quatro cliques); Q-JOR-01, Q-TEL-01, Q-ARQ-04."
+          },
+          {
+            "order": 4,
+            "block": "Ranking completo",
+            "content": "Posições 4 a 8 como hoje, mais o acesso a todas as 20, para achar o esporte que a pessoa tinha em mente.",
+            "why": "D05, E023, JOR-03."
+          },
+          {
+            "order": 5,
+            "block": "Os seus eixos",
+            "content": "Com outro nome que não \"Seu perfil\".",
+            "why": "D05, OBJ-03, E028; Q-OBJ-02."
+          },
+          {
+            "order": 6,
+            "block": "Ficaram de fora",
+            "content": "Como hoje.",
+            "why": "Sem achado."
+          },
+          {
+            "order": 7,
+            "block": "Avaliação",
+            "content": "Com estado de envio e aviso quando não salvar; \"Anotado\" só depois de gravar.",
+            "why": "D07, FLX-06, E081, E017."
+          },
+          {
+            "order": 8,
+            "block": "Onde o resultado fica e Refazer",
+            "content": "Diz onde voltar com o mesmo nome do item do cabeçalho; Refazer continua secundário.",
+            "why": "D06, E062."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "Tela padrão do Next (E009).",
+            "expected": "Carregamento com a marca."
+          },
+          {
+            "kind": "vazio",
+            "today": "Sem tentativa, vai ao quiz (E016). Sem esporte viável: \"Não sobrou nenhum esporte viável.\", sem próximo passo.",
+            "expected": "Manter o redirecionamento; no caso sem esporte, oferecer Refazer e Esportes."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "Falha ao ler a tentativa leva ao quiz em branco, como se não houvesse resultado (E096); avaliação falha em silêncio (E017).",
+            "expected": "Mensagem de falha com tentar de novo, distinta do vazio; aviso na avaliação."
+          },
+          {
+            "kind": "parcial",
+            "today": "Posições 9 a 20 ocultas, sem aviso (E023).",
+            "expected": "Bloco 4."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "Avaliar sem sessão vai a Entrar e depois ao quiz (E080).",
+            "expected": "Depois de entrar, volta ao resultado."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Pódio; \"Anotado. Obrigado…\" sempre que há avaliação gravada (E081).",
+            "expected": "Manter o pódio; confirmação só da avaliação que foi gravada."
+          }
+        ],
+        "findings": [
+          "TEL-01",
+          "EMO-04",
+          "EMO-05",
+          "JOR-04",
+          "OBJ-03",
+          "FLX-06"
+        ]
+      },
+      {
+        "id": "S09",
+        "route": "/resultado/[id]",
+        "new": false,
+        "name": "Resultado de <data>",
+        "goal": "Rever uma tentativa passada e entender em que ela difere da atual.",
+        "primaryAction": "Ver o resultado atual",
+        "emotionalTarget": "No controle",
+        "current": [
+          "Cabeçalho com sessão",
+          "Sobretítulo \"Tentativa de <data>\"",
+          "Título com o 1º lugar daquele dia e como ler a porcentagem",
+          "Aviso \"Esta não é a sua tentativa mais recente…\" com \"Ver o resultado atual\"",
+          "Pódio e \"Também combinam\"",
+          "Sem convite de dupla",
+          "\"Seu perfil\" (eixos), \"Ficaram de fora\", avaliação",
+          "Refazer o quiz e \"seu histórico\""
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Sobretítulo com o mesmo nome do atual e a data",
+            "content": "\"Resultado de <data>\".",
+            "why": "OBJ-02, E027; N8 da fase 05; Q-OBJ-01."
+          },
+          {
+            "order": 2,
+            "block": "Aviso de que não é o atual",
+            "content": "Sobe para antes do título, com o link para o atual.",
+            "why": "Evita ler o 1º lugar antigo como o de hoje (inferência); o link já existe."
+          },
+          {
+            "order": 3,
+            "block": "O que mudou em relação ao atual",
+            "content": "Respostas diferentes ou versão do modelo; ou a tela deixa de prometer essa comparação.",
+            "why": "D12, OBJ-04, E024; Q-OBJ-04."
+          },
+          {
+            "order": 4,
+            "block": "Pódio, ranking, eixos, excluídos e avaliação",
+            "content": "Mesma estrutura de S08, blocos 1, 2 e 4 a 7.",
+            "why": "Consistência com S08."
+          },
+          {
+            "order": 5,
+            "block": "Voltar ao histórico",
+            "content": "Trilha para a lista de resultados.",
+            "why": "Fase 05, navegação local: o resultado não tem trilha."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "Tela padrão do Next (E009).",
+            "expected": "Carregamento com a marca."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "Id inválido ou de outra pessoa: 404 padrão (E010).",
+            "expected": "Página própria \"Não encontramos esse resultado\", com link para o histórico."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "Falha de leitura também vira 404 (E096).",
+            "expected": "Mensagem de falha, distinta de \"não existe\"."
+          },
+          {
+            "kind": "parcial",
+            "today": "Sem respostas nem versão do modelo (E024).",
+            "expected": "Bloco 3."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Avisa que não é a mais recente.",
+            "expected": "Manter."
+          }
+        ],
+        "findings": [
+          "TEL-05",
+          "OBJ-02",
+          "OBJ-04",
+          "INV-05"
+        ]
+      },
+      {
+        "id": "S10",
+        "route": "/perfil",
+        "new": false,
+        "name": "Sua conta (hoje, o próprio nome)",
+        "goal": "Reencontrar o resultado guardado e cuidar dos dados e dos grupos da conta.",
+        "primaryAction": "Ver o resultado completo, enquanto o histórico morar aqui (Q-ARQ-01).",
+        "emotionalTarget": "Aliviado",
+        "current": [
+          "Cabeçalho com sessão (chega-se clicando no próprio nome)",
+          "Nome como título",
+          "\"<bairro> · <cidade> · nascido em <ano>\"",
+          "\"Por aqui desde <data>\"",
+          "Editar perfil",
+          "\"Seus grupos\": \"Ver a comunidade\" ou \"Descobrir grupos\"; a lista com o papel da pessoa, ou \"Você ainda não entrou em nenhum grupo…\"",
+          "\"Seus resultados\": \"Refazer o quiz\" ou \"Fazer o quiz\"; o texto sobre ver se mudaram as respostas ou o modelo; cada tentativa com data, \"resultado atual\", avaliação, pódio com porcentagens e \"Ver o resultado completo\" ou \"Ver esta tentativa\""
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Título com nome fixo",
+            "content": "\"Sua conta\", com o nome da pessoa abaixo.",
+            "why": "ARQ-04, E074; N10 da fase 05."
+          },
+          {
+            "order": 2,
+            "block": "Seus resultados",
+            "content": "Sobe para antes dos grupos, pelo menos para quem não tem grupo. Mantém o pódio no item. Um nome só para o registro. A promessa de comparar respostas e modelo é cumprida ou sai. Se Q-ARQ-01 levar o histórico para página própria, este bloco vira o último pódio com link para ela.",
+            "why": "TEL-02, D09, D13, E051, E061; D12, E025; Q-JOR-04, Q-OBJ-01."
+          },
+          {
+            "order": 3,
+            "block": "Seus grupos",
+            "content": "Desce. Vazio, vira uma linha e um link com o mesmo nome do item \"Comunidade\".",
+            "why": "E051, E068, ARQ-04."
+          },
+          {
+            "order": 4,
+            "block": "Seus dados",
+            "content": "Bairro, cidade, ano e o e-mail da conta, que hoje não aparece; link Editar dados.",
+            "why": "E094, E030, OBJ-06."
+          },
+          {
+            "order": 5,
+            "block": "Sair",
+            "content": "Sai do cabeçalho e fica aqui.",
+            "why": "N10 da fase 05."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "Tela padrão do Next (E009).",
+            "expected": "Carregamento com a marca."
+          },
+          {
+            "kind": "vazio",
+            "today": "Sem tentativas: \"Você ainda não respondeu o quiz…\" com Fazer o quiz, abaixo dos grupos (E040, E051).",
+            "expected": "O mesmo texto, no topo."
+          },
+          {
+            "kind": "vazio",
+            "today": "Sem grupos: convite vazio antes dos resultados (E051).",
+            "expected": "Uma linha, depois dos resultados."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "Falha ao ler o histórico mostra \"Você ainda não respondeu o quiz\" (E095); perfil ilegível volta à landing sem aviso (E097).",
+            "expected": "Mensagem de falha com tentar de novo, distinta do vazio."
+          },
+          {
+            "kind": "parcial",
+            "today": "Só as 20 tentativas mais recentes, sem aviso (E033).",
+            "expected": "Dizer que são as 20 mais recentes."
+          },
+          {
+            "kind": "sucesso",
+            "today": "Pódio no item do histórico (E061).",
+            "expected": "Manter."
+          }
+        ],
+        "findings": [
+          "TEL-02",
+          "TEL-05",
+          "ARQ-01",
+          "EMO-05",
+          "JOR-02",
+          "OBJ-04"
+        ]
+      },
+      {
+        "id": "S11",
+        "route": "/perfil/editar",
+        "new": false,
+        "name": "Editar dados",
+        "goal": "Corrigir nome, ano, cidade e endereço e saber que salvou.",
+        "primaryAction": "Salvar",
+        "emotionalTarget": "No controle",
+        "current": [
+          "Cabeçalho com sessão",
+          "Título \"Editar perfil\"",
+          "Texto: a cidade não entra no quiz e está ali \"para o dia em que o Sportify indicar onde praticar\"",
+          "Mensagem de erro ou \"Perfil salvo. Voltar ao perfil.\"",
+          "Nome",
+          "Ano de nascimento e Cidade",
+          "Bloco \"De onde você sai\" (CEP ou bairro), que diz servir para medir a distância até os locais; abre sempre em \"Sei meu CEP\"",
+          "Salvar e Cancelar",
+          "Rodapé: e-mail e senha não se editam aqui; link \"recuperar senha\""
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Título",
+            "content": "O mesmo rótulo do link que leva até aqui.",
+            "why": "N11 da fase 05, ARQ-04."
+          },
+          {
+            "order": 2,
+            "block": "Confirmação ou erro",
+            "content": "No topo, como hoje.",
+            "why": "E090: é o único fim de fluxo de conta que confirma e oferece o próximo passo."
+          },
+          {
+            "order": 3,
+            "block": "Nome, ano e cidade",
+            "content": "Cada um com para que serve, num texto só, coerente com os locais que já existem.",
+            "why": "TEL-06, E089, OBJ-05."
+          },
+          {
+            "order": 4,
+            "block": "Endereço",
+            "content": "Abre no modo em que foi informado: quem escolheu o bairro vê o bairro.",
+            "why": "E093."
+          },
+          {
+            "order": 5,
+            "block": "Salvar e Cancelar",
+            "content": "Como hoje.",
+            "why": "Sem achado."
+          },
+          {
+            "order": 6,
+            "block": "E-mail e senha",
+            "content": "O e-mail da conta visível; um caminho para trocar a senha que funcione com sessão.",
+            "why": "E030, FLX-04, E076; Q-FLX-02."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "\"Salvando…\".",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do usuário",
+            "today": "\"Confira os campos destacados.\", com os valores mantidos.",
+            "expected": "Manter."
+          },
+          {
+            "kind": "erro do sistema",
+            "today": "\"Não foi possível salvar agora. Tente de novo em instantes.\"",
+            "expected": "Manter."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "\"Sua sessão expirou…\", sem link; ao voltar, o formulário reabre com os dados antigos (E091).",
+            "expected": "Link para entrar que devolve à tela com o que foi digitado."
+          },
+          {
+            "kind": "sucesso",
+            "today": "\"Perfil salvo. Voltar ao perfil.\" (E090).",
+            "expected": "Manter."
+          }
+        ],
+        "findings": [
+          "TEL-06",
+          "FLX-04",
+          "OBJ-05",
+          "OBJ-06"
+        ]
+      },
+      {
+        "id": "S12",
+        "route": "/esporte/[slug]",
+        "new": false,
+        "name": "<Esporte> (×20)",
+        "goal": "Mostrar como é o esporte e levar a praticá-lo: onde e se combina com a pessoa.",
+        "primaryAction": "Em aberto (Q-TEL-02): hoje é \"Ver se combina com você\"; os locais são um link de texto.",
+        "emotionalTarget": "Motivado",
+        "current": [
+          "Cabeçalho público: logo e \"Fazer o quiz\", igual para quem tem sessão",
+          "Emoji, nome e chamada",
+          "Requisitos, quando há, e o aviso de que sem eles o quiz não recomenda o esporte",
+          "Descrição",
+          "\"Como é na prática\": os seis eixos",
+          "\"O que ele te dá\"",
+          "Curiosidade",
+          "\"Como começar\"",
+          "\"Onde se pratica\": tipos de lugar e o link \"Ver locais de <esporte> perto de você\"",
+          "Botão \"Ver se combina com você\" e \"Dez perguntas, três minutos.\""
+        ],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Cabeçalho comum e trilha",
+            "content": "Esportes › <esporte>.",
+            "why": "ARQ-02, ARQ-03; N3 da fase 05."
+          },
+          {
+            "order": 2,
+            "block": "Emoji, nome e chamada",
+            "content": "Como hoje.",
+            "why": "Sem achado."
+          },
+          {
+            "order": 3,
+            "block": "Você e este esporte",
+            "content": "Para o visitante, o convite ao quiz. Para quem tem resultado, a porcentagem com este esporte, se a página puder saber (Q-OBJ-03, Q-ARQ-02).",
+            "why": "OBJ-01, E021, JOR-03."
+          },
+          {
+            "order": 4,
+            "block": "Requisitos e descrição",
+            "content": "Como hoje.",
+            "why": "Sem achado."
+          },
+          {
+            "order": 5,
+            "block": "Como é na prática",
+            "content": "Os seis eixos, como hoje.",
+            "why": "E036: é o que torna a porcentagem conferível."
+          },
+          {
+            "order": 6,
+            "block": "Como começar e onde praticar",
+            "content": "Juntos, porque respondem ao mesmo \"e agora?\". Os locais viram botão, com o mesmo nome do título da tela de locais; os tipos de lugar genéricos ficam como apoio.",
+            "why": "TEL-04, E047, E071, ARQ-04."
+          },
+          {
+            "order": 7,
+            "block": "O que ele te dá e curiosidade",
+            "content": "Descem: são reforço, não decisão.",
+            "why": "TEL-04 (inferência sobre a ordem de leitura)."
+          },
+          {
+            "order": 8,
+            "block": "Saída final",
+            "content": "Ver se combina (visitante) ou Ver seu resultado (quem tem), conforme Q-TEL-02.",
+            "why": "E021, PER-02."
+          }
+        ],
+        "states": [
+          {
+            "kind": "erro do usuário",
+            "today": "Esporte inexistente: 404 padrão (E009).",
+            "expected": "Página própria com link para Esportes."
+          },
+          {
+            "kind": "parcial",
+            "today": "Página estática, não sabe da sessão (E022).",
+            "expected": "Mostrar só o que vale para os dois leitores, até Q-ARQ-02."
+          },
+          {
+            "kind": "sem permissão",
+            "today": "Os dois botões para o quiz levam o visitante a Entrar (E041).",
+            "expected": "O link diz que pede conta, ou leva a Criar conta (Q-PER-02)."
+          }
+        ],
+        "findings": [
+          "TEL-04",
+          "OBJ-01",
+          "PER-02",
+          "JOR-03",
+          "ARQ-02"
+        ]
+      },
+      {
+        "id": "N2",
+        "route": "/esportes",
+        "new": true,
+        "name": "Esportes",
+        "goal": "Deixar escolher um esporte sem precisar fazer o quiz.",
+        "primaryAction": "Abrir um esporte",
+        "emotionalTarget": "Curioso",
+        "current": [],
+        "recommended": [
+          {
+            "order": 1,
+            "block": "Título e uma frase",
+            "content": "Os 20 esportes e um convite ao quiz para quem não sabe por onde começar.",
+            "why": "INV-01, PER-03."
+          },
+          {
+            "order": 2,
+            "block": "Lista dos 20",
+            "content": "Emoji, nome, chamada e requisitos, com os dados que o catálogo já tem.",
+            "why": "E007: as páginas existem e não têm listagem."
+          },
+          {
+            "order": 3,
+            "block": "Sua porcentagem",
+            "content": "Ao lado de cada esporte, para quem tem resultado, se a página puder ler a sessão.",
+            "why": "OBJ-01; Q-OBJ-03, Q-ARQ-02."
+          },
+          {
+            "order": 4,
+            "block": "Fazer o quiz",
+            "content": "No fim, como alternativa a escolher sozinho.",
+            "why": "É o valor principal do produto (M09)."
+          }
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "today": "Não existe.",
+            "expected": "Página estática, como as de esporte."
+          },
+          {
+            "kind": "parcial",
+            "today": "Não existe.",
+            "expected": "Sem sessão ou sem resultado, a lista sem porcentagens."
+          }
+        ],
+        "findings": [
+          "INV-01",
+          "ARQ-02",
+          "PER-03"
+        ]
+      }
+    ]
+  }
+}

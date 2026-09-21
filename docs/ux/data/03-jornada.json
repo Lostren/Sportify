@@ -1,0 +1,732 @@
+{
+  "schemaVersion": 1,
+  "phase": "03",
+  "slug": "jornada",
+  "title": "Jornada atual",
+  "nav": "Jornada",
+  "status": "validado",
+  "date": "2026-09-21",
+  "sources": [
+    "src/app/**",
+    "src/features/auth/**",
+    "src/features/quiz/**",
+    "src/features/locations/endereco.ts",
+    "src/features/buddy/components/ticket-de-dupla.tsx",
+    "src/lib/supabase/middleware.ts"
+  ],
+  "headline": "Toda jornada desemboca no mesmo quiz em branco: **quem chega por um esporte perde esse esporte no caminho, e quem volta com resultado guardado recomeça do zero.**",
+  "summary": "Quatro jornadas, uma por perfil da fase 02. As duas de entrada (P1 e P2) gastam duas a três telas e seis campos antes de qualquer valor, e o endereço ganhou recusas próprias. O primeiro resultado (P3) é o ponto alto e agora oferece um próximo passo, o convite de dupla, mas ele acontece fora do produto; a volta (P4) cai no quiz vazio e encontra o histórico abaixo dos grupos. Nada aqui vem de dado de uso: os passos são o que o código faz, e os pensamentos são hipóteses.",
+  "metrics": [
+    {
+      "value": "6",
+      "label": "campos antes da primeira pergunta",
+      "note": "nome, e-mail, senha, ano, cidade e CEP ou bairro; nenhum entra no cálculo do match"
+    },
+    {
+      "value": "2",
+      "label": "telas de conta para quem vem de um esporte",
+      "note": "Entrar e, pelo rodapé, Criar conta"
+    },
+    {
+      "value": "2",
+      "label": "cliques do login ao resultado guardado",
+      "note": "pelo nome sem rótulo e rolando além de \"Seus grupos\"; nenhuma tela avisa que ele existe"
+    },
+    {
+      "value": "0",
+      "label": "formas de retomar o quiz interrompido",
+      "note": "recarregar ou perder a sessão no envio volta à pergunta 1"
+    }
+  ],
+  "findings": [
+    {
+      "id": "JOR-01",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E044",
+        "E045",
+        "E046",
+        "E041"
+      ],
+      "title": "Antes da primeira pergunta, o produto pede seis campos e, a quem vem de um esporte, duas telas de conta",
+      "what": "O cadastro (S02) pede nome, e-mail, senha, ano de nascimento, cidade e CEP ou bairro, todos obrigatórios (E044). Só o endereço explica para que serve, e o que ele explica são os locais, não o quiz (E045). O CEP pode voltar recusado de três jeitos: mal escrito, de fora das quatro cidades ou de uma cidade diferente da escolhida (E046). Quem vem de uma página de esporte (P2) ainda passa antes por \"Entrar\" e precisa achar \"Criar conta\" no rodapé (E041).",
+      "why": "É a parte da jornada que não entrega nada e vem antes do primeiro valor. Quem ainda está decidindo se o quiz vale a pena (P1, P2) paga o custo inteiro sem ter visto uma pergunta, e ano e cidade continuam sem uso no match (OBJ-05).",
+      "impact": "Cada campo e cada recusa é um ponto de desistência antes do resultado, e o produto não mede nenhum deles (E042). A fase 04 deve tratar o cadastro como o vale mais provável das jornadas de entrada."
+    },
+    {
+      "id": "JOR-02",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E037",
+        "E039",
+        "E048",
+        "E051"
+      ],
+      "title": "Quem volta cai no quiz em branco e precisa adivinhar que o resultado está atrás do próprio nome, abaixo dos grupos",
+      "what": "Depois de entrar ou de trocar a senha, P4 vai para a pergunta 1 de 10 vazia (E037, E039). O caminho até o resultado guardado é clicar no próprio nome, que não tem rótulo, ao lado de \"Comunidade\", o único item de menu com nome (E048). No perfil, \"Seus grupos\" vem antes de \"Seus resultados\" de propósito (E051), e para quem nunca entrou num grupo essa seção é só um convite vazio.",
+      "why": "O motivo mais provável da volta é rever o esporte indicado (hipótese de P4). A jornada responde com dez perguntas, e o que foi guardado fica a dois cliques e uma rolagem que nada sinaliza.",
+      "impact": "Quem não acha o histórico refaz o quiz e gera uma tentativa nova, o que infla o histórico e se mistura com quem refez de propósito (PER-01). É o mesmo problema da fase 02, agora com o histórico um pouco mais longe."
+    },
+    {
+      "id": "JOR-03",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E047",
+        "E041",
+        "E023"
+      ],
+      "title": "Quem chega por um esporte perde esse esporte no caminho até o resultado",
+      "what": "Os dois botões da página do esporte levam a `/quiz` sem nenhum dado do esporte (E047); o destino guardado no login é só `/quiz` (E041). O quiz e o resultado são os mesmos de quem veio da landing. Se o esporte de origem ficar fora das oito posições exibidas, ele simplesmente não aparece no resultado (E023).",
+      "why": "P2 chegou com uma pergunta concreta (\"esse esporte combina comigo?\") e recebe uma resposta a outra pergunta (\"qual esporte combina com você?\"). A dúvida que o trouxe fica sem resposta direta.",
+      "impact": "O conteúdo indexável, que é a porta de busca do produto, alimenta um funil que esquece por que a pessoa entrou. Para ver o próprio esporte, P2 tem de voltar à página dele, onde o botão manda refazer o quiz (JOR-04)."
+    },
+    {
+      "id": "JOR-04",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E049",
+        "E050",
+        "E021",
+        "E047"
+      ],
+      "title": "O resultado ganhou um próximo passo, mas ele sai do produto; o caminho que fica dentro manda refazer o quiz",
+      "what": "O resultado atual mostra, no meio da tela, o convite de dupla para o primeiro lugar (E049). \"Chamar dupla\" abre o WhatsApp, e o texto diz que depois \"é só um de vocês falar com o local\" (E050). Os outros caminhos levam às páginas dos esportes, cujo único botão final é \"Ver se combina com você\", que abre o quiz em branco mesmo para quem acabou de ver a porcentagem (E021, E047).",
+      "why": "O fim da primeira jornada deixou de ser um beco sem saída, mas o passo que o produto destaca termina em outro aplicativo, e o passo que fica no produto devolve a pessoa ao começo.",
+      "impact": "O produto não sabe se a primeira aula aconteceu, então não tem como retomar a conversa quando a pessoa voltar (P4). Sem decidir qual é o próximo passo principal, resultado, página do esporte e locais vão competir entre si."
+    },
+    {
+      "id": "JOR-05",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E008",
+        "E037",
+        "E017"
+      ],
+      "title": "Os momentos frágeis do primeiro uso recomeçam do zero ou falham em silêncio",
+      "what": "As respostas do quiz vivem só na memória da página (E008): recarregar, fechar a aba ou o celular descartar a página volta à pergunta 1. Se a sessão cair no envio, a tela pede para \"entrar de novo para salvar o resultado\", mas entrar navega para fora do quiz e o traz de volta vazio (E037). E se a avaliação 👍 🤔 👎 não for gravada, a tela não diz nada (E017).",
+      "why": "São os pontos em que P3 já investiu tempo. Perder dez respostas por causa de um recarregamento é o tipo de perda que faz desistir, e a mensagem de sessão expirada promete salvar algo que o caminho proposto apaga (inferência a partir do código).",
+      "impact": "Parte das contas pode nunca chegar ao primeiro resultado sem que ninguém saiba por quê; o banco só mostra contas sem tentativa, não onde elas pararam (E043)."
+    },
+    {
+      "id": "JOR-06",
+      "severity": "baixa",
+      "confidence": "E",
+      "evidence": [
+        "E052",
+        "E030",
+        "E013",
+        "E014"
+      ],
+      "title": "A volta pela recuperação de senha tem mensagens que apontam para o nada",
+      "what": "Para pedir o link, a pessoa precisa lembrar com qual e-mail se cadastrou, e o e-mail não aparece em nenhuma tela (E030). Com o link expirado, \"Entrar\" diz \"Peça um novo abaixo\", mas abaixo só há o login e o link \"Esqueci minha senha\" (E052). Depois de trocar a senha, a pessoa vai direto ao quiz; o aviso \"Senha alterada\" existe e nunca aparece (E013, E014).",
+      "why": "É o caminho de quem voltou depois de muito tempo e já chega frustrado. Cada mensagem que não corresponde à tela aumenta a dúvida sobre se algo funcionou.",
+      "impact": "Baixa frequência (hipótese; sem medição, E042), mas termina no mesmo quiz em branco de JOR-02, no pior momento."
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q-JOR-01",
+      "question": "Qual é o próximo passo principal depois do primeiro resultado?",
+      "context": "JOR-04: hoje convivem o convite de dupla (sai para o WhatsApp), os links para as páginas dos esportes (que mandam refazer o quiz) e, a partir delas, os locais.",
+      "options": [
+        "A página do esporte em primeiro lugar, que já leva aos locais",
+        "O convite de dupla, com algum retorno para dentro do produto",
+        "Manter os caminhos no mesmo peso"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-JOR-02",
+      "question": "O quiz deve saber de qual esporte a pessoa veio?",
+      "context": "JOR-03: o link da página do esporte leva a `/quiz` sem o esporte, e o resultado pode nem mostrá-lo.",
+      "options": [
+        "Levar o esporte no link e mostrar a posição dele no resultado, qualquer que seja",
+        "Mostrar o ranking inteiro e deixar a pessoa procurar",
+        "Manter o quiz genérico"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-JOR-03",
+      "question": "O quiz deve sobreviver a um recarregamento e à sessão que cai no envio?",
+      "context": "JOR-05: hoje as respostas vivem só na memória da página.",
+      "options": [
+        "Guardar as respostas no navegador até o envio",
+        "Guardar no servidor a cada pergunta",
+        "Manter e avisar antes de sair da página"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-JOR-04",
+      "question": "No perfil, os resultados devem vir antes dos grupos?",
+      "context": "JOR-02: o histórico, único caminho até o resultado guardado, ficou abaixo de \"Seus grupos\". Depende de Q-PER-01 (para onde vai quem entra com histórico).",
+      "options": [
+        "Resultados primeiro",
+        "Grupos primeiro, com um atalho para o resultado atual no topo",
+        "Tirar o histórico do perfil e dar a ele um item próprio no cabeçalho"
+      ],
+      "recommendation": ""
+    }
+  ],
+  "handoff": {
+    "next": [
+      "04 · Emoções: candidatos a vale são a chegada de P2 em \"Entrar\", o cadastro com recusa de CEP (P1, P2), a perda do quiz ao recarregar (P3), o \"Ver se combina com você\" depois do resultado (P3) e o quiz em branco na volta (P4). O pico provável é o pódio do resultado (P3); o fim da primeira jornada é o convite de dupla, que sai do produto.",
+      "06 · Fluxos: detalhar o cadastro com os ramos de erro do endereço (E046), o envio do quiz com sessão expirada e a recuperação de senha com link expirado (E052).",
+      "07 · Telas: a ordem dos blocos em S08 (convite de dupla no meio do ranking e do método) e em S10 (grupos antes dos resultados) sai daqui como ponto de partida."
+    ]
+  },
+  "data": {
+    "journeys": [
+      {
+        "profile": "P1",
+        "scenario": "Chega à landing por um link, sem conta, e decide se vale criar uma para fazer o quiz.",
+        "start": "Abre `/` sem sessão.",
+        "end": "Vê a primeira pergunta do quiz; a partir daí segue a jornada de P3.",
+        "stages": [
+          {
+            "name": "Chegar",
+            "steps": [
+              {
+                "screen": "S01",
+                "action": "",
+                "does": "Lê a marca com o selo \"em reconstrução\", o título \"Descubra seu esporte ideal.\" e a frase \"Dez perguntas honestas e um match que você consegue conferir\".",
+                "thought": "Um quiz de esporte, parece rápido. Mas o que quer dizer \"em reconstrução\"?",
+                "pain": "O selo \"em reconstrução\" é a primeira coisa depois do logo (E003).",
+                "evidence": [
+                  "E003",
+                  "E004"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Trocar o selo por algo que diga o que o produto já entrega"
+            ]
+          },
+          {
+            "name": "Decidir se vale a pena",
+            "steps": [
+              {
+                "screen": "S01",
+                "action": "",
+                "does": "Procura um exemplo de resultado, a lista de esportes ou as perguntas. Encontra só os números (20 esportes, 10 perguntas, 3 min) e dois botões: Criar conta e Entrar.",
+                "thought": "Vinte esportes, quais? Não dá para ver nada antes de me cadastrar?",
+                "pain": "Não há prévia do resultado, lista de esportes nem link para nenhuma página de esporte (E004, E007).",
+                "evidence": [
+                  "E004",
+                  "E007"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Mostrar o que o quiz devolve antes de pedir conta",
+              "Ligar os números da landing às páginas de esporte que já existem"
+            ]
+          },
+          {
+            "name": "Criar conta",
+            "steps": [
+              {
+                "screen": "S02",
+                "action": "",
+                "does": "Clica em Criar conta e lê \"Seis campos e você já pode fazer o quiz\": nome, e-mail, senha, ano de nascimento, cidade (uma de quatro) e, no bloco \"De onde você sai\", CEP ou bairro.",
+                "thought": "Para um quiz, precisa do meu ano de nascimento e do meu CEP?",
+                "pain": "Seis campos obrigatórios antes da primeira pergunta. Só o endereço diz para que serve (os locais), e nenhum campo entra no cálculo do match (E044, E045, OBJ-05).",
+                "evidence": [
+                  "E044",
+                  "E045",
+                  "E029",
+                  "E015"
+                ]
+              },
+              {
+                "screen": "S02",
+                "action": "A01",
+                "does": "Envia. Se algo falha, volta com \"Confira os campos destacados.\" e os valores preservados, sem a senha. O CEP pode ser recusado por formato, por ser de fora das quatro cidades ou por não bater com a cidade escolhida.",
+                "thought": "\"Esse CEP é de Vila Velha\"? Errei a cidade ou o CEP?",
+                "pain": "O endereço trouxe três recusas novas antes da primeira pergunta; quem não mora nas quatro cidades só passa escolhendo um bairro que não é o seu (E046).",
+                "evidence": [
+                  "E046"
+                ]
+              },
+              {
+                "screen": "S07",
+                "action": "A01",
+                "does": "A conta nasce ativa na hora, sem confirmação de e-mail, e o cadastro redireciona para `/quiz`.",
+                "thought": "Pronto, agora sim.",
+                "pain": "",
+                "evidence": [
+                  "E018",
+                  "E037"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Pedir no cadastro só o que o quiz usa e deixar o endereço para quando a pessoa for procurar locais",
+              "Dizer para que serve cada campo que continuar obrigatório"
+            ]
+          },
+          {
+            "name": "Ver a primeira pergunta",
+            "steps": [
+              {
+                "screen": "S07",
+                "action": "",
+                "does": "Cai direto na pergunta 1 de 10, sem boas-vindas. O cabeçalho passa a mostrar Comunidade, o próprio nome e Sair.",
+                "thought": "Ok, vamos lá.",
+                "pain": "",
+                "evidence": [
+                  "E039",
+                  "E048"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Confirmar que a conta foi criada e dizer quanto falta até o resultado"
+            ]
+          }
+        ]
+      },
+      {
+        "profile": "P2",
+        "scenario": "Chega pela busca ou por um link direto na página de um esporte que já lhe interessa e quer saber se ele combina com ele.",
+        "start": "Abre `/esporte/<slug>` sem sessão.",
+        "end": "Vê a primeira pergunta do quiz, sem que o produto saiba de qual esporte ele veio.",
+        "stages": [
+          {
+            "name": "Chegar pelo esporte",
+            "steps": [
+              {
+                "screen": "S12",
+                "action": "",
+                "does": "Lê emoji, nome, chamada, requisitos, descrição, os seis eixos (\"Como é na prática\"), o que o esporte dá, a curiosidade e \"Como começar\".",
+                "thought": "É o que eu procurava. Dá para começar sem equipamento?",
+                "pain": "",
+                "evidence": [
+                  "E007",
+                  "E036"
+                ]
+              },
+              {
+                "screen": "S12",
+                "action": "",
+                "does": "Em \"Onde se pratica\", vê os tipos de lugar e o link \"Ver locais de <esporte> perto de você\".",
+                "thought": "Tem perto de mim?",
+                "pain": "",
+                "evidence": [
+                  "E047"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Tratar a página do esporte como porta de entrada do produto, não só como destino do resultado"
+            ]
+          },
+          {
+            "name": "Decidir ver se combina",
+            "steps": [
+              {
+                "screen": "S12",
+                "action": "",
+                "does": "Clica em \"Ver se combina com você\", no fim da página, ou em \"Fazer o quiz\", no cabeçalho. Os dois levam a `/quiz`.",
+                "thought": "Quero saber se esse aqui combina comigo.",
+                "pain": "O link não leva o esporte junto: nem o quiz nem o resultado vão saber de onde a pessoa veio (E047).",
+                "evidence": [
+                  "E047",
+                  "E022"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Levar o esporte de origem no caminho até o resultado"
+            ]
+          },
+          {
+            "name": "Esbarrar no login",
+            "steps": [
+              {
+                "screen": "S03",
+                "action": "",
+                "does": "O middleware o manda para \"Entrar\" (`/entrar?proximo=/quiz`), com e-mail, senha e a frase \"Seu resultado do quiz fica na conta, não no navegador.\"",
+                "thought": "Não tenho conta. Preciso de senha para fazer um quiz?",
+                "pain": "Quem nunca teve conta recebe uma tela de login; o convite para criar conta fica no rodapé do formulário (E041, PER-02).",
+                "evidence": [
+                  "E041",
+                  "E001"
+                ]
+              },
+              {
+                "screen": "S02",
+                "action": "",
+                "does": "Acha \"Ainda não tem conta? Criar conta\" e vai para o cadastro, com o destino `/quiz` preservado.",
+                "thought": "Ah, é aqui.",
+                "pain": "",
+                "evidence": [
+                  "E041"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Mandar quem vem de uma página pública para uma tela que fale com quem ainda não tem conta (Q-PER-02)"
+            ]
+          },
+          {
+            "name": "Criar conta",
+            "steps": [
+              {
+                "screen": "S02",
+                "action": "A01",
+                "does": "Preenche os mesmos seis campos de P1, passa pelas mesmas recusas possíveis de CEP e, ao enviar, vai para `/quiz`.",
+                "thought": "Já estou longe do esporte que vim ver.",
+                "pain": "Duas telas de conta e seis campos entre o interesse num esporte e a primeira pergunta (E044, E046).",
+                "evidence": [
+                  "E044",
+                  "E046"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Encurtar a conta para quem já demonstrou interesse num esporte (depende de Q-INV-01)"
+            ]
+          },
+          {
+            "name": "Ver a primeira pergunta",
+            "steps": [
+              {
+                "screen": "S07",
+                "action": "",
+                "does": "Começa o quiz genérico, igual ao de quem veio da landing.",
+                "thought": "No fim, isso vai me dizer se combino com aquele esporte, certo?",
+                "pain": "Nada no quiz nem no resultado retoma o esporte de origem; se ele ficar fora das oito posições exibidas, não aparece (E047, E023).",
+                "evidence": [
+                  "E047",
+                  "E023"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Mostrar no resultado a posição do esporte de origem, qualquer que seja"
+            ]
+          }
+        ]
+      },
+      {
+        "profile": "P3",
+        "scenario": "Acabou de criar a conta, responde as dez perguntas pela primeira vez e decide o que fazer com o resultado.",
+        "start": "Pergunta 1 de `/quiz`, logo depois do cadastro.",
+        "end": "Sai do resultado para a página de um esporte, para o WhatsApp ou para o histórico.",
+        "stages": [
+          {
+            "name": "Responder",
+            "steps": [
+              {
+                "screen": "S07",
+                "action": "",
+                "does": "Responde uma pergunta por vez: emoji, enunciado, explicação e três opções em cartões. \"Avançar\" só libera depois de responder, e \"Voltar\" permite mudar a resposta.",
+                "thought": "Três minutos mesmo, dá para fazer agora.",
+                "pain": "",
+                "evidence": [
+                  "E008"
+                ]
+              },
+              {
+                "screen": "S07",
+                "action": "",
+                "does": "Se recarrega a página, fecha a aba sem querer ou o celular descarta a página em segundo plano, volta à pergunta 1 com tudo em branco.",
+                "thought": "Perdi tudo? Vou ter que começar de novo?",
+                "pain": "O progresso vive só na memória da página, sem aviso nem retomada (E008, INV-04).",
+                "evidence": [
+                  "E008"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Guardar as respostas até o envio"
+            ]
+          },
+          {
+            "name": "Esperar o cálculo",
+            "steps": [
+              {
+                "screen": "S07",
+                "action": "A07",
+                "does": "Na décima pergunta, \"Avançar\" dá lugar a \"Ver meu resultado\"; o botão mostra \"Calculando…\" enquanto o servidor calcula e grava.",
+                "thought": "Vamos ver.",
+                "pain": "Se a sessão caiu, a tela pede para \"entrar de novo para salvar o resultado\"; entrar leva ao quiz em branco e as respostas se perdem (E037, E008). Se a gravação falha, só resta tentar de novo.",
+                "evidence": [
+                  "E037",
+                  "E008"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Não perder as respostas quando a sessão cai no envio"
+            ]
+          },
+          {
+            "name": "Ler o resultado",
+            "steps": [
+              {
+                "screen": "S08",
+                "action": "",
+                "does": "Lê \"<Esporte> é o que mais combina com você.\", a explicação da porcentagem e os três primeiros em cartões, cada um com porcentagem, motivo (\"Bate com você em…\") e curiosidade.",
+                "thought": "Faz sentido. Mas por que essa porcentagem?",
+                "pain": "",
+                "evidence": [
+                  "E020",
+                  "E036"
+                ]
+              },
+              {
+                "screen": "S08",
+                "action": "",
+                "does": "Desce por \"Também combinam\" (mais cinco), pelo convite de dupla do primeiro lugar, por \"Seu perfil\" nos seis eixos e por \"Ficaram de fora\".",
+                "thought": "E o esporte que eu tinha em mente, onde ficou?",
+                "pain": "As posições 9 a 20 não aparecem nem são mencionadas (E023). \"Seu perfil\" aqui são os eixos; no cabeçalho, o nome leva a outro \"Seu perfil\", o da conta (E028, OBJ-03).",
+                "evidence": [
+                  "E023",
+                  "E028",
+                  "E049"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Deixar ver o ranking inteiro quando a pessoa quiser",
+              "Dar aos eixos um nome que não se confunda com a conta (Q-OBJ-02)"
+            ]
+          },
+          {
+            "name": "Avaliar",
+            "steps": [
+              {
+                "screen": "S08",
+                "action": "A08",
+                "does": "Responde \"Esse resultado faz sentido pra você?\" com 👍, 🤔 ou 👎 e lê \"Anotado. Obrigado — isso muda o modelo de verdade.\"",
+                "thought": "Legal que dá para opinar.",
+                "pain": "Se a gravação falhar, a tela não diz nada: o botão só não fica marcado (E017).",
+                "evidence": [
+                  "E017"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Avisar quando a avaliação não foi salva"
+            ]
+          },
+          {
+            "name": "Decidir o próximo passo",
+            "steps": [
+              {
+                "screen": "S08",
+                "action": "",
+                "does": "No convite de dupla, lê \"Sua primeira aula de <esporte> é de graça — e a de quem for com você também\", o nome e o endereço de um local e o botão \"Chamar dupla\", que abre o WhatsApp.",
+                "thought": "E se eu for sozinho? E depois, marco onde?",
+                "pain": "O passo seguinte acontece fora do produto (WhatsApp e contato direto com o local), e o produto não fica sabendo se ele aconteceu (E050).",
+                "evidence": [
+                  "E049",
+                  "E050"
+                ]
+              },
+              {
+                "screen": "S12",
+                "action": "",
+                "does": "Clica no nome de um esporte e vai à página dele, que tem o link para locais e, no fim, \"Ver se combina com você\".",
+                "thought": "Eu acabei de ver que combina. Por que ele quer que eu faça o quiz de novo?",
+                "pain": "A página do esporte não sabe do resultado e o botão final abre o quiz em branco (E021, E047, OBJ-01).",
+                "evidence": [
+                  "E021",
+                  "E022",
+                  "E047"
+                ]
+              },
+              {
+                "screen": "S08",
+                "action": "",
+                "does": "Ou clica em \"Refazer o quiz\", com o aviso de que o resultado fica no \"seu histórico\" (link para o perfil).",
+                "thought": "Vou testar respondendo diferente.",
+                "pain": "",
+                "evidence": [
+                  "E020"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Escolher um próximo passo principal para o resultado (Q-JOR-01)",
+              "Na página do esporte, reconhecer quem já tem resultado (Q-OBJ-03)"
+            ]
+          }
+        ]
+      },
+      {
+        "profile": "P4",
+        "scenario": "Volta dias depois, sem sessão, para rever o esporte que o resultado indicou; às vezes sem lembrar a senha.",
+        "start": "Abre a landing sem sessão.",
+        "end": "Reencontra o resultado guardado no perfil, ou refaz o quiz sem saber que ele existia.",
+        "stages": [
+          {
+            "name": "Chegar",
+            "steps": [
+              {
+                "screen": "S01",
+                "action": "",
+                "does": "Vê a mesma landing de visitante da primeira vez, com Criar conta e Entrar.",
+                "thought": "Onde estava aquele resultado?",
+                "pain": "Nada indica a quem já tem conta que há algo guardado (E004).",
+                "evidence": [
+                  "E004"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Dizer na landing que o resultado fica guardado na conta"
+            ]
+          },
+          {
+            "name": "Entrar",
+            "steps": [
+              {
+                "screen": "S03",
+                "action": "A02",
+                "does": "Entra com e-mail e senha.",
+                "thought": "",
+                "pain": "",
+                "evidence": [
+                  "E037"
+                ]
+              },
+              {
+                "screen": "S04",
+                "action": "A03",
+                "does": "Se esqueceu a senha, clica em \"Esqueci minha senha\", informa o e-mail e lê \"Se existir conta para <e-mail>, o link de redefinição já está a caminho.\"",
+                "thought": "Com qual e-mail eu me cadastrei?",
+                "pain": "O e-mail da conta não aparece em nenhuma tela (E030).",
+                "evidence": [
+                  "E030"
+                ]
+              },
+              {
+                "screen": "S06",
+                "action": "",
+                "does": "Abre o link do e-mail. Se ele expirou ou já foi usado, volta a \"Entrar\" com \"Peça um novo abaixo.\"",
+                "thought": "Pedir onde?",
+                "pain": "Abaixo só há o login; é preciso achar \"Esqueci minha senha\" de novo (E052).",
+                "evidence": [
+                  "E052"
+                ]
+              },
+              {
+                "screen": "S05",
+                "action": "A04",
+                "does": "Com o link válido, define a nova senha e é levado direto ao quiz.",
+                "thought": "Deu certo?",
+                "pain": "A confirmação \"Senha alterada\" existe no código e nunca aparece (E013, E014).",
+                "evidence": [
+                  "E013",
+                  "E014"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Mostrar o e-mail da conta onde ele puder ser conferido",
+              "Fazer as mensagens de link expirado e de senha trocada corresponderem à tela"
+            ]
+          },
+          {
+            "name": "Cair no quiz",
+            "steps": [
+              {
+                "screen": "S07",
+                "action": "",
+                "does": "Depois de entrar, de trocar a senha ou de clicar em \"Ver se combina com você\" numa página de esporte, cai na pergunta 1 de 10 em branco.",
+                "thought": "Perdi meu resultado? Tenho que responder tudo de novo?",
+                "pain": "O login não consulta o histórico e o quiz não avisa que há um resultado guardado (E037, E039, PER-01).",
+                "evidence": [
+                  "E037",
+                  "E039",
+                  "E021"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Levar quem tem histórico ao resultado, ou avisar no quiz que ele existe (Q-PER-01)"
+            ]
+          },
+          {
+            "name": "Procurar o resultado",
+            "steps": [
+              {
+                "screen": "S07",
+                "action": "",
+                "does": "Se desconfia, clica no próprio nome no cabeçalho, ao lado de \"Comunidade\".",
+                "thought": "Talvez esteja na minha conta.",
+                "pain": "O caminho para o histórico é o nome, sem rótulo; o único item de menu com nome é Comunidade (E048).",
+                "evidence": [
+                  "E048"
+                ]
+              },
+              {
+                "screen": "S10",
+                "action": "",
+                "does": "No perfil, passa por nome, bairro, cidade e ano, por \"Seus grupos\" (vazio para quem nunca entrou num) e só então chega a \"Seus resultados\".",
+                "thought": "Achei.",
+                "pain": "O histórico fica abaixo dos grupos (E051).",
+                "evidence": [
+                  "E051"
+                ]
+              },
+              {
+                "screen": "S08",
+                "action": "",
+                "does": "Clica em \"Ver o resultado completo\" e reencontra o resultado, com o convite de dupla.",
+                "thought": "Era isso.",
+                "pain": "",
+                "evidence": [
+                  "E026",
+                  "E049"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Dar ao histórico um caminho com nome (Q-JOR-04)"
+            ]
+          },
+          {
+            "name": "Refazer e comparar",
+            "steps": [
+              {
+                "screen": "S10",
+                "action": "",
+                "does": "Se refez o quiz sem achar o anterior, ganha um resultado novo. No histórico, lê que cada tentativa fica guardada para \"ver se as suas respostas mudaram ou se foi o modelo\".",
+                "thought": "Por que o primeiro lugar mudou?",
+                "pain": "Nem as respostas nem a versão do modelo aparecem em tela nenhuma (E024, E025, OBJ-04).",
+                "evidence": [
+                  "E024",
+                  "E025"
+                ]
+              },
+              {
+                "screen": "S09",
+                "action": "",
+                "does": "Abre \"Ver esta tentativa\" e vê a antiga com o aviso \"Esta não é a sua tentativa mais recente\", sem o convite de dupla.",
+                "thought": "Então qual das duas vale?",
+                "pain": "O mesmo registro se chama resultado numa tela e tentativa na outra (E027, OBJ-02).",
+                "evidence": [
+                  "E027",
+                  "E049"
+                ]
+              }
+            ],
+            "opportunities": [
+              "Mostrar o que mudou entre duas tentativas (Q-OBJ-04)"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

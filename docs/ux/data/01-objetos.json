@@ -1,0 +1,1036 @@
+{
+  "schemaVersion": 1,
+  "phase": "01",
+  "slug": "objetos",
+  "title": "Modelo de objetos",
+  "nav": "Objetos",
+  "status": "rascunho",
+  "date": "2026-09-21",
+  "sources": [
+    "src/features/sports/**",
+    "src/features/quiz/**",
+    "src/features/auth/**",
+    "src/features/cities/**",
+    "src/app/**",
+    "supabase/migrations/*.sql"
+  ],
+  "headline": "Entre os seis objetos, só perfil e tentativa se ligam nos dois sentidos: **o esporte, que é o centro do produto, não sabe quanto combina com quem o lê.**",
+  "summary": "O modelo é pequeno e coerente no código: esporte e pessoa falam a mesma língua (os 6 eixos) e cada tentativa fica guardada. As falhas estão na superfície: o esporte fica separado do resultado pessoal, o registro do quiz tem três nomes, \"Seu perfil\" significa duas coisas e o cadastro pede dois dados que nada usa.",
+  "metrics": [
+    {
+      "value": "6",
+      "label": "objetos",
+      "note": "Esporte, Resultado/Tentativa, Perfil, Cidade, Pergunta, Eixo"
+    },
+    {
+      "value": "1",
+      "label": "objeto com listagem",
+      "note": "só as tentativas, no perfil; esportes não têm"
+    },
+    {
+      "value": "17",
+      "label": "ações esperadas ausentes",
+      "note": "de 36 mapeadas por objeto e perfil"
+    },
+    {
+      "value": "7",
+      "label": "atributos sem tela",
+      "note": "entre eles respostas, versão do modelo, e-mail e bairro"
+    }
+  ],
+  "findings": [
+    {
+      "id": "OBJ-01",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E021",
+        "E022",
+        "E007"
+      ],
+      "title": "A relação entre esporte e resultado só anda num sentido",
+      "what": "Do resultado, cada esporte é um link para a página dele. Da página do esporte, o único botão é \"Ver se combina com você\", que leva ao quiz vazio, mesmo para quem já tem a porcentagem daquele esporte gravada. A página é estática e não lê a sessão, então hoje não tem como mostrar esse número.",
+      "why": "Quem abre um esporte a partir do histórico ou de uma busca e quer lembrar \"quanto ele combinava comigo?\" precisa voltar ao resultado ou responder as dez perguntas de novo.",
+      "impact": "O esporte, que é o objeto central, fica isolado do dado que o torna pessoal. Somado à falta de listagem (INV-01), a página do esporte funciona como folheto, não como parte de uma conversa com a pessoa."
+    },
+    {
+      "id": "OBJ-02",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E026",
+        "E027"
+      ],
+      "title": "O registro do quiz se chama \"resultado\" numa tela e \"tentativa\" na outra",
+      "what": "A mesma linha de `quiz_submissions` aparece como \"Seu resultado\" (S08), \"Tentativa de <data>\" (S09) e, no histórico, como \"Seus resultados\" com links \"Ver o resultado completo\" e \"Ver esta tentativa\" lado a lado (S10).",
+      "why": "\"Resultado\" soa como veredito; \"tentativa\" soa como rascunho. A pessoa não sabe se as duas palavras falam da mesma coisa, nem se a antiga ainda vale.",
+      "impact": "O nome vai se espalhar para menus, e-mails e compartilhamento; sem decidir agora, cada tela nova escolhe um."
+    },
+    {
+      "id": "OBJ-03",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E028"
+      ],
+      "title": "\"Seu perfil\" nomeia duas coisas diferentes",
+      "what": "No resultado, \"Seu perfil\" é o bloco com as barras dos 6 eixos. Na área da conta, \"Seu perfil\" é o título da página com nome, cidade e histórico.",
+      "why": "Quem lê \"Seu perfil\" no resultado e depois clica no próprio nome no cabeçalho espera ver os eixos, e encontra dados cadastrais.",
+      "impact": "O perfil nos eixos é o que explica a porcentagem; com o mesmo nome do cadastro, ele perde a identidade e fica difícil de citar em qualquer outra tela."
+    },
+    {
+      "id": "OBJ-04",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E024",
+        "E025",
+        "E023"
+      ],
+      "title": "O histórico promete comparar tentativas e esconde o que permitiria comparar",
+      "what": "O histórico diz que serve para \"ver se as suas respostas mudaram ou se foi o modelo\", mas nenhuma tela mostra as respostas dadas nem a versão do modelo. E o resultado exibe só 8 posições do ranking, embora grave todas.",
+      "why": "A pessoa que refaz o quiz e vê outro primeiro lugar não tem como descobrir por quê: não revê o que respondeu antes nem sabe se o cálculo mudou.",
+      "impact": "A promessa de transparência, que é o diferencial do produto (\"um match que você consegue conferir\", S01), falha justamente quando a pessoa volta. Também não dá para refazer partindo das respostas anteriores."
+    },
+    {
+      "id": "OBJ-05",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E029",
+        "E015",
+        "E030",
+        "E019"
+      ],
+      "title": "O cadastro pede dois dados que o produto não usa",
+      "what": "Ano de nascimento e cidade são obrigatórios em S02, mas nenhum dos dois entra no cálculo: a própria S11 explica que a cidade \"não altera resultado nenhum\". O ano vira só \"nascido em <ano>\" no perfil. O e-mail, que serve para entrar, nunca mais aparece em tela nenhuma.",
+      "why": "Cada campo obrigatório é um motivo a mais para desistir antes da primeira pergunta, que já exige conta (INV-02). Pedir dado sem mostrar para que serve também reduz a confiança.",
+      "impact": "O custo de entrada sobe sem ganho visível. Se cidade e idade forem ganhar uso quando os locais chegarem (a página do esporte já os promete), hoje elas só geram atrito."
+    },
+    {
+      "id": "OBJ-06",
+      "severity": "baixa",
+      "confidence": "E",
+      "evidence": [
+        "E031",
+        "E032",
+        "E030"
+      ],
+      "title": "A conta não tem fim: nada pode ser apagado pela interface",
+      "what": "O banco não permite apagar perfil nem tentativas, só a conta inteira por cascata, e nenhuma tela ou ação oferece isso. O e-mail também não pode ser trocado.",
+      "why": "Quem quer sair do produto, apagar uma tentativa feita por engano ou trocar de e-mail precisa pedir fora da interface, sem saber a quem.",
+      "impact": "Inferência: além do atrito, a ausência de exclusão pela própria pessoa tende a virar exigência legal (LGPD) antes de virar pedido de usuário."
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q-OBJ-01",
+      "question": "Qual nome o registro do quiz deve ter em todas as telas?",
+      "context": "OBJ-02: hoje é \"resultado\" e \"tentativa\" ao mesmo tempo.",
+      "options": [
+        "\"Resultado\" sempre, com data (\"Resultado de 3 de setembro\")",
+        "\"Tentativa\" para o registro e \"resultado\" só para o conteúdo",
+        "Outro nome, validado com quem usa"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-OBJ-02",
+      "question": "Como renomear o bloco \"Seu perfil\" do resultado?",
+      "context": "OBJ-03: o mesmo rótulo nomeia a conta e o vetor de eixos.",
+      "options": [
+        "\"Seu perfil nos eixos\" / \"Seu jeito de treinar\"",
+        "Renomear a página da conta para \"Sua conta\"",
+        "Os dois"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-OBJ-03",
+      "question": "A página do esporte deve mostrar a porcentagem de quem já fez o quiz?",
+      "context": "OBJ-01: a página é estática e hoje manda todo mundo refazer o quiz.",
+      "options": [
+        "Sim, buscando o dado no navegador sem perder a página estática",
+        "Sim, tornando a página dinâmica",
+        "Não; trocar o botão por \"Ver meu resultado\" quando houver sessão"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-OBJ-04",
+      "question": "As respostas e a versão do modelo de cada tentativa devem ficar visíveis?",
+      "context": "OBJ-04: o histórico promete uma comparação que a interface não permite.",
+      "options": [
+        "Mostrar respostas e versão em cada tentativa",
+        "Mostrar só as respostas e permitir refazer a partir delas",
+        "Tirar a promessa do texto do histórico"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-OBJ-05",
+      "question": "Ano de nascimento e cidade continuam obrigatórios no cadastro?",
+      "context": "OBJ-05: nenhum dos dois é usado hoje.",
+      "options": [
+        "Tornar opcionais",
+        "Pedir depois do primeiro resultado, quando houver uso",
+        "Manter e explicar no cadastro para que servirão"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-OBJ-06",
+      "question": "A pessoa deve poder apagar tentativas e a própria conta pela interface?",
+      "context": "OBJ-06: o banco não permite apagar tentativas e não há ação para encerrar a conta.",
+      "options": [
+        "Apagar a conta inteira, sim; tentativas, não",
+        "Apagar ambos",
+        "Manter como está e oferecer um canal de pedido"
+      ],
+      "recommendation": ""
+    }
+  ],
+  "handoff": {
+    "next": [
+      "02 · Perfis: usar a matriz `ctas` (Visitante × Usuário com conta) para dizer o que cada perfil consegue fazer com cada objeto.",
+      "03 · Jornada e 06 · Fluxos: a volta de quem já tem resultado (O1 → O2 não navegável, OBJ-01) e o refazer sem as respostas anteriores (OBJ-04) são momentos a percorrer.",
+      "05 · Arquitetura: `screens.main` de cada objeto indica o que merece página e listagem; Esporte não tem listagem e Eixo não tem página. Usar as divergências de nome (OBJ-02, OBJ-03) na análise de rótulos.",
+      "07 · Telas: `attributes[].shownIn` vazio aponta o que falta em S08, S10 e S12."
+    ]
+  },
+  "data": {
+    "objects": [
+      {
+        "id": "O1",
+        "name": "Esporte",
+        "description": "Uma das 20 modalidades do catálogo, com texto editorial, posição nos 6 eixos e requisitos. É o que a pessoa vem descobrir e o conteúdo mais rico do produto.",
+        "attributes": [
+          {
+            "name": "nome",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S10",
+              "S12"
+            ]
+          },
+          {
+            "name": "emoji",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S10",
+              "S12"
+            ]
+          },
+          {
+            "name": "chamada",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S12"
+            ]
+          },
+          {
+            "name": "cor",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S12"
+            ]
+          },
+          {
+            "name": "curiosidade",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S12"
+            ]
+          },
+          {
+            "name": "descrição",
+            "shownIn": [
+              "S12"
+            ]
+          },
+          {
+            "name": "posição nos 6 eixos",
+            "shownIn": [
+              "S12"
+            ]
+          },
+          {
+            "name": "o que ele te dá",
+            "shownIn": [
+              "S12"
+            ]
+          },
+          {
+            "name": "como começar",
+            "shownIn": [
+              "S12"
+            ]
+          },
+          {
+            "name": "onde se pratica (tipos de lugar)",
+            "shownIn": [
+              "S12"
+            ]
+          },
+          {
+            "name": "requisitos (acesso ao mar)",
+            "shownIn": [
+              "S12",
+              "S08",
+              "S09"
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "to": "O2",
+            "kind": "aparece no ranking de",
+            "navigable": false,
+            "note": "Do resultado se chega ao esporte; da página do esporte não se chega à própria porcentagem (E021, E022)."
+          },
+          {
+            "to": "O6",
+            "kind": "é descrito por",
+            "navigable": false,
+            "note": "Os eixos aparecem aninhados na página, sem página própria."
+          },
+          {
+            "to": "O4",
+            "kind": "não se liga a",
+            "navigable": false,
+            "note": "\"Onde se pratica\" é texto genérico, sem relação com a cidade da pessoa (E035)."
+          }
+        ],
+        "ctas": [
+          {
+            "profile": "Visitante",
+            "action": "Ver",
+            "where": [
+              "S12"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Visitante",
+            "action": "Listar / explorar o catálogo",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Visitante",
+            "action": "Comparar dois esportes",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver",
+            "where": [
+              "S12",
+              "S08",
+              "S09",
+              "S10"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver a própria porcentagem com este esporte",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver se combina (refaz o quiz inteiro)",
+            "where": [
+              "S12"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver as posições 9 em diante do ranking",
+            "where": [],
+            "exists": false
+          }
+        ],
+        "screens": {
+          "main": [
+            "S12"
+          ],
+          "nested": [
+            "S08",
+            "S09",
+            "S10"
+          ]
+        },
+        "codeNames": [
+          "Sport",
+          "SPORTS",
+          "catalog/*.ts",
+          "slug"
+        ]
+      },
+      {
+        "id": "O2",
+        "name": "Resultado / Tentativa",
+        "description": "Cada vez que a pessoa termina o quiz nasce um registro imutável com respostas, perfil nos eixos, ranking completo e avaliação. A interface chama de \"resultado\" o mais recente e de \"tentativa\" os antigos.",
+        "attributes": [
+          {
+            "name": "data",
+            "shownIn": [
+              "S09",
+              "S10"
+            ]
+          },
+          {
+            "name": "ranking com porcentagem",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S10"
+            ]
+          },
+          {
+            "name": "motivos (\"Bate com você em…\")",
+            "shownIn": [
+              "S08",
+              "S09"
+            ]
+          },
+          {
+            "name": "perfil nos 6 eixos",
+            "shownIn": [
+              "S08",
+              "S09"
+            ]
+          },
+          {
+            "name": "esportes fora por requisito",
+            "shownIn": [
+              "S08",
+              "S09"
+            ]
+          },
+          {
+            "name": "avaliação 👍 🤔 👎",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S10"
+            ]
+          },
+          {
+            "name": "marca de \"resultado atual\"",
+            "shownIn": [
+              "S09",
+              "S10"
+            ]
+          },
+          {
+            "name": "respostas dadas",
+            "shownIn": []
+          },
+          {
+            "name": "versão do modelo",
+            "shownIn": []
+          }
+        ],
+        "relations": [
+          {
+            "to": "O3",
+            "kind": "pertence a",
+            "navigable": true,
+            "note": "O histórico fica no perfil (S10); do resultado há link para \"seu histórico\"."
+          },
+          {
+            "to": "O1",
+            "kind": "ordena",
+            "navigable": true,
+            "note": "Cada esporte do ranking visível é link para S12."
+          },
+          {
+            "to": "O5",
+            "kind": "guarda a resposta a cada",
+            "navigable": false,
+            "note": "As respostas são gravadas e nunca mostradas (E024)."
+          },
+          {
+            "to": "O6",
+            "kind": "descreve a pessoa em",
+            "navigable": false,
+            "note": "O vetor aparece como barras em S08/S09."
+          }
+        ],
+        "ctas": [
+          {
+            "profile": "Usuário com conta",
+            "action": "Criar (responder o quiz)",
+            "where": [
+              "S07"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver a mais recente",
+            "where": [
+              "S08"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver uma antiga",
+            "where": [
+              "S09"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Listar (histórico, até 20)",
+            "where": [
+              "S10"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Avaliar / mudar a avaliação",
+            "where": [
+              "S08",
+              "S09"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Avaliar pelo histórico",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Rever as respostas dadas",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Refazer partindo das respostas anteriores",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Comparar duas tentativas",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Apagar",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Compartilhar",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Visitante",
+            "action": "Ver um resultado",
+            "where": [],
+            "exists": false
+          }
+        ],
+        "screens": {
+          "main": [
+            "S08",
+            "S09"
+          ],
+          "nested": [
+            "S10"
+          ]
+        },
+        "codeNames": [
+          "quiz_submissions",
+          "Submissao",
+          "ItemDoHistorico",
+          "submission"
+        ]
+      },
+      {
+        "id": "O3",
+        "name": "Perfil (conta)",
+        "description": "A pessoa cadastrada: nome, ano de nascimento, cidade e data de entrada, mais o e-mail e a senha da conta. É o dono das tentativas.",
+        "attributes": [
+          {
+            "name": "nome",
+            "shownIn": [
+              "S01",
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11"
+            ]
+          },
+          {
+            "name": "ano de nascimento",
+            "shownIn": [
+              "S10",
+              "S11"
+            ]
+          },
+          {
+            "name": "cidade",
+            "shownIn": [
+              "S10",
+              "S11"
+            ]
+          },
+          {
+            "name": "por aqui desde",
+            "shownIn": [
+              "S10"
+            ]
+          },
+          {
+            "name": "e-mail",
+            "shownIn": []
+          },
+          {
+            "name": "bairro",
+            "shownIn": []
+          },
+          {
+            "name": "foto",
+            "shownIn": []
+          }
+        ],
+        "relations": [
+          {
+            "to": "O2",
+            "kind": "tem",
+            "navigable": true,
+            "note": "Listadas em S10, cada uma com link."
+          },
+          {
+            "to": "O4",
+            "kind": "mora em",
+            "navigable": false,
+            "note": "A cidade é só um rótulo; não leva a nada nem muda nada (E015)."
+          }
+        ],
+        "ctas": [
+          {
+            "profile": "Visitante",
+            "action": "Criar conta",
+            "where": [
+              "S02"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver",
+            "where": [
+              "S10"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Editar nome, ano e cidade",
+            "where": [
+              "S11"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Trocar a senha (pelo link de recuperação)",
+            "where": [
+              "S11",
+              "S04",
+              "S05"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Sair",
+            "where": [
+              "S01",
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver ou trocar o e-mail",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Apagar a conta",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Baixar os próprios dados",
+            "where": [],
+            "exists": false
+          }
+        ],
+        "screens": {
+          "main": [
+            "S10",
+            "S11"
+          ],
+          "nested": [
+            "S01",
+            "S07",
+            "S08",
+            "S09"
+          ]
+        },
+        "codeNames": [
+          "profiles",
+          "auth.users",
+          "UsuarioAtual",
+          "PerfilCompleto"
+        ]
+      },
+      {
+        "id": "O4",
+        "name": "Cidade",
+        "description": "Uma das 4 cidades da Grande Vitória. Hoje só é escolhida no cadastro e exibida no perfil.",
+        "attributes": [
+          {
+            "name": "nome e UF",
+            "shownIn": [
+              "S02",
+              "S10",
+              "S11"
+            ]
+          },
+          {
+            "name": "coordenadas",
+            "shownIn": []
+          }
+        ],
+        "relations": [
+          {
+            "to": "O3",
+            "kind": "é escolhida por",
+            "navigable": false,
+            "note": ""
+          },
+          {
+            "to": "O1",
+            "kind": "nenhuma relação com",
+            "navigable": false,
+            "note": "Não filtra nem ordena esportes nem lugares."
+          }
+        ],
+        "ctas": [
+          {
+            "profile": "Visitante",
+            "action": "Escolher no cadastro",
+            "where": [
+              "S02"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Trocar",
+            "where": [
+              "S11"
+            ],
+            "exists": true
+          }
+        ],
+        "screens": {
+          "main": [],
+          "nested": [
+            "S02",
+            "S10",
+            "S11"
+          ]
+        },
+        "codeNames": [
+          "cities",
+          "Cidade"
+        ]
+      },
+      {
+        "id": "O5",
+        "name": "Pergunta",
+        "description": "Uma das 10 perguntas fixas do quiz, com três opções. Cada opção posiciona a pessoa em um ou mais eixos, e a do mar libera o requisito.",
+        "attributes": [
+          {
+            "name": "enunciado",
+            "shownIn": [
+              "S07"
+            ]
+          },
+          {
+            "name": "emoji",
+            "shownIn": [
+              "S07"
+            ]
+          },
+          {
+            "name": "explicação",
+            "shownIn": [
+              "S07"
+            ]
+          },
+          {
+            "name": "opções",
+            "shownIn": [
+              "S07"
+            ]
+          },
+          {
+            "name": "resposta escolhida",
+            "shownIn": [
+              "S07"
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "to": "O6",
+            "kind": "mede",
+            "navigable": false,
+            "note": "A ligação entre pergunta e eixo não aparece em nenhuma tela."
+          },
+          {
+            "to": "O2",
+            "kind": "é respondida em",
+            "navigable": false,
+            "note": "Depois de enviar, a resposta some da interface (E024)."
+          }
+        ],
+        "ctas": [
+          {
+            "profile": "Usuário com conta",
+            "action": "Responder",
+            "where": [
+              "S07"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Voltar e mudar a resposta antes de enviar",
+            "where": [
+              "S07"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Visitante",
+            "action": "Ver as perguntas antes de criar conta",
+            "where": [],
+            "exists": false
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Rever depois de enviar",
+            "where": [],
+            "exists": false
+          }
+        ],
+        "screens": {
+          "main": [
+            "S07"
+          ],
+          "nested": []
+        },
+        "codeNames": [
+          "QUIZ_QUESTIONS",
+          "Question"
+        ]
+      },
+      {
+        "id": "O6",
+        "name": "Eixo",
+        "description": "Os 6 critérios (convívio, intensidade, curva de aprendizado, ambiente, estrutura, duração) em que pessoa e esporte são descritos. É o vocabulário que explica a porcentagem.",
+        "attributes": [
+          {
+            "name": "rótulo",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S12"
+            ]
+          },
+          {
+            "name": "extremos (ex.: \"sozinho, no meu ritmo\" ↔ \"quanto mais gente, melhor\")",
+            "shownIn": [
+              "S08",
+              "S09",
+              "S12"
+            ]
+          },
+          {
+            "name": "peso no cálculo",
+            "shownIn": []
+          }
+        ],
+        "relations": [
+          {
+            "to": "O1",
+            "kind": "posiciona",
+            "navigable": false,
+            "note": ""
+          },
+          {
+            "to": "O2",
+            "kind": "posiciona a pessoa em",
+            "navigable": false,
+            "note": ""
+          }
+        ],
+        "ctas": [
+          {
+            "profile": "Visitante",
+            "action": "Ver no esporte",
+            "where": [
+              "S12"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Ver no resultado",
+            "where": [
+              "S08",
+              "S09"
+            ],
+            "exists": true
+          },
+          {
+            "profile": "Usuário com conta",
+            "action": "Comparar o próprio eixo com o do esporte lado a lado",
+            "where": [],
+            "exists": false
+          }
+        ],
+        "screens": {
+          "main": [],
+          "nested": [
+            "S08",
+            "S09",
+            "S12"
+          ]
+        },
+        "codeNames": [
+          "AXES",
+          "AXIS_META",
+          "Axis"
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "kind": "relação não navegável",
+        "object": "O1",
+        "detail": "Da página do esporte não se chega à porcentagem da pessoa com ele; o botão manda refazer o quiz.",
+        "evidence": [
+          "E021",
+          "E022"
+        ]
+      },
+      {
+        "kind": "objeto sem listagem",
+        "object": "O1",
+        "detail": "Nenhuma tela lista os 20 esportes (ver INV-01).",
+        "evidence": [
+          "E007"
+        ]
+      },
+      {
+        "kind": "atributo sem tela",
+        "object": "O2",
+        "detail": "Posições 9 a 20 do ranking são calculadas e gravadas, mas não aparecem.",
+        "evidence": [
+          "E023"
+        ]
+      },
+      {
+        "kind": "atributo sem tela",
+        "object": "O2",
+        "detail": "Respostas dadas e versão do modelo ficam só no banco.",
+        "evidence": [
+          "E024"
+        ]
+      },
+      {
+        "kind": "listagem truncada",
+        "object": "O2",
+        "detail": "O histórico mostra só as 20 tentativas mais recentes, sem aviso.",
+        "evidence": [
+          "E033"
+        ]
+      },
+      {
+        "kind": "atributo coletado sem uso",
+        "object": "O3",
+        "detail": "Ano de nascimento e cidade são obrigatórios no cadastro e não influenciam nada; o e-mail serve para entrar e nunca mais aparece.",
+        "evidence": [
+          "E029",
+          "E015",
+          "E030"
+        ]
+      },
+      {
+        "kind": "atributo sem tela",
+        "object": "O3",
+        "detail": "Bairro e foto existem no banco sem tela.",
+        "evidence": [
+          "E034"
+        ]
+      },
+      {
+        "kind": "CTA ausente",
+        "object": "O3",
+        "detail": "Não há como apagar a conta ou as tentativas, nem trocar o e-mail.",
+        "evidence": [
+          "E031",
+          "E032",
+          "E030"
+        ]
+      },
+      {
+        "kind": "objeto latente",
+        "object": "Local",
+        "detail": "\"Onde se pratica\" é texto dentro do esporte; o banco já guarda coordenadas das cidades e o PostGIS para a versão com locais, prometida em E005 e E006.",
+        "evidence": [
+          "E035",
+          "E005",
+          "E006"
+        ]
+      }
+    ]
+  }
+}

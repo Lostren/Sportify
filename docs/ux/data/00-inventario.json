@@ -1,0 +1,915 @@
+{
+  "schemaVersion": 1,
+  "phase": "00",
+  "slug": "inventario",
+  "title": "Inventário do produto",
+  "nav": "Inventário",
+  "status": "rascunho",
+  "date": "2026-09-21",
+  "sources": [
+    "src/app/**",
+    "src/features/**",
+    "src/lib/supabase/middleware.ts",
+    "supabase/migrations/*.sql"
+  ],
+  "headline": "O Sportify entrega o quiz inteiro, **mas esconde o próprio catálogo e promete o que ainda não tem.**",
+  "summary": "Doze rotas em três zonas de acesso, oito ações e vinte páginas de esporte. O caminho principal (cadastro, quiz, resultado) está completo e bem tratado; as lacunas estão nas bordas: como se chega aos esportes, o que acontece quando algo falha e o que a vitrine promete.",
+  "metrics": [
+    {
+      "value": "12",
+      "label": "rotas",
+      "note": "11 telas e 1 rota de sistema"
+    },
+    {
+      "value": "3",
+      "label": "molduras de navegação",
+      "note": "landing, pública e com sessão"
+    },
+    {
+      "value": "8",
+      "label": "ações",
+      "note": "todas via Server Action"
+    },
+    {
+      "value": "20",
+      "label": "páginas de esporte",
+      "note": "nenhuma listagem"
+    }
+  ],
+  "findings": [
+    {
+      "id": "INV-01",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E007",
+        "E004",
+        "E012"
+      ],
+      "title": "O catálogo de 20 esportes não tem porta de entrada",
+      "what": "Cada esporte tem uma página completa e pública, mas nenhuma rota lista os esportes. A landing não mostra nenhum, e o cabeçalho público só oferece \"Fazer o quiz\".",
+      "why": "Quem quer conhecer as opções antes de se comprometer não tem como. O único caminho até um esporte é fazer o quiz inteiro ou chegar por busca externa.",
+      "impact": "O conteúdo editorial mais rico do produto fica invisível para quem ainda não fez o quiz, e o visitante curioso não tem nada para explorar."
+    },
+    {
+      "id": "INV-02",
+      "severity": "alta",
+      "confidence": "E",
+      "evidence": [
+        "E001",
+        "E004",
+        "E019"
+      ],
+      "title": "O quiz exige conta antes da primeira pergunta",
+      "what": "`/quiz` é rota privada. O visitante precisa preencher cinco campos (nome, e-mail, senha, ano de nascimento e cidade) antes de ver a primeira pergunta.",
+      "why": "O produto pede compromisso antes de entregar qualquer valor. A promessa da landing (\"dez perguntas honestas\") fica atrás de um formulário.",
+      "impact": "É o maior atrito do caminho principal, e acontece antes do primeiro momento de valor."
+    },
+    {
+      "id": "INV-03",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E005",
+        "E006"
+      ],
+      "title": "A vitrine promete \"onde praticar e com quem\", e o produto não entrega",
+      "what": "A descrição do site, que aparece no Google e em links compartilhados, promete locais e pessoas. Dentro do produto, a única menção a locais diz que eles chegam \"numa próxima versão\".",
+      "why": "A expectativa criada fora do produto não se cumpre dentro dele.",
+      "impact": "Quem chega pela busca procurando onde praticar encontra só o quiz, e a frustração cai justamente no fim da jornada."
+    },
+    {
+      "id": "INV-04",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E008"
+      ],
+      "title": "As respostas do quiz somem ao recarregar a página",
+      "what": "O passo atual e as respostas ficam só na memória da página.",
+      "why": "Um refresh, uma aba fechada ou um celular que descarrega a página em segundo plano zeram o progresso sem aviso.",
+      "impact": "Perder o progresso no meio do quiz é o tipo de frustração que faz desistir."
+    },
+    {
+      "id": "INV-05",
+      "severity": "média",
+      "confidence": "E",
+      "evidence": [
+        "E009",
+        "E010"
+      ],
+      "title": "Falhas e páginas inexistentes caem nas telas padrão do Next",
+      "what": "Não existem telas próprias de carregamento, erro ou 404. Um link de tentativa inválido, um esporte com slug errado ou uma falha inesperada mostram a tela genérica do framework.",
+      "why": "Nesses momentos a pessoa sai da identidade do produto e não recebe um caminho de volta.",
+      "impact": "Os pontos de falha, que já são negativos, ficam piores do que precisariam ser."
+    },
+    {
+      "id": "INV-06",
+      "severity": "baixa",
+      "confidence": "E",
+      "evidence": [
+        "E013",
+        "E014"
+      ],
+      "title": "Trocar a senha termina sem confirmação",
+      "what": "Depois de definir a nova senha, a pessoa é levada direto ao quiz. A mensagem \"Senha alterada\" existe no código, mas nada a envia.",
+      "why": "A pessoa não sabe se a troca funcionou e cai numa tela que não tem relação com o que estava fazendo.",
+      "impact": "Baixa frequência, mas é o fim de um fluxo que já começou com um problema (esqueci a senha)."
+    },
+    {
+      "id": "INV-07",
+      "severity": "baixa",
+      "confidence": "E",
+      "evidence": [
+        "E003",
+        "E011",
+        "E012"
+      ],
+      "title": "Três molduras de navegação diferentes",
+      "what": "A landing não tem cabeçalho, as páginas públicas têm logo e \"Fazer o quiz\", e a área logada tem logo, o nome do usuário e Sair. O perfil só é alcançável clicando no próprio nome.",
+      "why": "A navegação muda de forma a cada zona, e o perfil, que guarda o histórico, não tem rótulo.",
+      "impact": "Dificulta criar um modelo mental do produto e esconde o histórico de tentativas."
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q-INV-01",
+      "question": "O quiz deve continuar exigindo conta antes da primeira pergunta?",
+      "context": "INV-02. A alternativa comum é deixar responder e pedir a conta para salvar o resultado.",
+      "options": [
+        "Manter o cadastro antes do quiz",
+        "Quiz aberto, conta para salvar o resultado",
+        "Quiz aberto, conta opcional"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-INV-02",
+      "question": "O catálogo de esportes deve ser navegável fora do resultado?",
+      "context": "INV-01. As 20 páginas já existem e são públicas.",
+      "options": [
+        "Criar uma listagem de esportes",
+        "Mostrar esportes na landing",
+        "Manter só pelo resultado"
+      ],
+      "recommendation": ""
+    },
+    {
+      "id": "Q-INV-03",
+      "question": "O que fazer com a promessa de \"onde praticar e com quem\" enquanto ela não existe?",
+      "context": "INV-03.",
+      "options": [
+        "Ajustar a descrição ao que existe hoje",
+        "Manter e sinalizar o que vem depois",
+        "Manter como está"
+      ],
+      "recommendation": ""
+    }
+  ],
+  "handoff": {
+    "next": [
+      "01 · Objetos: partir de `data.objects` e `data.actions` para montar o mapa de objetos e a matriz de ações.",
+      "03 · Jornada e 06 · Fluxos: usar `data.screens`, `data.redirects` e os estados de cada tela como passos reais.",
+      "05 · Arquitetura: usar `data.zones` e `data.navigation` como a navegação atual."
+    ]
+  },
+  "data": {
+    "zones": [
+      {
+        "id": "publica",
+        "label": "Pública",
+        "description": "Qualquer pessoa, com ou sem conta."
+      },
+      {
+        "id": "entrada",
+        "label": "Entrada",
+        "description": "Só para quem não tem sessão. Com sessão, o middleware manda para `/quiz`."
+      },
+      {
+        "id": "sessao",
+        "label": "Com sessão",
+        "description": "Exige conta. Sem sessão, o middleware manda para `/entrar` e guarda a rota em `proximo`."
+      },
+      {
+        "id": "sistema",
+        "label": "Sistema",
+        "description": "Rotas sem tela, que só redirecionam."
+      }
+    ],
+    "navigation": [
+      {
+        "id": "N1",
+        "label": "Landing",
+        "applies": [
+          "S01"
+        ],
+        "items": [
+          "Marca",
+          "Criar conta / Entrar (visitante)",
+          "Fazer o quiz / Sair (com sessão)"
+        ],
+        "evidence": [
+          "E004"
+        ]
+      },
+      {
+        "id": "N2",
+        "label": "Moldura pública",
+        "applies": [
+          "S12"
+        ],
+        "items": [
+          "Marca → /",
+          "Fazer o quiz"
+        ],
+        "evidence": [
+          "E012"
+        ]
+      },
+      {
+        "id": "N3",
+        "label": "Moldura de entrada",
+        "applies": [
+          "S02",
+          "S03",
+          "S04",
+          "S05"
+        ],
+        "items": [
+          "Marca → /"
+        ],
+        "evidence": []
+      },
+      {
+        "id": "N4",
+        "label": "Moldura com sessão",
+        "applies": [
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11"
+        ],
+        "items": [
+          "Marca → /",
+          "Nome do usuário → /perfil",
+          "Sair"
+        ],
+        "evidence": [
+          "E011"
+        ]
+      }
+    ],
+    "screens": [
+      {
+        "id": "S01",
+        "route": "/",
+        "file": "src/app/page.tsx",
+        "zone": "publica",
+        "name": "Landing",
+        "purpose": "Apresentar o quiz e levar ao cadastro.",
+        "content": [
+          "Marca e selo \"em reconstrução\"",
+          "Título \"Descubra seu esporte ideal.\"",
+          "Frase de apoio (muda com a sessão)",
+          "Ações",
+          "Números: esportes, perguntas, 3 min"
+        ],
+        "actions": [],
+        "links": [
+          "S02",
+          "S03",
+          "S07"
+        ],
+        "states": [
+          {
+            "kind": "variante",
+            "label": "Visitante",
+            "message": "Criar conta · Entrar"
+          },
+          {
+            "kind": "variante",
+            "label": "Com sessão",
+            "message": "Olá, <nome>. · Fazer o quiz · Sair"
+          }
+        ],
+        "evidence": [
+          "E003",
+          "E004"
+        ]
+      },
+      {
+        "id": "S02",
+        "route": "/cadastro",
+        "file": "src/app/(auth)/cadastro/page.tsx",
+        "zone": "entrada",
+        "name": "Criar conta",
+        "purpose": "Criar a conta com os dados do perfil.",
+        "content": [
+          "Título e \"Cinco campos e você já pode fazer o quiz.\"",
+          "Nome, e-mail, senha, ano de nascimento, cidade",
+          "Criar conta",
+          "Link para entrar"
+        ],
+        "actions": [
+          "A01"
+        ],
+        "links": [
+          "S03"
+        ],
+        "states": [
+          {
+            "kind": "erro",
+            "label": "Campos inválidos",
+            "message": "Confira os campos destacados."
+          },
+          {
+            "kind": "erro",
+            "label": "E-mail já cadastrado",
+            "message": "Esse e-mail já tem conta. Entre em vez de criar outra."
+          },
+          {
+            "kind": "erro",
+            "label": "Senha fraca",
+            "message": "Escolha uma senha mais forte."
+          },
+          {
+            "kind": "erro",
+            "label": "Muitas tentativas",
+            "message": "Muitas tentativas seguidas. Espere um minuto e tente de novo."
+          },
+          {
+            "kind": "erro",
+            "label": "Cadastro fechado",
+            "message": "O cadastro está temporariamente fechado."
+          },
+          {
+            "kind": "carregando",
+            "label": "Enviando",
+            "message": "Botão desabilitado com aria-busy"
+          },
+          {
+            "kind": "sucesso",
+            "label": "Conta criada",
+            "message": "Redireciona para o destino guardado (padrão: /quiz)"
+          }
+        ],
+        "evidence": [
+          "E018",
+          "E019"
+        ]
+      },
+      {
+        "id": "S03",
+        "route": "/entrar",
+        "file": "src/app/(auth)/entrar/page.tsx",
+        "zone": "entrada",
+        "name": "Entrar",
+        "purpose": "Entrar com e-mail e senha.",
+        "content": [
+          "Título e \"Seu resultado do quiz fica na conta, não no navegador.\"",
+          "E-mail e senha",
+          "Entrar",
+          "Esqueci minha senha · Criar conta"
+        ],
+        "actions": [
+          "A02"
+        ],
+        "links": [
+          "S04",
+          "S02"
+        ],
+        "states": [
+          {
+            "kind": "aviso",
+            "label": "Link expirado",
+            "message": "Esse link expirou. Peça um novo abaixo."
+          },
+          {
+            "kind": "aviso",
+            "label": "Link inválido",
+            "message": "Esse link não vale mais — ou já foi usado. Peça um novo abaixo."
+          },
+          {
+            "kind": "erro",
+            "label": "Credenciais",
+            "message": "E-mail ou senha incorretos."
+          },
+          {
+            "kind": "erro",
+            "label": "E-mail não confirmado",
+            "message": "Confirme seu e-mail antes de entrar. O link está na sua caixa de entrada."
+          },
+          {
+            "kind": "sucesso",
+            "label": "Entrou",
+            "message": "Redireciona para o destino guardado (padrão: /quiz)"
+          }
+        ],
+        "evidence": []
+      },
+      {
+        "id": "S04",
+        "route": "/recuperar-senha",
+        "file": "src/app/(auth)/recuperar-senha/page.tsx",
+        "zone": "entrada",
+        "name": "Recuperar senha",
+        "purpose": "Pedir o link de redefinição por e-mail.",
+        "content": [
+          "Título e instrução",
+          "E-mail",
+          "Enviar link",
+          "Voltar para entrar"
+        ],
+        "actions": [
+          "A03"
+        ],
+        "links": [
+          "S03"
+        ],
+        "states": [
+          {
+            "kind": "erro",
+            "label": "E-mail inválido",
+            "message": "Confira os campos destacados."
+          },
+          {
+            "kind": "sucesso",
+            "label": "Enviado",
+            "message": "Se existir conta para <e-mail>, o link de redefinição já está a caminho."
+          }
+        ],
+        "evidence": []
+      },
+      {
+        "id": "S05",
+        "route": "/nova-senha",
+        "file": "src/app/(auth)/nova-senha/page.tsx",
+        "zone": "sessao",
+        "name": "Nova senha",
+        "purpose": "Definir a senha nova, com a sessão criada pelo link.",
+        "content": [
+          "Título",
+          "Senha e confirmação",
+          "Salvar senha"
+        ],
+        "actions": [
+          "A04"
+        ],
+        "links": [],
+        "states": [
+          {
+            "kind": "erro",
+            "label": "Senhas diferentes",
+            "message": "As senhas não conferem."
+          },
+          {
+            "kind": "erro",
+            "label": "Sessão expirada",
+            "message": "Sua sessão de recuperação expirou. Peça um link novo."
+          },
+          {
+            "kind": "erro",
+            "label": "Mesma senha",
+            "message": "Essa já é a sua senha atual. Escolha outra."
+          },
+          {
+            "kind": "sucesso",
+            "label": "Senha trocada",
+            "message": "Redireciona para /quiz, sem confirmação"
+          }
+        ],
+        "evidence": [
+          "E013",
+          "E014"
+        ]
+      },
+      {
+        "id": "S06",
+        "route": "/auth/callback",
+        "file": "src/app/auth/callback/route.ts",
+        "zone": "sistema",
+        "name": "Retorno do e-mail",
+        "purpose": "Trocar o código do link de e-mail por uma sessão.",
+        "content": [],
+        "actions": [],
+        "links": [
+          "S03"
+        ],
+        "states": [
+          {
+            "kind": "sucesso",
+            "label": "Código válido",
+            "message": "Redireciona para o destino do link"
+          },
+          {
+            "kind": "erro",
+            "label": "Link expirado ou inválido",
+            "message": "Redireciona para /entrar com o aviso"
+          }
+        ],
+        "evidence": []
+      },
+      {
+        "id": "S07",
+        "route": "/quiz",
+        "file": "src/app/(app)/quiz/page.tsx",
+        "zone": "sessao",
+        "name": "Quiz",
+        "purpose": "Responder as 10 perguntas, uma por vez.",
+        "content": [
+          "Progresso (pergunta N de 10)",
+          "Enunciado, emoji e explicação",
+          "Opções em cartões",
+          "Voltar · Avançar",
+          "Ver meu resultado (na última)"
+        ],
+        "actions": [
+          "A07"
+        ],
+        "links": [
+          "S08"
+        ],
+        "states": [
+          {
+            "kind": "carregando",
+            "label": "Calculando",
+            "message": "Calculando…"
+          },
+          {
+            "kind": "erro",
+            "label": "Resposta faltando",
+            "message": "Mensagem geral de validação"
+          },
+          {
+            "kind": "erro",
+            "label": "Sessão expirada",
+            "message": "Sua sessão expirou. Entre de novo para salvar o resultado."
+          },
+          {
+            "kind": "erro",
+            "label": "Falha ao salvar",
+            "message": "Não foi possível salvar seu resultado agora. Tente de novo em instantes."
+          },
+          {
+            "kind": "sucesso",
+            "label": "Enviado",
+            "message": "Redireciona para /resultado"
+          }
+        ],
+        "evidence": [
+          "E008"
+        ]
+      },
+      {
+        "id": "S08",
+        "route": "/resultado",
+        "file": "src/app/(app)/resultado/page.tsx",
+        "zone": "sessao",
+        "name": "Resultado",
+        "purpose": "Mostrar o match da tentativa mais recente.",
+        "content": [
+          "\"<Esporte> é o que mais combina com você.\"",
+          "Como ler a porcentagem",
+          "Top 3 em destaque",
+          "Também combinam (5)",
+          "Seu perfil nos 6 eixos",
+          "Ficaram de fora (por requisito)",
+          "Avaliação 👍 🤔 👎",
+          "Refazer o quiz · histórico"
+        ],
+        "actions": [
+          "A08"
+        ],
+        "links": [
+          "S12",
+          "S07",
+          "S10"
+        ],
+        "states": [
+          {
+            "kind": "vazio",
+            "label": "Sem tentativa",
+            "message": "Redireciona para /quiz"
+          },
+          {
+            "kind": "sucesso",
+            "label": "Avaliado",
+            "message": "Anotado. Obrigado — isso muda o modelo de verdade."
+          },
+          {
+            "kind": "erro",
+            "label": "Avaliação não salva",
+            "message": "Nenhuma mensagem (só log)"
+          }
+        ],
+        "evidence": [
+          "E016",
+          "E017",
+          "E020"
+        ]
+      },
+      {
+        "id": "S09",
+        "route": "/resultado/[id]",
+        "file": "src/app/(app)/resultado/[id]/page.tsx",
+        "zone": "sessao",
+        "name": "Tentativa antiga",
+        "purpose": "Reabrir qualquer tentativa do histórico.",
+        "content": [
+          "Mesma tela do resultado",
+          "Aviso: \"Esta não é a sua tentativa mais recente\""
+        ],
+        "actions": [
+          "A08"
+        ],
+        "links": [
+          "S08",
+          "S12"
+        ],
+        "states": [
+          {
+            "kind": "erro",
+            "label": "Id inválido ou de outra pessoa",
+            "message": "404 padrão do Next"
+          }
+        ],
+        "evidence": [
+          "E010"
+        ]
+      },
+      {
+        "id": "S10",
+        "route": "/perfil",
+        "file": "src/app/(app)/perfil/page.tsx",
+        "zone": "sessao",
+        "name": "Perfil",
+        "purpose": "Ver os dados da conta e o histórico de tentativas.",
+        "content": [
+          "Nome, cidade, ano, \"por aqui desde\"",
+          "Editar perfil",
+          "Seus resultados: pódio de cada tentativa com avaliação",
+          "Fazer / Refazer o quiz"
+        ],
+        "actions": [],
+        "links": [
+          "S11",
+          "S07",
+          "S08",
+          "S09",
+          "S12"
+        ],
+        "states": [
+          {
+            "kind": "vazio",
+            "label": "Sem tentativas",
+            "message": "Você ainda não respondeu o quiz. São dez perguntas e três minutos."
+          }
+        ],
+        "evidence": [
+          "E011"
+        ]
+      },
+      {
+        "id": "S11",
+        "route": "/perfil/editar",
+        "file": "src/app/(app)/perfil/editar/page.tsx",
+        "zone": "sessao",
+        "name": "Editar perfil",
+        "purpose": "Alterar nome, ano de nascimento e cidade.",
+        "content": [
+          "Explicação sobre a cidade",
+          "Nome, ano, cidade",
+          "Salvar",
+          "Como trocar a senha"
+        ],
+        "actions": [
+          "A05"
+        ],
+        "links": [
+          "S10",
+          "S04"
+        ],
+        "states": [
+          {
+            "kind": "erro",
+            "label": "Campos inválidos",
+            "message": "Confira os campos destacados."
+          },
+          {
+            "kind": "erro",
+            "label": "Sessão expirada",
+            "message": "Sua sessão expirou. Entre de novo para salvar as mudanças."
+          },
+          {
+            "kind": "sucesso",
+            "label": "Salvo",
+            "message": "Perfil salvo."
+          }
+        ],
+        "evidence": [
+          "E015"
+        ]
+      },
+      {
+        "id": "S12",
+        "route": "/esporte/[slug]",
+        "file": "src/app/(publico)/esporte/[slug]/page.tsx",
+        "zone": "publica",
+        "name": "Esporte (×20)",
+        "purpose": "Apresentar um esporte e convidar ao quiz.",
+        "content": [
+          "Emoji, nome e chamada",
+          "Requisitos (água, equipamento)",
+          "Descrição",
+          "Como é na prática: os 6 eixos",
+          "O que ele te dá",
+          "Curiosidade",
+          "Como começar",
+          "Onde se pratica (tipos de lugar) e aviso de versão futura",
+          "Ver se combina com você"
+        ],
+        "actions": [],
+        "links": [
+          "S07"
+        ],
+        "states": [
+          {
+            "kind": "erro",
+            "label": "Slug inexistente",
+            "message": "404 padrão do Next"
+          }
+        ],
+        "evidence": [
+          "E006",
+          "E007"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "A01",
+        "name": "Criar conta",
+        "file": "src/features/auth/actions.ts:39",
+        "from": [
+          "S02"
+        ],
+        "success": "Conta ativa na hora e redireciona para o destino (padrão /quiz)"
+      },
+      {
+        "id": "A02",
+        "name": "Entrar",
+        "file": "src/features/auth/actions.ts:150",
+        "from": [
+          "S03"
+        ],
+        "success": "Redireciona para o destino (padrão /quiz)"
+      },
+      {
+        "id": "A03",
+        "name": "Pedir recuperação de senha",
+        "file": "src/features/auth/actions.ts:204",
+        "from": [
+          "S04"
+        ],
+        "success": "Mesma resposta exista ou não a conta"
+      },
+      {
+        "id": "A04",
+        "name": "Definir nova senha",
+        "file": "src/features/auth/actions.ts:244",
+        "from": [
+          "S05"
+        ],
+        "success": "Redireciona para /quiz"
+      },
+      {
+        "id": "A05",
+        "name": "Salvar perfil",
+        "file": "src/features/auth/actions.ts:309",
+        "from": [
+          "S11"
+        ],
+        "success": "Fica na tela com \"Perfil salvo.\""
+      },
+      {
+        "id": "A06",
+        "name": "Sair",
+        "file": "src/features/auth/actions.ts:392",
+        "from": [
+          "S01",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11"
+        ],
+        "success": "Encerra todas as sessões e volta à landing"
+      },
+      {
+        "id": "A07",
+        "name": "Responder o quiz",
+        "file": "src/features/quiz/actions.ts:32",
+        "from": [
+          "S07"
+        ],
+        "success": "Calcula o match no servidor, grava a tentativa e abre /resultado"
+      },
+      {
+        "id": "A08",
+        "name": "Avaliar o resultado",
+        "file": "src/features/quiz/actions.ts:101",
+        "from": [
+          "S08",
+          "S09"
+        ],
+        "success": "Grava 👍 🤔 👎 na tentativa; pode mudar depois"
+      }
+    ],
+    "redirects": [
+      {
+        "when": "Sem sessão em rota privada",
+        "from": "/quiz, /resultado, /perfil, /nova-senha",
+        "to": "/entrar?proximo=<rota>",
+        "evidence": "E001"
+      },
+      {
+        "when": "Com sessão em rota de entrada",
+        "from": "/entrar, /cadastro, /recuperar-senha",
+        "to": "/quiz",
+        "evidence": "E002"
+      },
+      {
+        "when": "Resultado sem nenhuma tentativa",
+        "from": "/resultado",
+        "to": "/quiz",
+        "evidence": "E016"
+      },
+      {
+        "when": "Senha redefinida",
+        "from": "/nova-senha",
+        "to": "/quiz",
+        "evidence": "E013"
+      }
+    ],
+    "objects": [
+      {
+        "name": "Conta e perfil",
+        "source": "profiles",
+        "fields": [
+          "nome",
+          "ano de nascimento",
+          "cidade",
+          "criado em"
+        ],
+        "note": "`neighborhood` e `avatar_path` existem no banco sem tela."
+      },
+      {
+        "name": "Cidade",
+        "source": "cities",
+        "fields": [
+          "nome"
+        ],
+        "note": "4 cidades da Grande Vitória."
+      },
+      {
+        "name": "Pergunta",
+        "source": "código (questions.ts)",
+        "fields": [
+          "enunciado",
+          "explicação",
+          "opções"
+        ],
+        "note": "10 perguntas fixas."
+      },
+      {
+        "name": "Tentativa",
+        "source": "quiz_submissions",
+        "fields": [
+          "respostas",
+          "perfil em 6 eixos",
+          "ranking",
+          "versão do algoritmo",
+          "avaliação"
+        ],
+        "note": "Imutável, exceto a avaliação."
+      },
+      {
+        "name": "Esporte",
+        "source": "código (catalog/*.ts)",
+        "fields": [
+          "nome",
+          "chamada",
+          "descrição",
+          "6 eixos",
+          "benefícios",
+          "curiosidade",
+          "como começar",
+          "onde se pratica",
+          "requisitos"
+        ],
+        "note": "20 esportes, conteúdo editorial no repositório."
+      }
+    ]
+  }
+}
