@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__EMOTIONAL_MAP_TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0d0e; --surface:#161617; --surface-2:#1f1f21; --surface-3:#29292c;
+  --ink:#f4f4f5; --ink-2:#8b8b90; --ink-3:#55555a; --rule:#26262a;
+  --accent:#3b5bff; --alert:#ff5b3a;
+  --radius:22px;
+  --display:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --body:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+:root[data-theme="light"]{
+  --bg:#f3f3f3; --surface:#ffffff; --surface-2:#ebebec; --surface-3:#e0e0e2;
+  --ink:#0d0d0e; --ink-2:#6b6b70; --ink-3:#a6a6ab; --rule:#e2e2e4;
+  --accent:#1f3dff; --alert:#f0441f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.55 var(--body);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+body.locked{overflow:hidden}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+strong{color:var(--ink);font-weight:500}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--surface-2);padding:1px 6px;border-radius:6px}
+.muted{color:var(--ink-2)}
+
+/* botões redondos de ícone */
+.ib{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:background .2s,border-color .2s,transform .3s var(--ease)}
+.ib:hover{border-color:var(--ink-3)}
+.ib:disabled{opacity:.3;cursor:default}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ib.sm{width:32px;height:32px}
+.ib.sm svg{width:13px;height:13px}
+
+/* linha de metadados */
+.meta{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 0;border-bottom:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
+.meta .left{display:flex;align-items:center;gap:28px;min-width:0}
+.dot{display:inline-flex;align-items:center;gap:10px}
+.dot::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.meta .crumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .crumb b{color:var(--ink);font-weight:400}
+.meta .right{display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);color:var(--ink-2);font:400 12px var(--body);background:transparent;white-space:nowrap}
+.pill.draft::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--alert)}
+button.pill{cursor:pointer}
+button.pill:hover{color:var(--ink);border-color:var(--ink-3)}
+
+/* abertura */
+.hero{padding:120px 0 96px;display:grid;grid-template-columns:1fr 260px;gap:48px;align-items:end}
+.hero h1{margin:0;font:300 clamp(40px,6.4vw,84px)/1.16 var(--display);letter-spacing:-.035em;color:var(--ink-2)}
+.hero h1 strong{font-weight:300;color:var(--ink);padding:0 .08em;margin:0 -.04em;background-image:linear-gradient(var(--surface-2),var(--surface-2));background-repeat:no-repeat;background-size:100% 84%;background-position:0 62%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.caret{display:inline-block;width:2px;height:.8em;background:var(--accent);vertical-align:-.05em;margin-left:.1em}
+.hero p{margin:0;font-size:13px;color:var(--ink-2)}
+
+/* cartões */
+.card{background:var(--surface);border-radius:var(--radius);padding:28px;position:relative}
+.tag{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;font-size:11px;color:#fff;background:#000;border-radius:var(--radius) 0 10px 0;z-index:1}
+.tag::before{content:"";flex:none;width:5px;height:5px;background:currentColor}
+.tag{max-width:calc(100% - 64px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.accent{background:var(--accent)}
+.tag.alert{background:var(--alert)}
+.corner{position:absolute;top:14px;right:14px}
+.num{font:300 clamp(64px,8vw,112px)/.9 var(--display);letter-spacing:-.05em}
+.num small{font-size:.3em;letter-spacing:-.01em;color:var(--ink-3);margin-left:.25em}
+.live{cursor:pointer;transition:transform .4s var(--ease),background .3s}
+.live:hover{transform:translateY(-3px)}
+.live:hover .corner{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.live:hover .corner svg{transform:rotate(45deg)}
+.corner svg{transition:transform .35s var(--ease)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stat{padding-top:60px;min-height:280px;display:flex;flex-direction:column;justify-content:space-between}
+.stat h3{margin:22px 0 6px;font:400 18px/1.3 var(--display);letter-spacing:-.01em}
+.stat p{margin:0;color:var(--ink-2);font-size:13px}
+
+/* seções */
+section{padding:120px 0 0}
+.sec-meta{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
+.sec-title{margin:56px 0 48px;max-width:980px;font:300 clamp(30px,4.2vw,56px)/1.1 var(--display);letter-spacing:-.03em;color:var(--ink-2)}
+.sec-title strong{font-weight:300;color:var(--ink)}
+
+/* curva */
+.chart{padding:64px 28px 24px;overflow:hidden}
+.chart-scroll{overflow-x:auto}
+.curve{display:block;width:100%;min-width:720px;height:auto}
+.curve text{font-family:var(--body)}
+.pt{cursor:pointer}
+.pt:focus{outline:none}
+.pt .d{transition:r .2s var(--ease)}
+.pt:hover .d,.pt:focus .d{r:7}
+.pt.on .d{r:8}
+.pt.on .halo{opacity:1}
+.readout{display:flex;gap:24px;align-items:center;border-top:1px solid var(--rule);margin-top:18px;padding-top:20px;font-size:13.5px;color:var(--ink-2);min-height:64px}
+.readout .rv{font:300 38px/1 var(--display);letter-spacing:-.03em;min-width:64px}
+.readout b{color:var(--ink);font-weight:500}
+.readout .grow{flex:1}
+
+/* momentos: expandem no lugar */
+.moments{display:grid;grid-template-columns:var(--cols,1fr 1fr 1fr);gap:16px;transition:grid-template-columns .6s var(--ease)}
+.moment{padding-top:60px;min-height:340px;display:flex;flex-direction:column;overflow:hidden;cursor:pointer}
+.moment .num{font-size:clamp(56px,6vw,92px);transition:font-size .5s var(--ease)}
+.moment .head h3{margin:28px 0 8px;font:400 20px/1.25 var(--display);letter-spacing:-.015em;white-space:nowrap}
+.moment .head h3 span{color:var(--ink-3);font:400 12px var(--body);margin-left:10px}
+.moment .lead{margin:0;color:var(--ink-2);font-size:13.5px;max-width:52ch}
+.moment .corner{transition:transform .4s var(--ease)}
+.moment.open .corner{transform:rotate(45deg);background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.moment .story{display:none}
+.moment.open .story{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:36px;padding-top:28px;border-top:1px solid var(--rule);animation:fade .5s var(--ease)}
+.moment.open .lead{display:none}
+.moments.has-open .moment:not(.open) .lead{display:none}
+.moments.has-open .moment:not(.open) .num{font-size:clamp(44px,4vw,64px)}
+.moments.has-open .moment:not(.open) .head h3{white-space:normal}
+.moments.has-open .moment:not(.open) .head h3 span{display:block;margin:6px 0 0}
+.blk h4{margin:0 0 10px;font:400 12px var(--body);color:var(--ink-3)}
+.blk p{margin:0;font-size:14px;line-height:1.6;color:var(--ink)}
+.story-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:8px}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ações: desdobram em linha */
+.impl{border-top:1px solid var(--rule)}
+.impl-row{border-bottom:1px solid var(--rule)}
+.impl-head{display:grid;grid-template-columns:72px 1fr 240px 40px;gap:32px;padding:32px 0;align-items:start;cursor:pointer}
+.impl-n{font:300 15px var(--display);color:var(--ink-3);padding-top:4px}
+.impl-t{margin:0;font:300 clamp(19px,1.9vw,25px)/1.3 var(--display);letter-spacing:-.015em}
+.shift{margin-top:12px;font-size:12.5px;color:var(--ink-2)}
+.impl-side{display:flex;flex-direction:column;gap:12px;align-items:flex-end;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.chip{height:24px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-size:11px;border:0;white-space:nowrap}
+.chip.hot{background:var(--accent);color:#fff}
+button.chip{cursor:pointer}
+button.chip:hover{background:var(--surface-3);color:var(--ink)}
+.dest{font-size:12px;color:var(--ink-3)}
+.impl-row .ib{transition:transform .4s var(--ease),background .2s}
+.impl-head:hover .ib{border-color:var(--ink-3)}
+.impl-row.open .impl-head .ib{transform:rotate(45deg);background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.impl-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.impl-row.open .impl-body{grid-template-rows:1fr}
+.impl-body > div{overflow:hidden}
+.impl-in{display:grid;grid-template-columns:72px 1fr 1fr 280px;gap:32px;padding:0 0 36px}
+.impl-in .blk:first-child{grid-column:2}
+.prio{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:90px 1fr 34px;gap:10px;align-items:center;font-size:12px;color:var(--ink-2)}
+.bar i{display:block;height:4px;border-radius:4px;background:var(--surface-3);position:relative;overflow:hidden}
+.bar i b{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:4px}
+.bar span:last-child{text-align:right;color:var(--ink)}
+.prio .note{font-size:12px;color:var(--ink-3)}
+.affected{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.affected h4{margin:0 8px 0 0;font:400 12px var(--body);color:var(--ink-3)}
+
+/* detalhes */
+.more{margin-top:32px;display:grid;gap:10px}
+details{background:var(--surface);border-radius:18px;overflow:hidden}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 26px;font:400 17px var(--display);letter-spacing:-.01em}
+summary::-webkit-details-marker{display:none}
+summary .c{color:var(--ink-3);font:400 13px var(--body);margin-left:10px}
+.plus{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-2);transition:transform .25s;font:300 18px var(--body)}
+details[open] .plus{transform:rotate(45deg)}
+.dbody{padding:0 26px 22px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:400;color:var(--ink-3);font-size:11.5px;padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:14px 14px 14px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+td.k{color:var(--ink);white-space:nowrap}
+td.loc{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);word-break:break-all;min-width:200px}
+.iv{font:400 15px var(--display);white-space:nowrap}
+.st{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.st-ok{background:var(--ink)} .st-warn{background:var(--alert)} .st-frontend{border:1.5px solid var(--accent);border-radius:50%} .st-na{height:1px;width:10px;background:var(--ink-3)} .st-unchecked{border:1px dashed var(--ink-3);border-radius:50%}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:12px;color:var(--ink-2)}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.cols h4{margin:0 0 12px;font:400 12px var(--body);color:var(--ink-3)}
+.cols ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.cols li{font-size:13px;color:var(--ink-2);padding-left:14px;position:relative}
+.cols li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;background:var(--ink-3)}
+
+footer{padding:96px 0 48px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+
+/* leitura guiada: tela cheia */
+.focus{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;grid-template-rows:auto 1fr;opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s}
+.focus.on{opacity:1;visibility:visible}
+.f-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 32px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
+.f-top .nav{display:flex;align-items:center;gap:8px}
+.f-count{font:300 15px var(--display);color:var(--ink);min-width:70px;text-align:center}
+.f-body{display:grid;grid-template-columns:1fr 460px;min-height:0}
+.f-main{padding:40px 32px;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:auto}
+.f-main .curve{min-width:760px}
+.f-side{background:var(--surface);border-left:1px solid var(--rule);overflow-y:auto;padding:36px 34px 60px}
+.focus.on .f-side > *{animation:fade .45s var(--ease)}
+.story-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:var(--ink-3)}
+.story-num{font:300 88px/.9 var(--display);letter-spacing:-.05em;margin:26px 0 8px}
+.story-emo{font:400 26px/1.2 var(--display);letter-spacing:-.02em;margin:0}
+.scale{margin:10px 0 0;font-size:13px;color:var(--ink-2)}
+.sblk{padding:26px 0;border-bottom:1px solid var(--rule)}
+.sblk:last-child{border-bottom:0}
+.sblk h4{margin:0 0 12px;font:400 12px var(--body);color:var(--ink-3)}
+.sblk p{margin:0;font-size:14.5px;line-height:1.65}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.duo p{font-size:13.5px;color:var(--ink-2)}
+.why-list{display:grid;gap:16px}
+.why-list div b{display:block;font:400 15px var(--display);margin-bottom:4px}
+.why-list div span{font-size:13px;color:var(--ink-2);line-height:1.6}
+.ev{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--rule)}
+.ev:first-of-type{border-top:0;padding-top:0}
+.ev code{justify-self:start;background:transparent;padding:0;color:var(--accent)}
+.ev span{font-size:13px;color:var(--ink-2)}
+.vis{font-size:11px;color:var(--ink-3)}
+.todo{display:grid;gap:10px}
+.todo button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px 16px;border-radius:14px;background:var(--surface-2);font-size:13.5px;line-height:1.5}
+.todo button:hover{background:var(--surface-3)}
+.todo button b{font:400 13px var(--display);color:var(--ink-3)}
+.mk-list{display:grid;gap:10px}
+.mk-list div{font-size:13px;color:var(--ink-2)}
+.mk-list div b{color:var(--ink);font-weight:500}
+.hint{margin-top:22px;font-size:12px;color:var(--ink-3);text-align:center}
+
+/* gaveta lateral */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.scrim.on{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(560px,100vw);background:var(--surface);transform:translateX(100%);transition:transform .5s var(--ease);overflow-y:auto;padding:28px 36px 60px}
+.drawer.on{transform:none}
+.d-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-2)}
+.lvl{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--rule)}
+.lvl .n{font:300 40px/1 var(--display);letter-spacing:-.03em}
+.lvl b{display:block;font:400 16px var(--display);margin-bottom:4px}
+.lvl span{font-size:13px;color:var(--ink-2)}
+.stack{display:flex;height:6px;border-radius:6px;overflow:hidden;gap:3px;margin:24px 0 8px}
+.stack i{display:block;height:100%}
+.alist{display:grid;gap:12px;margin-top:8px}
+.alist div{padding:16px;border-radius:14px;background:var(--surface-2);font-size:13.5px}
+.alist div span{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-2)}
+
+@media (max-width:1100px){
+  .f-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .f-side{border-left:0;border-top:1px solid var(--rule)}
+  .f-main{padding:24px 16px}
+}
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;padding:80px 0 64px}
+  .stats{grid-template-columns:1fr}
+  .moments{grid-template-columns:1fr!important}
+  .moment,.stat{min-height:0}
+  .moment.open .story{grid-template-columns:1fr}
+  .moments.has-open .moment:not(.open) .lead{display:block}
+  .impl-head{grid-template-columns:44px 1fr 40px;gap:20px}
+  .impl-side{grid-column:2;grid-row:2;align-items:flex-start;text-align:left}
+  .impl-head .ib{grid-column:3;grid-row:1}
+  .chips{justify-content:flex-start}
+  .impl-in{grid-template-columns:44px 1fr;gap:24px}
+  .impl-in .blk,.impl-in .prio,.affected{grid-column:2!important}
+  .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .meta{padding:18px 0}
+  .meta .crumb{display:none}
+  .meta .pill.draft{display:none}
+  section{padding-top:88px}
+  .sec-meta span:last-child{display:none}
+  .sec-title{margin:36px 0 32px}
+  .card{padding:22px}
+  .stat,.moment{padding-top:58px}
+  .chart{padding:56px 14px 18px}
+  .cols{grid-template-columns:1fr}
+  summary{padding:18px}
+  .dbody{padding:0 18px 18px}
+  .f-top{padding:14px 16px}
+  .f-top .crumb{display:none}
+  .f-side{padding:26px 18px 48px}
+  .duo{grid-template-columns:1fr}
+  .drawer{padding:22px 18px 48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{ body{-webkit-print-color-adjust:exact;print-color-adjust:exact} details{break-inside:avoid} .focus,.drawer,.scrim{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="Leitura guiada da jornada">
+  <div class="f-top">
+    <span class="dot crumb" id="f-crumb"></span>
+    <div class="nav">
+      <button class="ib" id="f-prev" aria-label="Momento anterior"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+      <span class="f-count" id="f-count"></span>
+      <button class="ib" id="f-next" aria-label="Próximo momento"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      <button class="ib" id="f-close" aria-label="Fechar" style="margin-left:12px"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+  </div>
+  <div class="f-body">
+    <div class="f-main"><div id="f-scroll" style="overflow-x:auto;scroll-behavior:smooth"><svg class="curve" id="f-curve" role="img" aria-label="Curva emocional"></svg></div><div class="hint">← → percorrem a jornada · Esc fecha</div></div>
+    <aside class="f-side" id="f-side" aria-live="polite"></aside>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Base de evidência"></aside>
+
+<script type="application/json" id="emotional-map-data">__EMOTIONAL_MAP_DATA__</script>
+<script>
+(function(){
+"use strict";
+var D;
+try { D = JSON.parse(document.getElementById('emotional-map-data').textContent); }
+catch(e){ document.getElementById('app').innerHTML = '<p style="padding:80px 0">Não foi possível ler os dados do mapa. Rode <code>node scripts/render.mjs</code> de novo.</p>'; return; }
+try { var saved = localStorage.getItem('emap-theme'); if (saved) document.documentElement.setAttribute('data-theme', saved); } catch(e){}
+
+/* ---------- utilidades ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function md(s){ return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<i>$1</i>'); }
+function signed(n){ return n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'; }
+function tone(v){ return v < 0 ? 'var(--alert)' : v > 0 ? 'var(--accent)' : 'var(--ink)'; }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function firstId(s){ var m = String(s || '').match(/M\d+/); return m ? m[0] : null; }
+function $(id){ return document.getElementById(id); }
+var ARROW = '<svg viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5"/></svg>';
+var PLUS = '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>';
+var EXPAND = '<svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg>';
+
+/* ---------- vocabulário explicado ---------- */
+var CAUSE = {
+  EXEC:['Não sabe como fazer','Golfo de execução (Norman): a distância entre o que a pessoa quer e o que a interface exige. Quanto maior, mais ela hesita ou erra.'],
+  EVAL:['Não sabe o que aconteceu','Golfo de avaliação (Norman): a distância entre o que o sistema fez e o que a pessoa consegue perceber. Sem sinal claro, ela preenche a lacuna com dúvida.'],
+  LOAD:['Esforço mental desnecessário','Carga cognitiva extrínseca (Sweller): decisões, memorização ou cálculo que o sistema poderia fazer por ela.'],
+  WAIT:['Espera sem previsão','Acima de 1 s a espera é percebida; acima de 10 s a atenção se perde (Nielsen). Sem progresso visível, esperar vira ansiedade.'],
+  RISK:['Medo de perder algo','Ações irreversíveis ou sem proteção (dados, dinheiro, trabalho) geram receio proporcional ao que está em jogo.'],
+  BLOCK:['Barrada no caminho','Permissão, limite ou verificação impede a ação. A frustração depende de ela entender o motivo e como seguir.'],
+  ANX:['Ansiedade diante do novo','Forças do progresso (JTBD): ansiedade e hábito puxam a pessoa de volta ao jeito antigo.'],
+  EXPO:['Exposição a outras pessoas','Quando outras pessoas veem o que ela faz, um erro custa mais: vira vergonha, não só frustração.'],
+  VALUE:['Valor percebido','Ela percebe o ganho que veio buscar. É o que sustenta a motivação para continuar.'],
+  CTRL:['Sensação de controle','Poder prever, desfazer e retomar dá tranquilidade e confiança.']
+};
+var CONF = {
+  O:['Observada','Dados reais de usuários mostram a emoção ou o comportamento que a revela.','#3ff5b2'],
+  E:['Gatilho no código','O código comprova que a situação acontece. A emoção é uma inferência a partir dela.','var(--accent)'],
+  I:['Inferência','Padrão conhecido aplicado ao contexto, sem gatilho localizado no código.','var(--ink-2)'],
+  A:['Suposição','Plausível, mas nada sustenta ainda. Precisa ser validada.','var(--alert)']
+};
+var WEIGHT = {O:4,E:3,I:2,A:1};
+var SCALE = {'3':'Conquista memorável, o momento “aha”.','2':'Claramente positivo, reforça a confiança.','1':'Leve satisfação ou fluidez.','0':'Neutro: rotina sem atrito.','-1':'Incômodo leve, tolerável.','-2':'Frustração ou ansiedade que pode causar desistência momentânea.','-3':'Quebra de confiança, perda ou abandono provável.'};
+var MARK = {
+  'peak-neg':['Pico negativo','O momento mais intenso da jornada. Pela regra do pico-fim (Kahneman), é um dos dois que dominam a memória da experiência.'],
+  'peak-pos':['Pico positivo','O ponto mais alto da jornada. É o outro candidato a ser lembrado, e onde vale investir para que se repita.'],
+  'end':['Fim','Como a experiência (ou a sessão) termina. O final pesa mais na memória do que a média do caminho.'],
+  'truth':['Momento de verdade','Ponto em que ela decide se confia no produto.'],
+  'abandon':['Zona de abandono','Dois ou mais momentos seguidos muito negativos. É onde ela tende a desistir.'],
+  'latent':['Risco latente','Ela não sente nada agora, mas o código mostra que o problema vai aparecer depois.']
+};
+var LAYER = {FLOW:['Fluxo','Muda a ordem dos passos ou cria um caminho alternativo.'],STRUCT:['Estrutura','Muda o que aparece na tela e em que hierarquia.'],STATE:['Estado','Define como a tela se comporta carregando, vazia, com erro ou com sucesso.'],COPY:['Texto','Muda o que a interface diz.'],BACKEND:['Backend','Exige mudança no servidor ou nos dados.']};
+var LEVEL3 = ['','baixo','médio','alto'], FREQ3 = ['','poucos usuários','parte dos usuários','todo usuário no cenário'];
+
+/* ---------- dados ---------- */
+var meta = D.meta || {}, scope = D.scope || {}, sum = D.summary || {}, ins = sum.insights || {}, stats = D.stats || {O:0,E:0,I:0,A:0};
+var moments = [], phaseOf = {}, byId = {};
+(D.phases || []).forEach(function(p){ (p.moments || []).forEach(function(m){ moments.push(m); phaseOf[m.id] = p.name; byId[m.id] = m; }); });
+var impls = D.implications || [], implById = {}, implRank = {};
+impls.forEach(function(d, i){ implById[d.id] = d; implRank[d.id] = i + 1; });
+var evById = {}; (D.evidence || []).forEach(function(e){ evById[e.id] = e; });
+var implByMoment = {}; impls.forEach(function(d){ (d.moments || []).forEach(function(id){ (implByMoment[id] = implByMoment[id] || []).push(d.id); }); });
+var total = moments.length || 1;
+var worst = byId[firstId(sum.worst && sum.worst.moment)], best = byId[firstId(sum.best && sum.best.moment)];
+var endId = firstId(sum.ending && sum.ending.moment);
+function mk(m){ return (m.markers || []).map(function(x){ var p = x.split(':'); return {k:p[0], label:p.slice(1).join(':')}; }); }
+function hasMk(m, k){ return mk(m).some(function(x){ return x.k === k; }); }
+function chipLayer(l, hot){ return '<span class="chip' + (hot ? ' hot' : '') + '" title="' + esc((LAYER[l] || [])[1] || '') + '">' + esc((LAYER[l] || [l])[0]) + '</span>'; }
+
+/* ---------- página ---------- */
+var H = [];
+H.push('<div class="meta"><div class="left"><span class="dot">05</span><span class="crumb">Mapa de emoções | <b>' + esc(meta.persona) + '</b></span></div>'
+  + '<div class="right"><span class="pill draft">' + esc(meta.status || 'Rascunho') + '</span><button class="pill" id="theme" type="button">Tema</button></div></div>');
+
+var headline = md(sum.headline || ('A jornada de ' + (meta.persona || 'persona') + ': **' + (meta.scenario || '') + '**'));
+var cut = headline.lastIndexOf('</strong>'); if (cut > -1) headline = headline.slice(0, cut) + '<span class="caret"></span>' + headline.slice(cut);
+H.push('<header class="hero"><h1>' + headline + '</h1><p>' + md(scope.scenario || meta.scenario) + '<br><br><span class="muted">' + esc(meta.version || '') + ' · ' + esc(meta.date || '') + '</span></p></header>');
+
+function statCard(tag, cls, value, color, title, text, action){
+  return '<div class="card stat live" data-act="' + action + '" tabindex="0" role="button"><span class="tag ' + cls + '">' + tag + '</span><span class="ib sm corner">' + ARROW + '</span><div class="num" style="color:' + color + '">' + value + '</div><div><h3>' + title + '</h3><p>' + text + '</p></div></div>';
+}
+var proven = (stats.O || 0) + (stats.E || 0);
+H.push('<div class="stats">'
+  + (worst ? statCard('Pior momento', 'alert', signed(worst.intensity) + '<small>' + esc(worst.id) + '</small>', 'var(--alert)', esc(worst.emotion), md(worst.reason), 'focus:' + worst.id) : '')
+  + (best ? statCard('Melhor momento', 'accent', signed(best.intensity) + '<small>' + esc(best.id) + '</small>', 'var(--accent)', esc(best.emotion), md(best.reason), 'focus:' + best.id) : '')
+  + statCard('Base de evidência', '', Math.round(proven / total * 100) + '<small>%</small>', 'var(--ink)', 'Gatilhos comprovados', proven + ' de ' + moments.length + ' momentos têm evidência no código ou em dados; ' + (stats.A || 0) + ' são suposições.', 'drawer')
+  + '</div>');
+
+/* 01 curva */
+H.push('<section id="curva"><div class="sec-meta"><span class="dot">01</span><span>Curva emocional</span><span>' + moments.length + ' momentos</span></div>'
+  + '<h2 class="sec-title">' + md(ins.curve || (sum.ending && sum.ending.text) || 'Como a experiência evolui, momento a momento.') + '</h2>'
+  + '<div class="card chart"><span class="tag">Intensidade −3 → +3</span><button class="ib sm corner" data-act="focus:' + esc(worst ? worst.id : moments[0].id) + '" aria-label="Abrir a leitura guiada em tela cheia">' + EXPAND + '</button>'
+  + '<div class="chart-scroll"><svg class="curve" id="curve" role="img" aria-label="Curva emocional"></svg></div><div class="readout" id="readout"></div></div></section>');
+
+/* 02 momentos que importam */
+var keys = [], shown = {};
+if (worst) shown[worst.id] = 1; if (best) shown[best.id] = 1;
+function pushKey(label, cls, id, text){ if (keys.length >= 3 || !id || !byId[id] || shown[id]) return; shown[id] = 1; keys.push({label:label, cls:cls, m:byId[id], text:text}); }
+function withMk(k){ return moments.filter(function(m){ return hasMk(m, k); }); }
+pushKey('Como termina', '', endId, sum.ending && sum.ending.text);
+pushKey('Zona de abandono', 'alert', firstId(sum.abandonment && sum.abandonment.moments), sum.abandonment && sum.abandonment.text);
+withMk('latent').forEach(function(m){ pushKey('Risco latente', 'alert', m.id, m.reason); });
+withMk('truth').forEach(function(m){ var l = mk(m).filter(function(x){ return x.k === 'truth'; })[0]; pushKey('Momento de verdade' + (l && l.label ? ' · ' + l.label : ''), 'accent', m.id, m.reason); });
+withMk('end').forEach(function(m){ pushKey('Fim', '', m.id, m.reason); });
+function numFor(m){ return typeof m.projected === 'number'
+  ? '<div class="num" style="color:' + tone(m.projected) + '">' + signed(m.projected) + '<small>hoje ' + signed(m.intensity) + '</small></div>'
+  : '<div class="num" style="color:' + tone(m.intensity) + '">' + signed(m.intensity) + '</div>'; }
+if (keys.length) {
+  H.push('<section id="momentos"><div class="sec-meta"><span class="dot">02</span><span>Momentos que importam</span><span>pico e fim dominam a memória</span></div>'
+    + '<h2 class="sec-title">' + md(ins.moments || 'Poucos momentos definem **o que o usuário vai lembrar.**') + '</h2><div class="moments" id="moments">'
+    + keys.map(function(k, i){ var m = k.m, x = m.explain || {};
+      return '<article class="card moment" data-i="' + i + '" tabindex="0" role="button" aria-expanded="false"><span class="tag ' + k.cls + '">' + esc(k.label) + '</span><span class="ib sm corner">' + PLUS + '</span>'
+        + '<div class="head">' + numFor(m) + '<h3>' + esc(m.emotion) + '<span>' + esc(m.id) + ' · ' + esc(phaseOf[m.id] || '') + '</span></h3></div>'
+        + '<p class="lead">' + md(k.text || m.reason) + '</p>'
+        + '<div class="story"><div class="blk"><h4>O que acontece</h4><p>' + md(x.what || m.title) + '</p></div><div class="blk"><h4>Por que ela sente isso</h4><p>' + md(x.why || m.reason) + '</p></div><div class="blk"><h4>O que isso causa</h4><p>' + md(x.impact || '—') + '</p></div>'
+        + '<div class="story-foot"><div class="chips" style="justify-content:flex-start">' + (m.causes || []).map(function(c){ return '<span class="chip" title="' + esc((CAUSE[c] || [])[1] || '') + '">' + esc((CAUSE[c] || [c])[0]) + '</span>'; }).join('') + '</div>'
+        + '<button class="chip" data-act="focus:' + esc(m.id) + '">Ver na jornada · ' + (m.evidence || []).length + ((m.evidence || []).length === 1 ? ' evidência' : ' evidências') + '</button></div></div></article>'; }).join('')
+    + '</div></section>');
+}
+
+/* 03 o que fazer */
+var top = impls.slice(0, 5);
+function prioBars(d){ var w = WEIGHT[d.confidence] || 0;
+  return '<div class="bar"><span>Impacto</span><i><b style="width:' + (d.impact / 3 * 100) + '%"></b></i><span>' + (LEVEL3[d.impact] || d.impact) + '</span></div>'
+    + '<div class="bar"><span>Frequência</span><i><b style="width:' + (d.frequency / 3 * 100) + '%"></b></i><span>' + d.frequency + '/3</span></div>'
+    + '<div class="bar"><span>Confiança</span><i><b style="width:' + (w / 4 * 100) + '%"></b></i><span>' + esc(d.confidence) + '</span></div>'
+    + '<div class="note">Nota ' + esc(d.score) + ' de 36 · afeta ' + (FREQ3[d.frequency] || '') + ' · ' + esc((CONF[d.confidence] || [''])[0].toLowerCase()) + '</div>'; }
+H.push('<section id="acoes"><div class="sec-meta"><span class="dot">03</span><span>O que fazer</span><span>impacto × frequência × confiança</span></div>'
+  + '<h2 class="sec-title">' + md(ins.actions || (top.length + ' mudanças que **mais movem a experiência.**')) + '</h2><div class="impl">'
+  + top.map(function(d, i){
+    return '<div class="impl-row" data-d="' + esc(d.id) + '"><div class="impl-head" tabindex="0" role="button" aria-expanded="false"><div class="impl-n">' + pad(i + 1) + '</div><div><p class="impl-t">' + md(d.text) + '</p><div class="shift">' + md(d.from) + ' → <strong>' + md(d.to) + '</strong></div></div>'
+      + '<div class="impl-side"><div class="chips">' + (d.layers || []).map(function(l, j){ return chipLayer(l, j === 0); }).join('') + '</div><div class="dest">' + (d.destinations || []).map(esc).join(' · ') + '</div></div><span class="ib">' + PLUS + '</span></div>'
+      + '<div class="impl-body"><div><div class="impl-in"><div class="blk"><h4>Por que importa</h4><p>' + md(d.why || '—') + '</p></div><div class="blk"><h4>O que muda se fizermos</h4><p>' + md(d.outcome || '—') + '</p></div><div class="prio">' + prioBars(d) + '</div>'
+      + '<div class="affected"><h4>Momentos afetados</h4>' + (d.moments || []).map(function(id){ var m = byId[id]; return m ? '<button class="chip" data-act="focus:' + esc(id) + '"><span style="color:' + tone(m.intensity) + '">' + signed(m.intensity) + '</span>' + esc(id) + ' · ' + esc(m.emotion) + '</button>' : ''; }).join('') + '</div></div></div></div></div>'; }).join('')
+  + '</div></section>');
+
+/* 04 detalhes */
+function det(title, count, body){ return '<details><summary><span>' + title + (count != null ? '<span class="c">' + count + '</span>' : '') + '</span><span class="plus">+</span></summary><div class="dbody">' + body + '</div></details>'; }
+var more = [];
+more.push(det('Linha do tempo completa', moments.length, '<table><thead><tr><th>ID</th><th>Fase</th><th>Momento</th><th>Emoção</th><th>Int.</th><th>Causa</th><th>Conf.</th></tr></thead><tbody>'
+  + moments.map(function(m){ return '<tr><td class="k">' + esc(m.id) + '</td><td>' + esc(phaseOf[m.id]) + '</td><td>' + md(m.title) + '</td><td><strong>' + esc(m.emotion) + '</strong> — ' + md(m.reason) + '</td><td class="iv" style="color:' + tone(m.intensity) + '">' + signed(m.intensity) + (typeof m.projected === 'number' ? ' <span class="muted">→ ' + signed(m.projected) + '</span>' : '') + '</td><td>' + esc((m.causes || []).map(function(c){ return (CAUSE[c] || [c])[0]; }).join(', ')) + '</td><td class="k">' + esc(m.confidence) + '</td></tr>'; }).join('') + '</tbody></table>'));
+if (impls.length > top.length) more.push(det('Todas as implicações', impls.length, '<table><thead><tr><th>ID</th><th>Implicação</th><th>Por que</th><th>Tipo</th><th>Nota</th></tr></thead><tbody>'
+  + impls.map(function(d){ return '<tr><td class="k">' + esc(d.id) + '</td><td>' + md(d.text) + '</td><td>' + md(d.why || '—') + '</td><td>' + esc((d.layers || []).map(function(l){ return (LAYER[l] || [l])[0]; }).join(', ')) + '</td><td class="k">' + esc(d.score) + '</td></tr>'; }).join('') + '</tbody></table>'));
+var ST = [['loading','Carregando'],['empty','Vazio'],['userError','Erro do usuário'],['systemError','Erro do sistema'],['success','Sucesso'],['partial','Parcial'],['forbidden','Sem permissão']];
+var STL = {ok:'Produz e trata', warn:'Produz, falta tratar', frontend:'Produz, tratamento desconhecido', na:'Não se aplica', unchecked:'Não verificado'};
+if (D.states && (D.states.rows || []).length) more.push(det('Cobertura de estados por tela', D.states.rows.length, '<table><thead><tr><th>Tela</th>' + ST.map(function(s){ return '<th>' + s[1] + '</th>'; }).join('') + '</tr></thead><tbody>'
+  + D.states.rows.map(function(r){ return '<tr><td class="k">' + md(r.screen) + '</td>' + ST.map(function(s){ var v = String((r.cells || {})[s[0]] || 'unchecked').split('|'); return '<td title="' + esc(STL[v[0]] || '') + '"><span class="st st-' + esc(v[0]) + '"></span>' + (v.length > 1 ? md(v.slice(1).join('|')) : '') + '</td>'; }).join('') + '</tr>'; }).join('')
+  + '</tbody></table><div class="legend">' + Object.keys(STL).map(function(k){ return '<span><span class="st st-' + k + '"></span>' + STL[k] + '</span>'; }).join('') + '</div>'));
+more.push(det('Evidências no código', (D.evidence || []).length, '<table><thead><tr><th>ID</th><th>Local</th><th>O que o usuário vive</th><th>Visível?</th></tr></thead><tbody>'
+  + (D.evidence || []).map(function(e){ return '<tr><td class="k">' + esc(e.id) + '</td><td class="loc">' + esc(e.location) + '</td><td>' + md(e.experience) + '</td><td>' + (e.visibility === 'backstage' ? 'Bastidor' : 'Sim') + '</td></tr>'; }).join('') + '</tbody></table>'));
+var ho = D.handoff || {};
+function col(t, items){ return '<div><h4>' + t + '</h4><ul>' + ((items || []).length ? items.map(function(i){ return '<li>' + md(i) + '</li>'; }).join('') : '<li>Nenhum item.</li>') + '</ul></div>'; }
+more.push(det('Handoff para as próximas etapas', null, '<div class="cols">' + col('06 · Fluxos', ho.flows) + col('07 · Estrutura de telas', ho.screens) + col('Backlog de backend', ho.backend) + col('Notas para UI', ho.ui) + '</div>'));
+H.push('<section id="detalhes"><div class="sec-meta"><span class="dot">04</span><span>Detalhes</span><span>o documento completo está no .md</span></div><div class="more">' + more.join('') + '</div></section>');
+H.push('<footer><span>' + esc(meta.title || '') + '</span><span>Gerado a partir de .data.json</span></footer>');
+$('app').innerHTML = H.join('');
+
+/* ---------- curva (usada na página e na leitura guiada) ---------- */
+function drawCurve(svg, big){
+  var n = moments.length, W = Math.max(big ? 1100 : 960, n * (big ? 74 : 70)), HH = big ? 460 : 380, pl = 40, pr = 40, pt = 40, pb = 76, iw = W - pl - pr, ih = HH - pt - pb;
+  function X(i){ return pl + (n === 1 ? iw / 2 : i * iw / (n - 1)); }
+  function Y(v){ return pt + (3 - v) / 6 * ih; }
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + HH);
+  var s = ['<defs><pattern id="hatch' + (big ? 'B' : '') + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--ink-3)" stroke-width="1"/></pattern></defs>'];
+  var idx = 0;
+  (D.phases || []).forEach(function(p){ var c = (p.moments || []).length; if (!c) return; var x0 = idx === 0 ? pl - 20 : (X(idx - 1) + X(idx)) / 2;
+    s.push('<line x1="' + x0 + '" x2="' + x0 + '" y1="' + (pt - 20) + '" y2="' + (HH - 8) + '" stroke="var(--rule)"/><text x="' + (x0 + 10) + '" y="' + (HH - 12) + '" fill="var(--ink-2)" font-size="11">' + esc(p.name) + '</text>'); idx += c; });
+  var i = 0; while (i < n){ if (hasMk(moments[i], 'abandon')){ var j = i; while (j + 1 < n && hasMk(moments[j + 1], 'abandon')) j++; var a = X(i) - 22, b = X(j) + 22;
+    s.push('<rect x="' + a + '" y="' + Y(0) + '" width="' + (b - a) + '" height="' + (Y(-3) - Y(0)) + '" fill="url(#hatch' + (big ? 'B' : '') + ')" opacity=".75"/><text x="' + (a + 6) + '" y="' + (Y(0) + 16) + '" fill="var(--ink-2)" font-size="10.5">Abandono</text>'); i = j + 1; } else i++; }
+  s.push('<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="var(--ink-3)"/>');
+  [3, -3].forEach(function(v){ s.push('<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--rule)" stroke-dasharray="2 5"/><text x="' + (pl - 10) + '" y="' + (Y(v) + 4) + '" text-anchor="end" fill="var(--ink-3)" font-size="11">' + signed(v) + '</text>'); });
+  if (big) s.push('<line id="guide" x1="0" x2="0" y1="' + (pt - 20) + '" y2="' + (pt + ih) + '" stroke="var(--ink-3)" stroke-dasharray="3 4" opacity="0"/>');
+  var P = moments.map(function(m, k){ return [X(k), Y(m.intensity)]; });
+  function path(pts){ var k = pts.length; if (k < 2) return 'M' + pts[0][0] + ',' + pts[0][1]; var dx = [], ms = [], t = [], q;
+    for (q = 0; q < k - 1; q++){ dx[q] = pts[q + 1][0] - pts[q][0]; ms[q] = (pts[q + 1][1] - pts[q][1]) / dx[q]; }
+    t[0] = ms[0]; t[k - 1] = ms[k - 2]; for (q = 1; q < k - 1; q++) t[q] = ms[q - 1] * ms[q] <= 0 ? 0 : (ms[q - 1] + ms[q]) / 2;
+    var d = 'M' + pts[0][0] + ',' + pts[0][1]; for (q = 0; q < k - 1; q++){ var c = dx[q] / 3; d += ' C' + (pts[q][0] + c) + ',' + (pts[q][1] + c * t[q]) + ' ' + (pts[q + 1][0] - c) + ',' + (pts[q + 1][1] - c * t[q + 1]) + ' ' + pts[q + 1][0] + ',' + pts[q + 1][1]; } return d; }
+  s.push('<path d="' + path(P) + '" fill="none" stroke="var(--ink)" stroke-width="' + (big ? 2 : 1.6) + '" stroke-linecap="round" pointer-events="none"/>');
+  moments.forEach(function(m, k){ if (typeof m.projected === 'number' && hasMk(m, 'latent')) s.push('<line x1="' + X(k) + '" y1="' + Y(m.intensity) + '" x2="' + X(k) + '" y2="' + Y(m.projected) + '" stroke="var(--ink-2)" stroke-dasharray="2 4"/><circle cx="' + X(k) + '" cy="' + Y(m.projected) + '" r="4" fill="none" stroke="var(--ink-2)"/><text x="' + (X(k) - 9) + '" y="' + (Y(m.projected) + 4) + '" text-anchor="end" fill="var(--ink-2)" font-size="10.5">Latente</text>'); });
+  moments.forEach(function(m, k){
+    var x = X(k), y = Y(m.intensity), key = worst && m.id === worst.id ? ['Pior', 'var(--alert)'] : best && m.id === best.id ? ['Melhor', 'var(--accent)'] : m.id === endId ? ['Fim', 'var(--ink)'] : null;
+    var ly = m.intensity >= 0 ? y - 18 : y + 26, anchor = k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle';
+    s.push('<g class="pt" tabindex="0" role="button" aria-label="' + esc(m.id + ', ' + m.emotion + ', ' + signed(m.intensity)) + '" data-id="' + esc(m.id) + '" data-x="' + x + '"><circle class="halo" cx="' + x + '" cy="' + y + '" r="16" fill="none" stroke="' + tone(m.intensity) + '" opacity="0"/><circle cx="' + x + '" cy="' + y + '" r="18" fill="transparent"/><circle class="d" cx="' + x + '" cy="' + y + '" r="' + (key ? 5.5 : 3.5) + '" fill="' + (key ? key[1] : 'var(--surface)') + '" stroke="' + (key ? key[1] : 'var(--ink)') + '" stroke-width="1.5"/>'
+      + (key ? '<text x="' + x + '" y="' + ly + '" text-anchor="' + anchor + '" fill="' + key[1] + '" font-size="11">' + key[0] + '</text>' : '')
+      + '<text x="' + x + '" y="' + (HH - pb + 26) + '" text-anchor="middle" fill="var(--ink-3)" font-size="10.5">' + esc(m.id) + '</text></g>');
+  });
+  svg.innerHTML = s.join('');
+}
+drawCurve($('curve'), false);
+drawCurve($('f-curve'), true);
+
+function readout(id){
+  var m = byId[id]; if (!m) return;
+  $('readout').innerHTML = '<span class="rv" style="color:' + tone(m.intensity) + '">' + signed(m.intensity) + '</span><span class="grow"><b>' + esc(m.emotion) + '</b> — ' + md(m.reason) + '<br><span style="color:var(--ink-3)">' + esc(m.id) + ' · ' + esc(phaseOf[id]) + '</span></span><button class="ib sm" data-act="focus:' + esc(id) + '" aria-label="Ler a história deste momento">' + ARROW + '</button>';
+}
+readout(worst ? worst.id : moments[0].id);
+
+/* ---------- história de um momento (painel lateral) ---------- */
+function storyHTML(m){
+  var x = m.explain || {}, i = moments.indexOf(m), marks = mk(m);
+  var h = '<div class="story-top"><span>' + esc(m.id) + ' · ' + esc(phaseOf[m.id]) + '</span><span>' + (CONF[m.confidence] ? CONF[m.confidence][0] : '') + '</span></div>';
+  h += '<div class="story-num" style="color:' + tone(m.intensity) + '">' + signed(m.intensity) + (typeof m.projected === 'number' ? '<span style="font-size:.32em;color:var(--ink-3);letter-spacing:0"> → ' + signed(m.projected) + ' depois</span>' : '') + '</div>';
+  h += '<p class="story-emo">' + esc(m.emotion) + '</p><p class="scale">' + esc(SCALE[String(m.intensity)] || '') + '</p>';
+  h += '<div class="sblk" style="margin-top:14px"><h4>O que acontece</h4><p>' + md(x.what || m.title) + '</p></div>';
+  h += '<div class="sblk"><h4>Por que ela sente isso</h4><p>' + md(x.why || m.reason) + '</p></div>';
+  if (x.impact) h += '<div class="sblk"><h4>O que isso causa</h4><p>' + md(x.impact) + '</p></div>';
+  if (m.expectation || m.thought) h += '<div class="sblk duo"><div><h4>Ela esperava</h4><p>' + md(m.expectation || '—') + '</p></div><div><h4>Ela pensa</h4><p>' + (m.thought ? '“' + md(m.thought) + '”' : '—') + '</p></div></div>';
+  if (marks.length) h += '<div class="sblk"><h4>Por que este momento pesa</h4><div class="mk-list">' + marks.map(function(k){ var d = MARK[k.k] || [k.k, '']; return '<div><b>' + esc(d[0]) + (k.label ? ' · ' + esc(k.label) : '') + '.</b> ' + esc(d[1]) + '</div>'; }).join('') + '</div></div>';
+  if ((m.causes || []).length) h += '<div class="sblk"><h4>A causa, em termos de UX</h4><div class="why-list">' + m.causes.map(function(c){ var d = CAUSE[c] || [c, '']; return '<div><b>' + esc(d[0]) + '</b><span>' + esc(d[1]) + '</span></div>'; }).join('') + '</div></div>';
+  if ((m.evidence || []).length) h += '<div class="sblk"><h4>Onde isso está no código</h4>' + m.evidence.map(function(id){ var e = evById[id]; if (!e) return ''; return '<div class="ev"><code>' + esc(e.location) + '</code><span>' + md(e.signal) + '. ' + md(e.experience) + '.</span><span class="vis">' + (e.visibility === 'backstage' ? 'Acontece no bastidor: ela não vê' : 'Visível para ela') + '</span></div>'; }).join('') + '</div>';
+  h += '<div class="sblk"><h4>Quão certo é isso</h4><p style="font-size:13.5px;color:var(--ink-2)"><strong>' + esc((CONF[m.confidence] || [''])[0]) + '.</strong> ' + esc((CONF[m.confidence] || ['', ''])[1]) + '</p></div>';
+  var ds = implByMoment[m.id] || [];
+  if (ds.length) h += '<div class="sblk"><h4>O que fazer</h4><div class="todo">' + ds.map(function(id){ var d = implById[id]; return '<button data-act="impl:' + esc(id) + '"><b>' + pad(implRank[id]) + '</b><span>' + md(d.text) + '</span></button>'; }).join('') + '</div></div>';
+  return h;
+}
+
+/* ---------- leitura guiada ---------- */
+var focusEl = $('focus'), cur = null, lastFocus = null;
+function openFocus(id){
+  lastFocus = document.activeElement;
+  focusEl.classList.add('on'); document.body.classList.add('locked');
+  goto(id); setTimeout(function(){ $('f-close').focus(); }, 50);
+}
+function closeFocus(){ focusEl.classList.remove('on'); document.body.classList.remove('locked'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+function goto(id){
+  var m = byId[id]; if (!m) return; cur = id;
+  var i = moments.indexOf(m);
+  $('f-crumb').innerHTML = '01 · Curva emocional | <b style="color:var(--ink);font-weight:400">' + esc(phaseOf[id]) + '</b>';
+  $('f-count').textContent = pad(i + 1) + ' / ' + pad(moments.length);
+  $('f-prev').disabled = i === 0; $('f-next').disabled = i === moments.length - 1;
+  var side = $('f-side'); side.innerHTML = '<div>' + storyHTML(m) + '</div>'; side.scrollTop = 0;
+  var g = $('f-curve').querySelector('.pt[data-id="' + id + '"]');
+  Array.prototype.forEach.call($('f-curve').querySelectorAll('.pt'), function(p){ p.classList.toggle('on', p === g); });
+  var guide = $('guide'); if (g && guide){ var gx = g.getAttribute('data-x'); guide.setAttribute('x1', gx); guide.setAttribute('x2', gx); guide.setAttribute('opacity', '1');
+    var sc = $('f-scroll'), svg = $('f-curve'), vb = svg.viewBox.baseVal.width || 1; if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = gx / vb * svg.clientWidth - sc.clientWidth / 2; }
+}
+function step(d){ var i = moments.indexOf(byId[cur]) + d; if (i >= 0 && i < moments.length) goto(moments[i].id); }
+$('f-prev').addEventListener('click', function(){ step(-1); });
+$('f-next').addEventListener('click', function(){ step(1); });
+$('f-close').addEventListener('click', closeFocus);
+$('f-curve').addEventListener('click', function(e){ var g = e.target.closest('.pt'); if (g) goto(g.getAttribute('data-id')); });
+
+/* ---------- gaveta de evidência ---------- */
+function openDrawer(){
+  lastFocus = document.activeElement;
+  var dr = $('drawer'), assumptions = D.assumptions || [];
+  var h = '<div class="d-top"><span class="dot">Base de evidência</span><button class="ib" id="d-close" aria-label="Fechar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>';
+  h += '<div class="story-num">' + Math.round(proven / total * 100) + '<span style="font-size:.32em;color:var(--ink-3)">%</span></div>';
+  h += '<p class="story-emo">Quanto deste mapa está comprovado</p><p class="scale">Código comprova que uma situação acontece, não o que a pessoa sente. Por isso cada momento diz de onde vem a conclusão, e o que é suposição vira pergunta a validar.</p>';
+  h += '<div class="stack">' + ['O','E','I','A'].map(function(k){ return stats[k] ? '<i style="flex:' + stats[k] + ';background:' + CONF[k][2] + '"></i>' : ''; }).join('') + '</div>';
+  h += ['O','E','I','A'].map(function(k){ var list = moments.filter(function(m){ return m.confidence === k; });
+    return '<div class="lvl"><div class="n" style="color:' + CONF[k][2] + '">' + (stats[k] || 0) + '</div><div><b>' + CONF[k][0] + '</b><span>' + CONF[k][1] + '</span>' + (list.length ? '<div class="chips" style="justify-content:flex-start;margin-top:10px">' + list.map(function(m){ return '<button class="chip" data-act="focus:' + esc(m.id) + '">' + esc(m.id) + ' · ' + esc(m.emotion) + '</button>'; }).join('') + '</div>' : '') + '</div></div>'; }).join('');
+  if (assumptions.length) h += '<div class="sblk" style="border:0"><h4>O que validar primeiro</h4><div class="alist">' + assumptions.map(function(a){ return '<div>' + md(a.assumption) + '<span>' + md(a.method) + (a.event ? ' · evento <code>' + esc(a.event) + '</code>' : '') + '</span></div>'; }).join('') + '</div></div>';
+  dr.innerHTML = h; dr.scrollTop = 0;
+  dr.classList.add('on'); $('scrim').classList.add('on'); document.body.classList.add('locked');
+  $('d-close').addEventListener('click', closeDrawer); setTimeout(function(){ $('d-close').focus(); }, 50);
+}
+function closeDrawer(){ $('drawer').classList.remove('on'); $('scrim').classList.remove('on'); if (!focusEl.classList.contains('on')) document.body.classList.remove('locked'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('scrim').addEventListener('click', closeDrawer);
+
+/* ---------- momentos que se expandem ---------- */
+var momWrap = $('moments');
+function toggleMoment(card){
+  var open = !card.classList.contains('open');
+  Array.prototype.forEach.call(momWrap.children, function(c){ c.classList.remove('open'); c.setAttribute('aria-expanded', 'false'); });
+  momWrap.classList.toggle('has-open', open);
+  if (open){ card.classList.add('open'); card.setAttribute('aria-expanded', 'true'); var i = +card.getAttribute('data-i'), n = momWrap.children.length;
+    momWrap.style.setProperty('--cols', Array.prototype.map.call(momWrap.children, function(_, j){ return j === i ? '2.6fr' : '.7fr'; }).join(' ')); }
+  else momWrap.style.removeProperty('--cols');
+}
+
+/* ---------- ações que se desdobram ---------- */
+function toggleImpl(row, force){
+  var open = force != null ? force : !row.classList.contains('open');
+  row.classList.toggle('open', open); row.querySelector('.impl-head').setAttribute('aria-expanded', String(open));
+}
+function openImpl(id){
+  closeFocus(); closeDrawer();
+  var row = document.querySelector('.impl-row[data-d="' + id + '"]');
+  if (!row){ var det = document.querySelectorAll('#detalhes details')[1]; if (det){ det.open = true; det.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
+  toggleImpl(row, true); setTimeout(function(){ row.scrollIntoView({behavior:'smooth', block:'center'}); }, 80);
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', function(e){
+  var act = e.target.closest('[data-act]');
+  if (act){ e.stopPropagation(); var a = act.getAttribute('data-act');
+    if (a.indexOf('focus:') === 0){ closeDrawer(); if (focusEl.classList.contains('on')) goto(a.slice(6)); else openFocus(a.slice(6)); }
+    else if (a === 'drawer') openDrawer();
+    else if (a.indexOf('impl:') === 0) openImpl(a.slice(5));
+    return; }
+  var pt = e.target.closest('#curve .pt'); if (pt){ openFocus(pt.getAttribute('data-id')); return; }
+  if (e.target.closest('.moment .story')) return;
+  var card = e.target.closest('.moment'); if (card){ toggleMoment(card); return; }
+  var head = e.target.closest('.impl-head'); if (head){ toggleImpl(head.parentNode); return; }
+});
+$('curve').addEventListener('mouseover', function(e){ var g = e.target.closest('.pt'); if (g) readout(g.getAttribute('data-id')); });
+$('curve').addEventListener('focusin', function(e){ var g = e.target.closest('.pt'); if (g) readout(g.getAttribute('data-id')); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){ if ($('drawer').classList.contains('on')) closeDrawer(); else if (focusEl.classList.contains('on')) closeFocus(); return; }
+  if (focusEl.classList.contains('on') && !$('drawer').classList.contains('on')){ if (e.key === 'ArrowRight'){ e.preventDefault(); step(1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); } return; }
+  if (e.key === 'Enter' || e.key === ' '){ var t = e.target;
+    if (t.classList && (t.classList.contains('pt') || t.classList.contains('live') || t.classList.contains('moment') || t.classList.contains('impl-head'))){ e.preventDefault(); t.click(); } }
+});
+$('theme').addEventListener('click', function(){
+  var r = document.documentElement, next = r.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  r.setAttribute('data-theme', next); try { localStorage.setItem('emap-theme', next); } catch(e){}
+});
+})();
+</script>
+</body>
+</html>

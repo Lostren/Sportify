@@ -1,0 +1,1160 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "Leitor que vira autor · Cadastro e primeiro artigo publicado",
+    "persona": "Ana, leitora que vira autora",
+    "scenario": "Cadastro e primeiro artigo publicado",
+    "version": "v1",
+    "date": "2026-09-21",
+    "status": "Rascunho, aguardando validação humana",
+    "sources": [
+      "Nenhum artefato 01–04 em `docs/ux/` (modo hipótese)",
+      "Código: `src/main.ts`, `src/app/routes/{auth,article,tag,profile}/*`, `src/prisma/schema.prisma`, `src/prisma/seed.ts`, `README.md`",
+      "Sem dados reais (analytics, tickets, entrevistas)",
+      "Sem frontend no repositório"
+    ],
+    "assumedReadings": [
+      "Persona: leitora casual que chega anônima, lê e decide escrever; proto-persona criada aqui (`A`).",
+      "Tom emocional desejado inferido do README (\"clone do Medium\"): acolher quem escreve pela primeira vez (`A`).",
+      "Fases derivadas do cenário e das rotas, sem journey map: o mapa é menos robusto.",
+      "O filtro `demo` (E01–E03) é tratado como comportamento real de produção; confirmar com o time.",
+      "O cenário termina no retorno da autora dias depois, para capturar o fim da primeira experiência de publicação."
+    ]
+  },
+  "scope": {
+    "persona": "Ana, 29 anos, lê artigos técnicos no celular e no desktop; tem uma ideia de texto há semanas e nunca publicou em plataforma nenhuma (proto-persona, `A`).",
+    "scenario": "Sair de leitora anônima para autora com o primeiro artigo publicado e lido por alguém.",
+    "start": "M01 · lê a lista global sem conta",
+    "end": "M16 · volta dias depois para ver a repercussão",
+    "expectation": "Cadastro rápido, escrever sem burocracia e que outras pessoas encontrem o texto.",
+    "emotionalJob": {
+      "feel": "capaz e ouvida",
+      "avoid": "que me expus à toa ou que perdi meu texto"
+    },
+    "socialJob": "ser vista como alguém que tem algo a dizer (`A`)"
+  },
+  "summary": {
+    "headline": "Ana publica em minutos, **mas ninguém além dela vê o texto.**",
+    "worst": {
+      "moment": "M16",
+      "text": "Desmotivada: volta e encontra zero favoritos e zero comentários, porque o artigo não aparece para ninguém além dela (filtro `demo`), e nada a avisa disso."
+    },
+    "best": {
+      "moment": "M11",
+      "text": "Realizada: o artigo é publicado na hora e a resposta já traz o texto completo."
+    },
+    "ending": {
+      "moment": "M16",
+      "text": "A primeira sessão termina bem. **A experiência termina num vale que ela nunca vê.**"
+    },
+    "abandonment": {
+      "moments": "M15–M16",
+      "text": "O link compartilhado quebra após editar o título, e em seguida não há nenhuma repercussão."
+    },
+    "topImplications": [
+      "D01",
+      "D03",
+      "D05"
+    ],
+    "insights": {
+      "curve": "A jornada sobe até a publicação **e desaba no bastidor, onde ela não vê.**",
+      "moments": "O que ela vai lembrar **acontece depois que ela sai do produto.**",
+      "actions": "Três das cinco correções mais importantes **estão no backend, não na interface.**"
+    }
+  },
+  "phases": [
+    {
+      "name": "Descoberta",
+      "moments": [
+        {
+          "id": "M01",
+          "title": "`GET /articles` anônimo lista 10 artigos recentes",
+          "expectation": "Ver o que a comunidade escreve",
+          "thought": "Tem coisa boa aqui.",
+          "emotion": "Curioso",
+          "reason": "há conteúdo logo na entrada (só de autores `demo`)",
+          "intensity": 1,
+          "causes": [
+            "VALUE"
+          ],
+          "evidence": [
+            "E01",
+            "E05"
+          ],
+          "confidence": "I",
+          "markers": []
+        },
+        {
+          "id": "M02",
+          "title": "Tenta favoritar ou comentar; recebe 401 \"missing authorization credentials\"",
+          "expectation": "Poder interagir ou ser convidada a entrar",
+          "thought": "Preciso de conta pra isso?",
+          "emotion": "Frustrado",
+          "reason": "barrada no meio da intenção, com mensagem técnica",
+          "intensity": -1,
+          "causes": [
+            "BLOCK",
+            "EVAL"
+          ],
+          "evidence": [
+            "E09"
+          ],
+          "confidence": "E",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "name": "Cadastro",
+      "moments": [
+        {
+          "id": "M03",
+          "title": "`POST /users` com 3 campos, sem regra de senha",
+          "expectation": "Cadastro curto",
+          "thought": "Só isso? Ótimo.",
+          "emotion": "Confiante",
+          "reason": "só o necessário é pedido",
+          "intensity": 1,
+          "causes": [
+            "CTRL"
+          ],
+          "evidence": [
+            "E06"
+          ],
+          "confidence": "E",
+          "markers": [
+            "truth:primeiro compromisso"
+          ],
+          "explain": {
+            "what": "Ana decide criar conta para poder favoritar. O cadastro pede só usuário, e-mail e senha, sem regra de senha e sem confirmação de e-mail.",
+            "why": "É o primeiro compromisso dela com o produto: entregar dados pessoais. Um formulário curto reduz a ansiedade dessa troca, e ela sente que o produto respeita o tempo dela.",
+            "impact": "Positivo, mas frágil. A confiança ganha aqui é gasta logo em seguida, quando os erros de validação chegam um por vez (M04)."
+          }
+        },
+        {
+          "id": "M04",
+          "title": "422: um campo em branco por vez, ou \"has already been taken\"",
+          "expectation": "Saber tudo o que corrigir de uma vez",
+          "thought": "E agora, outro erro?",
+          "emotion": "Frustrado",
+          "reason": "erros chegam um a um e a unicidade só aparece no envio",
+          "intensity": -1,
+          "causes": [
+            "EXEC",
+            "LOAD"
+          ],
+          "evidence": [
+            "E06",
+            "E07"
+          ],
+          "confidence": "E",
+          "markers": []
+        },
+        {
+          "id": "M05",
+          "title": "201 com `token`: entra logada, sem verificar e-mail",
+          "expectation": "Ter que confirmar e-mail",
+          "thought": "Já posso usar.",
+          "emotion": "Motivado",
+          "reason": "caminho curto até escrever",
+          "intensity": 2,
+          "causes": [
+            "VALUE",
+            "CTRL"
+          ],
+          "evidence": [
+            "E08"
+          ],
+          "confidence": "E",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "name": "Primeiros passos",
+      "moments": [
+        {
+          "id": "M06",
+          "title": "`GET /articles/feed` vazio (não segue ninguém)",
+          "expectation": "Ver artigos personalizados",
+          "thought": "Cadê tudo que eu estava lendo?",
+          "emotion": "Perdido",
+          "reason": "o feed depende de seguir autores, e nada explica isso",
+          "intensity": -1,
+          "causes": [
+            "EXEC",
+            "EVAL"
+          ],
+          "evidence": [
+            "E15"
+          ],
+          "confidence": "E",
+          "markers": [],
+          "explain": {
+            "what": "Ana abre \"Seu feed\" e encontra uma lista vazia. O feed só mostra artigos de autores que ela segue, e ela ainda não segue ninguém.",
+            "why": "É um golfo de execução: ela não sabe o que precisa fazer para ver conteúdo, e a tela não explica. O vazio parece defeito, não ponto de partida.",
+            "impact": "Não bloqueia o cenário, mas é a primeira impressão da área pessoal dela. Ensina que o produto não conversa com ela."
+          }
+        },
+        {
+          "id": "M07",
+          "title": "Perfil com imagem padrão e bio vazia",
+          "expectation": "Poder se apresentar",
+          "thought": "",
+          "emotion": "Neutro",
+          "reason": "opcional, não bloqueia",
+          "intensity": 0,
+          "causes": [],
+          "evidence": [
+            "E19"
+          ],
+          "confidence": "A",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "name": "Escrita",
+      "moments": [
+        {
+          "id": "M08",
+          "title": "Editor com 4 campos; título, descrição e corpo obrigatórios",
+          "expectation": "Escrever título e texto",
+          "thought": "O que é \"descrição\"? Um resumo?",
+          "emotion": "Inseguro",
+          "reason": "campo obrigatório extra, sem propósito claro",
+          "intensity": -1,
+          "causes": [
+            "LOAD",
+            "EXEC"
+          ],
+          "evidence": [
+            "E11"
+          ],
+          "confidence": "I",
+          "markers": []
+        },
+        {
+          "id": "M09",
+          "title": "Escreve por muito tempo; não há rascunho no backend",
+          "expectation": "Que o texto esteja seguro",
+          "thought": "Se fechar a aba, perco tudo?",
+          "emotion": "Receoso de perder",
+          "reason": "sem rascunho nem autosave",
+          "intensity": -1,
+          "causes": [
+            "RISK"
+          ],
+          "evidence": [
+            "E13"
+          ],
+          "confidence": "A",
+          "markers": []
+        },
+        {
+          "id": "M10",
+          "title": "Envio falha com 422: campo em branco (um por vez) ou \"title must be unique\"",
+          "expectation": "Publicar",
+          "thought": "Mas eu não tenho outro artigo com esse nome...",
+          "emotion": "Frustrado",
+          "reason": "erros um a um; \"must be unique\" soa global, mas vale por autor",
+          "intensity": -2,
+          "causes": [
+            "EXEC",
+            "EVAL"
+          ],
+          "evidence": [
+            "E11",
+            "E12"
+          ],
+          "confidence": "E",
+          "markers": [
+            "truth:primeira falha"
+          ],
+          "explain": {
+            "what": "Depois de escrever o texto, Ana clica em publicar e recebe um erro por vez: primeiro \"description can't be blank\"; corrigido esse, \"title must be unique\".",
+            "why": "É o golfo de avaliação de Norman: a mensagem não diz o que fazer, e \"must be unique\" soa como se alguém no site já tivesse usado o título, quando a regra vale só para os artigos dela. Sem rascunho, ela também teme perder o que escreveu.",
+            "impact": "Se a interface limpar o formulário nesse erro, ela perde o texto e provavelmente desiste. É o ponto de maior risco de abandono antes do primeiro valor."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publicação",
+      "moments": [
+        {
+          "id": "M11",
+          "title": "201 com o artigo completo; publicado na hora",
+          "expectation": "Ver o texto no ar",
+          "thought": "Publiquei!",
+          "emotion": "Realizado",
+          "reason": "o objetivo do cenário se cumpre na hora",
+          "intensity": 3,
+          "causes": [
+            "VALUE"
+          ],
+          "evidence": [
+            "E14"
+          ],
+          "confidence": "I",
+          "markers": [
+            "peak-pos",
+            "truth:primeiro valor"
+          ],
+          "explain": {
+            "what": "O artigo é criado e publicado na mesma resposta. A página do artigo aparece na hora, sem moderação nem etapa intermediária.",
+            "why": "É o objetivo do cenário cumprido, o momento \"aha\". Pela regra do pico-fim, é um dos dois momentos que ela vai lembrar da experiência.",
+            "impact": "Hoje o pico não é aproveitado: não há confirmação clara de que está no ar nem próximo passo (compartilhar, completar o perfil). O momento passa sem virar hábito."
+          }
+        },
+        {
+          "id": "M12",
+          "title": "A lista global mostra o artigo dela no topo",
+          "expectation": "Estar visível para todos",
+          "thought": "Tá lá, todo mundo vai ver.",
+          "emotion": "Orgulhoso",
+          "reason": "vê o próprio texto entre os da comunidade. A percepção é falsa: a lista inclui o próprio usuário e esconde o artigo dos outros",
+          "intensity": 2,
+          "causes": [
+            "VALUE",
+            "EXPO",
+            "EVAL"
+          ],
+          "evidence": [
+            "E01"
+          ],
+          "confidence": "E",
+          "markers": [],
+          "explain": {
+            "what": "Na lista global, Ana vê o próprio artigo no topo.",
+            "why": "Ela sente orgulho porque acredita estar visível para todos. A percepção é falsa: a lista inclui os artigos do próprio usuário e esconde os dela de quem não é ela.",
+            "impact": "O orgulho é construído sobre uma ilusão que o M16 desfaz. Quanto maior a expectativa criada aqui, maior a queda depois."
+          }
+        },
+        {
+          "id": "M13",
+          "title": "Copia a URL `/article/<slug>` e envia a amigos",
+          "expectation": "Que abram e leiam",
+          "thought": "Leiam meu primeiro texto!",
+          "emotion": "Orgulhoso",
+          "reason": "expõe o trabalho a pessoas próximas",
+          "intensity": 1,
+          "causes": [
+            "EXPO"
+          ],
+          "evidence": [
+            "E12"
+          ],
+          "confidence": "A",
+          "markers": [
+            "end:sessão 1"
+          ],
+          "explain": {
+            "what": "Ana copia a URL do artigo e envia para amigos.",
+            "why": "Compartilhar atende ao social job dela: ser vista como alguém que tem algo a dizer. Encerrar a sessão expondo o próprio trabalho é um fim positivo.",
+            "impact": "É o que ela vai lembrar da primeira sessão. Mas cria uma dependência: o link precisa continuar funcionando, e o próximo momento o quebra."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ajuste",
+      "moments": [
+        {
+          "id": "M14",
+          "title": "`PUT /articles/:slug` com título corrigido; o slug muda sem aviso",
+          "expectation": "Só corrigir o texto",
+          "thought": "Pronto, corrigido.",
+          "emotion": "Neutro",
+          "reason": "a edição parece trivial, mas a URL antiga morre em silêncio",
+          "intensity": 0,
+          "projected": -2,
+          "causes": [
+            "RISK",
+            "EVAL"
+          ],
+          "evidence": [
+            "E16"
+          ],
+          "confidence": "E",
+          "markers": [
+            "latent"
+          ],
+          "explain": {
+            "what": "Ana corrige um erro de digitação no título. O backend gera um novo slug a partir do título, e a URL antiga passa a responder 404. Nada avisa.",
+            "why": "Na hora, ela não sente nada: a edição parece trivial (0). O problema é latente e só aparece quando alguém abre o link antigo.",
+            "impact": "Projetado em −2: o dano atinge exatamente as pessoas para quem ela se expôs, e ela não tem como descobrir a causa."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repercussão",
+      "moments": [
+        {
+          "id": "M15",
+          "title": "O link antigo retorna 404 com corpo `{}`",
+          "expectation": "O link continuar valendo",
+          "thought": "Eu apaguei sem querer?",
+          "emotion": "Desconfiado",
+          "reason": "o sistema quebrou algo que ela compartilhou, sem avisar",
+          "intensity": -2,
+          "causes": [
+            "EVAL",
+            "RISK",
+            "EXPO"
+          ],
+          "evidence": [
+            "E16",
+            "E10"
+          ],
+          "confidence": "I",
+          "markers": [
+            "abandon"
+          ],
+          "explain": {
+            "what": "Um amigo avisa que o link dá \"não encontrado\". A API responde 404 com corpo vazio, sem mensagem.",
+            "why": "Golfo de avaliação somado a exposição social: ela não sabe o que aconteceu (\"eu apaguei sem querer?\") e passa vergonha diante de quem convidou para ler.",
+            "impact": "Quebra a confiança no produto como lugar seguro para publicar. Junto com o M16, forma a zona de abandono."
+          }
+        },
+        {
+          "id": "M16",
+          "title": "Volta dias depois: 0 favoritos, sem comentários, nenhuma notificação",
+          "expectation": "Alguma reação",
+          "thought": "Ninguém leu.",
+          "emotion": "Desmotivado",
+          "reason": "o artigo não aparece para outros na lista, no perfil nem nas tags; nada disso é visível para ela",
+          "intensity": -2,
+          "causes": [
+            "VALUE",
+            "EVAL"
+          ],
+          "evidence": [
+            "E01",
+            "E02",
+            "E03",
+            "E18",
+            "E20"
+          ],
+          "confidence": "I",
+          "markers": [
+            "peak-neg",
+            "end",
+            "truth:retorno",
+            "abandon"
+          ],
+          "explain": {
+            "what": "Dias depois, Ana volta: 0 favoritos, nenhum comentário, nenhuma notificação. Ela não sabe que o artigo só aparece para ela, porque listas, perfil e tags mostram apenas autores de demonstração ou o próprio usuário.",
+            "why": "Ela esperava alguma reação e encontra silêncio. A causa está inteira no bastidor: nada na interface indica que o texto está invisível para os outros, então ela conclui que ninguém se interessou.",
+            "impact": "É o pior momento e também o fim da experiência. Pela regra do pico-fim, define a memória: \"escrevi e ninguém leu\". Uma autora que termina assim dificilmente publica o segundo artigo."
+          }
+        }
+      ]
+    }
+  ],
+  "critical": [
+    {
+      "type": "Pico negativo",
+      "moments": "M16",
+      "why": "Coincide com o fim e com o retorno; define a memória da experiência inteira",
+      "implications": [
+        "D01",
+        "D02"
+      ]
+    },
+    {
+      "type": "Pico positivo",
+      "moments": "M11",
+      "why": "É o *aha*; hoje não oferece próximo passo",
+      "implications": [
+        "D09"
+      ]
+    },
+    {
+      "type": "Fim",
+      "moments": "M13 (sessão 1), M16 (experiência)",
+      "why": "A sessão 1 termina bem, mas a experiência termina num vale causado pelo bastidor",
+      "implications": [
+        "D01",
+        "D02",
+        "D09"
+      ]
+    },
+    {
+      "type": "Momento de verdade: primeiro valor",
+      "moments": "M11–M12",
+      "why": "O valor percebido se baseia numa visibilidade que não existe",
+      "implications": [
+        "D01"
+      ]
+    },
+    {
+      "type": "Momento de verdade: primeira falha",
+      "moments": "M10",
+      "why": "Pode custar o texto se a interface não preservar o conteúdo",
+      "implications": [
+        "D03",
+        "D04"
+      ]
+    },
+    {
+      "type": "Momento de verdade: retorno",
+      "moments": "M16",
+      "why": "Nada a traz de volta nem mostra o que mudou",
+      "implications": [
+        "D02"
+      ]
+    },
+    {
+      "type": "Zona de abandono",
+      "moments": "M15–M16",
+      "why": "Dois golpes seguidos na confiança e na motivação, ambos originados no bastidor",
+      "implications": [
+        "D01",
+        "D02",
+        "D05"
+      ]
+    },
+    {
+      "type": "Risco latente",
+      "moments": "M14 (projetado: −2)",
+      "why": "Editar o título quebra links já compartilhados, sem aviso",
+      "implications": [
+        "D05"
+      ]
+    }
+  ],
+  "forces": [
+    {
+      "force": "push",
+      "text": "Desconhecido; supõe-se \"não tenho onde publicar\"",
+      "evidence": "A"
+    },
+    {
+      "force": "pull",
+      "text": "Cadastro de 3 campos, entrada imediata, publicação sem moderação",
+      "evidence": "E06, E08, E14"
+    },
+    {
+      "force": "anxiety",
+      "text": "Exposição pública sem prévia; texto sem rascunho",
+      "evidence": "E13"
+    },
+    {
+      "force": "habit",
+      "text": "Continuar só lendo; o feed vazio não empurra para frente",
+      "evidence": "E15"
+    }
+  ],
+  "implications": [
+    {
+      "id": "D01",
+      "moments": [
+        "M12",
+        "M16"
+      ],
+      "from": "Orgulhoso (ilusório) / desmotivado",
+      "to": "Confiante",
+      "text": "Decidir se o filtro `demo` vale em produção. Se valer, expor ao autor quem pode ver o artigo e dizer isso na página do artigo; se não valer, remover o filtro de lista, tags e comentários.",
+      "layers": [
+        "BACKEND",
+        "STRUCT",
+        "COPY"
+      ],
+      "destinations": [
+        "backlog de backend",
+        "07-telas"
+      ],
+      "impact": 3,
+      "frequency": 3,
+      "confidence": "E",
+      "why": "É a raiz do pior momento e do fim da experiência. Enquanto o filtro existir sem aviso, todo autor novo vai viver o M16.",
+      "outcome": "O autor passa a saber quem vê o texto. Se o filtro sair, os primeiros favoritos e comentários podem chegar de verdade, e a jornada deixa de terminar num vale."
+    },
+    {
+      "id": "D03",
+      "moments": [
+        "M04",
+        "M10"
+      ],
+      "from": "Frustrado",
+      "to": "Confiante",
+      "text": "Retornar todos os erros de validação numa única resposta 422, preservar o que foi digitado e indicar no rótulo quais campos são obrigatórios e para que serve \"descrição\".",
+      "layers": [
+        "BACKEND",
+        "STATE",
+        "COPY"
+      ],
+      "destinations": [
+        "backlog de backend",
+        "07-telas"
+      ],
+      "impact": 2,
+      "frequency": 3,
+      "confidence": "E",
+      "why": "Erros um por vez transformam uma correção em várias tentativas, justo na hora de publicar (M10), que é a primeira falha da jornada.",
+      "outcome": "Uma única rodada de correção e nenhum texto perdido. O M10 deixa de ameaçar o primeiro valor."
+    },
+    {
+      "id": "D05",
+      "moments": [
+        "M14",
+        "M15"
+      ],
+      "from": "Desconfiado",
+      "to": "No controle",
+      "text": "Manter a URL antiga válida após mudar o título (slug estável ou redirecionamento) ou, no mínimo, avisar antes de salvar que o link muda.",
+      "layers": [
+        "BACKEND",
+        "COPY"
+      ],
+      "destinations": [
+        "backlog de backend",
+        "06-fluxos"
+      ],
+      "impact": 3,
+      "frequency": 2,
+      "confidence": "E",
+      "why": "O link quebra logo depois de ela se expor. O dano cai em quem ela convidou para ler, e ela não tem como saber a causa.",
+      "outcome": "Editar o título deixa de ser arriscado, e o risco latente do M14 desaparece."
+    },
+    {
+      "id": "D06",
+      "moments": [
+        "M06"
+      ],
+      "from": "Perdido",
+      "to": "Motivado",
+      "text": "O feed vazio explica que ele se forma ao seguir autores e oferece autores sugeridos e o atalho para a lista global.",
+      "layers": [
+        "STATE",
+        "STRUCT",
+        "FLOW"
+      ],
+      "destinations": [
+        "07-telas",
+        "06-fluxos"
+      ],
+      "impact": 2,
+      "frequency": 3,
+      "confidence": "E",
+      "why": "É a primeira visão da área pessoal dela, e hoje não explica nada.",
+      "outcome": "O vazio vira convite: ela entende como o feed funciona e tem uma próxima ação clara."
+    },
+    {
+      "id": "D07",
+      "moments": [
+        "M02"
+      ],
+      "from": "Frustrado",
+      "to": "Motivado",
+      "text": "Ao barrar uma ação anônima, explicar que ela exige conta, levar ao cadastro e, depois dele, concluir a ação pretendida.",
+      "layers": [
+        "FLOW",
+        "COPY"
+      ],
+      "destinations": [
+        "06-fluxos"
+      ],
+      "impact": 2,
+      "frequency": 3,
+      "confidence": "E",
+      "why": "A primeira barreira do produto aparece no meio de uma intenção (favoritar), com mensagem técnica.",
+      "outcome": "A barreira vira porta de entrada: ela se cadastra e a ação que queria fazer é concluída, sem perder o contexto."
+    },
+    {
+      "id": "D12",
+      "moments": [
+        "M05"
+      ],
+      "from": "Motivado",
+      "to": "Motivado (manter)",
+      "text": "Após o cadastro, oferecer \"escrever meu primeiro artigo\" como próximo passo principal.",
+      "layers": [
+        "FLOW"
+      ],
+      "destinations": [
+        "06-fluxos"
+      ],
+      "impact": 2,
+      "frequency": 3,
+      "confidence": "E",
+      "why": "Logo após o cadastro ela está motivada (+2). É o momento de encurtar o caminho até o valor.",
+      "outcome": "Menos passos entre criar a conta e publicar o primeiro artigo."
+    },
+    {
+      "id": "D02",
+      "moments": [
+        "M16"
+      ],
+      "from": "Desmotivado",
+      "to": "Realizado",
+      "text": "Avisar o autor quando o artigo recebe favorito ou comentário e, no retorno, mostrar a atividade dos seus artigos.",
+      "layers": [
+        "BACKEND",
+        "FLOW",
+        "STRUCT"
+      ],
+      "destinations": [
+        "backlog de backend",
+        "06-fluxos",
+        "07-telas"
+      ],
+      "impact": 3,
+      "frequency": 2,
+      "confidence": "I",
+      "why": "Sem nenhum sinal de leitura, o silêncio vira desinteresse na cabeça dela.",
+      "outcome": "Cada reação vira um motivo para voltar, e o retorno deixa de ser um vale."
+    },
+    {
+      "id": "D04",
+      "moments": [
+        "M09",
+        "M10"
+      ],
+      "from": "Receoso de perder",
+      "to": "Tranquilo",
+      "text": "Proteger o texto em andamento: rascunho salvo automaticamente (no cliente, no mínimo) e restauração após erro ou fechamento.",
+      "layers": [
+        "STATE",
+        "BACKEND"
+      ],
+      "destinations": [
+        "07-telas",
+        "backlog de backend"
+      ],
+      "impact": 3,
+      "frequency": 2,
+      "confidence": "I",
+      "why": "Escrever num editor web sem rascunho é arriscado; o medo de perder o texto acompanha toda a escrita.",
+      "outcome": "Ela escreve tranquila e o texto sobrevive a erros e a abas fechadas."
+    },
+    {
+      "id": "D08",
+      "moments": [
+        "M03",
+        "M04"
+      ],
+      "from": "Frustrado",
+      "to": "Confiante",
+      "text": "Verificar disponibilidade de usuário e e-mail antes do envio e sugerir alternativa de usuário.",
+      "layers": [
+        "BACKEND",
+        "STATE"
+      ],
+      "destinations": [
+        "backlog de backend",
+        "07-telas"
+      ],
+      "impact": 2,
+      "frequency": 2,
+      "confidence": "E",
+      "why": "A unicidade de usuário e e-mail só aparece depois de preencher tudo.",
+      "outcome": "Nenhum erro surpresa no envio do cadastro."
+    },
+    {
+      "id": "D09",
+      "moments": [
+        "M11",
+        "M13"
+      ],
+      "from": "Realizado",
+      "to": "Realizado + próximo passo",
+      "text": "Após publicar, confirmar que está no ar, mostrar a URL final e oferecer próximos passos (compartilhar, completar perfil).",
+      "layers": [
+        "STATE",
+        "FLOW"
+      ],
+      "destinations": [
+        "07-telas",
+        "06-fluxos"
+      ],
+      "impact": 2,
+      "frequency": 3,
+      "confidence": "I",
+      "why": "O pico positivo passa sem confirmação nem próximo passo.",
+      "outcome": "O pico vira ação: compartilhar ou completar o perfil."
+    },
+    {
+      "id": "D10",
+      "moments": [
+        "M10"
+      ],
+      "from": "Confuso",
+      "to": "Confiante",
+      "text": "Reescrever \"title must be unique\" como \"você já tem um artigo com este título\".",
+      "layers": [
+        "COPY"
+      ],
+      "destinations": [
+        "07-telas"
+      ],
+      "impact": 2,
+      "frequency": 1,
+      "confidence": "E",
+      "why": "A mensagem atual sugere uma regra que não existe.",
+      "outcome": "Ela entende o erro na primeira leitura."
+    },
+    {
+      "id": "D11",
+      "moments": [
+        "M10",
+        "M15"
+      ],
+      "from": "Desconfiado",
+      "to": "Tranquilo",
+      "text": "Erros 500 e 404 com corpo vazio ganham mensagem do sistema, sem culpar o usuário, e caminho de volta.",
+      "layers": [
+        "STATE",
+        "COPY",
+        "BACKEND"
+      ],
+      "destinations": [
+        "07-telas",
+        "backlog de backend"
+      ],
+      "impact": 2,
+      "frequency": 1,
+      "confidence": "E",
+      "why": "Erros do sistema chegam crus ou vazios, e ela pode achar que a culpa é dela.",
+      "outcome": "O sistema assume o erro e oferece um caminho de volta."
+    }
+  ],
+  "states": {
+    "rows": [
+      {
+        "screen": "Lista global",
+        "cells": {
+          "loading": "frontend",
+          "empty": "frontend|possível sem seed `demo`",
+          "userError": "na",
+          "systemError": "warn|500 com mensagem crua",
+          "success": "frontend",
+          "partial": "na",
+          "forbidden": "na"
+        },
+        "evidence": [
+          "E01",
+          "E05",
+          "E10"
+        ]
+      },
+      {
+        "screen": "Seu feed",
+        "cells": {
+          "loading": "frontend",
+          "empty": "warn|vazio garantido para novo usuário",
+          "userError": "na",
+          "systemError": "warn",
+          "success": "frontend",
+          "partial": "na",
+          "forbidden": "warn|401 técnico"
+        },
+        "evidence": [
+          "E15",
+          "E09"
+        ]
+      },
+      {
+        "screen": "Cadastro",
+        "cells": {
+          "loading": "frontend",
+          "empty": "na",
+          "userError": "warn|422 um campo por vez; unicidade",
+          "systemError": "warn|500 cru",
+          "success": "warn|token imediato",
+          "partial": "na",
+          "forbidden": "na"
+        },
+        "evidence": [
+          "E06",
+          "E07",
+          "E08",
+          "E10"
+        ]
+      },
+      {
+        "screen": "Editor (novo artigo)",
+        "cells": {
+          "loading": "frontend",
+          "empty": "na",
+          "userError": "warn|422 um por vez; título repetido",
+          "systemError": "warn|500 cru",
+          "success": "warn|201",
+          "partial": "na",
+          "forbidden": "warn|401 técnico"
+        },
+        "evidence": [
+          "E11",
+          "E12",
+          "E13",
+          "E10",
+          "E09"
+        ]
+      },
+      {
+        "screen": "Página do artigo",
+        "cells": {
+          "loading": "frontend",
+          "empty": "na",
+          "userError": "na",
+          "systemError": "warn",
+          "success": "warn|não diz quem vê",
+          "partial": "na",
+          "forbidden": "warn|404 `{}` após mudar título"
+        },
+        "evidence": [
+          "E14",
+          "E16",
+          "E01"
+        ]
+      },
+      {
+        "screen": "Editar artigo",
+        "cells": {
+          "loading": "frontend",
+          "empty": "na",
+          "userError": "warn|422 título repetido",
+          "systemError": "warn",
+          "success": "warn|slug muda sem aviso",
+          "partial": "na",
+          "forbidden": "warn|403 \"not authorized\""
+        },
+        "evidence": [
+          "E16"
+        ]
+      },
+      {
+        "screen": "Perfil do autor (visto por outros)",
+        "cells": {
+          "loading": "frontend",
+          "empty": "warn|vazio para outros (filtro `demo`)",
+          "userError": "na",
+          "systemError": "warn|404 `{}`",
+          "success": "frontend",
+          "partial": "warn|só artigos visíveis",
+          "forbidden": "na"
+        },
+        "evidence": [
+          "E01",
+          "E19"
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E01",
+      "location": "src/app/routes/article/article.service.ts:13-40",
+      "signal": "Filtro de autor: só `demo=true` ou o próprio usuário",
+      "experience": "Outros não veem o artigo na lista, no perfil nem por tag; o autor vê e acha que todos veem",
+      "visibility": "backstage"
+    },
+    {
+      "id": "E02",
+      "location": "src/app/routes/article/article.service.ts:419-431",
+      "signal": "Comentários filtrados por `demo` ou próprio usuário",
+      "experience": "Comentários de leitores reais não aparecem para os outros",
+      "visibility": "backstage"
+    },
+    {
+      "id": "E03",
+      "location": "src/app/routes/tag/tag.service.ts:6-15",
+      "signal": "Tags populares só de artigos `demo` ou próprios",
+      "experience": "Tags da autora não aparecem para outros",
+      "visibility": "backstage"
+    },
+    {
+      "id": "E04",
+      "location": "src/app/routes/auth/auth.controller.ts:16",
+      "signal": "Cadastro força `demo: false`",
+      "experience": "Todo usuário real cai no filtro de E01–E03",
+      "visibility": "backstage"
+    },
+    {
+      "id": "E05",
+      "location": "src/prisma/seed.ts:16-23",
+      "signal": "Só o seed cria usuários `demo`",
+      "experience": "O conteúdo visível a anônimos vem do seed",
+      "visibility": "backstage"
+    },
+    {
+      "id": "E06",
+      "location": "src/app/routes/auth/auth.service.ts:39-54",
+      "signal": "Validação sequencial; senha só \"não vazia\"",
+      "experience": "Um erro por envio; cadastro curto",
+      "visibility": "visible"
+    },
+    {
+      "id": "E07",
+      "location": "src/app/routes/auth/auth.service.ts:28-35",
+      "signal": "Unicidade de e-mail e usuário só no envio",
+      "experience": "\"has already been taken\" depois de preencher tudo",
+      "visibility": "visible"
+    },
+    {
+      "id": "E08",
+      "location": "src/app/routes/auth/auth.service.ts:78-81",
+      "signal": "Token no cadastro, validade de 60 dias, sem verificação de e-mail",
+      "experience": "Entra logada na hora",
+      "visibility": "visible"
+    },
+    {
+      "id": "E09",
+      "location": "src/main.ts:34-38",
+      "signal": "401 \"missing authorization credentials\"",
+      "experience": "Mensagem técnica ao ser barrada",
+      "visibility": "visible"
+    },
+    {
+      "id": "E10",
+      "location": "src/main.ts:40-45",
+      "signal": "500 devolve `err.message` cru",
+      "experience": "Erros internos chegam como texto técnico",
+      "visibility": "visible"
+    },
+    {
+      "id": "E11",
+      "location": "src/app/routes/article/article.service.ts:166-176",
+      "signal": "Título, descrição e corpo obrigatórios, validados um por vez",
+      "experience": "Barrada campo a campo",
+      "visibility": "visible"
+    },
+    {
+      "id": "E12",
+      "location": "src/app/routes/article/article.service.ts:178-191",
+      "signal": "Slug = `slugify(título)-idDoAutor`; repetido → \"title must be unique\"",
+      "experience": "Não pode reutilizar título; mensagem ambígua",
+      "visibility": "visible"
+    },
+    {
+      "id": "E13",
+      "location": "src/prisma/schema.prisma:11-24",
+      "signal": "`Article` sem status, rascunho ou `publishedAt` (ausência)",
+      "experience": "Criar = publicar; nada protege o texto antes do envio",
+      "visibility": "backstage"
+    },
+    {
+      "id": "E14",
+      "location": "src/app/routes/article/article.controller.ts:71-78",
+      "signal": "201 com o artigo completo",
+      "experience": "Confirmação imediata",
+      "visibility": "visible"
+    },
+    {
+      "id": "E15",
+      "location": "src/app/routes/article/article.service.ts:113-126",
+      "signal": "Feed só de autores seguidos",
+      "experience": "Novo usuário vê feed vazio",
+      "visibility": "visible"
+    },
+    {
+      "id": "E16",
+      "location": "src/app/routes/article/article.service.ts:316-323",
+      "signal": "Mudar título muda o slug; slug antigo → 404",
+      "experience": "Links compartilhados quebram sem aviso",
+      "visibility": "backstage"
+    },
+    {
+      "id": "E17",
+      "location": "src/app/routes/article/article.service.ts:404-413",
+      "signal": "Delete físico com cascade de comentários",
+      "experience": "Retirar o artigo é irreversível",
+      "visibility": "visible"
+    },
+    {
+      "id": "E18",
+      "location": "(ausência) nenhum módulo de e-mail, notificação ou evento em `src/`",
+      "signal": "Sem aviso de favorito, comentário ou seguidor",
+      "experience": "Não sabe se algo aconteceu enquanto esteve fora",
+      "visibility": "backstage"
+    },
+    {
+      "id": "E19",
+      "location": "src/prisma/schema.prisma:48-49",
+      "signal": "Avatar padrão; bio opcional",
+      "experience": "Perfil nasce genérico",
+      "visibility": "visible"
+    },
+    {
+      "id": "E20",
+      "location": "src/app/routes/article/article.mapper.ts:11-12",
+      "signal": "`favoritesCount` é o único sinal de recepção",
+      "experience": "Não sabe se alguém leu",
+      "visibility": "visible"
+    }
+  ],
+  "assumptions": [
+    {
+      "moment": "—",
+      "assumption": "O filtro `demo` roda em produção e não só na API de demonstração",
+      "method": "Perguntar ao time de backend; checar dados de produção",
+      "event": ""
+    },
+    {
+      "moment": "M03",
+      "assumption": "Quem publica pela primeira vez já navegava anônimo",
+      "method": "Entrevista: \"O que você fazia no site antes de criar a conta?\"",
+      "event": "auth_wall_hit, signup_completed"
+    },
+    {
+      "moment": "M08",
+      "assumption": "O campo \"descrição\" gera dúvida",
+      "method": "Teste de 5 segundos no editor",
+      "event": "article_create_failed (field=description)"
+    },
+    {
+      "moment": "M09",
+      "assumption": "Autores escrevem textos longos no editor e temem perdê-los",
+      "method": "Entrevista: \"Onde você escreveu o texto antes de colar aqui?\"",
+      "event": "editor_abandoned_with_content"
+    },
+    {
+      "moment": "M11",
+      "assumption": "Ver o artigo publicado é o *aha*",
+      "method": "Entrevista: \"Em que momento sentiu que tinha valido a pena?\"",
+      "event": "article_published_first"
+    },
+    {
+      "moment": "M15",
+      "assumption": "Editar o título depois de compartilhar é frequente",
+      "method": "Contar 404 em slugs antigos nos logs",
+      "event": "article_slug_changed, article_not_found_old_slug"
+    },
+    {
+      "moment": "M16",
+      "assumption": "A falta de reação leva ao abandono como autor",
+      "method": "Coorte: autores com 0 interações × segundo artigo",
+      "event": "second_article_published"
+    }
+  ],
+  "handoff": {
+    "flows": [
+      "D07: ação anônima barrada → cadastro → retoma a ação original",
+      "D12: após o cadastro, passo principal \"escrever meu primeiro artigo\"",
+      "D06: feed vazio → sugestões de autores ou lista global",
+      "D09: após publicar → confirmação com URL final → compartilhar ou completar perfil",
+      "D05: edição com aviso de mudança de URL antes de salvar",
+      "D02: retorno com entrada pela atividade dos próprios artigos",
+      "D03/D04: erro de envio que preserva o texto e mostra todos os campos a corrigir"
+    ],
+    "screens": [
+      "Cadastro: todos os erros de uma vez; disponibilidade de usuário antes do envio (D03, D08)",
+      "Seu feed: estado vazio com explicação e próxima ação (D06)",
+      "Editor: propósito de cada campo visível; rascunho automático; mensagem clara de título repetido (D03, D04, D10)",
+      "Página do artigo: sucesso pós-publicação; quem pode ver (D01, D09)",
+      "Erros globais: 401, 404 e 500 com mensagem humana e caminho de volta (D07, D11)"
+    ],
+    "backend": [
+      "D01: decidir sobre o filtro `demo`; se mantido, expor a visibilidade na resposta do artigo",
+      "D03: agregar erros de validação em `createUser` e `createArticle`",
+      "D05: slug estável ou redirecionamento de slugs antigos",
+      "D02: evento de atividade e notificação para o autor",
+      "D04: suporte a rascunho (`status` ou `publishedAt` em `Article`)",
+      "D08: endpoint de disponibilidade de usuário e e-mail",
+      "D11: corpo de erro padronizado para 404 e 500"
+    ],
+    "ui": []
+  }
+}
