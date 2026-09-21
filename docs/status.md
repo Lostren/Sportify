@@ -21,6 +21,7 @@ Atualizado em 20 de setembro de 2026.
 | 5 — Polimento | A11y, responsivo, metadados, deploy | Concluída — a jornada autenticada na nuvem fechou o último item (§4) |
 | v2 — Locais | Pesquisa, carga, tela por CEP e mapa (issue #37) | No ar — falta a conferência manual da #48 e os esportes sem arquivo (§5) |
 | v3 — Comunidade | Grupos abertos, horário, link de contato, cruzamento com os locais | **No ar** — migrations `010`–`012` aplicadas em produção em 20 de setembro de 2026 (§5) |
+| Buddy — demo | "Chamar dupla" e a página do convite, aposta S4 | **No ar, e é mockup**: nenhuma tabela, nenhum dado real de parceiro (§5) |
 
 ## 2. O que existe hoje
 
@@ -293,6 +294,36 @@ locais em 5 km da Praia do Canto. Conferido de fora em 20 de setembro contra
 `https://sportify-cyan.vercel.app`: musculação pelo CEP 29055-350 lista, com o primeiro a 570 m.
 O procedimento está no [`data/locais/README.md`](../data/locais/README.md). No ambiente local a
 carga roda a cada e2e, pelo `setup-global`.
+
+**Comunidade (v3).** Grupos abertos, com o que a `012` acrescentou para o ciclo fechar:
+
+| Peça | Onde | Estado |
+| --- | --- | --- |
+| Dados | `src/features/community/queries.ts`, `domain/grupo.ts` | Seis leituras. `meusGrupos()` filtra por `user_id` de propósito — sem isso a RLS por participação devolve uma linha por pessoa de cada grupo meu |
+| Telas | `(app)/comunidade/`, quatro rotas | Descobrir com filtro, criar, ver o grupo, editar. Toda a comunidade exige sessão (`rotas.ts`) |
+| No perfil | `(app)/perfil/page.tsx` | "Seus grupos", acima do histórico do quiz |
+| Cruzamento com a v2 | `groups.location_id` | A tela de locais leva ao formulário já apontando para a quadra, e a página do grupo mostra os outros grupos do mesmo local |
+
+**"Seus grupos" no perfil é a única tela que mostra o papel.** A lista da comunidade busca
+`meuPapel` em `meusGrupos()` e o descarta, porque saber que você administra um grupo não
+ajuda a escolher grupo nenhum — ajuda a saber de que você é responsável, que é pergunta de
+perfil. O rótulo é escrito na voz de quem lê ("Você administra", "Você participa") e de
+propósito não é o crachá "Admin" da lista de membros, que fica ao lado do nome de outra
+pessoa: um é responsabilidade, o outro é identificação. O `mostrarPapel` da
+`ListaDeGrupos` é união discriminada, não booleano — pedir o papel de uma lista de
+descoberta não compila.
+
+**Buddy (aposta S4) — e é mockup, de propósito.** `/dupla` e o botão no resultado do quiz,
+em `src/features/buddy/`. **Sem tabela, sem migration, sem Server Action e sem `'use
+client'`**: os dois botões são `<a href>` em Server Component. São dois saltos de WhatsApp
+diferentes, e separá-los é o ponto — do usuário para o amigo vai `wa.me/?text=` **sem
+número**, porque quem escolhe o contato é a pessoa; do amigo para o local vai
+`wa.me/<telefone>?text=` com a mensagem de agendamento pronta.
+
+⚠️ **Os telefones e os benefícios são fictícios, e precisam continuar assim enquanto forem
+inventados.** `sportify-cyan.vercel.app` é público: desconto anunciado em nome de um
+estabelecimento real seria oferta que ninguém prometeu. O lado da oferta nunca foi ouvido —
+é a issue #41.
 
 ## 3. Como rodar localmente
 
@@ -690,6 +721,12 @@ trocava de cidade e errava o CEP via a cidade voltar sozinha, pronta para ser sa
 errada. Estava no ar desde a migration `005`. Conserto em `useSelectDoServidor`, com
 regressão em `e2e/perfil.spec.ts`.
 
+**O perfil passou a mostrar os grupos** (`a49a443`), fechando o buraco que a v3 abriu: a
+comunidade existia e `/perfil` ainda mostrava só nome, cidade e histórico do quiz. Zero
+migration e zero consulta nova — `meusGrupos()` já existia e passou a ser chamada de mais
+um lugar. Os grupos vêm **antes** do histórico porque grupo é compromisso em aberto
+("sábado, 7h") e o histórico é registro do que já passou. Detalhe do papel no §2.
+
 O que falta, em ordem:
 
 1. **Validar se interação dentro do grupo vale a pena** — decisão do mantenedor, em
@@ -702,6 +739,29 @@ O que falta, em ordem:
    (`B-reverso|public.groups|sem-admin`); o app não o impede.
 4. **`avatar_path` está em `public_profiles` e ninguém o escreve** — o bucket `avatars` é
    migration de v4. A decisão C promete foto que a v3 ainda não mostra.
+
+### Buddy — a demo da S4, em 20 de setembro de 2026
+
+A terceira pergunta do produto ganhou tela, no PR
+[#63](https://github.com/Lostren/Sportify/pull/63): o quiz responde "qual esporte combina
+comigo", os locais respondem "onde praticar perto de casa", e faltava **"com quem ir na
+primeira vez"** — que, segundo a S4, é a que mais trava.
+
+**É mockup de frontend, por decisão do mantenedor, e está no ar.** Detalhe técnico no §2.
+
+Duas coisas para não esquecer antes da apresentação:
+
+1. **Os telefones são fictícios**, então o último clique mostra o aviso de número inválido
+   do WhatsApp. Trocar o campo `telefone` de um local por um número real faz o fluxo
+   completar na demo.
+2. **O "benefício conjunto" é a única parte da S4 que depende de terceiro dizer sim.** É a
+   issue #41, e ninguém do lado da oferta foi ouvido. Enquanto for invenção, o nome do
+   estabelecimento também precisa ser.
+
+**A S4 nunca passou por ataque nem por validação** — não há entrada em
+`product-expansion/decision-log/` para ela, diferente da S3, que foi atacada duas vezes. O
+"K-factor positivo" que os documentos prometem é afirmação, não medida. A tela existe para
+a demo; a aposta continua sem evidência.
 
 ### A confirmação de e-mail foi desligada
 
