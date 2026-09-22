@@ -16,3 +16,10 @@ supabase/.branches
 # Gerado por `npm run db:types` a partir do schema. Formatar aqui só criaria
 # diferença a cada regeneração.
 src/lib/database.types.ts
+
+# Gerados pelas skills de UX (`node .claude/skills/ux-strategy/scripts/render.mjs`), que
+# reescrevem o JSON e o HTML a cada rodada. Mesma razão de `database.types.ts`.
+docs/ux/
+
+# Skills do Claude Code copiadas de fora; o formato é o de quem as escreveu.
+.claude/skills/
