@@ -208,6 +208,42 @@ export async function dadosDoPerfil(
   return { birthYear: linha.birth_year, cityId: linha.city_id, postalCode: linha.postal_code }
 }
 
+/** O esporte ativo gravado na conta, lido com a sessão da própria pessoa. */
+export async function esporteAtivo(usuario: UsuarioDeTeste): Promise<string | null> {
+  const { data, error } = await (
+    await clienteDoUsuario(usuario)
+  )
+    .from('profiles')
+    .select('active_sport_slug')
+    .single()
+
+  if (error)
+    throw new Error(`[e2e] não consegui ler o esporte ativo de ${usuario.email}: ${error.message}`)
+
+  return (data as { active_sport_slug: string | null }).active_sport_slug
+}
+
+/**
+ * O 1º lugar da submissão mais recente, lido do `results` gravado — e não da tela, para o
+ * teste comparar o esporte ativo com o que o banco guardou, pelo mesmo caminho do trigger.
+ */
+export async function primeiroLugarDaUltimaSubmissao(usuario: UsuarioDeTeste): Promise<string> {
+  const { data, error } = await (
+    await clienteDoUsuario(usuario)
+  )
+    .from('quiz_submissions')
+    .select('results')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .single()
+
+  if (error) throw new Error(`[e2e] não achei submissão de ${usuario.email}: ${error.message}`)
+
+  const slug = (data as { results: { matches: { slug: string }[] } }).results.matches[0]?.slug
+  if (!slug) throw new Error(`[e2e] a submissão de ${usuario.email} não tem 1º lugar.`)
+  return slug
+}
+
 async function tokenDe(usuario: UsuarioDeTeste): Promise<string> {
   const { data } = await (await clienteDoUsuario(usuario)).auth.getSession()
   const token = data.session?.access_token
