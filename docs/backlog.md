@@ -362,18 +362,18 @@ A lista de membros mostra a inicial do nome no lugar. **Não é defeito, é prom
 
 ---
 
-## Entrada e volta — a issue #64, em andamento
+## Entrada e volta — a issue #64, com os 33 critérios cobertos
 
 A primeira leva do plano de UX (`docs/ux/08-plano.md`) que muda comportamento sem esperar o
-redesenho. Os critérios 1 a 23 estão no `main` (PRs #65 a #68, detalhe no `status.md` §5).
-Sobram dois itens, nesta ordem:
+redesenho. Os 33 critérios estão cobertos pelos PRs #65 a #68 e #70 — o último, a busca de
+locais pela localização e pelo CEP gravado na conta (detalhe no `status.md` §5). Sobra um
+item de execução:
 
 1. **`db push` da migration `013` (esporte ativo) em produção**, com o snapshot do
    `rollback.md` §3.3 antes. Nada no app lê a coluna ainda, então o atraso não quebra nada;
    só adia o esporte ativo ser mantido.
-2. **Busca de locais, critérios 24 a 33:** "Ver perto de mim" pela localização do navegador,
-   a busca por CEP como alternativa, e o CEP válido gravado na conta. É o último bloco da
-   issue.
+
+Fechar a issue fica com o mantenedor.
 
 ---
 

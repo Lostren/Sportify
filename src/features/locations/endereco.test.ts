@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bairrosDaCidade, cepDoBairro, pontoDoCep } from './ceps'
+import { bairrosDaCidade, cepDoBairro, cidadeDaLocalizacao, pontoDoCep } from './ceps'
 import { CEP_DE_FORA, CEP_MAL_FORMADO, digitosDoCep, resolverCep } from './endereco'
 
 /**
@@ -139,5 +139,33 @@ describe('resolver o CEP da conta', () => {
   it('recusa CEP de fora das quatro cidades', async () => {
     // 01310-100 é a Avenida Paulista: forma válida, cidade nenhuma nossa.
     expect(await resolverCep('01310100')).toEqual({ ok: false, mensagem: CEP_DE_FORA })
+  })
+})
+
+/**
+ * A regra do critério 29 da issue #64, com os pontos que a decidiram (ver o comentário de
+ * `DISTANCIA_MAXIMA_DO_CEP_EM_METROS`).
+ */
+describe('a localização dentro ou fora das quatro cidades', () => {
+  it('um ponto em cada cidade dá a cidade dele', async () => {
+    expect(await cidadeDaLocalizacao(-20.3195, -40.3378)).toBe('Vitória') // Centro
+    expect(await cidadeDaLocalizacao(-20.335, -40.285)).toBe('Vila Velha') // Praia da Costa
+    expect(await cidadeDaLocalizacao(-20.34, -40.4)).toBe('Cariacica') // Campo Grande
+    expect(await cidadeDaLocalizacao(-20.19, -40.25)).toBe('Serra') // Laranjeiras
+  })
+
+  it('a orla conta como dentro, mesmo longe dos endereços', async () => {
+    // É o caso que tirou o contorno do IBGE da disputa: estes três pontos ficam fora dele.
+    expect(await cidadeDaLocalizacao(-20.3085, -40.288)).toBe('Vitória') // Curva da Jurema
+    expect(await cidadeDaLocalizacao(-20.31, -40.277)).toBe('Vitória') // Ilha do Boi
+    expect(await cidadeDaLocalizacao(-20.37, -40.296)).toBe('Vila Velha') // Itapuã
+  })
+
+  it('as cidades vizinhas, o mar e o resto do país ficam fora', async () => {
+    expect(await cidadeDaLocalizacao(-20.67, -40.5)).toBeNull() // Guarapari
+    expect(await cidadeDaLocalizacao(-20.39, -40.495)).toBeNull() // centro de Viana
+    expect(await cidadeDaLocalizacao(-19.93, -40.4)).toBeNull() // Fundão
+    expect(await cidadeDaLocalizacao(-20.3, -40.15)).toBeNull() // o mar em frente a Vitória
+    expect(await cidadeDaLocalizacao(-23.55, -46.63)).toBeNull() // São Paulo
   })
 })

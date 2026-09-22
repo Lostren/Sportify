@@ -22,7 +22,7 @@ Atualizado em 22 de setembro de 2026.
 | v2 — Locais | Pesquisa, carga, tela por CEP e mapa (issue #37) | No ar — falta a conferência manual da #48 e os esportes sem arquivo (§5) |
 | v3 — Comunidade | Grupos abertos, horário, link de contato, cruzamento com os locais | **No ar** — migrations `010`–`012` aplicadas em produção em 20 de setembro de 2026 (§5) |
 | Buddy — demo | "Chamar dupla" e a página do convite, aposta S4 | **No ar, e é mockup**: nenhuma tabela, nenhum dado real de parceiro (§5) |
-| Entrada e volta — issue #64 | Cadastro curto, página inicial, quiz que não perde respostas, esporte ativo, locais por localização | **Em andamento** — critérios 1 a 23 no `main` (PRs #65 a #68); faltam os 24 a 33 (busca de locais), e a migration `013` aguarda o `db push` (§5) |
+| Entrada e volta — issue #64 | Cadastro curto, página inicial, quiz que não perde respostas, esporte ativo, locais por localização | **Os 33 critérios cobertos** — PRs #65 a #68 e #70; falta o `db push` da migration `013` em produção (§5) |
 
 ## 2. O que existe hoje
 
@@ -266,9 +266,9 @@ Quatro coisas que o código faz de propósito e não são óbvias na leitura:
 | --- | --- | --- |
 | Pesquisa | `.claude/skills/pesquisa-locais/`, `scripts/locais/` | 47 arquivos em `data/locais/`, **961 locais** (839 públicos, 122 de estabelecimento) nas 4 cidades. Cobertura `parcial` em todos |
 | Carga | `scripts/locais/carregar.ts` + `carga.ts`, `npm run db:locais` | SQL para o `psql`, como `postgres` — a migration 007 revoga escrita de todo papel da API. Idempotente pelo `id` imutável do arquivo (`source_external_id`) |
-| Tela | `/locais/[esporte]`, `src/features/locations/` | Busca por CEP em `<form method="get">`, lista por distância com ramo, endereço, horário e site, e aviso vindo de `city_sport_coverage` |
+| Tela | `/locais/[esporte]`, `src/features/locations/` | "Ver perto de mim", pela localização do navegador, e a busca por CEP como alternativa. O CEP vai por Server Action, que o grava na conta de quem tem sessão e redireciona para `?cep=`; a localização vai no corpo da action, e nem a URL nem a conta a guardam (issue #64). Lista por distância com ramo, endereço, horário e site, e aviso vindo de `city_sport_coverage` |
 | CEP → ponto | `data/ceps/*.json`, `scripts/locais/gerar-ceps.ts` | 14.172 CEPs com bairro e coordenada, do CNEFE do Censo 2022. Sem geocodificação externa: o projeto não usa Google nem Nominatim |
-| Endereço no perfil | `profiles.postal_code` (migration 009), `src/features/locations/endereco.ts` | O cadastro e `/perfil/editar` pedem o endereço por dois caminhos — digitar o CEP ou escolher o bairro —, e os dois gravam um CEP. Com sessão, `/locais/[slug]` abre já listando a partir dele |
+| Endereço no perfil | `profiles.postal_code` (migration 009), `src/features/locations/endereco.ts` | Um CEP por conta, opcional, que `/perfil/editar` edita e a busca de locais grava; a cidade da conta sai dele, pela mesma regra nos dois caminhos (`src/features/auth/endereco-da-conta.ts`). Com sessão, `/locais/[slug]` abre já listando a partir dele |
 | Mapa | `src/features/locations/components/mapa-dos-locais.tsx` e `mapa.tsx` | MapLibre GL JS com tiles do OpenFreeMap, marcador por ramo, origem destacada e `fitBounds`. Carregado por `next/dynamic`, fora do First Load JS (issue #60, PR #61) |
 | Grafia do bairro | `canonizarBairros` em `src/features/locations/ceps.ts` | O `DSC_LOCALIDADE` do CNEFE é texto livre e o arquivo não tem código de bairro, então a mesma rua aparece como "Consolacao" e "Consoacao". Duas regras conservadoras unificam 18 grafias (514 → 496); o campo do bairro é `<input list>`, que filtra digitando |
 
@@ -767,7 +767,8 @@ a demo; a aposta continua sem evidência.
 ### Entrada e volta — issue #64, em 22 de setembro de 2026
 
 A primeira leva do plano de UX (`docs/ux/08-plano.md`) que muda comportamento sem esperar o
-redesenho das telas. Quatro PRs, um por bloco da issue, todos no `main`:
+redesenho das telas. Cinco PRs, um por bloco da issue, e com eles os 33 critérios estão
+cobertos:
 
 - **[#65](https://github.com/Lostren/Sportify/pull/65) — cadastro e perfil (critérios 1 a
   5).** O cadastro pede só nome, e-mail e senha. No perfil, ano e CEP são opcionais, o CEP é
@@ -792,15 +793,25 @@ redesenho das telas. Quatro PRs, um por bloco da issue, todos no `main`:
   `013`: `profiles.active_sport_slug`, com chave estrangeira para `sports`, e um trigger que o
   devolve ao 1º lugar a cada resultado novo. Nenhuma tela o mostra ainda — o controle vem com
   a home. O `update` da coluna veio antes da tela, e o `data-model.md` §9 diz por quê.
+- **[#70](https://github.com/Lostren/Sportify/pull/70) — busca de locais (24 a 33).** A tela
+  de locais oferece "Ver perto de mim", e a localização só é pedida ao navegador no toque. Ela
+  vai para a Server Action no corpo da requisição e vale só para aquela busca: não entra na
+  URL nem na conta. A busca por CEP virou Server Action também, porque agora grava — com
+  sessão, o CEP válido e reconhecido passa a ser o da conta, com a cidade dele, pela mesma
+  regra do perfil (`endereco-da-conta.ts`) — e continua na URL, pelo redirecionamento para
+  `?cep=`. Abrir um link com `?cep=` não grava nada. **"Dentro das quatro cidades" é estar a
+  até 2 km do CEP mais próximo delas** em `data/ceps/`, e a cidade é a desse CEP: o banco não
+  tem o contorno das cidades, e o contorno do IBGE, medido, deixa a orla de fora. O porquê e os
+  números estão em `ceps.ts`, em `DISTANCIA_MAXIMA_DO_CEP_EM_METROS`.
 
-O que falta, em ordem:
+O que falta:
 
 1. **`db push` da `013` em produção**, com o snapshot do `rollback.md` §3.3 antes. Até lá,
    produção funciona igual — nada no app lê a coluna —, mas o esporte ativo não é mantido.
-2. **Busca de locais (critérios 24 a 33):** "Ver perto de mim" com a localização do
-   navegador, a busca por CEP como alternativa, e o CEP válido gravado na conta.
+   O #70 não traz migration.
+2. **Fechar a issue**, decisão do mantenedor.
 
-Depois do #68, a suíte ponta a ponta tem 114 testes, todos passando contra o Supabase local.
+Depois do #70, a suíte ponta a ponta tem 125 testes, todos passando contra o Supabase local.
 
 ### A confirmação de e-mail foi desligada
 

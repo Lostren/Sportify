@@ -96,13 +96,15 @@ export async function perfilCompleto(): Promise<PerfilCompleto | null> {
 }
 
 /**
- * Só o CEP do perfil, para a tela de locais abrir já listando.
+ * O CEP da conta, para a tela de locais: ela abre já listando a partir dele e diz, no campo,
+ * se buscar por outro CEP vai trocá-lo. `null` quando não há sessão; `{ postalCode: null }`
+ * quando há sessão e a conta não tem CEP.
  *
  * Separado de `perfilCompleto()` de propósito: aquele faz join com `cities` e é a página do
  * perfil inteira. Aqui o que se quer é uma coluna, numa tela pública que a maioria das
  * visitas abre sem sessão — e sem sessão isto custa só o `getUser`.
  */
-export async function cepDoPerfil(): Promise<string | null> {
+export async function cepDaConta(): Promise<{ postalCode: string | null } | null> {
   const supabase = await createClient()
 
   const {
@@ -119,8 +121,8 @@ export async function cepDoPerfil(): Promise<string | null> {
 
   if (error) {
     console.error('[auth] falha ao ler o CEP do perfil', { message: error.message })
-    return null
+    return { postalCode: null }
   }
 
-  return data?.postal_code ?? null
+  return { postalCode: data?.postal_code ?? null }
 }

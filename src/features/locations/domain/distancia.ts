@@ -9,6 +9,33 @@ export function distanciaEscrita(metros: number): string {
   return `${km.toFixed(km < 10 ? 1 : 0).replace('.', ',')} km`
 }
 
+/**
+ * Os raios oferecidos, em quilômetros. 5 é o padrão da RPC; 15 cobre a Grande Vitória.
+ *
+ * Valem para as duas origens da busca, o CEP e a localização atual.
+ */
+export const RAIOS = [5, 15] as const
+export type Raio = (typeof RAIOS)[number]
+
+/** O raio pedido, se for um dos oferecidos; senão, o padrão. */
+export function raioOferecido(pedido: unknown): Raio {
+  return RAIOS.find((r) => String(r) === String(pedido)) ?? RAIOS[0]
+}
+
+/** O `limit 50` da `nearby_locations` (migration 008), que a tela precisa dizer em voz alta. */
+export const LIMITE_DA_RPC = 50
+
+/**
+ * O título da lista. A RPC corta em 50: dizer "50 locais" faria passar por total o que é só o
+ * começo da lista.
+ */
+export function tituloDaLista(achados: number, raioEmKm: number): string {
+  if (achados === 0) return `Nenhum local a até ${raioEmKm} km`
+  if (achados === LIMITE_DA_RPC)
+    return `Os ${LIMITE_DA_RPC} locais mais perto, a até ${raioEmKm} km`
+  return `${achados} ${achados === 1 ? 'local' : 'locais'} a até ${raioEmKm} km`
+}
+
 export type Cobertura = 'importado' | 'parcial' | 'ausente' | null
 
 /**

@@ -5,7 +5,6 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
-import { listarCidades } from '@/features/cities/queries'
 import { resolverCep } from '@/features/locations/endereco'
 import { origemDaRequisicao } from '@/lib/origem'
 import { createClient } from '@/lib/supabase/server'
@@ -17,6 +16,7 @@ import type {
   EstadoDoCadastro,
   EstadoDoPerfil,
 } from './estado'
+import { enderecoDaConta } from './endereco-da-conta'
 import { paginaInicial } from './pagina-inicial'
 import { caminhoSeguro, comProximo, ROTA_DA_NOVA_SENHA, ROTA_DO_QUIZ } from './proximo'
 import {
@@ -359,20 +359,12 @@ export async function atualizarPerfil(
     }
   }
 
-  // O nome da cidade vem de `data/ceps/*.json` e é o mesmo de `cities.name`: as quatro
-  // cidades dos arquivos são as quatro da tabela. Se um dia divergirem, o CEP é gravado sem
-  // cidade, em vez de recusar quem digitou um CEP válido.
-  const cityId = cep.cidade
-    ? ((await listarCidades()).find((cidade) => cidade.name === cep.cidade)?.id ?? null)
-    : null
-
   const { error } = await supabase
     .from('profiles')
     .update({
       display_name: resultado.data.displayName,
       birth_year: resultado.data.birthYear,
-      city_id: cityId,
-      postal_code: cep.postalCode,
+      ...(await enderecoDaConta(cep)),
     })
     .eq('id', user.id)
 

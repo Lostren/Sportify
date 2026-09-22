@@ -52,6 +52,69 @@ export async function pontoDoCep(cep: string): Promise<PontoDeCep | null> {
 }
 
 /**
+ * Até onde uma localização conta como "dentro das quatro cidades": 2 km do CEP mais perto.
+ *
+ * O banco não tem o contorno das cidades — `cities` guarda um ponto por cidade —, então a
+ * pergunta do critério 29 da issue #64 ("a localização está em Vitória, Vila Velha, Cariacica
+ * ou Serra?") é respondida pelos ~14 mil CEPs do CNEFE: está dentro quem está a até 2 km do
+ * endereço mais próximo delas, e a cidade é a desse CEP. Medido em 22/09/2026:
+ *
+ * - Nos pontos medidos dentro dos bairros e na areia das praias, o CEP mais perto ficou a
+ *   menos de 350 m (os casos estão em `endereco.test.ts`).
+ * - Guarapari, Santa Leopoldina, Domingos Martins e o centro de Viana ficam a mais de 7 km,
+ *   e o mar em frente a Vitória, a quase 10 km.
+ *
+ * O contorno oficial do IBGE foi comparado e ficou de fora: no traçado que a API dele serve, a
+ * linha da costa passa por dentro da orla, e quem está na Curva da Jurema, na Ilha do Boi ou em
+ * Itapuã cairia "fora". A orla é justamente onde está boa parte dos equipamentos públicos.
+ *
+ * O preço desta regra está nas bordas, e é pequeno. A área rural sem endereço — o norte da
+ * Serra, o Mestre Álvaro, o oeste de Cariacica — pode cair "fora", e a tela então orienta a
+ * busca por CEP. E os bairros de Viana e Fundão encostados na divisa podem cair "dentro", com
+ * a lista a partir de onde a pessoa está, que é o que ela pediu. 2 km, e não menos, porque a
+ * localização do computador erra por centenas de metros: recusar quem está na cidade é pior
+ * que listar para quem está na divisa.
+ */
+export const DISTANCIA_MAXIMA_DO_CEP_EM_METROS = 2000
+
+/**
+ * A cidade de uma localização, pela regra de `DISTANCIA_MAXIMA_DO_CEP_EM_METROS`, ou `null`
+ * se ela estiver fora das quatro cidades.
+ *
+ * Percorre os ~14 mil CEPs a cada chamada, sem índice espacial: leva perto de 1 ms, e a busca
+ * por localização acontece uma vez por toque no botão.
+ */
+export async function cidadeDaLocalizacao(
+  latitude: number,
+  longitude: number,
+): Promise<string | null> {
+  let maisPerto: PontoDeCep | null = null
+  let menorDistancia = Infinity
+
+  for (const ponto of (await carregar()).porCep.values()) {
+    const distancia = distanciaEmMetros(latitude, longitude, ponto.latitude, ponto.longitude)
+    if (distancia < menorDistancia) {
+      menorDistancia = distancia
+      maisPerto = ponto
+    }
+  }
+
+  return maisPerto && menorDistancia <= DISTANCIA_MAXIMA_DO_CEP_EM_METROS ? maisPerto.cidade : null
+}
+
+/** Haversine: a distância sobre a esfera, que é o que a `nearby_locations` também mede. */
+function distanciaEmMetros(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const RAIO_DA_TERRA = 6_371_000
+  const rad = (graus: number) => (graus * Math.PI) / 180
+
+  const h =
+    Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2
+
+  return 2 * RAIO_DA_TERRA * Math.asin(Math.sqrt(h))
+}
+
+/**
  * Um bairro de uma das quatro cidades, com o CEP que o representa.
  *
  * Existe para o segundo caminho do cadastro: quem não sabe o próprio CEP escolhe o
