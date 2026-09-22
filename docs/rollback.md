@@ -761,6 +761,15 @@ Foi decisão, não descuido: `cascade` levaria junto o grupo dos outros membros,
 `set null` mentiria sobre a autoria. Quando existir exclusão de conta, ela é que decide —
 provavelmente transferindo o papel de admin antes de apagar.
 
+#### O esporte ativo (`013`)
+
+Escrita em 22 de setembro de 2026, e nesta tabela antes de subir, pela mesma razão das três
+da comunidade.
+
+| Migration | Reverter significa | Cuidado |
+| --- | --- | --- |
+| `013` — `profiles.active_sport_slug` e o trigger em `quiz_submissions` | **Apaga o esporte ativo de toda conta.** Os escolhidos não voltam; os que vieram de resultado dá para recalcular do último `results` de cada conta, como o backfill da própria `013` faz | O trigger e a função `reset_active_sport_on_submission` saem antes da coluna, à mão: sem isso, o próximo envio de quiz falha ao escrever numa coluna que não existe. Até a home existir, nenhuma tela lê a coluna, e a reversão não quebra o app |
+
 #### Reverter a `001`, a `002` ou a `003`
 
 > **Pare antes de copiar.** A `002` e a `003` apagam linhas de gente real, e nenhuma delas

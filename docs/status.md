@@ -5,7 +5,7 @@ Registro corrente da reconstrução. O [product-brief.md](./product-brief.md) de
 [data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**, e o
 [backlog.md](./backlog.md) **o que vem agora**, em ordem.
 
-Atualizado em 20 de setembro de 2026.
+Atualizado em 22 de setembro de 2026.
 
 ---
 
@@ -22,6 +22,7 @@ Atualizado em 20 de setembro de 2026.
 | v2 — Locais | Pesquisa, carga, tela por CEP e mapa (issue #37) | No ar — falta a conferência manual da #48 e os esportes sem arquivo (§5) |
 | v3 — Comunidade | Grupos abertos, horário, link de contato, cruzamento com os locais | **No ar** — migrations `010`–`012` aplicadas em produção em 20 de setembro de 2026 (§5) |
 | Buddy — demo | "Chamar dupla" e a página do convite, aposta S4 | **No ar, e é mockup**: nenhuma tabela, nenhum dado real de parceiro (§5) |
+| Entrada e volta — issue #64 | Cadastro curto, página inicial, quiz que não perde respostas, esporte ativo, locais por localização | **Em andamento** — critérios 1 a 23 no `main` (PRs #65 a #68); faltam os 24 a 33 (busca de locais), e a migration `013` aguarda o `db push` (§5) |
 
 ## 2. O que existe hoje
 
@@ -763,6 +764,44 @@ Duas coisas para não esquecer antes da apresentação:
 "K-factor positivo" que os documentos prometem é afirmação, não medida. A tela existe para
 a demo; a aposta continua sem evidência.
 
+### Entrada e volta — issue #64, em 22 de setembro de 2026
+
+A primeira leva do plano de UX (`docs/ux/08-plano.md`) que muda comportamento sem esperar o
+redesenho das telas. Quatro PRs, um por bloco da issue, todos no `main`:
+
+- **[#65](https://github.com/Lostren/Sportify/pull/65) — cadastro e perfil (critérios 1 a
+  5).** O cadastro pede só nome, e-mail e senha. No perfil, ano e CEP são opcionais, o CEP é
+  o único dado de endereço e a cidade da conta é a do CEP. A alternativa "Não sei meu CEP",
+  que pedia o bairro, saiu.
+- **[#66](https://github.com/Lostren/Sportify/pull/66) — entrada e destinos (6 a 15).** Uma
+  regra só de **página inicial**: o resultado mais recente, para quem tem um, ou o quiz
+  (`src/features/auth/pagina-inicial.ts`). Ela é o destino de entrar sem destino guardado,
+  das telas de entrada abertas com sessão, do logo (que aponta para `/inicio`, resolvido no
+  middleware), do destino descartado por segurança e do fim da troca de senha. Destino
+  guardado vence. **Sem sessão, a tela privada leva a `/cadastro?proximo=…`**, e não mais a
+  `/entrar`: as linhas do §4 que falam em `/entrar?proximo=` descrevem o comportamento de
+  antes. O middleware também deixou de redirecionar Server Action, porque o POST
+  redirecionado caía numa rota que não conhecia a action; cada action responde por si sem
+  sessão.
+- **[#67](https://github.com/Lostren/Sportify/pull/67) — quiz (16 a 20).** As respostas em
+  andamento ficam no `localStorage`, pelo id da pergunta, e o quiz retoma na primeira sem
+  resposta. O resultado atual as apaga quando são as mesmas da submissão que ele mostra.
+  Sessão caída no envio diz que as respostas estão guardadas e oferece "Entrar", que volta ao
+  quiz pronto para enviar.
+- **[#68](https://github.com/Lostren/Sportify/pull/68) — esporte ativo (21 a 23).** Migration
+  `013`: `profiles.active_sport_slug`, com chave estrangeira para `sports`, e um trigger que o
+  devolve ao 1º lugar a cada resultado novo. Nenhuma tela o mostra ainda — o controle vem com
+  a home. O `update` da coluna veio antes da tela, e o `data-model.md` §9 diz por quê.
+
+O que falta, em ordem:
+
+1. **`db push` da `013` em produção**, com o snapshot do `rollback.md` §3.3 antes. Até lá,
+   produção funciona igual — nada no app lê a coluna —, mas o esporte ativo não é mantido.
+2. **Busca de locais (critérios 24 a 33):** "Ver perto de mim" com a localização do
+   navegador, a busca por CEP como alternativa, e o CEP válido gravado na conta.
+
+Depois do #68, a suíte ponta a ponta tem 114 testes, todos passando contra o Supabase local.
+
 ### A confirmação de e-mail foi desligada
 
 Em 9 de setembro de 2026, `enable_confirmations` passou a `false` **nos dois ambientes**.
@@ -806,7 +845,7 @@ abertos. A fila, com os itens dos outros documentos cruzados e postos em ordem, 
 | --- | --- |
 | ~~O diagrama do `rebuild-plan.md` põe `middleware.ts` na raiz~~ | Corrigido em 16 de setembro de 2026: o `rebuild-plan.md:87` já o mostra em `src/middleware.ts`, irmão de `app/` |
 | ~~A migration do `sports` + seed do catálogo traz um teste de CI comparando a tabela com `SPORTS.map(s => s.slug)`~~ | Escrita em 18 de setembro de 2026 como `006`, com o `e2e/catalogo-no-banco.spec.ts`. Aplicada em produção no mesmo dia (backlog item 11) |
-| O rascunho do quiz não sobrevive a um refresh | O rebuild-plan §5 permite `localStorage` como cache do quiz em andamento; não foi implementado. Quem recarrega na pergunta 9 recomeça |
+| ~~O rascunho do quiz não sobrevive a um refresh~~ | Resolvido em 22 de setembro de 2026 pelo PR #67 (issue #64, critérios 16 a 20): as respostas em andamento ficam no `localStorage` e o quiz retoma de onde parou |
 | Baixar o navegador do Playwright falhou nesta rede | `cdn.playwright.dev` deu timeout em 5 tentativas, inclusive com 300s de folga, e o `npx playwright install` **sai com codigo 0 mesmo assim** — o erro so aparece na hora de rodar. A versao 1.62.0 foi escolhida por casar com um build ja presente na maquina. Ao subir a versao, conte com esse download; no CI ele vem do cache ou da rede do runner, que nao tem esse problema |
 | Existem dois projetos Supabase chamados "Sportify" | O antigo (`incxtmuqqdrsfdpqygoo`, de maio, do protótipo) está pausado e intocado. Dois projetos homônimos na mesma conta é convite a aplicar migration no lugar errado |
 | O E2E nunca roda contra a nuvem, só contra o Supabase local | É a escolha certa — testar contra produção suja o banco e depende de rede —, mas significa que divergências de ambiente continuam invisíveis até alguém olhar. Foi assim que o problema dos grants passou pela suíte inteira e só apareceu no `db push`. A jornada do §4 fechou essa distância **uma vez**, em 9 de setembro de 2026; ela não roda sozinha, então volta a abrir a cada deploy que mude schema, privilégio ou config de auth |
@@ -821,7 +860,8 @@ abertos. A fila, com os itens dos outros documentos cruzados e postos em ordem, 
 | O cadastro não tem CAPTCHA nem defesa contra abuso | Ficou **pior** com a confirmação desligada: antes, cada cadastro automatizado esbarrava no limite de e-mail, que servia de freio acidental. Agora um laço de requisições cria contas na velocidade da rede. Nenhuma delas alcança dado de ninguém — a RLS não muda —, mas enchem `auth.users` e `profiles` |
 | 46 grafias de bairro do CNEFE seguem duplicadas | O `DSC_LOCALIDADE` é digitado endereço por endereço, e o CNEFE não tem código de bairro — `COD_SETOR` é setor censitário, mais fino. `canonizarBairros` (`ceps.ts`) junta as 18 que dá para provar: numeral romano/arábico, e "Bairro X" só quando "X" existe sozinho na cidade. As outras exigem julgamento — erro de digitação ("Consoacao", "Vila Nova de Colres"), abreviação ("V N de Colares") — e **juntar por semelhança apagaria bairro real**: dos 111 pares parecidos, a maioria é bairro diferente de verdade ("Serra Dourada I/II/III", "Santa Lucia" e "Santa Luiza"). É cosmético: as duas grafias levam a CEPs no mesmo lugar, e o erro de distância é ruído perto do raio de 5 km. O campo que filtra digitando tira o incômodo sem inventar decisão |
 | O plano de rollback nunca foi ensaiado contra dados de produção | Escrito em 11 de setembro de 2026 em [rollback.md](./rollback.md), e ensaiado inteiro até 17 de setembro, pela issue #30: a §7.1 no Supabase local, a §7.2 contra seis projetos descartáveis da nuvem. Nas duas últimas passagens a carga completou, `auth` voltou a ponto de uma conta restaurada entrar com a senha de antes, a mutação plantada não sobreviveu à restauração num alvo novo, e o comparador aprovou. **Toda origem de ensaio foi sintética** — o Supabase local semeado —, e produção entrou só por leitura de catálogo. O que segue sem prova, e não se prova fora de um incidente: uma carga de produção de verdade, um alvo da mesma leva de identificador que produção contra a trava do alvo, e o fechamento das escritas com a Vercel no caminho |
-| Os rádios de endereço podem ter o mesmo reset do `<select>` | O defeito consertado em 20 de setembro de 2026 (`useSelectDoServidor`) vale para tudo cujo estado de reset mora num atributo `default*` que o React não mantém. `<select>` e caixa de seleção foram medidos e consertados; os rádios de `enderecoModo` têm o mesmo mecanismo (`defaultChecked`) e **não foram verificados**. O sintoma seria trocar de "sei meu CEP" para "não sei", errar outro campo, e o modo voltar sozinho |
+| ~~Os rádios de endereço podem ter o mesmo reset do `<select>`~~ | Deixou de existir em 22 de setembro de 2026: o PR #65 tirou a alternativa "Não sei meu CEP", e com ela os rádios de `enderecoModo`. Os rádios do quiz tinham o mesmo defeito e foram consertados no PR #67 |
+| A migration `013` não está em produção | Mesclada em 22 de setembro de 2026 (PR #68) e aplicada só no local. O `db push` segue o `rollback.md` §3.3, e a reversão está no §4 de lá |
 | `apagarUsuario` dos fixtures de e2e falha em silêncio | `auth.admin.deleteUser` é chamado sem conferir o erro, e desde a `010` ele falha quando a conta criou um grupo (a mesma FK restrita acima). Não acumula entre execuções — o `globalSetup` recria o banco —, mas torna falsa a promessa de que cada teste limpa o que criou. Apareceu ao semear dados de demonstração e achar seis contas "Ana Souza" vivas |
 | `sport_locations` não entra no `A-contagem` do `verifica-banco.sql` | São 961 linhas em produção e nenhuma contagem as vigia numa restauração. A lista foi escrita na v1 e nunca cresceu para a v2; `groups` e `group_members` entraram em 20 de setembro de 2026 porque são dado que só o usuário produz. Local é reconstruível por importação, o que explica a prioridade — não a ausência |
 | O snapshot anterior ao `db push` da v3 ficou sem manifesto | Em 20 de setembro de 2026 os passos 5 e 6 do `rollback.md` §3.3 foram pulados: os cinco dumps saíram, o retrato de conferência e o `cmp` não. A janela fechou quando o push rodou, e sem manifesto as travas da §5 recusariam restaurar a partir daquele snapshot. Os arquivos existem e são um backup real; o que falta é a prova de que vieram do mesmo instante. Um snapshot completo e certificado foi tirado logo depois, sobre o estado já migrado |
