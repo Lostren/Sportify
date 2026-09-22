@@ -227,6 +227,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          active_sport_slug: string | null
           avatar_path: string | null
           birth_year: number | null
           city_id: string | null
@@ -238,6 +239,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          active_sport_slug?: string | null
           avatar_path?: string | null
           birth_year?: number | null
           city_id?: string | null
@@ -249,6 +251,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          active_sport_slug?: string | null
           avatar_path?: string | null
           birth_year?: number | null
           city_id?: string | null
@@ -260,6 +263,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "profiles_active_sport_slug_fkey"
+            columns: ["active_sport_slug"]
+            isOneToOne: false
+            referencedRelation: "sports"
+            referencedColumns: ["slug"]
+          },
           {
             foreignKeyName: "profiles_city_id_fkey"
             columns: ["city_id"]

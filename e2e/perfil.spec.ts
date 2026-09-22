@@ -112,19 +112,21 @@ test('nome que só o navegador considera válido é recusado no servidor', async
 })
 
 /**
- * O negativo que a tela não consegue provar. As migrations 005 e 009 concedem `update`
+ * O negativo que a tela não consegue provar. As migrations 005, 009 e 013 concedem `update`
  * coluna a coluna: quem tiver o próprio token não alcança `created_at` nem `avatar_path`, e
- * a recusa vem do privilégio, antes de qualquer política ser avaliada.
+ * a recusa vem do privilégio, antes de qualquer política ser avaliada. O esporte ativo, da
+ * 013, tem teste próprio em `esporte-ativo.spec.ts`.
  *
  * `neighborhood` continua fora, e isso é a decisão da 009 escrita como teste: o bairro é
  * derivado do CEP na leitura, e ninguém o grava.
  */
-test('o token da própria pessoa não reescreve coluna fora das quatro', async ({ usuario }) => {
+test('o token da própria pessoa não reescreve coluna fora das concedidas', async ({ usuario }) => {
   const permitido = await patchDoPerfil(usuario, { display_name: 'Marina Costa' })
   expect(permitido.status).toBe(204)
 
   // `postal_code` entrou na lista com a tela que a preenche (migration 009), e por isso
-  // passa — o grant cresce junto com a tela, e nunca antes dela.
+  // passa — o grant cresce junto com a tela. A única exceção, o esporte ativo, está
+  // justificada na migration 013.
   const comCep = await patchDoPerfil(usuario, { postal_code: '29055350' })
   expect(comCep.status).toBe(204)
 
