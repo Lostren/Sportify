@@ -8,6 +8,7 @@ import { AXIS_META, REQUIREMENT_META, type Axis } from '@/features/sports/domain
 import type { MatchResult } from '../domain/match'
 import type { Submissao } from '../queries'
 import { Avaliacao } from './avaliacao'
+import { EsquecerRespostasEnviadas } from './esquecer-respostas-enviadas'
 
 const DESTAQUES = 3
 
@@ -43,6 +44,9 @@ export function Resultado({ submissao, atual }: Props) {
 
   return (
     <div className="space-y-12">
+      {/* Só na tentativa atual: é nela que o quiz aterrissa depois do envio. */}
+      {atual ? <EsquecerRespostasEnviadas respostas={submissao.respostas} /> : null}
+
       <header className="space-y-3">
         <p className="text-accent text-sm font-bold tracking-widest uppercase">
           {atual ? 'Seu resultado' : `Tentativa de ${DATA.format(new Date(submissao.criadaEm))}`}

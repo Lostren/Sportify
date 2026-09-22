@@ -58,10 +58,15 @@ export async function responderQuiz(
 
   // O middleware já barrou quem não tem sessão antes do render. Isto é a segunda
   // linha, para o caso de a action ser chamada fora da página que ela serve.
+  //
+  // É também o caminho de quem perdeu a sessão com a tela aberta: o middleware não
+  // redireciona Server Action, então é aqui que ela chega. A mensagem não pode dar a entender
+  // que o resultado foi salvo — ele não foi. O que foi salvo são as respostas, no navegador.
   if (!user) {
     return {
-      status: 'erro',
-      mensagem: 'Sua sessão expirou. Entre de novo para salvar o resultado.',
+      status: 'sem-sessao',
+      mensagem:
+        'Sua sessão expirou antes do envio. Suas respostas estão guardadas neste navegador: entre de novo e envie.',
     }
   }
 

@@ -6,6 +6,7 @@ import type { MatchResult, Ranking } from './domain/match'
 import type { QuizProfile } from './domain/profile'
 import { reidratar } from './domain/submissao'
 import {
+  esquemaDasRespostasGravadas,
   esquemaDeFeedback,
   esquemaDeIdDeSubmissao,
   esquemaDoPerfilGravado,
@@ -20,6 +21,12 @@ export type Submissao = {
   perfil: QuizProfile
   ranking: Ranking
   feedback: Feedback | null
+  /**
+   * As respostas que produziram esta submissão, na ordem de `QUIZ_QUESTIONS`. A tela do
+   * resultado as usa para reconhecer, no navegador, as respostas que já foram enviadas.
+   * Lista vazia quando a coluna gravada não tem a forma esperada.
+   */
+  respostas: readonly number[]
 }
 
 /** Uma tentativa no histórico: só o pódio, que é o que a lista do perfil mostra. */
@@ -31,7 +38,7 @@ export type ItemDoHistorico = {
 }
 
 /** As colunas que as leituras precisam, escritas uma vez só. */
-const COLUNAS = 'id, created_at, algo_version, axis_profile, results, feedback'
+const COLUNAS = 'id, created_at, algo_version, answers, axis_profile, results, feedback'
 
 /**
  * A linha como o `select` acima a entrega. Derivada dos tipos gerados, e não escrita à
@@ -39,7 +46,7 @@ const COLUNAS = 'id, created_at, algo_version, axis_profile, results, feedback'
  */
 type LinhaDeSubmissao = Pick<
   Database['public']['Tables']['quiz_submissions']['Row'],
-  'id' | 'created_at' | 'algo_version' | 'axis_profile' | 'results' | 'feedback'
+  'id' | 'created_at' | 'algo_version' | 'answers' | 'axis_profile' | 'results' | 'feedback'
 >
 
 const PODIO = 3
@@ -62,6 +69,9 @@ function paraSubmissao(linha: LinhaDeSubmissao): Submissao | null {
   }
 
   const feedback = esquemaDeFeedback.safeParse(linha.feedback)
+  // Não derruba a submissão como perfil e ranking derrubam: as respostas não aparecem na
+  // tela, e sem elas o que se perde é só apagar as do navegador automaticamente.
+  const respostas = esquemaDasRespostasGravadas.safeParse(linha.answers)
 
   return {
     id: linha.id,
@@ -70,6 +80,7 @@ function paraSubmissao(linha: LinhaDeSubmissao): Submissao | null {
     perfil: perfil.data,
     ranking: reidratar(resultados.data, SPORTS),
     feedback: feedback.success ? feedback.data : null,
+    respostas: respostas.success ? respostas.data : [],
   }
 }
 

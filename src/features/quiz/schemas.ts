@@ -40,6 +40,9 @@ const esquemaDoVetor = z.object(
   Object.fromEntries(AXES.map((axis) => [axis, z.number()])) as Record<Axis, z.ZodNumber>,
 )
 
+/** `answers` como a action gravou: a posição da opção escolhida em cada pergunta. */
+export const esquemaDasRespostasGravadas = z.array(z.number().int())
+
 /** `axis_profile` como saiu de `buildProfile` — o formato é o mesmo, sem transformação. */
 export const esquemaDoPerfilGravado = z.object({
   axes: esquemaDoVetor,

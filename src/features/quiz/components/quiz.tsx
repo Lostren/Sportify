@@ -1,23 +1,68 @@
 'use client'
 
-import { useActionState, useRef, useState } from 'react'
+import Link from 'next/link'
+import { useActionState, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { comProximo, ROTA_DO_QUIZ } from '@/features/auth/proximo'
 
 import { responderQuiz } from '../actions'
 import { QUIZ_QUESTIONS } from '../domain/questions'
+import {
+  passoParaRetomar,
+  respostasEmBranco,
+  type RespostasEmAndamento,
+} from '../domain/respostas-em-andamento'
 import { ESTADO_INICIAL_DO_QUIZ } from '../estado'
+import { guardarRespostas, lerRespostas } from '../respostas-no-navegador'
 
 const TOTAL = QUIZ_QUESTIONS.length
 
 export function Quiz() {
   const [estado, acao, pendente] = useActionState(responderQuiz, ESTADO_INICIAL_DO_QUIZ)
   const [passo, setPasso] = useState(0)
-  const [respostas, setRespostas] = useState<readonly (number | null)[]>(() =>
-    Array.from({ length: TOTAL }, () => null),
-  )
+  const [respostas, setRespostas] = useState<RespostasEmAndamento>(respostasEmBranco)
 
   const titulo = useRef<HTMLLegendElement>(null)
+  const formulario = useRef<HTMLFormElement>(null)
+
+  /**
+   * Retoma o quiz de onde a pessoa parou (critério 17 da #64): recarregou a página, fechou
+   * a aba ou perdeu a sessão no envio e entrou de novo.
+   *
+   * Num efeito, e não no `useState` inicial: o servidor não enxerga o `localStorage`, então
+   * ler no primeiro render faria o HTML do servidor e o do cliente divergirem na hidratação.
+   * O custo é a primeira pergunta aparecer por um instante antes de a tela pular para a
+   * certa.
+   */
+  useEffect(() => {
+    const guardadas = lerRespostas()
+
+    if (guardadas.every((opcao) => opcao === null)) return
+
+    setRespostas(guardadas)
+    setPasso(passoParaRetomar(guardadas))
+  }, [])
+
+  /**
+   * Reaplica no DOM as respostas marcadas depois de um envio recusado.
+   *
+   * O React 19 limpa o formulário ao fim de uma Server Action, e um rádio controlado não
+   * sobrevive a isso: o reset volta cada um ao `defaultChecked`, e o React não reescreve o
+   * `checked` porque a prop não mudou. Sem isto, quem perdeu a sessão, entrou em outra aba e
+   * tentou enviar de novo mandaria um formulário vazio. Sem lista de dependências pelo mesmo
+   * motivo de `useCaixasDoServidor`: o render que precisa disto é o que nada mudou para o
+   * React.
+   */
+  useEffect(() => {
+    for (const radio of formulario.current?.querySelectorAll<HTMLInputElement>(
+      'input[type="radio"]',
+    ) ?? []) {
+      const indice = QUIZ_QUESTIONS.findIndex((pergunta) => pergunta.id === radio.name)
+      const deveria = respostas[indice] === Number(radio.value)
+      if (radio.checked !== deveria) radio.checked = deveria
+    }
+  })
 
   const respondida = respostas[passo] !== null
   const ultima = passo === TOTAL - 1
@@ -32,12 +77,15 @@ export function Quiz() {
     requestAnimationFrame(() => titulo.current?.focus())
   }
 
+  /** Cada resposta vai para o navegador no momento em que é dada (critério 16 da #64). */
   function responder(indice: number, opcao: number) {
-    setRespostas((atuais) => atuais.map((valor, i) => (i === indice ? opcao : valor)))
+    const novas = respostas.map((valor, i) => (i === indice ? opcao : valor))
+    setRespostas(novas)
+    guardarRespostas(novas)
   }
 
   return (
-    <form action={acao} className="space-y-8">
+    <form ref={formulario} action={acao} className="space-y-8">
       {/*
         Sem JavaScript o passo a passo não existe: o React nunca hidrata, e as perguntas
         seguintes ficariam escondidas para sempre. Aqui elas aparecem todas de uma vez,
@@ -84,6 +132,24 @@ export function Quiz() {
           className="border-danger/40 bg-danger/10 text-danger rounded-xl border px-4 py-3 text-sm"
         >
           {estado.mensagem}
+        </p>
+      ) : null}
+
+      {/* A sessão caiu no envio (critério 19 da #64). O link volta ao quiz depois de entrar,
+          e as respostas guardadas trazem a pessoa de volta à última pergunta, pronta para
+          enviar. */}
+      {estado.status === 'sem-sessao' && estado.mensagem ? (
+        <p
+          role="alert"
+          className="border-border bg-surface-raised text-text-2 rounded-xl border px-4 py-3 text-sm"
+        >
+          {estado.mensagem}{' '}
+          <Link
+            href={comProximo('/entrar', ROTA_DO_QUIZ)}
+            className="text-accent font-semibold underline underline-offset-4"
+          >
+            Entrar
+          </Link>
         </p>
       ) : null}
 
