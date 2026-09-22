@@ -12,7 +12,7 @@ ela veio. Aqui elas são cruzadas com as do [deploy.md](./deploy.md) §6, as mé
 escrito que o produto não cumpre; custo de descobrir tarde; desbloqueio do que vem
 depois; preço da tarefa.
 
-Atualizado em 20 de setembro de 2026.
+Atualizado em 22 de setembro de 2026.
 
 ---
 
@@ -30,6 +30,7 @@ desfazer decisão sem ninguém ter mudado de ideia.
 | P3 | 2 | Destravou a v2 — os dois fecharam |
 | v2 | 5 | Os locais, ainda abertos |
 | v3 | 4 | O trabalho vivo: a comunidade subiu, e sobrou o que ela abriu |
+| #64 | 2 | Entrada e volta: o que sobrou da issue — o `db push` da `013` e a busca de locais |
 | Documentos | 3 | Baratos, e um deles é risco |
 | Decidido, não pendente | 7 | Não fazer é a decisão |
 | Perguntas de produto | 4 | Não se resolvem com código |
@@ -183,11 +184,12 @@ em silêncio: a tela diz "o link já está a caminho" mesmo quando nada saiu.
 
 ## P2 — atrito e qualidade do que existe
 
-### 7. O rascunho do quiz não sobrevive a um refresh
+### 7. ~~O rascunho do quiz não sobrevive a um refresh~~
 
-Quem recarrega na pergunta 9 recomeça. O `rebuild-plan.md` §5 já permite `localStorage`
-como cache do quiz em andamento; não foi implementado. É atrito no meio do caminho
-crítico, e a métrica de conclusão do item 5 vai medi-lo sem explicá-lo.
+**Resolvido em 22 de setembro de 2026** pelo PR
+[#67](https://github.com/Lostren/Sportify/pull/67) (issue #64, critérios 16 a 20): as
+respostas em andamento ficam no `localStorage`, o quiz retoma na primeira pergunta sem
+resposta, e a sessão caída no envio não as perde mais.
 
 ### 8. Nada foi ouvido num leitor de tela
 
@@ -332,7 +334,12 @@ O resultado é que um grupo pode ficar sem ninguém que o edite. O `verifica-ban
 vigia o estado (`B-reverso|public.groups|sem-admin`), mas o app não o impede e a tela só
 avisa. A saída é uma tela de promover, e aí sim faz sentido barrar a saída do último admin.
 
-### 20. Os rádios de endereço podem ter o defeito que o `<select>` tinha
+### 20. ~~Os rádios de endereço podem ter o defeito que o `<select>` tinha~~
+
+**Deixou de existir em 22 de setembro de 2026**: o PR
+[#65](https://github.com/Lostren/Sportify/pull/65) tirou a alternativa "Não sei meu CEP", e com
+ela os rádios de `enderecoModo`. Os rádios do quiz tinham o mesmo defeito, e o PR #67 os
+consertou. O registro original segue abaixo.
 
 Construir o formulário de grupo revelou que um `<select>` controlado não sobrevive ao
 reset de formulário do React 19 — e que o mesmo vale para caixa de seleção. Os dois foram
@@ -352,6 +359,21 @@ deixou `avatar_path` fora do grant de update de propósito.
 
 A lista de membros mostra a inicial do nome no lugar. **Não é defeito, é promessa adiada**
 — mas se a foto for aparecer numa demonstração, o bucket precisa subir antes da v4.
+
+---
+
+## Entrada e volta — a issue #64, em andamento
+
+A primeira leva do plano de UX (`docs/ux/08-plano.md`) que muda comportamento sem esperar o
+redesenho. Os critérios 1 a 23 estão no `main` (PRs #65 a #68, detalhe no `status.md` §5).
+Sobram dois itens, nesta ordem:
+
+1. **`db push` da migration `013` (esporte ativo) em produção**, com o snapshot do
+   `rollback.md` §3.3 antes. Nada no app lê a coluna ainda, então o atraso não quebra nada;
+   só adia o esporte ativo ser mantido.
+2. **Busca de locais, critérios 24 a 33:** "Ver perto de mim" pela localização do navegador,
+   a busca por CEP como alternativa, e o CEP válido gravado na conta. É o último bloco da
+   issue.
 
 ---
 

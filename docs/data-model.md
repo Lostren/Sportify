@@ -67,6 +67,7 @@ create table profiles (
   city_id       uuid references cities(id),
   neighborhood  text,          -- sem feature: o bairro é derivado do CEP na leitura
   postal_code   text check (postal_code ~ '^[0-9]{8}$'),  -- migration 009
+  active_sport_slug text references sports(slug) on delete set null,  -- migration 013
   avatar_path   text,          -- caminho no storage, não URL pública
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -577,11 +578,12 @@ Ver §7.
 | `010` | `groups`, `group_members`, `is_member()`, `is_admin()`, `add_creator_as_admin()`, `group_stats`, RLS | v3 |
 | `011` | `shares_group_with()`, view `public_profiles` | v3 |
 | `012` | `groups.description`, `contact_url`, `meets_days`, `meets_time`; allowlist de domínios | v3 |
-| `013` | `closed_at` em `sport_locations`, ignorada por `nearby_locations` e pela leitura pública (issue #40) | v2 |
-| `014` | `location_reports` | v2 |
-| `015` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
-| `016` | `events`, `event_rsvps` | v4 |
-| `017` | buckets de storage e policies | v4 |
+| `013` | `profiles.active_sport_slug` (o esporte ativo), o trigger que o devolve ao 1º lugar a cada resultado novo e o backfill das contas com resultado (issue #64) — **ainda não aplicada em produção** | #64 |
+| `014` | `closed_at` em `sport_locations`, ignorada por `nearby_locations` e pela leitura pública (issue #40) | v2 |
+| `015` | `location_reports` | v2 |
+| `016` | `messages`, `message_mentions`, `group_reads`, `group_mutes` | v4 |
+| `017` | `events`, `event_rsvps` | v4 |
+| `018` | buckets de storage e policies | v4 |
 
 Quatro migrations não estavam neste plano, e cada uma empurrou o resto um número abaixo.
 As duas de correção da Fase 5 (`004` e `005`) foram as primeiras. Depois a pesquisa de
@@ -605,8 +607,16 @@ e aponta para onde ele já conversa. Ver §5.
 Com ela, `closed_at` e `location_reports` descem três números, e a v4 inteira desce um.
 Ordem se reordena; o que nunca muda de nome é migration já aplicada, e nenhuma destas foi.
 
-Por isso `location_reports`, que o plano original chamava de `009`, é hoje a `012`, e o
-`closed_at` da issue #40 ocupa a `011`.
+A sexta fora do plano, depois das quatro acima e da `012`, é a `013`, do esporte ativo (issue #64, critérios 21 a 23). O
+esporte ativo pertence à conta e só muda por dois caminhos: a escolha explícita da pessoa e
+um resultado novo, que o devolve ao 1º lugar desse resultado. O segundo caminho é um trigger
+em `quiz_submissions`, para a regra não depender de a action lembrar dela. O `update` da
+coluna foi concedido **antes** da tela que o faz (o controle vem com a home), e é a única
+exceção à regra da `005` de o grant crescer junto com a tela: a #64 define que a escolha
+pode ser gravada desde já. Com ela, `closed_at` e `location_reports` descem mais um número.
+
+Por isso `location_reports`, que o plano original chamava de `009`, é hoje a `015`, e o
+`closed_at` da issue #40 ocupa a `014`.
 
 Toda migration cria a tabela **e** habilita RLS com suas políticas, no mesmo arquivo.
 Nunca como passo manual no painel — foi assim que as políticas de `profiles` e
