@@ -150,7 +150,7 @@
         "Voltar à tela de origem e também restaurar o que estava em andamento (respostas, avaliação)",
         "Manter o destino padrão e só explicar, na chegada, por que a pessoa está ali"
       ],
-      "recommendation": ""
+      "recommendation": "Voltar à tela de origem e também restaurar o que estava em andamento (respostas, avaliação)"
     },
     {
       "id": "Q-FLX-02",
@@ -161,7 +161,7 @@
         "Abrir a recuperação por e-mail também para quem está logado",
         "Tela própria que pede a senha atual antes da nova"
       ],
-      "recommendation": ""
+      "recommendation": "Fora desta rodada, por decisão da pessoa responsável pelo produto."
     },
     {
       "id": "Q-FLX-03",
@@ -173,7 +173,7 @@
         "Pedir só o CEP e deduzir a cidade dele",
         "Manter a recusa como está"
       ],
-      "recommendation": ""
+      "recommendation": "Pedir só o CEP e deduzir a cidade dele"
     }
   ],
   "handoff": {

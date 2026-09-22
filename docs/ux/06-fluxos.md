@@ -76,7 +76,7 @@ Severidade **baixa** · comprovado no código · E081, E017, E080
 FLX-01: seis desvios terminam no quiz em branco. Três deles (avaliação sem sessão, link vencido, senha trocada) nem guardam o destino. Relaciona-se a Q-PER-01 (destino de quem entra com histórico) e Q-EMO-03 (respostas do quiz na sessão que cai).
 
 - Voltar à tela de origem em todos os desvios, com o destino guardado
-- Voltar à tela de origem e também restaurar o que estava em andamento (respostas, avaliação)
+- Voltar à tela de origem e também restaurar o que estava em andamento (respostas, avaliação) ← **decidido**
 - Manter o destino padrão e só explicar, na chegada, por que a pessoa está ali
 
 ### Q-FLX-02 · Como quem está logado troca a senha?
@@ -93,7 +93,7 @@ FLX-02: o servidor já sabe a cidade do CEP e recusa o envio pedindo que a pesso
 
 - O sistema ajusta a cidade pela do CEP e avisa
 - O campo oferece "Usar <cidade do CEP>" antes do envio
-- Pedir só o CEP e deduzir a cidade dele
+- Pedir só o CEP e deduzir a cidade dele ← **decidido**
 - Manter a recusa como está
 
 ## Para as próximas fases

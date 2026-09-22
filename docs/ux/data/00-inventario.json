@@ -153,7 +153,7 @@
         "Mostrar esportes na landing",
         "Manter só pelo resultado"
       ],
-      "recommendation": ""
+      "recommendation": "Criar uma listagem de esportes, aberta pelo bloco \"Outros esportes\" da home."
     },
     {
       "id": "Q-INV-03",
@@ -164,7 +164,7 @@
         "Manter e sinalizar o que vem depois",
         "Manter como está"
       ],
-      "recommendation": ""
+      "recommendation": "Manter como está: onde praticar (locais) e com quem (grupos, Buddy Ticket) agora têm porta na home."
     }
   ],
   "handoff": {

@@ -366,9 +366,13 @@ function objectsVisual(p){
   return h;
 }
 function planVisual(p){
-  var decisions = (p.data || {}).decisions || [];
-  if (!decisions.length) return '';
-  return '<div class="sub"><h3>Decisões tomadas</h3><span>registro da discussão</span></div><div class="qs">' + decisions.map(function(d){
+  var d0 = p.data || {}, decisions = d0.decisions || [], waves = d0.waves || [], screens = d0.screens || [], h = '';
+  var scr = {}; screens.forEach(function(s){ scr[s.id] = s; });
+  if (waves.length) h += '<div class="sub"><h3>Ondas de design</h3><span>ordem em que as telas vão para o Claude Design</span></div><div class="qs">' + waves.map(function(w){
+    return '<div class="card q"><span class="tag">' + esc(w.id) + ' · ' + esc(w.name) + '</span><p class="qt">' + md(w.goal) + '</p><ul>' + (w.screens || []).map(function(id){ var s = scr[id] || {}; return '<li><b>' + esc(s.name || id) + '</b>' + (s.status ? ' <span style="color:var(--ink-2)">(' + esc(s.status) + ')</span>' : '') + (s.goal ? '<br><span style="color:var(--ink-2)">' + md(s.goal) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>';
+  }).join('') + '</div>';
+  if (!decisions.length) return h;
+  return h + '<div class="sub"><h3>Decisões tomadas</h3><span>registro da discussão</span></div><div class="qs">' + decisions.map(function(d){
     return '<div class="card q"><span class="tag">' + esc(d.id) + ' · ' + esc(d.question) + '</span><p class="qt">' + md(d.decision) + '</p><p class="qc">' + md(d.rationale) + '</p>' + (d.risk ? '<p class="qc"><b>Risco:</b> ' + md(d.risk) + '</p>' : '') + (d.file ? '<p class="qc"><a href="./' + esc(d.file) + '">Ler decisão completa</a></p>' : '') + '</div>';
   }).join('') + '</div>';
 }

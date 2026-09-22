@@ -138,7 +138,7 @@
         "O convite de dupla, com algum retorno para dentro do produto",
         "Manter os caminhos no mesmo peso"
       ],
-      "recommendation": ""
+      "recommendation": "O resultado termina com um botão para a home, que concentra os próximos passos. O Buddy Ticket sai do resultado e fica só na home."
     },
     {
       "id": "Q-JOR-02",
@@ -149,7 +149,7 @@
         "Mostrar o ranking inteiro e deixar a pessoa procurar",
         "Manter o quiz genérico"
       ],
-      "recommendation": ""
+      "recommendation": "Deixa de existir: sem a página do esporte, o quiz não tem de onde receber o esporte de origem (D26)."
     },
     {
       "id": "Q-JOR-03",
@@ -160,7 +160,7 @@
         "Guardar no servidor a cada pergunta",
         "Manter e avisar antes de sair da página"
       ],
-      "recommendation": ""
+      "recommendation": "Guardar as respostas no navegador até o envio"
     },
     {
       "id": "Q-JOR-04",
@@ -171,7 +171,7 @@
         "Grupos primeiro, com um atalho para o resultado atual no topo",
         "Tirar o histórico do perfil e dar a ele um item próprio no cabeçalho"
       ],
-      "recommendation": ""
+      "recommendation": "O perfil deixa de ser o caminho até o resultado e fica só com os dados da conta; grupos e resultados moram na home e na comunidade."
     }
   ],
   "handoff": {

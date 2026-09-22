@@ -91,7 +91,7 @@ JOR-03: o link da página do esporte leva a `/quiz` sem o esporte, e o resultado
 
 JOR-05: hoje as respostas vivem só na memória da página.
 
-- Guardar as respostas no navegador até o envio
+- Guardar as respostas no navegador até o envio ← **decidido**
 - Guardar no servidor a cada pergunta
 - Manter e avisar antes de sair da página
 

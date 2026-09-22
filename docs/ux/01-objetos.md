@@ -101,7 +101,7 @@ OBJ-04: o histórico promete uma comparação que a interface não permite.
 
 - Mostrar respostas e versão em cada tentativa
 - Mostrar só as respostas e permitir refazer a partir delas
-- Tirar a promessa do texto do histórico
+- Tirar a promessa do texto do histórico ← **decidido**
 
 ### Q-OBJ-05 · Ano de nascimento e cidade continuam obrigatórios no cadastro?
 

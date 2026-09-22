@@ -75,7 +75,7 @@ PER-01 e PER-05: hoje login, cadastro e troca de senha levam todos ao quiz em br
 
 PER-02: o middleware sempre manda para "Entrar".
 
-- Criar conta, com link para entrar
+- Criar conta, com link para entrar ← **decidido**
 - Uma tela só com as duas opções no mesmo peso
 - Manter Entrar e destacar o convite para criar conta
 - Depende da decisão Q-INV-01 (quiz aberto)

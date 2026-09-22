@@ -173,7 +173,7 @@
         "Trocar o local fixo pelos locais reais daquele esporte, sem promessa de aula grátis",
         "Tirar o convite do resultado até existir o parceiro"
       ],
-      "recommendation": ""
+      "recommendation": "Manter a proposta original (aula grátis, local fictício) para apresentar a ideia num evento. Rever antes da divulgação pública ou quando houver um parceiro real."
     },
     {
       "id": "Q-TEL-02",
@@ -184,7 +184,7 @@
         "Ver se combina como ação principal, com os locais promovidos a botão secundário no mesmo bloco",
         "Uma para cada leitor: visitante vê o quiz, quem tem resultado vê os locais (exige ler a sessão, Q-ARQ-02)"
       ],
-      "recommendation": ""
+      "recommendation": "Deixa de existir: a página do esporte sai do produto (D26)."
     },
     {
       "id": "Q-TEL-03",
@@ -195,7 +195,7 @@
         "Uma faixa com alguns esportes do catálogo, ligada à listagem Esportes",
         "Manter só a promessa e os números"
       ],
-      "recommendation": ""
+      "recommendation": "Fora do plano: a landing está sendo feita por fora do produto."
     }
   ],
   "handoff": {

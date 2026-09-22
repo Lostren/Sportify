@@ -148,7 +148,7 @@
         "\"Resultados\" apontando para o histórico, que sai do perfil e ganha página própria",
         "Sem item novo: o nome no cabeçalho vira \"Conta\" e o histórico sobe para o topo do perfil"
       ],
-      "recommendation": ""
+      "recommendation": "Sem item novo na navegação: o resultado mora no bloco 5 da home, a um toque do logo."
     },
     {
       "id": "Q-ARQ-02",
@@ -159,7 +159,7 @@
         "Tornar as páginas públicas dinâmicas e aceitar o custo",
         "Manter duas molduras, mas com os mesmos itens públicos (Esportes, Comunidade) nas duas"
       ],
-      "recommendation": ""
+      "recommendation": "O logo leva à home. As páginas públicas não ganham tratamento de sessão nesta rodada."
     },
     {
       "id": "Q-ARQ-03",
@@ -170,7 +170,7 @@
         "Item \"Onde praticar\" na navegação, que começa pedindo o esporte",
         "Levar do resultado direto aos locais do primeiro lugar"
       ],
-      "recommendation": ""
+      "recommendation": "Continuar dentro do esporte: chega-se aos locais pelo \"Onde praticar\" do esporte ativo, na home."
     },
     {
       "id": "Q-ARQ-04",
@@ -181,7 +181,7 @@
         "\"Aula em dupla\"",
         "Manter \"Buddy Ticket\" como marca e explicar ao lado"
       ],
-      "recommendation": ""
+      "recommendation": "Manter \"Buddy Ticket\" como nome único do recurso em todas as telas."
     },
     {
       "id": "Q-ARQ-05",
@@ -192,7 +192,7 @@
         "Mandar para \"Criar conta\" quando a origem é uma página pública",
         "Abrir a lista de grupos para leitura sem conta, o que muda as regras de acesso do banco"
       ],
-      "recommendation": ""
+      "recommendation": "Fora desta rodada: o visitante sem conta nas páginas públicas não é foco agora."
     }
   ],
   "handoff": {

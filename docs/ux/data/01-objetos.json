@@ -132,7 +132,7 @@
         "\"Tentativa\" para o registro e \"resultado\" só para o conteúdo",
         "Outro nome, validado com quem usa"
       ],
-      "recommendation": ""
+      "recommendation": "\"Resultado\" sempre, com data (\"Resultado de 3 de setembro\"); a lista se chama \"Seus resultados\"."
     },
     {
       "id": "Q-OBJ-02",
@@ -154,7 +154,7 @@
         "Sim, tornando a página dinâmica",
         "Não; trocar o botão por \"Ver meu resultado\" quando houver sessão"
       ],
-      "recommendation": ""
+      "recommendation": "Deixa de existir: a página do esporte sai do produto (D26)."
     },
     {
       "id": "Q-OBJ-04",
@@ -165,7 +165,7 @@
         "Mostrar só as respostas e permitir refazer a partir delas",
         "Tirar a promessa do texto do histórico"
       ],
-      "recommendation": ""
+      "recommendation": "Tirar a promessa do texto do histórico"
     },
     {
       "id": "Q-OBJ-05",
@@ -188,7 +188,7 @@
         "Apagar ambos",
         "Manter como está e oferecer um canal de pedido"
       ],
-      "recommendation": ""
+      "recommendation": "Fora desta rodada; rever antes da divulgação pública."
     }
   ],
   "handoff": {

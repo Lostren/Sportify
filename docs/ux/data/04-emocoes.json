@@ -159,7 +159,7 @@
         "Redesenhar já a entrada de quem tem histórico e medir depois",
         "Instrumentar o login e a abertura do perfil antes"
       ],
-      "recommendation": ""
+      "recommendation": "Não medir agora: o produto ainda não foi divulgado e não tem usuários. Redesenhar entrada e volta com base nas evidências do código."
     },
     {
       "id": "Q-EMO-03",
@@ -170,7 +170,7 @@
         "Trocar a mensagem por uma que diga que as respostas vão se perder, com link para entrar",
         "Manter como está, por ser raro"
       ],
-      "recommendation": ""
+      "recommendation": "Guardar as respostas e, depois de entrar, voltar ao envio com elas"
     }
   ],
   "handoff": {

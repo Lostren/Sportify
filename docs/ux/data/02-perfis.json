@@ -123,7 +123,7 @@
         "Para o perfil com o histórico (S10)",
         "Continuar no quiz, com aviso e link para o resultado guardado"
       ],
-      "recommendation": ""
+      "recommendation": "Para uma tela nova, a home, que vem depois do primeiro resultado. Quem tem conta sem tentativa volta ao quiz."
     },
     {
       "id": "Q-PER-02",
@@ -135,7 +135,7 @@
         "Manter Entrar e destacar o convite para criar conta",
         "Depende da decisão Q-INV-01 (quiz aberto)"
       ],
-      "recommendation": ""
+      "recommendation": "Criar conta, com link para entrar"
     },
     {
       "id": "Q-PER-03",
@@ -146,7 +146,7 @@
         "Quem volta: dar valor ao histórico",
         "Decidir depois de medir com o banco (Q-PER-04)"
       ],
-      "recommendation": ""
+      "recommendation": "Redesenhar entrada e volta juntas, porque o objetivo é reorganizar a experiência inteira."
     },
     {
       "id": "Q-PER-04",
@@ -157,7 +157,7 @@
         "Não; seguir com hipóteses e medir depois",
         "Instrumentar o produto antes (eventos de origem e de funil)"
       ],
-      "recommendation": ""
+      "recommendation": "Não medir agora: o produto ainda não foi divulgado e não tem usuários. Redesenhar entrada e volta com base nas evidências do código."
     }
   ],
   "handoff": {

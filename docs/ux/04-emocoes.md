@@ -91,7 +91,7 @@ EMO-02: tratar o quiz em branco como o pior momento de P4 supõe que a pessoa vo
 
 EMO-03: "Entre de novo para salvar o resultado" (E056) leva a um caminho que apaga as respostas (E037). Depende de Q-JOR-03 (guardar respostas até o envio).
 
-- Guardar as respostas e, depois de entrar, voltar ao envio com elas
+- Guardar as respostas e, depois de entrar, voltar ao envio com elas ← **decidido**
 - Trocar a mensagem por uma que diga que as respostas vão se perder, com link para entrar
 - Manter como está, por ser raro
 
