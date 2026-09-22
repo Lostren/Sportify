@@ -6,12 +6,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
 import { listarCidades } from '@/features/cities/queries'
-import {
-  modoDeEndereco,
-  resolverEndereco,
-  type ModoDeEndereco,
-  type ResolucaoDoEndereco,
-} from '@/features/locations/endereco'
+import { resolverCep } from '@/features/locations/endereco'
 import { origemDaRequisicao } from '@/lib/origem'
 import { createClient } from '@/lib/supabase/server'
 
@@ -41,7 +36,8 @@ import {
  * O perfil **não** é inserido aqui. Ele nasce do trigger `on_auth_user_created`
  * (migration 002), na mesma transação do insert em `auth.users`. É o que elimina o
  * cadastro em dois passos que deixava conta sem perfil quando o segundo falhava;
- * daí os dados do perfil viajarem como metadado do signup.
+ * daí o nome viajar como metadado do signup. Ano de nascimento, cidade e CEP não viajam
+ * mais (D02 do plano de UX): o trigger grava os três como `null`.
  */
 export async function cadastrar(
   _estadoAnterior: EstadoDoCadastro,
@@ -51,42 +47,20 @@ export async function cadastrar(
     displayName: texto(formData, 'displayName'),
     email: texto(formData, 'email'),
     password: texto(formData, 'password'),
-    birthYear: texto(formData, 'birthYear'),
-    cityId: texto(formData, 'cityId'),
-    enderecoModo: modoDeEndereco(texto(formData, 'enderecoModo')),
-    cep: texto(formData, 'cep'),
-    bairro: texto(formData, 'bairro'),
   }
 
   // Devolvido em qualquer saída de erro, para o usuário não redigitar tudo. Sem a senha.
-  const valores = {
-    displayName: bruto.displayName,
-    email: bruto.email,
-    birthYear: bruto.birthYear,
-    cityId: bruto.cityId,
-    enderecoModo: bruto.enderecoModo,
-    cep: bruto.cep,
-    bairro: bruto.bairro,
-  }
+  const valores = { displayName: bruto.displayName, email: bruto.email }
 
   const destino = caminhoSeguro(texto(formData, 'proximo'))
 
   const resultado = esquemaDeCadastro.safeParse(bruto)
 
-  // O endereço é resolvido mesmo quando o Zod já reprovou: quem errou o ano de nascimento
-  // e o CEP na mesma tentativa precisa ver os dois erros de uma vez, e não um por envio.
-  const endereco = await enderecoDoFormulario(bruto)
-
-  if (!resultado.success || !endereco.ok) {
-    const erros: NonNullable<EstadoDoCadastro['erros']> = resultado.success
-      ? {}
-      : resultado.error.flatten().fieldErrors
-    if (!endereco.ok) erros[endereco.campo] = [endereco.mensagem]
-
+  if (!resultado.success) {
     return {
       status: 'erro',
       mensagem: 'Confira os campos destacados.',
-      erros,
+      erros: resultado.error.flatten().fieldErrors,
       valores,
     }
   }
@@ -101,9 +75,6 @@ export async function cadastrar(
       // `profiles`, não os do formulário — é o contrato com o SQL.
       data: {
         display_name: resultado.data.displayName,
-        birth_year: resultado.data.birthYear,
-        city_id: resultado.data.cityId,
-        postal_code: endereco.postalCode,
       },
       emailRedirectTo: `${origemDaRequisicao(await headers())}/auth/callback?proximo=${encodeURIComponent(destino)}`,
     },
@@ -142,29 +113,6 @@ export async function cadastrar(
 function texto(formData: FormData, campo: string): string {
   const valor = formData.get(campo)
   return typeof valor === 'string' ? valor : ''
-}
-
-/**
- * O endereço do formulário virando o CEP que `profiles.postal_code` guarda.
- *
- * A cidade escolhida importa nos dois caminhos: no do bairro, para procurar o bairro na
- * cidade certa; no do CEP, para recusar um CEP de outra cidade em vez de gravar um perfil
- * que diz duas coisas diferentes sobre onde a pessoa mora.
- */
-async function enderecoDoFormulario(bruto: {
-  cityId: string
-  enderecoModo: ModoDeEndereco
-  cep: string
-  bairro: string
-}): Promise<ResolucaoDoEndereco> {
-  const cidade = (await listarCidades()).find((c) => c.id === bruto.cityId)?.name ?? null
-
-  return resolverEndereco({
-    modo: bruto.enderecoModo,
-    cep: bruto.cep,
-    bairro: bruto.bairro,
-    cidade,
-  })
 }
 
 function mensagemDoErro(error: AuthError): string {
@@ -337,18 +285,22 @@ export async function definirNovaSenha(
 }
 
 /**
- * Salva nome, ano de nascimento e cidade.
+ * Salva nome, ano de nascimento e CEP, e a cidade que sai do CEP.
  *
- * O `update` alcança **só** estas três colunas, e não porque esta função se contém: a
- * migration 005 concede `update` coluna a coluna, então o Postgres recusa qualquer
+ * A cidade não é perguntada (D05 do plano de UX): `city_id` é a cidade do CEP, ou `null`
+ * quando a pessoa deixa o CEP em branco. Assim a conta nunca diz duas coisas diferentes
+ * sobre onde a pessoa está.
+ *
+ * O `update` alcança **só** estas quatro colunas, e não porque esta função se contém: as
+ * migrations 005 e 009 concedem `update` coluna a coluna, então o Postgres recusa qualquer
  * outra por falta de privilégio antes de olhar a política. É a mesma defesa em camadas
  * de `quiz_submissions.feedback`.
  *
  * O `eq('id', …)` é redundante com a política de RLS e está aqui de propósito — regra 3
  * do rebuild-plan: RLS é a última linha, não a única.
  *
- * Fica na tela em vez de redirecionar para `/perfil`: a pessoa que mudou só o ano de
- * nascimento precisa ouvir que salvou, e não procurar o número na tela seguinte para
+ * Fica na tela em vez de redirecionar para `/perfil`: a pessoa que mudou só o CEP
+ * precisa ouvir que salvou, e não procurar o número na tela seguinte para
  * deduzir. O `role="status"` do formulário é o que anuncia isso a quem usa leitor de
  * tela.
  */
@@ -359,20 +311,20 @@ export async function atualizarPerfil(
   const bruto = {
     displayName: texto(formData, 'displayName'),
     birthYear: texto(formData, 'birthYear'),
-    cityId: texto(formData, 'cityId'),
-    enderecoModo: modoDeEndereco(texto(formData, 'enderecoModo')),
     cep: texto(formData, 'cep'),
-    bairro: texto(formData, 'bairro'),
   }
 
   const resultado = esquemaDePerfil.safeParse(bruto)
-  const endereco = await enderecoDoFormulario(bruto)
 
-  if (!resultado.success || !endereco.ok) {
+  // O CEP é resolvido mesmo quando o Zod já reprovou: quem errou o nome e o CEP na mesma
+  // tentativa precisa ver os dois erros de uma vez, e não um por envio.
+  const cep = await resolverCep(bruto.cep)
+
+  if (!resultado.success || !cep.ok) {
     const erros: NonNullable<EstadoDoPerfil['erros']> = resultado.success
       ? {}
       : resultado.error.flatten().fieldErrors
-    if (!endereco.ok) erros[endereco.campo] = [endereco.mensagem]
+    if (!cep.ok) erros.cep = [cep.mensagem]
 
     return {
       status: 'erro',
@@ -398,28 +350,31 @@ export async function atualizarPerfil(
     }
   }
 
+  // O nome da cidade vem de `data/ceps/*.json` e é o mesmo de `cities.name`: as quatro
+  // cidades dos arquivos são as quatro da tabela. Se um dia divergirem, o CEP é gravado sem
+  // cidade, em vez de recusar quem digitou um CEP válido.
+  const cityId = cep.cidade
+    ? ((await listarCidades()).find((cidade) => cidade.name === cep.cidade)?.id ?? null)
+    : null
+
   const { error } = await supabase
     .from('profiles')
     .update({
       display_name: resultado.data.displayName,
       birth_year: resultado.data.birthYear,
-      city_id: resultado.data.cityId,
-      postal_code: endereco.postalCode,
+      city_id: cityId,
+      postal_code: cep.postalCode,
     })
     .eq('id', user.id)
 
   if (error) {
     console.error('[auth] falha ao salvar o perfil', { code: error.code, message: error.message })
 
-    // `23503` é violação de chave estrangeira: uuid com forma válida que não é cidade
-    // nenhuma. O Zod checa o formato, não a existência — e o `<select>` só oferece as
-    // que existem, então quem chega aqui não veio pela tela.
-    const mensagem =
-      error.code === '23503'
-        ? 'Escolha uma cidade da lista.'
-        : 'Não foi possível salvar agora. Tente de novo em instantes.'
-
-    return { status: 'erro', mensagem, valores: bruto }
+    return {
+      status: 'erro',
+      mensagem: 'Não foi possível salvar agora. Tente de novo em instantes.',
+      valores: bruto,
+    }
   }
 
   // O cabeçalho de toda tela com sessão mostra o nome, e é renderizado no servidor:

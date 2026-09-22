@@ -1,14 +1,11 @@
 import { z } from 'zod'
 
 /**
- * Entrada do cadastro: nome, e-mail, senha, ano de nascimento e cidade. Continua sem rua,
- * número e complemento, que no protótipo traziam junto o modal de conflito de CEP e um bom
- * volume de PII — o escopo do rebuild-plan §8 cresceu em um campo, e não em um endereço.
- *
- * O CEP entrou em 19 de setembro de 2026 (issue #37) e **não** está aqui: ele é validado
- * contra `data/ceps/*.json`, que é I/O, e o Zod é síncrono. Quem cuida dele é
- * `resolverEndereco`, em `@/features/locations/endereco`, e o erro que ele devolve entra no
- * mesmo `fieldErrors` que sai daqui.
+ * Entrada do cadastro: nome, e-mail e senha, e nada mais (D01 e D02 do plano de UX,
+ * `docs/ux/08-plano.md`). Ano de nascimento, cidade e CEP saíram porque nenhum dos três
+ * entra no cálculo do resultado, e pedi-los antes da primeira pergunta do quiz era o pior
+ * momento de quem está chegando. O CEP passou a ser pedido onde tem uso visível: na busca
+ * de locais, e opcionalmente na edição do perfil.
  *
  * Os limites espelham as constraints de `profiles` (migration 002) de propósito: o
  * trigger `handle_new_user` saneia metadado inválido em vez de recusar — se ele
@@ -16,39 +13,14 @@ import { z } from 'zod'
  * Ou seja: o banco nunca vai rejeitar o que passar daqui, então é aqui que a
  * mensagem de erro precisa ser boa.
  */
-/**
- * Os três campos que descrevem a pessoa e que o Zod consegue validar sozinho, compartilhados
- * pelo cadastro e pela edição de perfil — o endereço é o quarto, e não cabe aqui pelo motivo
- * acima. Escritos uma vez só de propósito: eles espelham as constraints de
- * `profiles`, e duas cópias das mesmas faixas garantiriam apenas que um dia elas
- * discordariam entre si — e, pior, do banco.
- */
-const CAMPOS_DO_PERFIL = {
-  displayName: z
-    .string()
-    .trim()
-    .min(2, 'Use pelo menos 2 caracteres.')
-    .max(40, 'No máximo 40 caracteres.'),
-
-  // Vem do `<input type="number">` como string. O `pipe` existe para que campo vazio
-  // diga "informe o ano" em vez de "esperado número, recebido string".
-  birthYear: z
-    .string()
-    .trim()
-    .min(1, 'Informe seu ano de nascimento.')
-    .pipe(
-      z.coerce
-        .number()
-        .int('Use só os quatro dígitos do ano.')
-        .min(1900, 'Ano entre 1900 e 2020.')
-        .max(2020, 'Ano entre 1900 e 2020.'),
-    ),
-
-  cityId: z.string().uuid('Escolha uma cidade da lista.'),
-}
+const displayName = z
+  .string()
+  .trim()
+  .min(2, 'Use pelo menos 2 caracteres.')
+  .max(40, 'No máximo 40 caracteres.')
 
 export const esquemaDeCadastro = z.object({
-  ...CAMPOS_DO_PERFIL,
+  displayName,
 
   email: z.string().trim().toLowerCase().email('E-mail inválido.'),
 
@@ -62,15 +34,40 @@ export const esquemaDeCadastro = z.object({
 export type CamposDoCadastro = z.infer<typeof esquemaDeCadastro>
 
 /**
- * Edição do perfil: os mesmos campos do cadastro, sem e-mail e sem senha.
+ * Edição do perfil: nome e, opcional, o ano de nascimento.
  *
- * Os dois ficam de fora porque não são edição de perfil — trocar e-mail exige confirmar
- * o novo endereço antes de ele valer, e trocar senha tem tela e fluxo próprios. Metê-los
- * num formulário que salva tudo de uma vez faria uma das duas coisas: ou salvar em
- * silêncio um e-mail que ainda não vale, ou desfazer o resto quando a confirmação
- * falhasse.
+ * O ano é opcional porque o cadastro deixou de pedi-lo (D02): exigi-lo aqui faria a
+ * primeira edição de perfil cobrar de volta o dado que o cadastro dispensou. Campo vazio
+ * vira `null`, que a coluna aceita desde a migration 002.
+ *
+ * A cidade não está aqui: ela sai do CEP, e o CEP é validado contra `data/ceps/*.json`,
+ * que é I/O — o Zod é síncrono. Quem cuida dele é `resolverCep`, em
+ * `@/features/locations/endereco`, e o erro que ele devolve entra no mesmo `fieldErrors`.
+ *
+ * E-mail e senha ficam de fora porque não são edição de perfil — trocar e-mail exige
+ * confirmar o novo endereço antes de ele valer, e trocar senha tem tela e fluxo próprios.
  */
-export const esquemaDePerfil = z.object(CAMPOS_DO_PERFIL)
+export const esquemaDePerfil = z.object({
+  displayName,
+
+  // Vem do `<input type="number">` como string. Vazio é "não informado"; o resto passa
+  // pelas mesmas faixas da constraint de `profiles.birth_year`. `preprocess` em vez de
+  // `z.coerce`: a coerção transformaria o `null` do campo vazio em 0, e o 0 seria recusado
+  // como ano fora da faixa.
+  birthYear: z.preprocess(
+    (valor) => {
+      if (typeof valor !== 'string') return valor
+      const aparado = valor.trim()
+      return aparado === '' ? null : Number(aparado)
+    },
+    z
+      .number({ invalid_type_error: 'Use só os quatro dígitos do ano.' })
+      .int('Use só os quatro dígitos do ano.')
+      .min(1900, 'Ano entre 1900 e 2020.')
+      .max(2020, 'Ano entre 1900 e 2020.')
+      .nullable(),
+  ),
+})
 
 /**
  * Entrada. Sem mínimo de tamanho na senha de propósito: a regra de força vale para

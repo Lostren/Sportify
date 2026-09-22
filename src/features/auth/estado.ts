@@ -7,17 +7,8 @@
  */
 import type { EstadoDeFormulario } from '@/lib/formulario'
 
-/**
- * Os campos de endereço, compartilhados pelo cadastro e pela edição de perfil.
- *
- * São três para um dado só: `enderecoModo` diz por qual dos dois caminhos a pessoa foi, e
- * `cep` e `bairro` são as duas entradas possíveis. O que sai deles é um CEP — ver
- * `resolverEndereco` em `@/features/locations/endereco`.
- */
-type CamposDoEndereco = 'enderecoModo' | 'cep' | 'bairro'
-
 export type EstadoDoCadastro = EstadoDeFormulario<
-  'displayName' | 'email' | 'password' | 'birthYear' | 'cityId' | CamposDoEndereco,
+  'displayName' | 'email' | 'password',
   'confirmar-email'
 >
 
@@ -27,10 +18,8 @@ export type EstadoDaRecuperacao = EstadoDeFormulario<'email', 'enviado'>
 
 export type EstadoDaNovaSenha = EstadoDeFormulario<'password' | 'confirmacao', never>
 
-export type EstadoDoPerfil = EstadoDeFormulario<
-  'displayName' | 'birthYear' | 'cityId' | CamposDoEndereco,
-  'salvo'
->
+/** O CEP é o único dado de endereço: a cidade sai dele (D05 do plano de UX). */
+export type EstadoDoPerfil = EstadoDeFormulario<'displayName' | 'birthYear' | 'cep', 'salvo'>
 
 export const ESTADO_INICIAL_DO_CADASTRO: EstadoDoCadastro = { status: 'inicial' }
 export const ESTADO_INICIAL_DA_ENTRADA: EstadoDaEntrada = { status: 'inicial' }

@@ -4,18 +4,12 @@ import Link from 'next/link'
 import { useActionState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { SelectField, TextField } from '@/components/ui/field'
-import type { Cidade } from '@/features/cities/queries'
+import { TextField } from '@/components/ui/field'
 
 import { cadastrar } from '../actions'
 import { ESTADO_INICIAL_DO_CADASTRO } from '../estado'
-import { CampoDeEndereco } from './campo-de-endereco'
-import { useSelectDoServidor } from '@/lib/usar-valor-do-servidor'
 
 type Props = {
-  cidades: readonly Cidade[]
-  /** Os bairros de cada cidade, para quem não souber o próprio CEP. */
-  bairrosPorCidade: Record<string, string[]>
   /** Já saneado pela página; viaja escondido para sobreviver ao POST. */
   proximo: string
 }
@@ -24,13 +18,12 @@ type Props = {
  * `<form action={...}>` de verdade: submit por Enter, gerenciador de senha do
  * navegador funcionando e envio mesmo antes de o JavaScript carregar. No protótipo
  * era um `onclick` em `<div>`, que não é nada disso.
+ *
+ * Três campos só: nome, e-mail e senha (D01 e D02 do plano de UX). O que o quiz não usa
+ * não é pedido antes dele.
  */
-export function FormularioDeCadastro({ cidades, bairrosPorCidade, proximo }: Props) {
+export function FormularioDeCadastro({ proximo }: Props) {
   const [estado, acao, pendente] = useActionState(cadastrar, ESTADO_INICIAL_DO_CADASTRO)
-
-  // Controlado porque o campo de endereço mostra os bairros desta cidade, e precisa saber
-  // qual é antes do envio.
-  const [cityId, setCityId, refCidade] = useSelectDoServidor(estado.valores?.cityId ?? '')
 
   if (estado.status === 'confirmar-email') {
     return (
@@ -99,50 +92,6 @@ export function FormularioDeCadastro({ cidades, bairrosPorCidade, proximo }: Pro
         minLength={8}
         dica="Pelo menos 8 caracteres."
         erro={estado.erros?.password}
-      />
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
-          label="Ano de nascimento"
-          name="birthYear"
-          type="number"
-          inputMode="numeric"
-          autoComplete="bday-year"
-          required
-          min={1900}
-          max={2020}
-          placeholder="1998"
-          defaultValue={estado.valores?.birthYear}
-          erro={estado.erros?.birthYear}
-        />
-
-        <SelectField
-          label="Cidade"
-          name="cityId"
-          autoComplete="address-level2"
-          required
-          placeholder="Escolha…"
-          ref={refCidade}
-          value={cityId}
-          onChange={(evento) => setCityId(evento.target.value)}
-          erro={estado.erros?.cityId}
-          opcoes={cidades.map((cidade) => ({
-            value: cidade.id,
-            label: `${cidade.name} — ${cidade.state}`,
-          }))}
-        />
-      </div>
-
-      <CampoDeEndereco
-        bairrosPorCidade={bairrosPorCidade}
-        cityId={cityId}
-        doServidor={{
-          modo: estado.valores?.enderecoModo === 'bairro' ? 'bairro' : 'cep',
-          cep: estado.valores?.cep ?? '',
-          bairro: estado.valores?.bairro ?? '',
-        }}
-        erroCep={estado.erros?.cep}
-        erroBairro={estado.erros?.bairro}
       />
 
       <Button type="submit" disabled={pendente} aria-busy={pendente} className="w-full">

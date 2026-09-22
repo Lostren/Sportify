@@ -41,7 +41,9 @@ function clientePublico(): SupabaseClient {
 }
 
 /** Sessão de verdade, como `authenticated`: o que este cliente lê, a RLS deixou ler. */
-async function clienteDoUsuario(usuario: UsuarioDeTeste): Promise<SupabaseClient> {
+async function clienteDoUsuario(
+  usuario: Pick<UsuarioDeTeste, 'email' | 'senha'>,
+): Promise<SupabaseClient> {
   const { url, anon } = chaves()
   const cliente = createClient(url, anon, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -63,7 +65,8 @@ export function emailUnico(prefixo: string): string {
 /**
  * Um CEP de Cariacica, que é a cidade que `primeiraCidade()` devolve (a lista vem ordenada
  * por nome). Fica junto de propósito: se a ordem mudar, é aqui que o par cidade/CEP volta a
- * concordar — e a tela de edição de perfil recusa um CEP de outra cidade.
+ * concordar — a edição de perfil grava a cidade que sai do CEP, e a conta de teste nasce do
+ * mesmo jeito.
  */
 export const CEP_DA_PRIMEIRA_CIDADE = '29140010'
 
@@ -175,6 +178,34 @@ export async function ultimaSubmissaoId(usuario: UsuarioDeTeste): Promise<string
 
   if (error) throw new Error(`[e2e] não achei submissão de ${usuario.email}: ${error.message}`)
   return (data as { id: string }).id
+}
+
+/**
+ * Os dados pessoais e de endereço gravados em `profiles`, lidos com a sessão da própria
+ * pessoa — o mesmo caminho do app, pela mesma RLS.
+ *
+ * Recebe só e-mail e senha porque o teste do cadastro cria a conta pela tela e não conhece o
+ * id.
+ */
+export async function dadosDoPerfil(
+  usuario: Pick<UsuarioDeTeste, 'email' | 'senha'>,
+): Promise<{ birthYear: number | null; cityId: string | null; postalCode: string | null }> {
+  const { data, error } = await (
+    await clienteDoUsuario(usuario)
+  )
+    .from('profiles')
+    .select('birth_year, city_id, postal_code')
+    .single()
+
+  if (error)
+    throw new Error(`[e2e] não consegui ler o perfil de ${usuario.email}: ${error.message}`)
+
+  const linha = data as {
+    birth_year: number | null
+    city_id: string | null
+    postal_code: string | null
+  }
+  return { birthYear: linha.birth_year, cityId: linha.city_id, postalCode: linha.postal_code }
 }
 
 async function tokenDe(usuario: UsuarioDeTeste): Promise<string> {

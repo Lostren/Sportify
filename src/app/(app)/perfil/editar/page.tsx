@@ -4,8 +4,6 @@ import { redirect } from 'next/navigation'
 
 import { FormularioDePerfil } from '@/features/auth/components/formulario-perfil'
 import { perfilCompleto } from '@/features/auth/queries'
-import { listarCidades } from '@/features/cities/queries'
-import { bairrosPorCidade } from '@/features/locations/endereco'
 
 export const metadata: Metadata = {
   title: 'Editar perfil',
@@ -17,33 +15,28 @@ export const metadata: Metadata = {
  * existia, então trocar de cidade exigia mexer no banco.
  */
 export default async function EditarPerfilPage() {
-  const [perfil, cidades] = await Promise.all([perfilCompleto(), listarCidades()])
+  const perfil = await perfilCompleto()
 
   // Não é checagem de sessão — disso cuida o middleware. É o caso raro de o perfil não
   // ser legível: um formulário sem os valores atuais salvaria por cima do que existe.
   if (!perfil) redirect('/perfil')
-
-  const bairros = await bairrosPorCidade(cidades)
 
   return (
     <div className="mx-auto max-w-xl space-y-8">
       <header className="space-y-2">
         <h1 className="text-3xl font-black tracking-tight">Editar perfil</h1>
         <p className="text-text-2 text-sm">
-          A cidade não entra na conta do quiz: quem decide se mar, montanha e academia estão ao seu
-          alcance são as suas respostas, não o seu município. Ela está aqui para o dia em que o
-          Sportify indicar onde praticar — então mudá-la não altera resultado nenhum, nem os já
-          gravados nem os próximos.
+          O CEP não entra na conta do quiz: quem decide se mar, montanha e academia estão ao seu
+          alcance são as suas respostas, não o seu endereço. Ele serve para a busca de locais abrir
+          já ordenada por distância, então mudá-lo não altera resultado nenhum, nem os já gravados
+          nem os próximos.
         </p>
       </header>
 
       <FormularioDePerfil
-        cidades={cidades}
-        bairrosPorCidade={bairros}
         atual={{
           displayName: perfil.displayName,
           birthYear: perfil.birthYear,
-          cityId: perfil.cityId,
           postalCode: perfil.postalCode,
         }}
       />
