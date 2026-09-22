@@ -219,7 +219,7 @@ test('a tela de locais leva à comunidade, pelo local e pelo esporte', async ({ 
 
 /**
  * A tela de locais é pública e `/comunidade/novo` não. O visitante sem sessão não pode
- * cair num 404 nem numa tela vazia: o middleware o manda ao login guardando o destino,
+ * cair num 404 nem numa tela vazia: o middleware o manda ao cadastro guardando o destino,
  * e ele volta para o formulário certo depois de entrar.
  */
 test('visitante que clica em criar grupo entra e volta para o local certo', async ({
@@ -235,6 +235,9 @@ test('visitante que clica em criar grupo entra e volta para o local certo', asyn
   const destino = await criar.getAttribute('href')
   await criar.click()
 
+  // Cai no cadastro, e quem já tem conta segue pelo "Entrar" dele, que leva o destino junto.
+  await expect(page).toHaveURL(`/cadastro?proximo=${encodeURIComponent(destino ?? '')}`)
+  await page.getByRole('link', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(`/entrar?proximo=${encodeURIComponent(destino ?? '')}`)
 
   await page.getByLabel('E-mail').fill(usuario.email)

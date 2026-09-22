@@ -1,4 +1,4 @@
-import { entrar, expect, responderOQuiz, test } from './apoio/fixtures'
+import { entrar, expect, preencherEntrada, responderOQuiz, test } from './apoio/fixtures'
 import {
   apagarUsuario,
   criarUsuarioConfirmado,
@@ -125,5 +125,30 @@ test('o permalink exige sessão', async ({ page }) => {
   const rota = '/resultado/00000000-0000-4000-8000-000000000000'
   await page.goto(rota)
 
+  await expect(page).toHaveURL(`/cadastro?proximo=${encodeURIComponent(rota)}`)
+})
+
+/**
+ * Quem perde a sessão olhando o próprio resultado e tenta avaliá-lo volta ao mesmo
+ * resultado depois de entrar (critério 13 da #64), e não à página inicial, que aqui seria
+ * outra tentativa: a mais recente.
+ */
+test('avaliar sem sessão e entrar devolve ao mesmo resultado', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+
+  await responderOQuiz(page, 0)
+  const antiga = await ultimaSubmissaoId(usuario)
+  await responderOQuiz(page, 1)
+
+  const rota = `/resultado/${antiga}`
+  await page.goto(rota)
+  await page.context().clearCookies()
+
+  await page.getByRole('button', { name: /Faz sentido/ }).click()
+
   await expect(page).toHaveURL(`/entrar?proximo=${encodeURIComponent(rota)}`)
+  await preencherEntrada(page, usuario)
+
+  await expect(page).toHaveURL(rota)
+  await expect(page.getByText('não é a sua tentativa mais recente')).toBeVisible()
 })

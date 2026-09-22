@@ -1,13 +1,21 @@
 import type { Metadata } from 'next'
 
 import { FormularioDeRecuperacao } from '@/features/auth/components/formulario-recuperar-senha'
+import { caminhoSeguro } from '@/features/auth/proximo'
 
 export const metadata: Metadata = {
   title: 'Recuperar senha',
   description: 'Receba um link para definir uma nova senha no Sportify.',
 }
 
-export default function RecuperarSenhaPage() {
+/** Quem já tem sessão nem chega aqui — o middleware manda para a página inicial. */
+export default async function RecuperarSenhaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ proximo?: string }>
+}) {
+  const { proximo } = await searchParams
+
   return (
     <>
       <div className="space-y-2">
@@ -17,7 +25,7 @@ export default function RecuperarSenhaPage() {
         </p>
       </div>
 
-      <FormularioDeRecuperacao />
+      <FormularioDeRecuperacao proximo={caminhoSeguro(proximo)} />
     </>
   )
 }

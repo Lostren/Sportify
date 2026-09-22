@@ -17,7 +17,8 @@ import type {
   EstadoDoCadastro,
   EstadoDoPerfil,
 } from './estado'
-import { caminhoSeguro, DESTINO_PADRAO, ROTA_DA_NOVA_SENHA } from './proximo'
+import { paginaInicial } from './pagina-inicial'
+import { caminhoSeguro, comProximo, ROTA_DA_NOVA_SENHA, ROTA_DO_QUIZ } from './proximo'
 import {
   esquemaDeCadastro,
   esquemaDeEntrada,
@@ -52,7 +53,9 @@ export async function cadastrar(
   // Devolvido em qualquer saída de erro, para o usuário não redigitar tudo. Sem a senha.
   const valores = { displayName: bruto.displayName, email: bruto.email }
 
-  const destino = caminhoSeguro(texto(formData, 'proximo'))
+  // Sem destino guardado, o quiz. É a página inicial de toda conta nova — ela ainda não
+  // tem resultado —, e dizer isso direto poupa a consulta de `paginaInicial`.
+  const destino = caminhoSeguro(texto(formData, 'proximo')) ?? ROTA_DO_QUIZ
 
   const resultado = esquemaDeCadastro.safeParse(bruto)
 
@@ -166,7 +169,7 @@ export async function entrar(
 
   const supabase = await createClient()
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: resultado.data.email,
     password: resultado.data.password,
   })
@@ -186,7 +189,8 @@ export async function entrar(
   }
 
   revalidatePath('/', 'layout')
-  redirect(destino)
+  // Destino guardado vence; sem ele, ou com um descartado, a página inicial.
+  redirect(destino ?? (await paginaInicial(supabase, data.user.id)))
 }
 
 /**
@@ -194,12 +198,16 @@ export async function entrar(
  *
  * Responde igual para e-mail cadastrado e não cadastrado — mesma razão da mensagem
  * única no login, e por isso o erro do Supabase é engolido em vez de exibido.
+ *
+ * O destino guardado viaja dentro do link, como `proximo` da própria `/nova-senha`: quem
+ * esqueceu a senha no meio de um desvio termina a troca onde ia antes (critério 14 da #64).
  */
 export async function pedirRecuperacaoDeSenha(
   _estadoAnterior: EstadoDaRecuperacao,
   formData: FormData,
 ): Promise<EstadoDaRecuperacao> {
   const bruto = { email: texto(formData, 'email') }
+  const destino = caminhoSeguro(texto(formData, 'proximo'))
 
   const resultado = esquemaDePedidoDeRecuperacao.safeParse(bruto)
 
@@ -215,7 +223,7 @@ export async function pedirRecuperacaoDeSenha(
   const supabase = await createClient()
 
   const { error } = await supabase.auth.resetPasswordForEmail(resultado.data.email, {
-    redirectTo: `${origemDaRequisicao(await headers())}/auth/callback?proximo=${encodeURIComponent(ROTA_DA_NOVA_SENHA)}`,
+    redirectTo: `${origemDaRequisicao(await headers())}/auth/callback?proximo=${encodeURIComponent(comProximo(ROTA_DA_NOVA_SENHA, destino))}`,
   })
 
   if (error) {
@@ -243,6 +251,7 @@ export async function definirNovaSenha(
     password: texto(formData, 'password'),
     confirmacao: texto(formData, 'confirmacao'),
   }
+  const destino = caminhoSeguro(texto(formData, 'proximo'))
 
   const resultado = esquemaDeNovaSenha.safeParse(bruto)
 
@@ -281,7 +290,7 @@ export async function definirNovaSenha(
   }
 
   revalidatePath('/', 'layout')
-  redirect(DESTINO_PADRAO)
+  redirect(destino ?? (await paginaInicial(supabase, user.id)))
 }
 
 /**

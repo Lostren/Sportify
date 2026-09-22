@@ -1,4 +1,4 @@
-import { expect, test } from './apoio/fixtures'
+import { contaComResultado, expect, test } from './apoio/fixtures'
 import { esperarMensagemPara, linkDoEmail, temMensagemPara } from './apoio/mailpit'
 import { apagarUsuarioPorEmail, dadosDoPerfil, emailUnico, SENHA_PADRAO } from './apoio/supabase'
 
@@ -53,6 +53,43 @@ test('cadastro cria a conta e entra, sem passo de e-mail', async ({ page }) => {
 })
 
 /**
+ * Quem cai no cadastro vindo de uma tela que exige conta volta para ela depois de criar a
+ * conta (critérios 10 e 11 da #64). Sem destino, o cadastro vai ao quiz: o teste acima.
+ */
+test('criar conta com destino guardado leva a ele', async ({ page }) => {
+  const email = emailUnico('destino')
+
+  await page.goto('/perfil/editar')
+  await expect(page).toHaveURL('/cadastro?proximo=%2Fperfil%2Feditar')
+
+  await page.getByLabel('Nome').fill('Bia Lima')
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByLabel('Senha', { exact: true }).fill(SENHA_PADRAO)
+  await page.getByRole('button', { name: 'Criar conta' }).click()
+
+  await expect(page).toHaveURL(/\/perfil\/editar$/)
+
+  await apagarUsuarioPorEmail(email)
+})
+
+/** Critério 12 da #64, pelo cadastro: a página inicial de uma conta nova é o quiz. */
+test('criar conta com destino para fora do site leva ao quiz', async ({ page }) => {
+  const email = emailUnico('hostil')
+
+  await page.goto(`/cadastro?proximo=${encodeURIComponent('https://evil.com')}`)
+
+  await page.getByLabel('Nome').fill('Caio Reis')
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByLabel('Senha', { exact: true }).fill(SENHA_PADRAO)
+  await page.getByRole('button', { name: 'Criar conta' }).click()
+
+  await expect(page).toHaveURL(/\/quiz$/)
+  expect(new URL(page.url()).host).toBe('127.0.0.1:3000')
+
+  await apagarUsuarioPorEmail(email)
+})
+
+/**
  * O preço da confirmação desligada, medido em vez de suposto.
  *
  * Com confirmação **ligada**, o Supabase responde a e-mail já cadastrado exatamente
@@ -85,8 +122,13 @@ test('cadastro com e-mail já usado avisa, e não cria conta nova', async ({ pag
  * confirmação e que continuam valendo: que o `redirect_to` carrega o destino montado
  * pela Server Action, e que a allowlist do `config.toml` o aceita — fora dela, o
  * Supabase troca em silêncio pelo `site_url`, e o usuário aterrissa no lugar errado.
+ *
+ * Sem destino guardado, a troca termina na página inicial (critério 14 da #64). A conta tem
+ * resultado para a página inicial não coincidir com o quiz.
  */
 test('recuperação de senha fecha o ciclo pelo e-mail', async ({ page, usuario }) => {
+  const inicial = await contaComResultado(page, usuario)
+
   await page.goto('/recuperar-senha')
   await page.getByLabel('E-mail').fill(usuario.email)
   await page.getByRole('button', { name: 'Enviar link' }).click()
@@ -112,7 +154,7 @@ test('recuperação de senha fecha o ciclo pelo e-mail', async ({ page, usuario 
   await page.getByLabel('Repita a nova senha').fill(nova)
   await page.getByRole('button', { name: 'Salvar senha' }).click()
 
-  await expect(page).toHaveURL(/\/quiz$/)
+  await expect(page).toHaveURL(inicial)
 
   // A senha antiga tem que passar a ser recusada: sem isto o teste provaria só que a
   // tela não deu erro, não que a troca aconteceu.
@@ -121,8 +163,8 @@ test('recuperação de senha fecha o ciclo pelo e-mail', async ({ page, usuario 
 
   // Esperar o estado anônimo aparecer, e não só clicar: o POST do logout ainda está em
   // voo, e navegar antes dele terminar leva `/entrar` a redirecionar de volta para
-  // `/quiz` — a tela de login nem chega a existir, e o teste falha achando que o campo
-  // sumiu.
+  // a página inicial — a tela de login nem chega a existir, e o teste falha achando que o
+  // campo sumiu.
   await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible()
 
   await page.goto('/entrar')
@@ -131,6 +173,67 @@ test('recuperação de senha fecha o ciclo pelo e-mail', async ({ page, usuario 
   await page.getByRole('button', { name: 'Entrar' }).click()
 
   await expect(page.locator('form').getByRole('alert')).toContainText('incorretos')
+})
+
+/**
+ * Quem esquece a senha no meio de um desvio termina a troca onde ia (critério 14 da #64).
+ * O destino atravessa cinco telas e um e-mail: cadastro, entrar, recuperar senha, o link e
+ * a nova senha.
+ */
+test('recuperação de senha com destino guardado termina nele', async ({ page, usuario }) => {
+  await page.goto('/perfil')
+  await expect(page).toHaveURL('/cadastro?proximo=%2Fperfil')
+
+  await page.getByRole('link', { name: 'Entrar' }).click()
+  await page.getByRole('link', { name: 'Esqueci minha senha' }).click()
+  await expect(page).toHaveURL('/recuperar-senha?proximo=%2Fperfil')
+
+  await page.getByLabel('E-mail').fill(usuario.email)
+  await page.getByRole('button', { name: 'Enviar link' }).click()
+  await expect(page.getByRole('status')).toContainText('a caminho')
+
+  const link = await linkDoEmail((await esperarMensagemPara(usuario.email)).ID)
+  const destino = new URL(new URL(link).searchParams.get('redirect_to') ?? '')
+  expect(destino.searchParams.get('proximo')).toBe('/nova-senha?proximo=%2Fperfil')
+
+  await page.goto(link)
+  await expect(page).toHaveURL('/nova-senha?proximo=%2Fperfil')
+
+  const nova = 'senha-nova-igualmente-comprida'
+  await page.getByLabel('Nova senha', { exact: true }).fill(nova)
+  await page.getByLabel('Repita a nova senha').fill(nova)
+  await page.getByRole('button', { name: 'Salvar senha' }).click()
+
+  await expect(page).toHaveURL(/\/perfil$/)
+})
+
+/**
+ * Um link de recuperação que não vale mais, aberto por quem ainda tem sessão, leva à página
+ * inicial, e nunca ao quiz em branco (critério 15 da #64).
+ *
+ * O link vencido é um link de verdade, já usado: o GoTrue responde a ele como a um vencido,
+ * e não há outro jeito de vencer um link dentro do teste sem esperar o `otp_expiry`. Usá-lo
+ * uma vez é também o que deixa a sessão ativa.
+ *
+ * Compara só o caminho: o GoTrue devolve esse erro no fragmento (`#error=…`), que o servidor
+ * nunca vê e o navegador carrega por todos os redirects até o destino final.
+ */
+test('link de recuperação vencido com sessão leva à página inicial', async ({ page, usuario }) => {
+  const inicial = await contaComResultado(page, usuario)
+
+  await page.goto('/recuperar-senha')
+  await page.getByLabel('E-mail').fill(usuario.email)
+  await page.getByRole('button', { name: 'Enviar link' }).click()
+  await expect(page.getByRole('status')).toContainText('a caminho')
+
+  const link = await linkDoEmail((await esperarMensagemPara(usuario.email)).ID)
+
+  await page.goto(link)
+  await expect(page).toHaveURL(/\/nova-senha$/)
+
+  await page.goto(link)
+  await expect(page).toHaveURL((url) => url.pathname === inicial)
+  await expect(page.getByText('Seu resultado', { exact: true })).toBeVisible()
 })
 
 /**

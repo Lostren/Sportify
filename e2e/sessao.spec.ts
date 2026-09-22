@@ -88,7 +88,8 @@ test('o token vencido é renovado na navegação, sem derrubar a sessão', async
  * sintoma seria logout aleatório, do tipo que ninguém reproduz.
  *
  * `/entrar` com sessão é a maneira mais direta de forçar as duas coisas na mesma
- * request: o middleware renova o token e redireciona para `/quiz`.
+ * request: o middleware renova o token e redireciona para a página inicial, que para esta
+ * conta, sem resultado, é o quiz.
  */
 test('a renovação sobrevive à request que redireciona', async ({ page, usuario }) => {
   await entrar(page, usuario)
@@ -135,5 +136,5 @@ test('sessão irrecuperável cai no login, e não abre a rota privada', async ({
 
   await page.goto('/perfil')
 
-  await expect(page).toHaveURL('/entrar?proximo=%2Fperfil')
+  await expect(page).toHaveURL('/cadastro?proximo=%2Fperfil')
 })
