@@ -369,7 +369,7 @@ function planVisual(p){
   var decisions = (p.data || {}).decisions || [];
   if (!decisions.length) return '';
   return '<div class="sub"><h3>Decisões tomadas</h3><span>registro da discussão</span></div><div class="qs">' + decisions.map(function(d){
-    return '<div class="card q"><span class="tag">' + esc(d.id) + ' · ' + esc(d.question) + '</span><p class="qt">' + md(d.decision) + '</p><p class="qc">' + md(d.rationale) + '</p>' + (d.risk ? '<p class="qc"><b>Risco:</b> ' + md(d.risk) + '</p>' : '') + '</div>';
+    return '<div class="card q"><span class="tag">' + esc(d.id) + ' · ' + esc(d.question) + '</span><p class="qt">' + md(d.decision) + '</p><p class="qc">' + md(d.rationale) + '</p>' + (d.risk ? '<p class="qc"><b>Risco:</b> ' + md(d.risk) + '</p>' : '') + (d.file ? '<p class="qc"><a href="./' + esc(d.file) + '">Ler decisão completa</a></p>' : '') + '</div>';
   }).join('') + '</div>';
 }
 var VISUAL = {'00': inventoryVisual, '01': objectsVisual, '08': planVisual};
