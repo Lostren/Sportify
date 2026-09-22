@@ -4,40 +4,34 @@ import Link from 'next/link'
 import { useActionState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { SelectField, TextField } from '@/components/ui/field'
-import type { Cidade } from '@/features/cities/queries'
+import { TextField } from '@/components/ui/field'
 
 import { atualizarPerfil } from '../actions'
 import { ESTADO_INICIAL_DO_PERFIL } from '../estado'
-import { CampoDeEndereco } from './campo-de-endereco'
-import { useSelectDoServidor } from '@/lib/usar-valor-do-servidor'
 
 type Props = {
-  cidades: readonly Cidade[]
-  /** Os bairros de cada cidade, para quem não souber o próprio CEP. */
-  bairrosPorCidade: Record<string, string[]>
   /** O que está gravado hoje, para os campos já virem preenchidos. */
   atual: {
     displayName: string
     birthYear: number | null
-    cityId: string | null
-    /** Os oito dígitos gravados, ou `null` para quem criou conta antes deste campo existir. */
+    /** Os oito dígitos gravados, ou `null` para quem não informou CEP. */
     postalCode: string | null
   }
 }
 
 /**
- * A edição do perfil.
+ * A edição do perfil: nome e, opcionais, o ano de nascimento e o CEP.
  *
- * Os campos são os mesmos do cadastro, e a validação é literalmente o mesmo objeto Zod
- * (`CAMPOS_DO_PERFIL`) mais o mesmo `resolverEndereco` — as faixas espelham as constraints de
- * `profiles`, e uma segunda cópia delas aqui acabaria discordando do banco.
+ * O CEP é o único dado de endereço (D05 do plano de UX). Não há campo de cidade: ela sai do
+ * CEP no servidor, e por isso não tem como discordar dele. Nem o ano nem o CEP são
+ * obrigatórios, porque o cadastro deixou de pedi-los (D02) e a edição não pode cobrar de
+ * volta o que o cadastro dispensou.
  *
  * E-mail e senha não aparecem: trocar e-mail exige confirmar o endereço novo antes de
  * ele valer, e a senha tem fluxo próprio. Os dois estão linkados no rodapé em vez de
  * embutidos, para o botão "Salvar" nunca significar coisas diferentes.
  */
-export function FormularioDePerfil({ cidades, bairrosPorCidade, atual }: Props) {
+export function FormularioDePerfil({ atual }: Props) {
   const [estado, acao, pendente] = useActionState(atualizarPerfil, ESTADO_INICIAL_DO_PERFIL)
 
   // O React 19 limpa o formulário depois da action, então o valor devolvido pelo estado
@@ -46,13 +40,8 @@ export function FormularioDePerfil({ cidades, bairrosPorCidade, atual }: Props) 
   const valor = {
     displayName: estado.valores?.displayName ?? atual.displayName,
     birthYear: estado.valores?.birthYear ?? atual.birthYear?.toString() ?? '',
-    cityId: estado.valores?.cityId ?? atual.cityId ?? '',
     cep: estado.valores?.cep ?? atual.postalCode ?? '',
-    bairro: estado.valores?.bairro ?? '',
   }
-
-  // Controlado porque o campo de endereço mostra os bairros desta cidade.
-  const [cityId, setCityId, refCidade] = useSelectDoServidor(valor.cityId)
 
   return (
     <form action={acao} className="space-y-5">
@@ -92,48 +81,30 @@ export function FormularioDePerfil({ cidades, bairrosPorCidade, atual }: Props) 
         erro={estado.erros?.displayName}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
-          label="Ano de nascimento"
-          name="birthYear"
-          type="number"
-          inputMode="numeric"
-          autoComplete="bday-year"
-          required
-          min={1900}
-          max={2020}
-          placeholder="1998"
-          defaultValue={valor.birthYear}
-          erro={estado.erros?.birthYear}
-        />
+      <TextField
+        label="Ano de nascimento (opcional)"
+        name="birthYear"
+        type="number"
+        inputMode="numeric"
+        autoComplete="bday-year"
+        min={1900}
+        max={2020}
+        placeholder="1998"
+        defaultValue={valor.birthYear}
+        erro={estado.erros?.birthYear}
+      />
 
-        <SelectField
-          label="Cidade"
-          name="cityId"
-          autoComplete="address-level2"
-          required
-          placeholder="Escolha…"
-          ref={refCidade}
-          value={cityId}
-          onChange={(evento) => setCityId(evento.target.value)}
-          erro={estado.erros?.cityId}
-          opcoes={cidades.map((cidade) => ({
-            value: cidade.id,
-            label: `${cidade.name} — ${cidade.state}`,
-          }))}
-        />
-      </div>
-
-      <CampoDeEndereco
-        bairrosPorCidade={bairrosPorCidade}
-        cityId={cityId}
-        doServidor={{
-          modo: estado.valores?.enderecoModo === 'bairro' ? 'bairro' : 'cep',
-          cep: valor.cep,
-          bairro: valor.bairro,
-        }}
-        erroCep={estado.erros?.cep}
-        erroBairro={estado.erros?.bairro}
+      <TextField
+        label="Seu CEP (opcional)"
+        name="cep"
+        type="text"
+        inputMode="numeric"
+        autoComplete="postal-code"
+        maxLength={9}
+        placeholder="29060-900"
+        dica="Serve para medir a distância até os locais de esporte. A cidade sai dele."
+        defaultValue={valor.cep}
+        erro={estado.erros?.cep}
       />
 
       <div className="flex flex-wrap items-center gap-4">

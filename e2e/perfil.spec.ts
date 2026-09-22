@@ -1,11 +1,12 @@
 import { entrar, expect, test } from './apoio/fixtures'
-import { CEP_DA_PRIMEIRA_CIDADE, patchDoPerfil } from './apoio/supabase'
+import { CEP_DA_PRIMEIRA_CIDADE, dadosDoPerfil, patchDoPerfil } from './apoio/supabase'
 
 /**
  * `/perfil/editar`.
  *
  * A rota era barrada pelo middleware desde a Fase 2 e não existia: trocar de cidade
- * exigia mexer no banco à mão. O caso negativo do fim é o que mais importa — a tela
+ * exigia mexer no banco à mão. Hoje ela pede nome, ano de nascimento opcional e CEP
+ * opcional; a cidade não é perguntada, sai do CEP (D05 do plano de UX). O caso negativo do fim é o que mais importa — a tela
  * mexe em quatro colunas, e é o privilégio, não a tela, que garante que sejam quatro.
  */
 
@@ -15,8 +16,12 @@ test('o formulário abre com o que está gravado', async ({ page, usuario }) => 
 
   await expect(page.getByLabel('Nome')).toHaveValue(usuario.nome)
   await expect(page.getByLabel('Ano de nascimento')).toHaveValue('1998')
-  await expect(page.getByLabel('Cidade')).toHaveValue(/.+/)
   await expect(page.getByLabel('Seu CEP')).toHaveValue(CEP_DA_PRIMEIRA_CIDADE)
+
+  // O CEP é o único dado de endereço: nem campo de cidade, nem o caminho pelo bairro.
+  await expect(page.getByLabel('Cidade')).toHaveCount(0)
+  await expect(page.getByLabel('Seu bairro')).toHaveCount(0)
+  await expect(page.getByText('Não sei meu CEP')).toHaveCount(0)
 })
 
 test('editar salva, e o perfil e o cabeçalho passam a mostrar o novo', async ({
@@ -28,9 +33,8 @@ test('editar salva, e o perfil e o cabeçalho passam a mostrar o novo', async ({
 
   await page.getByLabel('Nome').fill('Marina Costa')
   await page.getByLabel('Ano de nascimento').fill('1990')
-  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
-  // A cidade mudou, então o CEP tem de mudar junto: o servidor recusa um CEP de Cariacica
-  // com Vitória escolhida.
+  // A conta de teste nasce em Cariacica. Um CEP de Vitória muda a cidade junto, sem campo
+  // de cidade nenhum: ela sai do CEP.
   await page.getByLabel('Seu CEP').fill('29055-350')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
@@ -46,6 +50,27 @@ test('editar salva, e o perfil e o cabeçalho passam a mostrar o novo', async ({
   // O cabeçalho é renderizado no servidor: sem o `revalidatePath` do layout, ele
   // continuaria cumprimentando pelo nome antigo.
   await expect(page.getByRole('link', { name: 'Marina Costa' })).toBeVisible()
+})
+
+test('ano e CEP em branco são aceitos, e a conta fica sem cidade', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto('/perfil/editar')
+
+  await page.getByLabel('Ano de nascimento').fill('')
+  await page.getByLabel('Seu CEP').fill('')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+
+  await expect(page.getByText('Perfil salvo.')).toBeVisible()
+
+  // Sem CEP a conta não fica com a cidade antiga: a cidade só existe como a cidade do CEP.
+  expect(await dadosDoPerfil(usuario)).toEqual({
+    birthYear: null,
+    cityId: null,
+    postalCode: null,
+  })
+
+  await page.goto('/perfil')
+  await expect(page.getByText('nascido em')).toHaveCount(0)
 })
 
 test('o perfil leva à edição', async ({ page, usuario }) => {
@@ -114,31 +139,28 @@ test('o token da própria pessoa não reescreve coluna fora das quatro', async (
 })
 
 /**
- * Regressão de um defeito que estava no ar.
+ * CEP de fora das quatro cidades é recusado no campo, e o que a pessoa digitou volta.
  *
- * Um `<select>` controlado não sobrevive ao reset de formulário do React 19: o reset
- * devolve a seleção a `option.defaultSelected`, que o React escreve na montagem e nunca
- * mais, e como a prop `value` não muda entre o envio e o erro, ele não reescreve o DOM.
- * O sintoma era mudo e perigoso — quem trocava de cidade e errava o CEP via a cidade
- * voltar sozinha para a anterior, pronta para ser salva sem ninguém notar.
- *
- * Foi encontrado construindo a tela de criar grupo, que tem três `<select>`, e o
- * conserto vive em `useSelectDoServidor`. Este teste é a rede das duas telas.
+ * O React 19 limpa o formulário depois da action: sem os `valores` de volta, um erro no CEP
+ * apagaria também o nome e o ano.
  */
-test('erro de validação não desfaz a cidade escolhida', async ({ page, usuario }) => {
+test('CEP de fora é recusado, e os campos voltam preenchidos', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await page.goto('/perfil/editar')
 
-  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
-  await expect(page.getByLabel('Cidade')).toHaveValue(/.+/)
-  const escolhida = await page.getByLabel('Cidade').inputValue()
-
-  // CEP que não é de nenhuma das quatro cidades: erro de campo, com `valores` de volta.
-  await page.getByLabel('Seu CEP').fill('99999999')
+  await page.getByLabel('Ano de nascimento').fill('1991')
+  await page.getByLabel('Seu CEP').fill('01310-100')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
   await expect(page.getByText('Esse CEP não é de')).toBeVisible()
-  await expect(page.getByLabel('Cidade')).toHaveValue(escolhida)
+  await expect(page.getByLabel('Seu CEP')).toHaveValue('01310-100')
+  await expect(page.getByLabel('Ano de nascimento')).toHaveValue('1991')
+
+  // Nada foi gravado: o CEP e o ano antigos continuam lá.
+  expect(await dadosDoPerfil(usuario)).toMatchObject({
+    birthYear: 1998,
+    postalCode: CEP_DA_PRIMEIRA_CIDADE,
+  })
 })
 
 /**

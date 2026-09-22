@@ -1,35 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
 import { bairrosDaCidade, cepDoBairro, pontoDoCep } from './ceps'
-import {
-  CEP_DE_FORA,
-  CEP_MAL_FORMADO,
-  digitosDoCep,
-  modoDeEndereco,
-  resolverEndereco,
-} from './endereco'
+import { CEP_DE_FORA, CEP_MAL_FORMADO, digitosDoCep, resolverCep } from './endereco'
 
 /**
  * Os testes leem `data/ceps/*.json` de verdade, e não um dublê.
  *
- * O que se quer garantir aqui é que o segundo caminho do cadastro — escolher o bairro —
- * sempre termina num CEP que a tela de locais consegue usar. Com dados falsos, o teste
- * passaria mesmo se os arquivos reais não tivessem bairro nenhum.
+ * O que se quer garantir aqui é que o CEP e o bairro que as telas mostram saem dos arquivos
+ * reais. Com dados falsos, o teste passaria mesmo se os arquivos não tivessem bairro nenhum.
  */
 
 describe('dígitos do CEP', () => {
   it('tira a máscara e deixa o que o banco guarda', () => {
     expect(digitosDoCep('29055-350')).toBe('29055350')
     expect(digitosDoCep(' 29055 350 ')).toBe('29055350')
-  })
-})
-
-describe('modo do endereço', () => {
-  it('só "bairro" é bairro; qualquer outra coisa cai no CEP', () => {
-    expect(modoDeEndereco('bairro')).toBe('bairro')
-    expect(modoDeEndereco('cep')).toBe('cep')
-    expect(modoDeEndereco('')).toBe('cep')
-    expect(modoDeEndereco('qualquer coisa')).toBe('cep')
   })
 })
 
@@ -134,108 +118,26 @@ describe('grafias de bairro unificadas', () => {
   })
 })
 
-describe('resolver endereço pelo CEP', () => {
-  it('aceita com máscara e devolve os oito dígitos', async () => {
-    const resultado = await resolverEndereco({
-      modo: 'cep',
-      cep: '29055-350',
-      bairro: '',
-      cidade: null,
+describe('resolver o CEP da conta', () => {
+  it('aceita com máscara e devolve os oito dígitos e a cidade do CEP', async () => {
+    expect(await resolverCep('29055-350')).toEqual({
+      ok: true,
+      postalCode: '29055350',
+      cidade: 'Vitória',
     })
-
-    expect(resultado).toEqual({ ok: true, postalCode: '29055350' })
   })
 
-  it('recusa o que não tem oito dígitos, no campo do CEP', async () => {
-    const resultado = await resolverEndereco({ modo: 'cep', cep: '2905', bairro: '', cidade: null })
-
-    expect(resultado).toEqual({ ok: false, campo: 'cep', mensagem: CEP_MAL_FORMADO })
+  it('vazio é "sem CEP", e não erro: o CEP é opcional', async () => {
+    expect(await resolverCep('')).toEqual({ ok: true, postalCode: null, cidade: null })
+    expect(await resolverCep('   ')).toEqual({ ok: true, postalCode: null, cidade: null })
   })
 
-  it('recusa CEP de uma cidade diferente da escolhida no formulário', async () => {
-    const resultado = await resolverEndereco({
-      modo: 'cep',
-      cep: '29055350', // Praia do Canto, Vitória
-      bairro: '',
-      cidade: 'Cariacica',
-    })
-
-    expect(resultado).toMatchObject({ ok: false, campo: 'cep' })
-    if (!resultado.ok) {
-      expect(resultado.mensagem).toContain('Vitória')
-      expect(resultado.mensagem).toContain('Cariacica')
-    }
-  })
-
-  it('aceita quando o CEP e a cidade escolhida concordam', async () => {
-    expect(
-      await resolverEndereco({ modo: 'cep', cep: '29055350', bairro: '', cidade: 'Vitória' }),
-    ).toEqual({ ok: true, postalCode: '29055350' })
+  it('recusa o que não tem oito dígitos', async () => {
+    expect(await resolverCep('2905')).toEqual({ ok: false, mensagem: CEP_MAL_FORMADO })
   })
 
   it('recusa CEP de fora das quatro cidades', async () => {
     // 01310-100 é a Avenida Paulista: forma válida, cidade nenhuma nossa.
-    const resultado = await resolverEndereco({
-      modo: 'cep',
-      cep: '01310100',
-      bairro: '',
-      cidade: null,
-    })
-
-    expect(resultado).toEqual({ ok: false, campo: 'cep', mensagem: CEP_DE_FORA })
-  })
-})
-
-describe('resolver endereço pelo bairro', () => {
-  it('devolve o CEP do bairro na cidade escolhida', async () => {
-    const resultado = await resolverEndereco({
-      modo: 'bairro',
-      cep: '',
-      bairro: 'Centro',
-      cidade: 'Vitória',
-    })
-
-    expect(resultado.ok).toBe(true)
-    if (resultado.ok) {
-      expect((await pontoDoCep(resultado.postalCode))?.cidade).toBe('Vitória')
-    }
-  })
-
-  it('sem cidade, pede a cidade antes — e o erro é do campo do bairro', async () => {
-    const resultado = await resolverEndereco({
-      modo: 'bairro',
-      cep: '',
-      bairro: 'Centro',
-      cidade: null,
-    })
-
-    expect(resultado).toMatchObject({ ok: false, campo: 'bairro' })
-  })
-
-  it('bairro vazio e bairro de outra cidade são recusados', async () => {
-    expect(
-      await resolverEndereco({ modo: 'bairro', cep: '', bairro: '', cidade: 'Serra' }),
-    ).toMatchObject({ ok: false, campo: 'bairro' })
-
-    // Jardim Camburi é de Vitória; pedi-lo em Cariacica não pode devolver um CEP qualquer.
-    expect(
-      await resolverEndereco({
-        modo: 'bairro',
-        cep: '',
-        bairro: 'Jardim Camburi',
-        cidade: 'Cariacica',
-      }),
-    ).toMatchObject({ ok: false, campo: 'bairro' })
-  })
-
-  it('ignora o CEP digitado quando o caminho é o do bairro', async () => {
-    const resultado = await resolverEndereco({
-      modo: 'bairro',
-      cep: '01310100',
-      bairro: 'Centro',
-      cidade: 'Serra',
-    })
-
-    expect(resultado.ok).toBe(true)
+    expect(await resolverCep('01310100')).toEqual({ ok: false, mensagem: CEP_DE_FORA })
   })
 })
