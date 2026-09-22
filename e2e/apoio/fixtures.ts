@@ -1,4 +1,4 @@
-import { test as base, type Page } from '@playwright/test'
+import { expect, test as base, type Page } from '@playwright/test'
 
 import {
   apagarUsuario,
@@ -68,15 +68,32 @@ export async function contaComResultado(page: Page, usuario: UsuarioDeTeste): Pr
 }
 
 /**
- * Responde as dez perguntas pela interface.
- *
- * `escolha` é a posição da opção em cada pergunta. O que se testa aqui é a ligação
- * entre tela, Server Action e banco — que o resultado seja *este* esporte e não outro
- * é assunto dos 59.049 casos de `match.test.ts`, que rodam em milissegundos.
+ * Onde o quiz guarda as respostas em andamento, no `localStorage`. Repetida aqui, e não
+ * importada de `src/`, pelo mesmo motivo de os testes lerem o banco pela API: o teste mede
+ * o contrato visível, e uma mudança da chave precisa aparecer aqui como decisão.
  */
-export async function responderOQuiz(page: Page, escolha = 0): Promise<void> {
-  await page.goto('/quiz')
+export const CHAVE_DAS_RESPOSTAS = 'sportify:quiz:respostas'
 
+export async function respostasGuardadas(page: Page): Promise<Record<string, number> | null> {
+  const texto = await page.evaluate(
+    (chave) => window.localStorage.getItem(chave),
+    CHAVE_DAS_RESPOSTAS,
+  )
+  return texto === null ? null : (JSON.parse(texto) as Record<string, number>)
+}
+
+/** Os rádios marcados da pergunta visível. */
+export function respondidaNaTela(page: Page) {
+  return page.locator('fieldset[data-passo]:not([hidden])').getByRole('radio', { checked: true })
+}
+
+/**
+ * Marca as dez respostas pela interface, sem enviar. Começa de onde a tela estiver, que é a
+ * primeira pergunta num quiz em branco.
+ *
+ * `escolha` é a posição da opção em cada pergunta.
+ */
+export async function marcarRespostas(page: Page, escolha = 0): Promise<void> {
   const total = await page.locator('fieldset[data-passo]').count()
 
   for (let passo = 0; passo < total; passo += 1) {
@@ -90,7 +107,25 @@ export async function responderOQuiz(page: Page, escolha = 0): Promise<void> {
       await page.getByRole('button', { name: 'Avançar' }).click()
     }
   }
+}
+
+/**
+ * Responde as dez perguntas pela interface e envia.
+ *
+ * O que se testa aqui é a ligação entre tela, Server Action e banco — que o resultado seja
+ * *este* esporte e não outro é assunto dos 59.049 casos de `match.test.ts`, que rodam em
+ * milissegundos.
+ *
+ * Termina só quando o resultado apagou as respostas do navegador. Sem essa espera, um
+ * segundo `responderOQuiz` no mesmo teste abriria o quiz antes da limpeza e retomaria as
+ * respostas do envio anterior, já na última pergunta.
+ */
+export async function responderOQuiz(page: Page, escolha = 0): Promise<void> {
+  await page.goto('/quiz')
+  await marcarRespostas(page, escolha)
 
   await page.getByRole('button', { name: 'Ver meu resultado' }).click()
   await page.waitForURL('**/resultado')
+
+  await expect.poll(() => respostasGuardadas(page)).toBeNull()
 }

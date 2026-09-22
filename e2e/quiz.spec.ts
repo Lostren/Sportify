@@ -1,4 +1,15 @@
-import { entrar, expect, responderOQuiz, test } from './apoio/fixtures'
+import type { Page } from '@playwright/test'
+
+import {
+  entrar,
+  expect,
+  marcarRespostas,
+  preencherEntrada,
+  respondidaNaTela,
+  respostasGuardadas,
+  responderOQuiz,
+  test,
+} from './apoio/fixtures'
 import { contarSubmissoes } from './apoio/supabase'
 
 /**
@@ -103,4 +114,97 @@ test('quem nunca respondeu recebe convite, não lista vazia', async ({ page, usu
   // Sem submissão, /resultado não é erro nem tela vazia: manda responder.
   await page.goto('/resultado')
   await expect(page).toHaveURL(/\/quiz$/)
+})
+
+/** Marca a opção `opcao` da pergunta visível e avança. */
+async function responderEAvancar(page: Page, opcao: number): Promise<void> {
+  await page.locator('fieldset[data-passo]:not([hidden])').getByRole('radio').nth(opcao).check()
+  await page.getByRole('button', { name: 'Avançar' }).click()
+}
+
+/**
+ * As respostas em andamento vivem no navegador e sobrevivem a recarregar e a reabrir o quiz
+ * (critérios 16 e 17 da #64). A segunda opção, e não a primeira, para que uma resposta
+ * guardada não se confunda com um rádio marcado por padrão.
+ */
+test('cada resposta fica guardada, e o quiz retoma de onde parou', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto('/quiz')
+
+  await page.locator('fieldset[data-passo]:not([hidden])').getByRole('radio').nth(1).check()
+
+  // Guardada no momento em que foi dada, antes de avançar.
+  await expect.poll(async () => Object.values((await respostasGuardadas(page)) ?? {})).toEqual([1])
+
+  await page.getByRole('button', { name: 'Avançar' }).click()
+  await responderEAvancar(page, 1)
+  await responderEAvancar(page, 1)
+
+  await page.reload()
+
+  await expect(page.getByText('Pergunta 4 de 10')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Avançar' })).toBeDisabled()
+
+  for (const pergunta of [3, 2, 1]) {
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    await expect(page.getByText(`Pergunta ${pergunta} de 10`)).toBeVisible()
+    await expect(respondidaNaTela(page)).toHaveCount(1)
+    await expect(
+      page.locator('fieldset[data-passo]:not([hidden])').getByRole('radio').nth(1),
+    ).toBeChecked()
+  }
+
+  // Reabrir o quiz numa aba nova do mesmo navegador também retoma.
+  const outra = await page.context().newPage()
+  await outra.goto('/quiz')
+  await expect(outra.getByText('Pergunta 4 de 10')).toBeVisible()
+})
+
+/** Critério 18 da #64: enviado o quiz, o próximo começa em branco. */
+test('depois do envio, as respostas guardadas somem e o próximo quiz começa em branco', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+
+  // `responderOQuiz` já espera o navegador ficar sem respostas guardadas.
+  await responderOQuiz(page, 1)
+
+  await page.goto('/quiz')
+  await expect(page.getByText('Pergunta 1 de 10')).toBeVisible()
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+})
+
+/**
+ * A sessão cai com as dez respostas marcadas (critérios 19 e 20 da #64). A mensagem diz que
+ * as respostas estão guardadas, oferece o link para entrar, e depois de entrar a pessoa volta
+ * ao quiz pronta para enviar — sem responder de novo.
+ */
+test('sessão caída no envio: as respostas ficam, e dá para entrar e enviar', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await page.goto('/quiz')
+  await marcarRespostas(page, 1)
+
+  await page.context().clearCookies()
+  await page.getByRole('button', { name: 'Ver meu resultado' }).click()
+
+  const aviso = page.locator('form').getByRole('alert')
+  await expect(aviso).toContainText('Suas respostas estão guardadas')
+  expect(await contarSubmissoes(usuario)).toBe(0)
+
+  await aviso.getByRole('link', { name: 'Entrar' }).click()
+  await expect(page).toHaveURL('/entrar?proximo=%2Fquiz')
+  await preencherEntrada(page, usuario)
+
+  await expect(page).toHaveURL(/\/quiz$/)
+  await expect(page.getByText('Pergunta 10 de 10')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Ver meu resultado' }).click()
+  await page.waitForURL('**/resultado')
+
+  expect(await contarSubmissoes(usuario)).toBe(1)
+  await expect.poll(() => respostasGuardadas(page)).toBeNull()
 })
