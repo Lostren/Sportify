@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 import type { CodigoDeAvisoDeLink } from '@/features/auth/mensagens'
+import { paginaInicial } from '@/features/auth/pagina-inicial'
 import { caminhoSeguro } from '@/features/auth/proximo'
 import { origemDaRequisicao } from '@/lib/origem'
 import { createClient } from '@/lib/supabase/server'
@@ -13,7 +14,12 @@ import { createClient } from '@/lib/supabase/server'
  * o e-mail. Um único ponto de troca significa uma única lógica de cookie para revisar.
  *
  * O `proximo` passa pelo mesmo saneamento das telas — um link de e-mail é reencaminhável
- * e sobrevive por dias, o que o torna um veículo confortável para redirect aberto.
+ * e sobrevive por dias, o que o torna um veículo confortável para redirect aberto. Sem
+ * ele, ou com ele descartado, a pessoa vai para a página inicial.
+ *
+ * Link vencido ou já usado cai em `/entrar` com o aviso. Quem ainda tem sessão nem vê a
+ * tela: o middleware a manda para a página inicial (critério 15 da #64), em vez de deixá-la
+ * diante de um formulário de login que não precisa.
  */
 export async function GET(request: NextRequest) {
   const parametros = request.nextUrl.searchParams
@@ -34,7 +40,7 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.exchangeCodeForSession(codigo)
+  const { data, error } = await supabase.auth.exchangeCodeForSession(codigo)
 
   if (error) {
     console.error('[auth] falha ao trocar o código pela sessão', {
@@ -46,7 +52,9 @@ export async function GET(request: NextRequest) {
 
   // Os cookies gravados por `exchangeCodeForSession` entram na resposta pelo store
   // mutável de `next/headers`, que o Next aplica ao redirect construído aqui.
-  return NextResponse.redirect(urlInterna(request, destino))
+  return NextResponse.redirect(
+    urlInterna(request, destino ?? (await paginaInicial(supabase, data.user.id))),
+  )
 }
 
 function paraEntrar(request: NextRequest, aviso: CodigoDeAvisoDeLink) {

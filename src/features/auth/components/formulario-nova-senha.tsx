@@ -8,11 +8,21 @@ import { TextField } from '@/components/ui/field'
 import { definirNovaSenha } from '../actions'
 import { ESTADO_INICIAL_DA_NOVA_SENHA } from '../estado'
 
-export function FormularioDeNovaSenha() {
+type Props = {
+  /**
+   * O destino guardado desde antes da recuperação, já saneado pela página, ou `null`.
+   * Sem ele, a troca termina na página inicial.
+   */
+  proximo: string | null
+}
+
+export function FormularioDeNovaSenha({ proximo }: Props) {
   const [estado, acao, pendente] = useActionState(definirNovaSenha, ESTADO_INICIAL_DA_NOVA_SENHA)
 
   return (
     <form action={acao} className="space-y-5">
+      <input type="hidden" name="proximo" value={proximo ?? ''} />
+
       {estado.status === 'erro' && estado.mensagem ? (
         <p
           role="alert"

@@ -1,7 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { ROTA_DA_NOVA_SENHA } from '@/features/auth/proximo'
+import { paginaInicial } from '@/features/auth/pagina-inicial'
+import { ROTA_DA_NOVA_SENHA, ROTA_DA_PAGINA_INICIAL } from '@/features/auth/proximo'
 import { ROTA_DA_COMUNIDADE } from '@/features/community/rotas'
 import type { Database } from '@/lib/database.types'
 
@@ -26,11 +27,11 @@ const ROTAS_PRIVADAS = [
 ] as const
 
 /**
- * Telas de entrada: quem já tem sessão não deveria vê-las.
+ * Telas de entrada: quem já tem sessão não deveria vê-las, e vai para a página inicial.
  *
  * `/nova-senha` fica de fora de propósito — ela *exige* sessão, a que o link de
- * recuperação acabou de criar. Incluí-la aqui mandaria o usuário para `/quiz` no meio
- * da troca de senha.
+ * recuperação acabou de criar. Incluí-la aqui tiraria o usuário dela no meio da troca de
+ * senha.
  */
 const ROTAS_DE_ENTRADA = ['/entrar', '/cadastro', '/recuperar-senha'] as const
 
@@ -86,11 +87,24 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
+  // Server Action não é navegação: é um POST que o cliente do Next dispara na URL da tela
+  // e que espera de volta a resposta da action. Redirecionar esse POST para outra tela faz
+  // o `fetch` segui-lo até uma rota que não conhece a action, e a pessoa vê a página de
+  // erro do Next — era o que acontecia a quem perdia a sessão e avaliava o resultado. Toda
+  // action confere a sessão por conta própria (regra 3 do rebuild-plan) e sabe o que dizer
+  // sem ela: a mensagem de sessão expirada, ou o redirect para entrar com o destino. A
+  // renovação do token, acima, continua valendo para ela.
+  if (request.headers.has('next-action')) return response
+
   const { pathname, search } = request.nextUrl
 
   if (!user && combina(pathname, ROTAS_PRIVADAS)) {
+    // Para o cadastro, e não para a tela de entrar (D06 do plano de UX): quem chega a uma
+    // tela que exige conta vindo de uma página pública, na maioria das vezes, ainda não
+    // tem conta. Quem já tem e perdeu a sessão acha o link "Entrar" no próprio cadastro,
+    // e ele carrega o mesmo destino.
     const destino = request.nextUrl.clone()
-    destino.pathname = '/entrar'
+    destino.pathname = '/cadastro'
     destino.search = ''
     // Guarda só caminho e query, nunca URL absoluta — assim o parâmetro não
     // vira um redirecionamento aberto para fora do site.
@@ -98,14 +112,25 @@ export async function updateSession(request: NextRequest) {
     return redirecionarPreservandoCookies(destino, response)
   }
 
+  // A consulta da página inicial só acontece nestes dois ramos, que são raros: quem abre
+  // uma tela de entrada já tendo sessão, ou quem clica no logo. Nas demais navegações o
+  // middleware continua custando só o `getUser`.
   if (user && combina(pathname, ROTAS_DE_ENTRADA)) {
-    const destino = request.nextUrl.clone()
-    destino.pathname = '/quiz'
-    destino.search = ''
-    return redirecionarPreservandoCookies(destino, response)
+    return redirecionarPara(request, await paginaInicial(supabase, user.id), response)
+  }
+
+  if (pathname === ROTA_DA_PAGINA_INICIAL) {
+    return redirecionarPara(request, user ? await paginaInicial(supabase, user.id) : '/', response)
   }
 
   return response
+}
+
+function redirecionarPara(request: NextRequest, caminho: string, origem: NextResponse) {
+  const destino = request.nextUrl.clone()
+  destino.pathname = caminho
+  destino.search = ''
+  return redirecionarPreservandoCookies(destino, origem)
 }
 
 /**

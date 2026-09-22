@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 }
 
 /**
- * Quem já tem sessão nem chega aqui — o middleware manda para `/quiz` antes do render.
+ * Quem já tem sessão nem chega aqui — o middleware manda para a página inicial antes do
+ * render.
  * É essa a diferença para o protótipo, que redirecionava dentro de `DOMContentLoaded`
  * e deixava a tela piscar antes.
  */

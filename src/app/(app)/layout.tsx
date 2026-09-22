@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { BotaoDeSair } from '@/features/auth/components/botao-sair'
+import { ROTA_DA_PAGINA_INICIAL } from '@/features/auth/proximo'
 import { usuarioAtual } from '@/features/auth/queries'
 import { ROTA_DA_COMUNIDADE } from '@/features/community/rotas'
 
@@ -22,7 +23,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-dvh flex-col">
       <header className="border-border border-b">
         <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <Link href="/" className="text-xl font-black tracking-tight">
+          {/* O logo vai para a página inicial de quem tem sessão e para a landing de quem
+              não tem: quem decide é o middleware, em `ROTA_DA_PAGINA_INICIAL`. Sem
+              prefetch, porque o destino depende de uma consulta ao banco que só vale a
+              pena pagar no clique. */}
+          <Link
+            href={ROTA_DA_PAGINA_INICIAL}
+            prefetch={false}
+            className="text-xl font-black tracking-tight"
+          >
             SPORT<span className="text-accent">FY</span>
           </Link>
 

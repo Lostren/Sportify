@@ -1,8 +1,11 @@
-import { entrar, expect, test } from './apoio/fixtures'
+import { contaComResultado, entrar, expect, preencherEntrada, test } from './apoio/fixtures'
 
 /**
  * O middleware é a primeira linha, antes do render. Estas rotas eram verificadas à mão
  * a cada mudança; aqui elas passam a falhar sozinhas.
+ *
+ * Sem sessão, a tela que exige conta leva ao cadastro, com o destino guardado, e o
+ * cadastro mostra um "Entrar" que leva o mesmo destino (critério 10 da #64).
  */
 for (const rota of [
   '/quiz',
@@ -17,9 +20,15 @@ for (const rota of [
     const resposta = await page.goto(rota)
 
     // String, não RegExp: o destino é exato, e `?` dentro de um padrão vira
-    // quantificador — o teste passaria a aceitar `/entra` seguido de qualquer coisa.
-    await expect(page).toHaveURL(`/entrar?proximo=${encodeURIComponent(rota)}`)
+    // quantificador — o teste passaria a aceitar `/cadastr` seguido de qualquer coisa.
+    await expect(page).toHaveURL(`/cadastro?proximo=${encodeURIComponent(rota)}`)
     expect(resposta?.status()).toBe(200)
+
+    await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Entrar' })).toHaveAttribute(
+      'href',
+      `/entrar?proximo=${encodeURIComponent(rota)}`,
+    )
   })
 }
 
@@ -41,33 +50,113 @@ test('slug inventado é 404, não página vazia', async ({ page }) => {
  * `proximo` volta do formulário de login controlado pelo usuário. Sem saneamento, uma
  * URL absoluta ali transforma a tela de entrada em redirecionador aberto — o link
  * parece do Sportify, o usuário loga, e sai em outro domínio.
+ *
+ * O destino descartado não vira destino fixo: a pessoa vai para a página inicial, e a
+ * conta aqui tem resultado justamente para a página inicial não coincidir com o quiz
+ * (critério 12 da #64).
  */
-test('proximo hostil não vira redirect aberto', async ({ page, usuario }) => {
-  await page.goto('/entrar?proximo=//evil.com')
+for (const hostil of ['//evil.com', 'https://evil.com', '/\\evil.com']) {
+  test(`proximo hostil (${hostil}) é descartado e leva à página inicial`, async ({
+    page,
+    usuario,
+  }) => {
+    const inicial = await contaComResultado(page, usuario)
 
-  await page.getByLabel('E-mail').fill(usuario.email)
-  await page.getByLabel('Senha', { exact: true }).fill(usuario.senha)
-  await page.getByRole('button', { name: 'Entrar' }).click()
+    await page.goto(`/entrar?proximo=${encodeURIComponent(hostil)}`)
+    await preencherEntrada(page, usuario)
 
-  await page.waitForURL('**/quiz')
-  expect(new URL(page.url()).host).toBe('127.0.0.1:3000')
-})
+    await expect(page).toHaveURL(inicial)
+    expect(new URL(page.url()).host).toBe('127.0.0.1:3000')
+  })
+}
 
 test('proximo interno é honrado', async ({ page, usuario }) => {
   await page.goto('/entrar?proximo=%2Fperfil')
-
-  await page.getByLabel('E-mail').fill(usuario.email)
-  await page.getByLabel('Senha', { exact: true }).fill(usuario.senha)
-  await page.getByRole('button', { name: 'Entrar' }).click()
+  await preencherEntrada(page, usuario)
 
   await expect(page).toHaveURL(/\/perfil$/)
 })
 
-test('quem já tem sessão não vê a tela de entrada', async ({ page, usuario }) => {
-  await entrar(page, usuario)
+/**
+ * Destino guardado vence a página inicial (critério 11 da #64). A conta tem resultado:
+ * sem ele, a página inicial seria o próprio quiz, e o teste não distinguiria as duas.
+ */
+test('entrar com destino guardado vai para ele, e não para a página inicial', async ({
+  page,
+  usuario,
+}) => {
+  await contaComResultado(page, usuario)
+
+  await page.goto('/comunidade')
+  await expect(page).toHaveURL('/cadastro?proximo=%2Fcomunidade')
+
+  await page.getByRole('link', { name: 'Entrar' }).click()
+  await expect(page).toHaveURL('/entrar?proximo=%2Fcomunidade')
+  await preencherEntrada(page, usuario)
+
+  await expect(page).toHaveURL(/\/comunidade$/)
+})
+
+/**
+ * A página inicial é o resultado mais recente, para quem tem um, ou o quiz, para quem não
+ * tem (critério 6 da #64). Os dois ramos, porque um só passaria com o destino fixo antigo.
+ */
+test('entrar sem destino, sem resultado, leva ao quiz', async ({ page, usuario }) => {
+  await page.goto('/entrar')
+  await preencherEntrada(page, usuario)
+
+  await expect(page).toHaveURL(/\/quiz$/)
+})
+
+test('entrar sem destino, com resultado, leva ao resultado mais recente', async ({
+  page,
+  usuario,
+}) => {
+  const inicial = await contaComResultado(page, usuario)
 
   await page.goto('/entrar')
-  await expect(page).toHaveURL(/\/quiz$/)
+  await preencherEntrada(page, usuario)
+
+  await expect(page).toHaveURL(inicial)
+  await expect(page.getByText('Seu resultado', { exact: true })).toBeVisible()
+})
+
+/** Critério 7 da #64: nenhuma das três telas de entrada aparece para quem tem sessão. */
+test('quem já tem sessão não vê as telas de entrada, e vai para a página inicial', async ({
+  page,
+  usuario,
+}) => {
+  const inicial = await contaComResultado(page, usuario)
+  await entrar(page, usuario)
+
+  for (const rota of ['/entrar', '/cadastro', '/recuperar-senha']) {
+    await page.goto(rota)
+    await expect(page, `${rota} com sessão`).toHaveURL(inicial)
+  }
+})
+
+/**
+ * Critério 9 da #64. O logo é o mesmo nas três molduras — com sessão (`/perfil`), pública
+ * (`/esporte/surf`, estática, que não lê a sessão) e de entrada (`/nova-senha`, a única
+ * dessa moldura que se abre com sessão) —, e quem o resolve é o middleware.
+ */
+test('com sessão, o logo leva à página inicial em todas as molduras', async ({ page, usuario }) => {
+  const inicial = await contaComResultado(page, usuario)
+  await entrar(page, usuario)
+
+  for (const rota of ['/perfil', '/esporte/surf', '/nova-senha']) {
+    await page.goto(rota)
+    await page.getByRole('link', { name: 'SPORTFY' }).click()
+    await expect(page, `logo em ${rota}`).toHaveURL(inicial)
+  }
+})
+
+test('sem sessão, o logo leva à landing', async ({ page }) => {
+  await page.goto('/esporte/surf')
+  await page.getByRole('link', { name: 'SPORTFY' }).click()
+
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('link', { name: 'Criar conta' })).toBeVisible()
 })
 
 /**
@@ -85,7 +174,7 @@ test('sair encerra a sessão e volta ao estado anônimo', async ({ page, usuario
   await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible()
 
   await page.goto('/perfil')
-  await expect(page).toHaveURL(/\/entrar/)
+  await expect(page).toHaveURL('/cadastro?proximo=%2Fperfil')
 })
 
 /**

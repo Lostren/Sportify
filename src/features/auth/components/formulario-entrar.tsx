@@ -8,10 +8,14 @@ import { TextField } from '@/components/ui/field'
 
 import { entrar } from '../actions'
 import { ESTADO_INICIAL_DA_ENTRADA } from '../estado'
+import { comProximo } from '../proximo'
 
 type Props = {
-  /** Já saneado pela página; viaja escondido para sobreviver ao POST. */
-  proximo: string
+  /**
+   * O destino guardado, já saneado pela página, ou `null` quando não há. Viaja escondido
+   * para sobreviver ao POST.
+   */
+  proximo: string | null
   /** Aviso vindo do callback, já traduzido de um código conhecido. */
   aviso?: string
 }
@@ -21,7 +25,7 @@ export function FormularioDeEntrada({ proximo, aviso }: Props) {
 
   return (
     <form action={acao} className="space-y-5">
-      <input type="hidden" name="proximo" value={proximo} />
+      <input type="hidden" name="proximo" value={proximo ?? ''} />
 
       {aviso ? (
         <p
@@ -68,14 +72,17 @@ export function FormularioDeEntrada({ proximo, aviso }: Props) {
 
       <div className="text-text-3 space-y-2 text-center text-sm">
         <p>
-          <Link href="/recuperar-senha" className="text-accent underline underline-offset-4">
+          <Link
+            href={comProximo('/recuperar-senha', proximo)}
+            className="text-accent underline underline-offset-4"
+          >
             Esqueci minha senha
           </Link>
         </p>
         <p>
           Ainda não tem conta?{' '}
           <Link
-            href={`/cadastro?proximo=${encodeURIComponent(proximo)}`}
+            href={comProximo('/cadastro', proximo)}
             className="text-accent underline underline-offset-4"
           >
             Criar conta

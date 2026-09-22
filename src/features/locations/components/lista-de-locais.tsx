@@ -67,7 +67,7 @@ export function ListaDeLocais({ locais }: { locais: LocalProximo[] }) {
                   a action confere os três antes de gravar (migration 010, decisão B).
 
                   A tela é pública e `/comunidade/novo` não: quem não tem sessão vai
-                  parar no login com `?proximo=` e volta para cá depois. É o funil certo
+                  parar no cadastro com `?proximo=` e volta para cá depois. É o funil certo
                   — criar grupo é exatamente a hora de ter conta. */}
               <Link
                 href={`${ROTA_DO_GRUPO_NOVO}?local=${local.id}`}

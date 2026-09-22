@@ -4,6 +4,7 @@ import {
   apagarUsuario,
   criarUsuarioConfirmado,
   primeiraCidade,
+  ultimaSubmissaoId,
   type UsuarioDeTeste,
 } from './supabase'
 
@@ -31,13 +32,39 @@ export const test = base.extend<Fixtures>({
 
 export { expect } from '@playwright/test'
 
-/** Entra pela tela, não por token injetado: o objetivo é exercitar a Server Action. */
+/**
+ * Entra pela tela, não por token injetado: o objetivo é exercitar a Server Action.
+ *
+ * Espera só sair de `/entrar`, e não chegar a um destino certo: o destino é a página
+ * inicial, que depende de a conta ter resultado. Os testes que medem o destino o conferem
+ * eles mesmos, em `rotas.spec.ts`.
+ */
 export async function entrar(page: Page, usuario: UsuarioDeTeste): Promise<void> {
   await page.goto('/entrar')
+  await preencherEntrada(page, usuario)
+  await page.waitForURL((url) => url.pathname !== '/entrar')
+}
+
+/** Preenche e envia a tela de entrar em que a página já está, sem esperar o destino. */
+export async function preencherEntrada(page: Page, usuario: UsuarioDeTeste): Promise<void> {
   await page.getByLabel('E-mail').fill(usuario.email)
   await page.getByLabel('Senha', { exact: true }).fill(usuario.senha)
   await page.getByRole('button', { name: 'Entrar' }).click()
-  await page.waitForURL('**/quiz')
+}
+
+/**
+ * Deixa a conta com um resultado gravado, e a página sem sessão. Devolve o permalink do
+ * resultado, que é a página inicial dessa conta.
+ *
+ * Tira a sessão apagando os cookies, e não pelo botão "Sair": o que se quer é o estado de
+ * quem chega sem sessão, e o logout por POST ainda estaria em voo na navegação seguinte.
+ */
+export async function contaComResultado(page: Page, usuario: UsuarioDeTeste): Promise<string> {
+  await entrar(page, usuario)
+  await responderOQuiz(page)
+  const id = await ultimaSubmissaoId(usuario)
+  await page.context().clearCookies()
+  return `/resultado/${id}`
 }
 
 /**

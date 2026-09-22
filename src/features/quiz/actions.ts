@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
+import { comProximo } from '@/features/auth/proximo'
 import { SPORTS } from '@/features/sports/catalog'
 import type { Json } from '@/lib/database.types'
 import { createClient } from '@/lib/supabase/server'
@@ -12,7 +13,7 @@ import { buildProfile } from './domain/profile'
 import { QUIZ_QUESTIONS } from './domain/questions'
 import { paraGravar } from './domain/submissao'
 import type { EstadoDoQuiz } from './estado'
-import { esquemaDeFeedback, esquemaDeRespostas } from './schemas'
+import { esquemaDeFeedback, esquemaDeIdDeSubmissao, esquemaDeRespostas } from './schemas'
 
 const ROTA_DO_RESULTADO = '/resultado'
 
@@ -99,13 +100,15 @@ export async function responderQuiz(
  * proteger disso, mas também não é ela que garante.
  */
 export async function avaliarResultado(formData: FormData): Promise<void> {
-  const id = formData.get('submissao')
+  const submissao = esquemaDeIdDeSubmissao.safeParse(formData.get('submissao'))
   const feedback = esquemaDeFeedback.safeParse(formData.get('feedback'))
 
-  if (typeof id !== 'string' || !feedback.success) {
+  if (!submissao.success || !feedback.success) {
     console.error('[quiz] avaliação em formato inesperado')
     redirect(ROTA_DO_RESULTADO)
   }
+
+  const id = submissao.data
 
   const supabase = await createClient()
 
@@ -113,7 +116,11 @@ export async function avaliarResultado(formData: FormData): Promise<void> {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (!user) redirect('/entrar')
+  // Quem perdeu a sessão olhando o próprio resultado tem conta: vai para a tela de entrar,
+  // e não para o cadastro, com o permalink guardado para voltar ao mesmo resultado
+  // (critério 13 da #64). A avaliação não é refeita — a pessoa clica de novo, já vendo a
+  // tela certa.
+  if (!user) redirect(comProximo('/entrar', `${ROTA_DO_RESULTADO}/${id}`))
 
   const { error } = await supabase
     .from('quiz_submissions')

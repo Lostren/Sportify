@@ -9,7 +9,11 @@ export const metadata: Metadata = {
 }
 
 /**
- * Quem já tem sessão nem chega aqui — o middleware manda para `/quiz` antes do render.
+ * Quem já tem sessão nem chega aqui — o middleware manda para a página inicial antes do
+ * render.
+ *
+ * É também onde cai quem abre sem sessão uma tela que exige conta, com o destino no
+ * `proximo`. O link "Entrar" do formulário carrega o mesmo destino, para quem já tem conta.
  */
 export default async function CadastroPage({
   searchParams,

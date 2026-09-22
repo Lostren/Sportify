@@ -8,10 +8,14 @@ import { TextField } from '@/components/ui/field'
 
 import { cadastrar } from '../actions'
 import { ESTADO_INICIAL_DO_CADASTRO } from '../estado'
+import { comProximo } from '../proximo'
 
 type Props = {
-  /** Já saneado pela página; viaja escondido para sobreviver ao POST. */
-  proximo: string
+  /**
+   * O destino guardado, já saneado pela página, ou `null` quando não há. Viaja escondido
+   * para sobreviver ao POST.
+   */
+  proximo: string | null
 }
 
 /**
@@ -46,7 +50,7 @@ export function FormularioDeCadastro({ proximo }: Props) {
 
   return (
     <form action={acao} className="space-y-5">
-      <input type="hidden" name="proximo" value={proximo} />
+      <input type="hidden" name="proximo" value={proximo ?? ''} />
 
       {/* `role="alert"` porque a mensagem aparece depois do envio: sem ele, quem usa
           leitor de tela só descobriria o erro tabulando o formulário de novo. */}
@@ -101,7 +105,7 @@ export function FormularioDeCadastro({ proximo }: Props) {
       <p className="text-text-3 text-center text-sm">
         Já tem conta?{' '}
         <Link
-          href={`/entrar?proximo=${encodeURIComponent(proximo)}`}
+          href={comProximo('/entrar', proximo)}
           className="text-accent underline underline-offset-4"
         >
           Entrar

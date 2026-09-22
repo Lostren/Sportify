@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { caminhoSeguro, DESTINO_PADRAO } from './proximo'
+import { caminhoSeguro, comProximo } from './proximo'
 
 describe('caminhoSeguro', () => {
   it('preserva caminho interno, com query', () => {
@@ -8,10 +8,10 @@ describe('caminhoSeguro', () => {
     expect(caminhoSeguro('/esporte/surf?de=quiz')).toBe('/esporte/surf?de=quiz')
   })
 
-  it('cai no destino padrão quando não há parâmetro', () => {
-    expect(caminhoSeguro(null)).toBe(DESTINO_PADRAO)
-    expect(caminhoSeguro(undefined)).toBe(DESTINO_PADRAO)
-    expect(caminhoSeguro('')).toBe(DESTINO_PADRAO)
+  it('não inventa destino quando não há parâmetro', () => {
+    expect(caminhoSeguro(null)).toBeNull()
+    expect(caminhoSeguro(undefined)).toBeNull()
+    expect(caminhoSeguro('')).toBeNull()
   })
 
   it.each([
@@ -22,7 +22,21 @@ describe('caminhoSeguro', () => {
     ['caminho relativo sem barra', 'perfil'],
     ['quebra de linha escondendo o alvo', '/\n//evil.com'],
     ['tabulação no início do alvo', '/\t/evil.com'],
-  ])('recusa %s', (_caso, entrada) => {
-    expect(caminhoSeguro(entrada)).toBe(DESTINO_PADRAO)
+  ])('descarta %s', (_caso, entrada) => {
+    expect(caminhoSeguro(entrada)).toBeNull()
+  })
+})
+
+describe('comProximo', () => {
+  it('guarda o destino codificado na query', () => {
+    expect(comProximo('/entrar', '/resultado/abc?x=1')).toBe(
+      '/entrar?proximo=%2Fresultado%2Fabc%3Fx%3D1',
+    )
+  })
+
+  it('não deixa `?proximo=` vazio quando não há destino', () => {
+    expect(comProximo('/entrar', null)).toBe('/entrar')
+    expect(comProximo('/entrar', undefined)).toBe('/entrar')
+    expect(comProximo('/entrar', '')).toBe('/entrar')
   })
 })
