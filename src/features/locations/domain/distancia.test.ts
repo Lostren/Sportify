@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { avisoDeCobertura, distanciaEscrita } from './distancia'
+import { avisoDeCobertura, distanciaEscrita, raioOferecido, tituloDaLista } from './distancia'
 
 describe('distância escrita', () => {
   it('metros até 1 km, arredondados na dezena', () => {
@@ -36,5 +36,20 @@ describe('aviso de cobertura', () => {
   it('par nunca pesquisado não vira "não existe"', () => {
     const aviso = avisoDeCobertura(null, 'escalada', 'Serra', 0)
     expect(aviso).toContain('Ainda não pesquisamos')
+  })
+})
+
+describe('raio e título da lista', () => {
+  it('raio fora dos oferecidos cai no padrão, venha da URL ou da action', () => {
+    expect(raioOferecido('15')).toBe(15)
+    expect(raioOferecido(15)).toBe(15)
+    expect(raioOferecido('7')).toBe(5)
+    expect(raioOferecido(undefined)).toBe(5)
+  })
+
+  it('o corte da RPC não passa por total', () => {
+    expect(tituloDaLista(50, 5)).toBe('Os 50 locais mais perto, a até 5 km')
+    expect(tituloDaLista(1, 15)).toBe('1 local a até 15 km')
+    expect(tituloDaLista(0, 5)).toBe('Nenhum local a até 5 km')
   })
 })

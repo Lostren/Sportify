@@ -82,6 +82,18 @@ export async function primeiraCidade(): Promise<{ id: string; name: string }> {
   return data as { id: string; name: string }
 }
 
+/** O id de uma das quatro cidades, para conferir o `city_id` que a conta grava. */
+export async function idDaCidade(nome: string): Promise<string> {
+  const { data, error } = await clientePublico()
+    .from('cities')
+    .select('id')
+    .eq('name', nome)
+    .single()
+
+  if (error) throw new Error(`[e2e] não consegui ler a cidade ${nome}: ${error.message}`)
+  return (data as { id: string }).id
+}
+
 /** Os slugs de `sports`, lidos como `anon` — o mesmo caminho que a v2 vai usar. */
 export async function slugsDoBanco(): Promise<string[]> {
   const { data, error } = await clientePublico().from('sports').select('slug')
