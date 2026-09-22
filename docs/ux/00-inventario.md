@@ -84,6 +84,7 @@ Severidade **baixa** · comprovado no código · E003, E011, E012
 INV-02. A alternativa comum é deixar responder e pedir a conta para salvar o resultado.
 
 - Manter o cadastro antes do quiz
+- Cadastro antes do quiz, apenas com nome, e-mail e senha ← **decidido**
 - Quiz aberto, conta para salvar o resultado
 - Quiz aberto, conta opcional
 

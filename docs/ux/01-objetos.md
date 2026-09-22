@@ -110,6 +110,7 @@ OBJ-05: nenhum dos dois é usado hoje.
 - Tornar opcionais
 - Pedir depois do primeiro resultado, quando houver uso
 - Manter e explicar no cadastro para que servirão
+- Não pedir ano de nascimento nem cidade no cadastro; pedir CEP ao procurar locais ← **decidido**
 
 ### Q-OBJ-06 · A pessoa deve poder apagar tentativas e a própria conta pela interface?
 

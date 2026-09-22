@@ -69,7 +69,7 @@ for (const file of files) {
     for (const e of f.evidence || []) if (!evIds.has(e)) errors.push(`${tag}: ${f.id} cita ${e}, que não está no registro`)
   }
   const nf = (p.findings || []).length
-  if (nf < 3 || nf > 8) warnings.push(`${tag}: ${nf} achados (o esperado é de 3 a 8)`)
+  if ((nf < 3 || nf > 8) && !(p.phase === '08' && p.status === 'rascunho' && nf === 0)) warnings.push(`${tag}: ${nf} achados (o esperado é de 3 a 8)`)
   if ((p.metrics || []).length > 4) warnings.push(`${tag}: mais de 4 métricas`)
   // Toda evidência citada em qualquer ponto de `data` precisa existir no registro.
   const walk = (v, path) => {
@@ -246,7 +246,8 @@ for (const p of phases) {
   const L = envelopeMd(p)
   const body = DATA_MD[p.phase] ? DATA_MD[p.phase](p.data || {}) : genericMd(p.data || {}, 2, 'Dados da fase')
   const out = join(root, `${p.phase}-${p.slug}.md`)
-  writeFileSync(out, [...L, ...findingsMd(p), ...body].join('\n'))
+  const markdown = [...L, ...findingsMd(p), ...body].join('\n')
+  writeFileSync(out, p.phase === '08' ? markdown.trimEnd() + '\n' : markdown)
 }
 
 // ---------- relatório único ----------

@@ -148,7 +148,7 @@
         "Manter no cadastro como opcional",
         "Manter obrigatório, mas conferir CEP e cidade no próprio campo, antes do envio"
       ],
-      "recommendation": ""
+      "recommendation": "Tirar do cadastro e pedir na tela de locais"
     },
     {
       "id": "Q-EMO-02",

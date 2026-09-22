@@ -308,7 +308,7 @@ var headline = md((R.overview && R.overview.headline) || ('A experiência do ' +
 H.push('<section id="visao-geral"><header class="hero"><h1>' + withCaret(headline) + '</h1><p>' + md((R.overview && R.overview.summary) || 'Análise de experiência feita a partir do código do produto. Cada fase se apoia na anterior, e cada afirmação aponta para onde está no código.') + '<br><br><span class="muted">' + esc(meta.date || '') + '</span></p></header>');
 function stat(tag, cls, value, title, text, act){ return '<div class="card stat' + (act ? ' live" data-act="' + act + '" tabindex="0" role="button' : '') + '"><span class="tag ' + cls + '">' + tag + '</span>' + (act ? '<span class="ib sm corner">' + ARROW + '</span>' : '') + '<div class="num">' + value + '</div><div><h3>' + title + '</h3><p>' + text + '</p></div></div>'; }
 H.push('<div class="stats">'
-  + stat('Fases', '', done + '<small>/' + PLAN.length + '</small>', 'Fases concluídas', PLAN.filter(function(p){ return byNum[p.phase]; }).map(function(p){ return p.nav; }).join(', ') || 'Nenhuma ainda.')
+  + stat('Fases', '', done + '<small>/' + PLAN.length + '</small>', 'Fases iniciadas', PLAN.filter(function(p){ return byNum[p.phase]; }).map(function(p){ return p.nav; }).join(', ') || 'Nenhuma ainda.')
   + stat('Achados', 'alert', String(countSev.alta), 'Achados graves', countSev.alta + ' de severidade alta, ' + countSev.media + ' média e ' + countSev.baixa + ' baixa.', '')
   + stat('Decisões', 'accent', String(openQ), 'Decisões em aberto', 'Perguntas que o código não responde. São a pauta da conversa de design.', openQ ? 'questions' : '')
   + stat('Evidências', '', String((R.evidence || []).length), 'Pontos no código', 'Cada achado aponta para onde está no código.', 'evidence')
@@ -327,7 +327,7 @@ function findingsHTML(p){
 }
 function questionsHTML(p){
   var qs = p.openQuestions || []; if (!qs.length) return '';
-  return '<div class="sub"><h3>Decisões em aberto</h3><span>vão para a conversa de design</span></div><div class="qs">' + qs.map(function(q){
+  return '<div class="sub"><h3>Decisões</h3><span>tomadas e em aberto</span></div><div class="qs">' + qs.map(function(q){
     return '<div class="card q"><span class="tag ' + (q.recommendation ? '' : 'accent') + '">' + (q.recommendation ? 'Decidido' : 'Em aberto') + ' · ' + esc(q.id) + '</span><p class="qt">' + md(q.question) + '</p><p class="qc">' + md(q.context) + '</p><ul>' + (q.options || []).map(function(o){ return '<li class="' + (q.recommendation && q.recommendation === o ? 'pick' : '') + '">' + md(o) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>';
 }
 function metricsHTML(p){ var ms = p.metrics || []; if (!ms.length) return ''; return '<div class="metrics">' + ms.map(function(m){ return '<div class="card metric"><div class="num">' + esc(m.value) + '</div><b>' + esc(m.label) + '</b><span>' + md(m.note || '') + '</span></div>'; }).join('') + '</div>'; }
@@ -365,7 +365,14 @@ function objectsVisual(p){
   if ((d.gaps || []).length) h += '<div class="sub"><h3>Lacunas</h3><span>o que o código sugere e a interface não mostra</span></div><div class="gap-list">' + d.gaps.map(function(g){ return '<div><span>' + esc(g.kind) + ' · ' + esc((objById[g.object] || {}).name || g.object) + '</span><p style="margin:0">' + md(g.detail) + '</p></div>'; }).join('') + '</div>';
   return h;
 }
-var VISUAL = {'00': inventoryVisual, '01': objectsVisual};
+function planVisual(p){
+  var decisions = (p.data || {}).decisions || [];
+  if (!decisions.length) return '';
+  return '<div class="sub"><h3>Decisões tomadas</h3><span>registro da discussão</span></div><div class="qs">' + decisions.map(function(d){
+    return '<div class="card q"><span class="tag">' + esc(d.id) + ' · ' + esc(d.question) + '</span><p class="qt">' + md(d.decision) + '</p><p class="qc">' + md(d.rationale) + '</p>' + (d.risk ? '<p class="qc"><b>Risco:</b> ' + md(d.risk) + '</p>' : '') + '</div>';
+  }).join('') + '</div>';
+}
+var VISUAL = {'00': inventoryVisual, '01': objectsVisual, '08': planVisual};
 
 PLAN.forEach(function(pl){
   var p = byNum[pl.phase];
@@ -429,7 +436,7 @@ function allEvDrawer(){
 }
 function allQDrawer(){
   var h = '<h2 class="d-title">Decisões em aberto</h2><p class="d-sub">O que o código não responde. É a pauta da conversa que gera o plano de design.</p>';
-  phases.forEach(function(p){ (p.openQuestions || []).forEach(function(q){ h += '<div class="sblk"><h4>' + esc(q.id) + ' · ' + esc(p.nav) + '</h4><p>' + md(q.question) + '</p><p class="d-sub" style="margin-top:8px">' + md(q.context) + '</p></div>'; }); });
+  phases.forEach(function(p){ (p.openQuestions || []).filter(function(q){ return !q.recommendation; }).forEach(function(q){ h += '<div class="sblk"><h4>' + esc(q.id) + ' · ' + esc(p.nav) + '</h4><p>' + md(q.question) + '</p><p class="d-sub" style="margin-top:8px">' + md(q.context) + '</p></div>'; }); });
   openDrawer(h); crumb('Decisões');
 }
 function goFind(id){

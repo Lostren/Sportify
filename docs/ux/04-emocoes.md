@@ -75,7 +75,7 @@ Severidade **baixa** · comprovado no código · E052, E013, E014, E030, E064
 
 EMO-01: a recusa do CEP é o pior momento do estreante e acontece antes da primeira pergunta; o quiz não usa o endereço, e o convite de dupla do resultado também não (E058). Relaciona-se a JOR-01 e Q-INV-01.
 
-- Tirar do cadastro e pedir na tela de locais
+- Tirar do cadastro e pedir na tela de locais ← **decidido**
 - Manter no cadastro como opcional
 - Manter obrigatório, mas conferir CEP e cidade no próprio campo, antes do envio
 

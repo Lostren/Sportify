@@ -174,9 +174,10 @@
       "options": [
         "Tornar opcionais",
         "Pedir depois do primeiro resultado, quando houver uso",
-        "Manter e explicar no cadastro para que servirão"
+        "Manter e explicar no cadastro para que servirão",
+        "Não pedir ano de nascimento nem cidade no cadastro; pedir CEP ao procurar locais"
       ],
-      "recommendation": ""
+      "recommendation": "Não pedir ano de nascimento nem cidade no cadastro; pedir CEP ao procurar locais"
     },
     {
       "id": "Q-OBJ-06",

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "phase": "08",
+  "slug": "plano",
+  "title": "Plano de design",
+  "nav": "Plano",
+  "status": "rascunho",
+  "date": "2026-09-21",
+  "sources": [
+    "src/features/auth/**",
+    "src/lib/supabase/middleware.ts",
+    "src/app/(publico)/locais/[slug]/page.tsx"
+  ],
+  "headline": "O cadastro antes do quiz foi mantido, **com apenas nome, e-mail e senha; o CEP passa para a busca de locais.**",
+  "summary": "Registro em andamento das decisões tomadas na discussão. A experiência de quem já tem conta, as ondas de design e os briefs ainda serão definidos.",
+  "metrics": [
+    { "value": "3", "label": "decisões registradas", "note": "Três perguntas da análise resolvidas na escolha do cadastro" }
+  ],
+  "findings": [],
+  "openQuestions": [],
+  "handoff": { "next": [] },
+  "data": {
+    "decisions": [
+      {
+        "id": "D01",
+        "question": "Q-INV-01",
+        "decision": "Criar a conta antes do quiz, pedindo apenas nome, e-mail e senha.",
+        "rationale": "A conta guarda o resultado desde o primeiro uso. Reduzir o cadastro evita pedir dados sem uso no quiz antes da primeira pergunta.",
+        "risk": "Criar conta continua sendo uma etapa obrigatória antes de experimentar o quiz; o efeito no abandono ainda não foi medido."
+      },
+      {
+        "id": "D02",
+        "question": "Q-OBJ-05",
+        "decision": "Retirar ano de nascimento e cidade do cadastro inicial.",
+        "rationale": "Nenhum dos dois entra no cálculo do resultado, e o ano hoje aparece apenas no perfil. A pessoa não precisa fornecê-los para começar.",
+        "risk": "Se uma função futura precisar desses dados, terá de pedi-los no momento de uso."
+      },
+      {
+        "id": "D03",
+        "question": "Q-EMO-01",
+        "decision": "Pedir CEP na tela de locais, quando a pessoa solicitar lugares próximos, sem interromper a exibição do resultado.",
+        "rationale": "Nesse momento o CEP tem uma finalidade visível: calcular a distância até os locais. A recusa de endereço deixa de bloquear a entrada no quiz e não quebra o pico emocional do resultado.",
+        "risk": "Quem não souber o CEP ou estiver fora da área atendida precisará de uma orientação clara na busca de locais."
+      }
+    ],
+    "context": {
+      "goal": "Reorganizar a experiência inteira",
+      "deadline": "Hoje",
+      "constraints": [],
+      "platform": "celular primeiro",
+      "implementation": "A própria pessoa usuária implementará"
+    },
+    "waves": [],
+    "screens": []
+  }
+}

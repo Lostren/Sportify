@@ -138,10 +138,11 @@
       "context": "INV-02. A alternativa comum é deixar responder e pedir a conta para salvar o resultado.",
       "options": [
         "Manter o cadastro antes do quiz",
+        "Cadastro antes do quiz, apenas com nome, e-mail e senha",
         "Quiz aberto, conta para salvar o resultado",
         "Quiz aberto, conta opcional"
       ],
-      "recommendation": ""
+      "recommendation": "Cadastro antes do quiz, apenas com nome, e-mail e senha"
     },
     {
       "id": "Q-INV-02",
