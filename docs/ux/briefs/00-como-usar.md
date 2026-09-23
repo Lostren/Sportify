@@ -1,6 +1,6 @@
 # Como usar os briefs
 
-Cada arquivo desta pasta descreve uma tela do Sportify para o **Claude Design**. Os briefs saem do plano de design (`docs/ux/08-plano.md`, decisões D01 a D39) e funcionam sozinhos: colar um deles basta para desenhar a tela, sem outro contexto.
+Cada arquivo desta pasta descreve uma tela do Sportify para o **Claude Design**. Os briefs saem do plano de design (`docs/ux/08-plano.md`, decisões D01 a D48) e funcionam sozinhos: colar um deles basta para desenhar a tela, sem outro contexto.
 
 ## Onde usar
 

@@ -5,7 +5,7 @@
   "title": "Plano de design",
   "nav": "Plano",
   "status": "validado",
-  "date": "2026-09-22",
+  "date": "2026-09-23",
   "sources": [
     "src/features/auth/**",
     "src/lib/supabase/middleware.ts",
@@ -21,12 +21,12 @@
     "src/app/(app)/perfil/editar/page.tsx"
   ],
   "headline": "O Sportify passa a ter um lugar para voltar: **o resultado continua sendo o pico, e uma home nova, organizada em torno do esporte ativo, dá porta a locais, Buddy Ticket e grupos.**",
-  "summary": "As 42 decisões estão fechadas. O cadastro é curto e o resultado vira três cards exploráveis, sem o bloco dos eixos. A home entra na primeira onda, porque é a única saída do resultado e o único lugar do Buddy Ticket no evento. Três telas são novas (home, lista de esportes e Seus resultados), e a página de cada esporte sai. Cada tela tem um brief em docs/ux/briefs, na ordem das ondas.",
+  "summary": "As 48 decisões estão fechadas. O cadastro é curto e o resultado vira três cards exploráveis, sem o bloco dos eixos. A home entra na primeira onda, porque é a única saída do resultado e o único lugar do Buddy Ticket no evento. Três telas são novas (home, lista de esportes e Seus resultados), e a página de cada esporte sai. Depois da primeira rodada no Claude Design, a comunidade e a tela de locais foram revistas (D43 a D48). Cada tela tem um brief em docs/ux/briefs, na ordem das ondas.",
   "metrics": [
     {
-      "value": "42",
+      "value": "48",
       "label": "decisões registradas",
-      "note": "D01 a D42"
+      "note": "D01 a D48"
     },
     {
       "value": "3",
@@ -411,6 +411,48 @@
         "decision": "A busca de locais aceita duas origens: a localização atual do aparelho (\"Ver perto de mim\", ação principal) e o CEP. A localização é pedida só no toque e não é guardada; o CEP buscado fica guardado na conta e aparece, opcional, no perfil. Localização negada, indisponível ou fora da Grande Vitória leva ao campo de CEP.",
         "rationale": "No celular, a localização é um toque só e dispensa saber o CEP. A busca já trabalha com latitude e longitude (src/features/locations/ceps.ts, pontoDoCep → locaisProximos), então a localização entra sem mudar o banco. Guardar o CEP faz a próxima visita abrir já listando.",
         "risk": "A permissão de localização pode ser negada ou imprecisa num computador. A localização exata não pode ir para o endereço da página, porque o link de locais é compartilhável."
+      },
+      {
+        "id": "D43",
+        "question": "C01, comunidade: topo da tela",
+        "decision": "O topo da comunidade é uma foto do esporte filtrado que cobre título, apoio e filtro, com cantos arredondados embaixo e no máximo 300 px de altura. A foto muda com o filtro de esporte; em \"Todos\", uma foto genérica de grupo treinando. Uma camada escura, mais forte embaixo, garante o contraste. \"Criar um grupo\" vira um botão redondo \"+\" no canto do topo, e some no vazio, onde o botão verde \"Criar o primeiro grupo de <esporte>\" é o principal. Ao rolar, a foto sai e as pílulas do filtro ficam presas no topo.",
+        "rationale": "A tela saía como um formulário comprido, sem nada que passasse \"bem-vinda, e não sozinha\". A foto dá vida à tela mesmo no lançamento, quando não há grupos, e repete a foto do esporte do card aberto do resultado, o que liga as duas telas.",
+        "risk": "Pílulas translúcidas sobre foto clara falham no contraste; a selecionada precisa ser sólida. As fotos dos esportes ainda precisam ser escolhidas e licenciadas (as mesmas do resultado)."
+      },
+      {
+        "id": "D44",
+        "question": "C01, comunidade: forma do filtro",
+        "decision": "O filtro é uma linha de três pílulas: Esporte, Cidade e Nível. Cada uma abre uma folha que sobe de baixo, o mesmo componente nas três. A pílula com filtro aplicado fica preenchida e mostra o valor (\"Vitória\"); sem filtro, só com contorno e o nome do campo. A primeira opção de cada lista limpa o filtro (\"Todas as cidades\", \"Qualquer nível\"). Escolher aplica na hora e fecha a folha. Na lista de esportes, o esporte ativo vem primeiro, com a marca \"seu esporte\", depois \"Todos\" e depois os outros na ordem do resultado do quiz.",
+        "rationale": "O filtro de três campos pesava como um card. Uma pílula por campo mostra o filtro inteiro numa linha; pílula por esporte não serve, porque são 20 esportes.",
+        "risk": "Continua valendo a D15: o filtro não muda o esporte ativo da home e não pode parecer o \"Trocar esporte\" de lá."
+      },
+      {
+        "id": "D45",
+        "question": "C01, comunidade: ordem da tela e lugar dos grupos da pessoa",
+        "decision": "O filtro vem logo depois do título. Abaixo, uma lista só, \"Grupos de <esporte>\", com os grupos da pessoa naquele esporte no topo, marcados com \"Você participa\" ou \"Você administra\". Se ela tem grupos em outros esportes, a lista termina com a linha \"Você também participa de grupos de <esportes>\", que troca o filtro para \"Todos\". A seção separada \"Seus grupos\" sai. Revê a forma da D21: os grupos da pessoa continuam na comunidade e no topo, mas dentro da lista do esporte.",
+        "rationale": "A maioria chega pela home, tocando em \"Grupos de <esporte>\", e quer ver grupos daquele esporte; a seção \"Seus grupos\" no topo empurrava a busca para fora da primeira dobra e, no lançamento, ninguém tem grupo. Dentro da lista, os grupos da pessoa ficam onde ela vai procurá-los.",
+        "risk": "Quem quiser ver todos os seus grupos de uma vez precisa escolher \"Todos\" no filtro (ou tocar na linha do fim)."
+      },
+      {
+        "id": "D46",
+        "question": "C01, comunidade: conteúdo do card de grupo",
+        "decision": "O card tem três níveis: no topo, o nome do grupo (único link) e, abaixo, o nível em cinza (\"Para quem está começando\"); no meio, duas colunas, quando à esquerda (\"Sábados e domingos\" / \"6h\") e onde à direita (cidade ou bairro / nome do local); no rodapé, depois de uma linha divisória, \"● Você participa\" ou \"● Você administra\" à esquerda, só nos grupos da pessoa, e \"<N> pessoas\" à direita. O nome do esporte aparece em texto pequeno no canto superior direito, só no filtro \"Todos\". Sem ícone ou emoji do esporte, sem pílulas e sem seta.",
+        "rationale": "O card tinha sete elementos no mesmo peso. A pessoa decide pelo quando e pelo onde; o resto desce de nível. O nome do esporte é redundante na lista \"Grupos de <esporte>\".",
+        "risk": ""
+      },
+      {
+        "id": "D47",
+        "question": "L01, locais: como a pessoa escolhe o ponto de partida",
+        "decision": "O ponto de partida é um controle de duas abas, \"Perto de mim\" e \"Pelo CEP\". Em \"Perto de mim\", o botão \"Ver perto de mim\" com a linha de que a localização não fica guardada; em \"Pelo CEP\", o campo e \"Buscar\" com a dica do CEP. Abre em \"Pelo CEP\" quando a conta tem CEP guardado (já listando) e no computador; senão, em \"Perto de mim\". Trocar de aba nunca pede a localização: só o toque em \"Ver perto de mim\" pede. Localização negada, indisponível ou fora da área troca sozinha para \"Pelo CEP\", com a mensagem e o foco no campo. Depois da busca, a aba selecionada mostra de onde a lista parte. A aba selecionada não usa a cor da ação principal.",
+        "rationale": "Localização e CEP respondem à mesma pergunta e são exclusivos. O bloco empilhado (botão, \"ou\", campo e duas explicações) ocupava metade da tela e parecia um pedágio; com abas, uma explicação por vez.",
+        "risk": "O CEP fica a um toque de distância para quem abre em \"Perto de mim\". A localização do computador costuma ser imprecisa, por isso lá a tela abre no CEP."
+      },
+      {
+        "id": "D48",
+        "question": "L01, locais: mapa",
+        "decision": "O mapa tem dois estados. Na página, uma prévia parada (sem arrastar nem zoom) com os pinos e \"Ver no mapa\"; tocar nela abre o mapa em tela cheia. Na tela cheia, \"Fechar\", a legenda das duas cores e, embaixo, um carrossel de cards na ordem de distância, sincronizado com o mapa: arrastar o carrossel leva o mapa ao pino, tocar num pino traz o card ao centro. O card do carrossel tem nome, distância, tipo, endereço, \"Como chegar\" (abre o app de mapas do aparelho) e \"Ver detalhes\" (fecha o mapa e rola a lista até o local). Cada card da lista ganha \"Ver no mapa\", que abre a tela cheia centrada nele. O carrossel só existe no mapa em tela cheia. O \"voltar\" do aparelho fecha o mapa e devolve a lista no mesmo ponto.",
+        "rationale": "O mapa pequeno no meio da página briga com a rolagem e é pequeno demais para comparar locais. O carrossel repete o gesto dos cards do resultado (D04). \"Como chegar\" leva a descoberta até o treino.",
+        "risk": "Os locais não têm foto no banco, então o card do carrossel é só texto; foto do esporte no lugar da do local sugeriria que é o local. \"Como chegar\" é uma saída do produto."
       }
     ],
     "context": {
@@ -608,20 +650,22 @@
           "D03",
           "D05",
           "D22",
-          "D42"
+          "D42",
+          "D47",
+          "D48"
         ],
         "brief": "briefs/W2-L01-locais.md",
-        "primaryAction": "Ver perto de mim (buscar os locais do esporte a partir do CEP)",
+        "primaryAction": "Ver perto de mim (buscar os locais do esporte a partir da localização atual)",
         "emotionalTarget": "Confiante: é real e é perto de mim",
         "hierarchy": [
           "Título \"Onde praticar <Esporte>\" e a frase de que os locais são reais e verificados",
-          "Busca por CEP: campo \"Seu CEP\", dica de para que serve e botão \"Ver perto de mim\" (primeira dobra)",
-          "Resumo da busca: quantos locais, raio e \"A partir de <bairro>, <cidade>\" (cidade deduzida do CEP, D05)",
+          "Ponto de partida em duas abas, \"Perto de mim\" e \"Pelo CEP\" (primeira dobra, D47)",
+          "Resumo da busca: quantos locais, em que raio e a partir de onde",
           "Aviso de cobertura, quando a pesquisa daquele esporte na cidade está incompleta ou vazia",
-          "Mapa com o ponto da pessoa e os locais (complemento, não substitui a lista)",
-          "Lista de locais por distância: nome, distância em texto, Público ou Estabelecimento, endereço, horário, Site do local, Criar grupo aqui",
+          "Prévia parada do mapa com \"Ver no mapa\", que abre o mapa em tela cheia com o carrossel (D48)",
+          "Lista de locais por distância: nome, distância, tipo, endereço, horário, Site do local, Ver no mapa, Criar grupo aqui",
           "Link para ampliar o raio (5 ou 15 km)",
-          "Saídas: \"Grupos de <esporte>\" e \"Conhecer <esporte>\" (lista de esportes com o esporte aberto)"
+          "Saídas: \"Grupos de <esporte>\" e \"Conhecer <esporte>\""
         ],
         "states": [
           "Antes do CEP: sem lista (a busca precisa de um ponto de partida), com \"Digite o CEP para ver os locais mais perto de você…\" e ajuda para quem não sabe o CEP",
@@ -633,7 +677,9 @@
           "CEP fora da área: \"Não encontramos esse CEP em Vitória, Vila Velha, Cariacica ou Serra…\" com orientação de usar o CEP de onde vai treinar (novo, D03)",
           "Esporte sem nenhum local cadastrado: dito antes de pedir o CEP, com Grupos e Conhecer como saídas (novo; exige contagem por esporte)",
           "Carregando: esqueleto da lista; mapa com \"Carregando o mapa…\"; falha do mapa com a lista mantida",
-          "Erro: \"Não conseguimos buscar os locais agora. Tente de novo em instantes.\" com \"Tentar de novo\" (novo)"
+          "Erro: \"Não conseguimos buscar os locais agora. Tente de novo em instantes.\" com \"Tentar de novo\" (novo)",
+          "Abas: \"Perto de mim\" selecionada e \"Pelo CEP\" selecionada; troca automática para \"Pelo CEP\" quando a localização falha (D47)",
+          "Mapa em tela cheia com o carrossel, e com a falha do mapa (o carrossel continua) (D48)"
         ]
       },
       {
@@ -707,26 +753,31 @@
         "decisions": [
           "D14",
           "D15",
-          "D21"
+          "D21",
+          "D43",
+          "D44",
+          "D45",
+          "D46"
         ],
         "brief": "briefs/W2-C01-comunidade.md",
         "primaryAction": "Abrir um grupo; no filtro vazio, \"Criar o primeiro grupo de <esporte>\"",
         "emotionalTarget": "Bem-vinda e não sozinha: o vazio é chegar cedo, não um lugar abandonado",
         "hierarchy": [
-          "Título \"Comunidade\" e a frase de que todos os grupos são abertos",
-          "\"Seus grupos\": todos os grupos da pessoa, com o papel, sem filtro (some quando ela não tem nenhum; D21)",
-          "Filtro: Esporte (já no esporte ativo, com a marca \"seu esporte\"), Cidade e Nível; não muda o esporte da home (D15)",
-          "\"Grupos de <esporte>\": cards com nome, pessoas, esporte, onde, quando e nível, sem repetir os da pessoa",
-          "\"Criar um grupo\" secundário; vira o botão verde \"Criar o primeiro\" no vazio"
+          "Topo com a foto do esporte filtrado: título \"Comunidade\", a frase de que todos os grupos são abertos, o \"+\" de criar e o filtro (D43)",
+          "Filtro: três pílulas, Esporte (já no esporte ativo), Cidade e Nível, cada uma abrindo uma folha; não muda o esporte da home (D15, D44)",
+          "\"Grupos de <esporte>\": uma lista só, com os grupos da pessoa no topo e marcados (D45)",
+          "Linha \"Você também participa de grupos de <esportes>\", quando houver (D45)"
         ],
         "states": [
-          "Com grupos e com os da pessoa em cima",
-          "Com grupos, pessoa sem grupos: a seção \"Seus grupos\" some",
+          "Com grupos, e a pessoa participa de dois (um de outro esporte): os dela no topo da lista e a linha do fim",
+          "Com grupos, pessoa sem grupos",
           "Filtro vazio: \"Nenhum grupo de <esporte> ainda.\", \"Criar o primeiro grupo de <esporte>\" e \"Ver grupos de outros esportes\" (D14)",
-          "Só os grupos da pessoa no esporte: \"Além dos seus, ainda não há outros grupos de <esporte>.\"",
-          "Nenhum grupo em nenhum esporte (lançamento): sem filtro e sem \"ver outros\", só \"Ainda não há nenhum grupo. O primeiro pode ser o seu.\" e o botão verde",
-          "Carregando: esqueleto com título, filtro e cards",
-          "Erro: \"Não conseguimos carregar os grupos agora. Tente de novo em instantes.\" com \"Tentar de novo\", sem oferecer criar (novo)"
+          "Só o grupo da pessoa no esporte: o grupo dela e \"Ainda não há outros grupos de <esporte>.\"",
+          "Nenhum grupo em nenhum esporte (lançamento): sem filtro, só \"Ainda não há nenhum grupo. O primeiro pode ser o seu.\" e o botão verde",
+          "Filtro \"Todos\": o nome do esporte no canto de cada card",
+          "Folha de um filtro aberta (esporte)",
+          "Carregando: topo, filtro e esqueleto dos cards",
+          "Erro: \"Não conseguimos carregar os grupos agora. Tente de novo em instantes.\" com \"Tentar de novo\", sem oferecer criar"
         ]
       },
       {
