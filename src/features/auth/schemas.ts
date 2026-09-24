@@ -34,11 +34,11 @@ export const esquemaDeCadastro = z.object({
 export type CamposDoCadastro = z.infer<typeof esquemaDeCadastro>
 
 /**
- * Edição do perfil: nome e, opcional, o ano de nascimento.
+ * Edição do perfil: só o nome.
  *
- * O ano é opcional porque o cadastro deixou de pedi-lo (D02): exigi-lo aqui faria a
- * primeira edição de perfil cobrar de volta o dado que o cadastro dispensou. Campo vazio
- * vira `null`, que a coluna aceita desde a migration 002.
+ * O ano de nascimento saiu (#71, brief do perfil): o cadastro deixou de pedi-lo (D02) e nada
+ * no produto o usa. A coluna continua no banco, e a edição simplesmente não a toca — um campo
+ * que some da tela não pode apagar, em silêncio, o que a pessoa gravou antes.
  *
  * A cidade não está aqui: ela sai do CEP, e o CEP é validado contra `data/ceps/*.json`,
  * que é I/O — o Zod é síncrono. Quem cuida dele é `resolverCep`, em
@@ -49,24 +49,6 @@ export type CamposDoCadastro = z.infer<typeof esquemaDeCadastro>
  */
 export const esquemaDePerfil = z.object({
   displayName,
-
-  // Vem do `<input type="number">` como string. Vazio é "não informado"; o resto passa
-  // pelas mesmas faixas da constraint de `profiles.birth_year`. `preprocess` em vez de
-  // `z.coerce`: a coerção transformaria o `null` do campo vazio em 0, e o 0 seria recusado
-  // como ano fora da faixa.
-  birthYear: z.preprocess(
-    (valor) => {
-      if (typeof valor !== 'string') return valor
-      const aparado = valor.trim()
-      return aparado === '' ? null : Number(aparado)
-    },
-    z
-      .number({ invalid_type_error: 'Use só os quatro dígitos do ano.' })
-      .int('Use só os quatro dígitos do ano.')
-      .min(1900, 'Ano entre 1900 e 2020.')
-      .max(2020, 'Ano entre 1900 e 2020.')
-      .nullable(),
-  ),
 })
 
 /**

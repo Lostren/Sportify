@@ -1,161 +1,112 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
 
-import { classesDeBotao } from '@/components/ui/button'
-import { perfilCompleto } from '@/features/auth/queries'
-import { ListaDeGrupos } from '@/features/community/components/lista-de-grupos'
-import { meusGrupos } from '@/features/community/queries'
-import { ROTA_DA_COMUNIDADE } from '@/features/community/rotas'
-import { historicoDeSubmissoes, type ItemDoHistorico } from '@/features/quiz/queries'
-import type { Feedback } from '@/features/quiz/schemas'
+import { AvisoDeErro } from '@/components/ui/aviso-de-erro'
+import { classesDeBotao, CirculoDoBotao } from '@/components/ui/button'
+import { IconeEditar, IconeResultados } from '@/components/ui/icones'
+import { LinhaDeAtalho } from '@/components/ui/linha-de-atalho'
+import { Topo } from '@/components/ui/topo'
+import { BotaoDeSair } from '@/features/auth/components/botao-sair'
+import { cepComMascara, perfilDaConta } from '@/features/auth/perfil-da-conta'
 
 export const metadata: Metadata = {
   title: 'Seu perfil',
   robots: { index: false },
 }
 
-const DATA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' })
+const DATA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' })
 
-const AVALIACAO: Record<Feedback, { emoji: string; rotulo: string }> = {
-  good: { emoji: '👍', rotulo: 'Fez sentido' },
-  unsure: { emoji: '🤔', rotulo: 'Mais ou menos' },
-  bad: { emoji: '👎', rotulo: 'Não combinou' },
-}
-
+/**
+ * O perfil (#71, W3-S10): só os dados da conta, "Editar perfil", o link "Seus resultados" e
+ * Sair.
+ *
+ * Grupos e resultados saíram daqui (D21): os grupos moram na comunidade, os resultados na home
+ * e em Seus resultados. O link fica sempre, tenha a pessoa resultado ou não (D27) — quem ainda
+ * não fez o quiz encontra o convite na própria tela de destino. E Sair mora só aqui, porque a
+ * moldura nova tem só o logo e "Perfil".
+ */
 export default async function PerfilPage() {
-  // As três são independentes e vão juntas: encadeá-las somaria três idas ao banco em
-  // série para montar uma página que mostra as três de uma vez.
-  const [perfil, grupos, historico] = await Promise.all([
-    perfilCompleto(),
-    meusGrupos(),
-    historicoDeSubmissoes(),
-  ])
-
-  // Não é checagem de sessão — disso cuida o middleware. É o caso raro de o perfil não
-  // ser legível; mandar para a home é melhor que renderizar uma página sem nome.
-  if (!perfil) redirect('/')
+  const perfil = await perfilDaConta()
 
   return (
-    <div className="space-y-12">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-black tracking-tight">{perfil.displayName}</h1>
-        <p className="text-text-3 text-sm">
-          {[
-            perfil.bairro,
-            perfil.cidade,
-            perfil.birthYear ? `nascido em ${perfil.birthYear}` : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-        <p className="text-text-3 text-sm">
-          Por aqui desde {DATA.format(new Date(perfil.criadoEm))}.
-        </p>
-        <p className="pt-1">
-          <Link href="/perfil/editar" className="text-text-1 text-sm underline underline-offset-4">
-            Editar perfil
-          </Link>
-        </p>
-      </header>
+    <div className="px-5 pt-2 pb-14">
+      <Topo noPerfil />
 
-      {/* Os grupos vêm antes do histórico de propósito: são compromisso em aberto
-          ("sábado, 7h") e o histórico é registro do que já passou. Quem abre o perfil
-          para agir age sobre os grupos; quem abre para conferir lê o histórico, e esse
-          pode esperar a rolagem. */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-lg font-bold tracking-tight">Seus grupos</h2>
-          <Link href={ROTA_DA_COMUNIDADE} className={classesDeBotao('contorno')}>
-            {grupos.length > 0 ? 'Ver a comunidade' : 'Descobrir grupos'}
-          </Link>
-        </div>
-
-        {grupos.length === 0 ? (
-          <p className="text-text-2">
-            Você ainda não entrou em nenhum grupo. Todos são abertos: dá para entrar sozinho, sem
-            pedir autorização a ninguém.
-          </p>
-        ) : (
-          <ListaDeGrupos grupos={grupos} mostrarPapel />
-        )}
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-lg font-bold tracking-tight">Seus resultados</h2>
-          <Link href="/quiz" className={classesDeBotao('contorno')}>
-            {historico.length > 0 ? 'Refazer o quiz' : 'Fazer o quiz'}
-          </Link>
-        </div>
-
-        {historico.length === 0 ? (
-          <p className="text-text-2">
-            Você ainda não respondeu o quiz. São dez perguntas e três minutos.
-          </p>
-        ) : (
-          <>
-            <p className="text-text-3 text-sm">
-              Cada tentativa vira uma linha própria, e nenhuma some quando você refaz — é assim que
-              dá para ver se as suas respostas mudaram ou se foi o modelo.
+      {perfil ? (
+        <>
+          <header className="flex flex-col gap-1.5 pt-3.5">
+            <p className="text-text-2 text-xs font-semibold tracking-[0.08em] uppercase">Perfil</p>
+            <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.035em] break-words">
+              {perfil.displayName}
+            </h1>
+            <p className="text-text-2 text-[15px]">
+              Por aqui desde {DATA.format(new Date(perfil.criadoEm))}.
             </p>
-            <ol className="space-y-4">
-              {historico.map((item, indice) => (
-                <Tentativa key={item.id} item={item} atual={indice === 0} />
-              ))}
-            </ol>
-          </>
-        )}
-      </section>
-    </div>
-  )
-}
+          </header>
 
-function Tentativa({ item, atual }: { item: ItemDoHistorico; atual: boolean }) {
-  const avaliacao = item.feedback ? AVALIACAO[item.feedback] : null
-
-  return (
-    <li className="border-border space-y-4 rounded-2xl border p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-text-3 text-sm">
-          {DATA.format(new Date(item.criadaEm))}
-          {atual ? <span className="text-text-1 font-semibold"> · resultado atual</span> : null}
-        </p>
-
-        {avaliacao ? (
-          <p className="text-text-3 text-sm">
-            <span aria-hidden="true">{avaliacao.emoji}</span> {avaliacao.rotulo}
-          </p>
-        ) : null}
-      </div>
-
-      <ol className="space-y-2">
-        {item.podio.map((match, posicao) => (
-          <li key={match.sport.slug} className="flex items-center gap-3">
-            <span className="text-text-3 w-4 text-sm font-bold">{posicao + 1}</span>
-            <span className="text-xl" aria-hidden="true">
-              {match.sport.emoji}
-            </span>
-            <Link
-              href={`/esporte/${match.sport.slug}`}
-              className="flex-1 font-semibold underline-offset-4 hover:underline"
+          <section aria-labelledby="dados-titulo" className="mt-6 flex flex-col gap-2.5">
+            <h2
+              id="dados-titulo"
+              className="text-text-2 text-[13px] font-semibold tracking-[0.06em] uppercase"
             >
-              {match.sport.name}
-            </Link>
-            <span className="text-text-3 text-sm font-bold">{match.score}%</span>
-          </li>
-        ))}
-      </ol>
+              Seus dados
+            </h2>
 
-      {/* A tentativa atual aponta para `/resultado`, e não para o próprio permalink:
-          as duas URLs mostram a mesma coisa hoje, mas só a primeira continua sendo
-          "o meu resultado" depois da próxima vez que a pessoa refizer o quiz. */}
-      <Link
-        href={atual ? '/resultado' : `/resultado/${item.id}`}
-        className="text-text-1 inline-block text-sm underline underline-offset-4"
-      >
-        {atual ? 'Ver o resultado completo' : 'Ver esta tentativa'}
-      </Link>
-    </li>
+            <dl className="bg-surface-raised rounded-card flex flex-col gap-1.5 p-1.5">
+              <div className="bg-surface-card rounded-tile flex flex-col gap-0.5 px-4 py-3.5">
+                <dt className="text-text-2 text-xs font-semibold tracking-[0.04em]">E-mail</dt>
+                <dd className="text-base break-all">{perfil.email ?? '—'}</dd>
+              </div>
+
+              <div className="bg-surface-card rounded-tile flex flex-col gap-0.5 px-4 py-3.5">
+                <dt className="text-text-2 text-xs font-semibold tracking-[0.04em]">CEP</dt>
+                {perfil.postalCode ? (
+                  <dd className="flex flex-col gap-0.5">
+                    <span className="text-base">{cepComMascara(perfil.postalCode)}</span>
+                    {/* Bairro e cidade saem do CEP na leitura. Um CEP que deixou de existir
+                        nos arquivos aparece sozinho, em vez de uma linha pela metade. */}
+                    {perfil.bairro && perfil.cidade ? (
+                      <span className="text-text-soft text-sm">
+                        {perfil.bairro} · {perfil.cidade}
+                      </span>
+                    ) : null}
+                  </dd>
+                ) : (
+                  <dd className="text-text-soft text-base">Nenhum CEP informado.</dd>
+                )}
+              </div>
+            </dl>
+
+            {/* A única ação com destaque na tela: no perfil nada compete com a home, e o que
+                se vem fazer aqui é conferir e corrigir. */}
+            <Link href="/perfil/editar" className={classesDeBotao('principal', 'mt-1')}>
+              Editar perfil
+              <CirculoDoBotao>
+                <IconeEditar tamanho={19} />
+              </CirculoDoBotao>
+            </Link>
+          </section>
+
+          <LinhaDeAtalho
+            href="/resultados"
+            icone={<IconeResultados tamanho={20} />}
+            titulo="Seus resultados"
+            className="mt-7"
+          />
+
+          <BotaoDeSair className="mt-7 flex justify-center" />
+        </>
+      ) : (
+        // Diferente de um perfil vazio de propósito: antes, a falha de leitura mandava para a
+        // página inicial sem aviso, e a pessoa não sabia se a conta ainda existia.
+        <AvisoDeErro mensagem="Não foi possível carregar seu perfil agora." className="mt-5">
+          {/* `<a>` e não `<Link>`: tentar de novo é pedir a página ao servidor outra vez, e a
+              recarga inteira é o jeito que não depende de cache nenhum do roteador. */}
+          <a href="/perfil" className={classesDeBotao('escura')}>
+            Tentar de novo
+          </a>
+        </AvisoDeErro>
+      )}
+    </div>
   )
 }

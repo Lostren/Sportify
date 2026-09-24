@@ -1,62 +1,90 @@
-import { entrar, expect, test } from './apoio/fixtures'
+import { entrar, expect, preencherEntrada, test } from './apoio/fixtures'
 import { CEP_DA_PRIMEIRA_CIDADE, dadosDoPerfil, patchDoPerfil } from './apoio/supabase'
 
 /**
- * `/perfil/editar`.
+ * `/perfil` e `/perfil/editar` (#71, W3-S10, critério 35).
  *
- * A rota era barrada pelo middleware desde a Fase 2 e não existia: trocar de cidade
- * exigia mexer no banco à mão. Hoje ela pede nome, ano de nascimento opcional e CEP
- * opcional; a cidade não é perguntada, sai do CEP (D05 do plano de UX). O caso negativo do fim é o que mais importa — a tela
- * mexe em quatro colunas, e é o privilégio, não a tela, que garante que sejam quatro.
+ * O perfil guarda só os dados da conta: nome, e-mail só para leitura e o CEP opcional; a
+ * cidade não é perguntada, sai do CEP (D05 do plano de UX). Grupos e resultados saíram daqui
+ * (D21), e Sair passou a morar aqui. O caso negativo do meio é o que mais importa — a tela
+ * mexe em três colunas, e é o privilégio, não a tela, que garante que sejam só elas.
  */
 
-test('o formulário abre com o que está gravado', async ({ page, usuario }) => {
+test('o perfil mostra só os dados da conta, o link de Seus resultados e Sair', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await page.goto('/perfil')
+
+  await expect(page.getByRole('heading', { name: usuario.nome, level: 1 })).toBeVisible()
+  await expect(page.getByText(usuario.email)).toBeVisible()
+  await expect(page.getByText('29140-010')).toBeVisible()
+
+  // A moldura marca o Perfil como a tela atual.
+  await expect(page.getByRole('link', { name: 'Perfil', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+
+  // O que saiu do perfil não volta: grupos, histórico de resultados, ano de nascimento.
+  await expect(page.getByRole('heading', { name: 'Seus grupos' })).toHaveCount(0)
+  await expect(page.getByText('nascido em')).toHaveCount(0)
+
+  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible()
+
+  // Sempre visível, mesmo sem resultado nenhum (D27).
+  await page.getByRole('link', { name: 'Seus resultados' }).click()
+  await expect(page).toHaveURL(/\/resultados$/)
+})
+
+test('o formulário abre com o que está gravado, e o e-mail travado', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await page.goto('/perfil/editar')
 
   await expect(page.getByLabel('Nome')).toHaveValue(usuario.nome)
-  await expect(page.getByLabel('Ano de nascimento')).toHaveValue('1998')
   await expect(page.getByLabel('Seu CEP')).toHaveValue(CEP_DA_PRIMEIRA_CIDADE)
 
-  // O CEP é o único dado de endereço: nem campo de cidade, nem o caminho pelo bairro.
+  // Visível e não editável: trocar e-mail não é desta tela (D32).
+  await expect(page.getByLabel('E-mail')).toHaveValue(usuario.email)
+  await expect(page.getByLabel('E-mail')).not.toBeEditable()
+
+  // O CEP é o único dado de endereço: nem cidade, nem bairro, nem o ano de nascimento.
+  await expect(page.getByLabel('Ano de nascimento')).toHaveCount(0)
   await expect(page.getByLabel('Cidade')).toHaveCount(0)
   await expect(page.getByLabel('Seu bairro')).toHaveCount(0)
   await expect(page.getByText('Não sei meu CEP')).toHaveCount(0)
 })
 
-test('editar salva, e o perfil e o cabeçalho passam a mostrar o novo', async ({
-  page,
-  usuario,
-}) => {
+test('editar salva, e o perfil passa a mostrar o novo', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await page.goto('/perfil/editar')
 
   await page.getByLabel('Nome').fill('Marina Costa')
-  await page.getByLabel('Ano de nascimento').fill('1990')
   // A conta de teste nasce em Cariacica. Um CEP de Vitória muda a cidade junto, sem campo
   // de cidade nenhum: ela sai do CEP.
   await page.getByLabel('Seu CEP').fill('29055-350')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
-  await expect(page.getByText('Perfil salvo.')).toBeVisible()
+  // Anunciado sem interromper: é `status`, e não `alert`.
+  await expect(page.locator('form').getByRole('status')).toContainText('Perfil salvo.')
+  await expect(page.getByLabel('Nome')).toHaveValue('Marina Costa')
+
+  // O ano de nascimento saiu da tela, e por isso a edição não o toca: sumir do formulário não
+  // pode apagar o que a pessoa gravou antes.
+  expect(await dadosDoPerfil(usuario)).toMatchObject({ birthYear: 1998, postalCode: '29055350' })
 
   await page.getByRole('link', { name: 'Voltar ao perfil' }).click()
 
   await expect(page.getByRole('heading', { name: 'Marina Costa', level: 1 })).toBeVisible()
-  await expect(page.getByText('Vitória/ES')).toBeVisible()
-  await expect(page.getByText('Praia do Canto')).toBeVisible()
-  await expect(page.getByText('nascido em 1990')).toBeVisible()
-
-  // O cabeçalho é renderizado no servidor: sem o `revalidatePath` do layout, ele
-  // continuaria cumprimentando pelo nome antigo.
-  await expect(page.getByRole('link', { name: 'Marina Costa' })).toBeVisible()
+  await expect(page.getByText('29055-350')).toBeVisible()
+  await expect(page.getByText('Praia do Canto · Vitória')).toBeVisible()
 })
 
-test('ano e CEP em branco são aceitos, e a conta fica sem cidade', async ({ page, usuario }) => {
+test('CEP em branco é aceito, e a conta fica sem cidade', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await page.goto('/perfil/editar')
 
-  await page.getByLabel('Ano de nascimento').fill('')
   await page.getByLabel('Seu CEP').fill('')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
@@ -64,21 +92,25 @@ test('ano e CEP em branco são aceitos, e a conta fica sem cidade', async ({ pag
 
   // Sem CEP a conta não fica com a cidade antiga: a cidade só existe como a cidade do CEP.
   expect(await dadosDoPerfil(usuario)).toEqual({
-    birthYear: null,
+    birthYear: 1998,
     cityId: null,
     postalCode: null,
   })
 
   await page.goto('/perfil')
-  await expect(page.getByText('nascido em')).toHaveCount(0)
+  await expect(page.getByText('Nenhum CEP informado.')).toBeVisible()
 })
 
-test('o perfil leva à edição', async ({ page, usuario }) => {
+test('o perfil leva à edição, e Cancelar volta', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await page.goto('/perfil')
 
   await page.getByRole('link', { name: 'Editar perfil' }).click()
   await expect(page).toHaveURL(/\/perfil\/editar$/)
+  await expect(page.getByRole('heading', { name: 'Editar perfil', level: 1 })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Cancelar' }).click()
+  await expect(page).toHaveURL(/\/perfil$/)
 })
 
 /**
@@ -99,9 +131,11 @@ test('nome que só o navegador considera válido é recusado no servidor', async
   await page.getByLabel('Nome').fill('  M  ')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
-  const formulario = page.locator('form')
-  await expect(formulario.getByText('Confira os campos destacados.')).toBeVisible()
-  await expect(formulario.getByText('Use pelo menos 2 caracteres.')).toBeVisible()
+  await expect(page.locator('form').getByRole('alert')).toContainText(
+    'Confira os campos destacados.',
+  )
+  await expect(page.getByText('Use pelo menos 2 caracteres.')).toBeVisible()
+  await expect(page.getByLabel('Nome')).toHaveAttribute('aria-invalid', 'true')
 
   // O que a pessoa digitou volta no campo: o React 19 limpa o formulário depois da
   // action, e sem o `valores` de volta ela redigitaria tudo por causa de um erro.
@@ -144,66 +178,71 @@ test('o token da própria pessoa não reescreve coluna fora das concedidas', asy
  * CEP de fora das quatro cidades é recusado no campo, e o que a pessoa digitou volta.
  *
  * O React 19 limpa o formulário depois da action: sem os `valores` de volta, um erro no CEP
- * apagaria também o nome e o ano.
+ * apagaria também o nome.
  */
 test('CEP de fora é recusado, e os campos voltam preenchidos', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await page.goto('/perfil/editar')
 
-  await page.getByLabel('Ano de nascimento').fill('1991')
+  await page.getByLabel('Nome').fill('Marina Costa')
   await page.getByLabel('Seu CEP').fill('01310-100')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
   await expect(page.getByText('Esse CEP não é de')).toBeVisible()
   await expect(page.getByLabel('Seu CEP')).toHaveValue('01310-100')
-  await expect(page.getByLabel('Ano de nascimento')).toHaveValue('1991')
+  await expect(page.getByLabel('Nome')).toHaveValue('Marina Costa')
 
-  // Nada foi gravado: o CEP e o ano antigos continuam lá.
-  expect(await dadosDoPerfil(usuario)).toMatchObject({
-    birthYear: 1998,
-    postalCode: CEP_DA_PRIMEIRA_CIDADE,
-  })
+  // Nada foi gravado: o CEP antigo continua lá.
+  expect(await dadosDoPerfil(usuario)).toMatchObject({ postalCode: CEP_DA_PRIMEIRA_CIDADE })
 })
 
 /**
- * `/perfil` — a seção "Seus grupos".
+ * D31: a sessão que expira com a edição aberta não custa o que a pessoa digitou. A action
+ * responde com a mensagem e "Entrar", e entrar traz de volta a esta tela com os campos como
+ * estavam.
  *
- * O perfil não conhecia a comunidade: `meusGrupos()` existia desde a migration 010 e
- * só era consumida por `/comunidade`. O que estes casos medem é o papel chegando à
- * tela, e é a única superfície do produto onde ele aparece — a lista da comunidade
- * busca `meuPapel` e o descarta, e a lista de membros fala de terceiros ("Admin" ao
- * lado de um nome), nunca de quem está lendo.
+ * A sessão cai apagando os cookies com a tela aberta: o middleware deixa passar o POST da
+ * action, e é a própria action que percebe que não há mais sessão.
  */
-
-test('sem grupo, o perfil convida em vez de mostrar lista vazia', async ({ page, usuario }) => {
+test('sessão expirada ao salvar: entrar de novo volta à edição com o que foi digitado', async ({
+  page,
+  usuario,
+}) => {
   await entrar(page, usuario)
-  await page.goto('/perfil')
+  await page.goto('/perfil/editar')
 
-  await expect(page.getByRole('heading', { name: 'Seus grupos' })).toBeVisible()
-  await expect(page.getByText('Você ainda não entrou em nenhum grupo')).toBeVisible()
-  // O botão muda de frase conforme o estado, e é o que dá saída para quem está em zero.
-  await expect(page.getByRole('link', { name: 'Descobrir grupos' })).toBeVisible()
+  await page.getByLabel('Nome').fill('Marina Costa')
+  await page.getByLabel('Seu CEP').fill('29055-350')
+  await page.context().clearCookies()
+  await page.getByRole('button', { name: 'Salvar' }).click()
+
+  await expect(page.locator('form').getByRole('alert')).toContainText(
+    'Sua sessão expirou. Entre de novo e você volta para esta tela com o que digitou.',
+  )
+
+  await page.getByRole('link', { name: 'Entrar' }).click()
+  await page.waitForURL((url) => url.pathname === '/entrar')
+  await preencherEntrada(page, usuario)
+  await page.waitForURL((url) => url.pathname === '/perfil/editar')
+
+  await expect(page.getByLabel('Nome')).toHaveValue('Marina Costa')
+  await expect(page.getByLabel('Seu CEP')).toHaveValue('29055-350')
+
+  // Voltou com o que foi digitado, e nada foi gravado sem a sessão.
+  expect(await dadosDoPerfil(usuario)).toMatchObject({ postalCode: CEP_DA_PRIMEIRA_CIDADE })
 })
 
-test('quem cria o grupo vê "Você administra" no próprio perfil', async ({ page, usuario }) => {
+/**
+ * Sair é POST, nunca link, e mora só no perfil desde que a moldura nova passou a ter só o
+ * logo e "Perfil" (D41).
+ */
+test('Sair, no perfil, encerra a sessão', async ({ page, usuario }) => {
   await entrar(page, usuario)
-
-  await page.goto('/comunidade/novo')
-  await page.getByLabel('Nome do grupo').fill('Vôlei da Curva da Jurema')
-  await page.getByLabel('Esporte').selectOption({ label: 'Vôlei' })
-  await page.getByLabel('Cidade').selectOption({ label: 'Vitória — ES' })
-  await page.getByRole('button', { name: 'Criar grupo' }).click()
-  await page.waitForURL(/\/comunidade\/[0-9a-f-]{36}$/)
-
   await page.goto('/perfil')
 
-  const cartao = page.getByRole('listitem').filter({ hasText: 'Vôlei da Curva da Jurema' })
-  await expect(cartao).toBeVisible()
-  // O papel sai do trigger `groups_creator_admin`, nunca de insert do cliente — a
-  // policy de `group_members` recusa `role` que não seja 'membro' vindo de fora.
-  await expect(cartao).toContainText('Você administra')
+  await page.getByRole('button', { name: 'Sair' }).click()
+  await page.waitForURL('/')
 
-  await expect(page.getByRole('link', { name: 'Ver a comunidade' })).toBeVisible()
-  // A seção nova não empurrou o histórico para fora da página.
-  await expect(page.getByRole('heading', { name: 'Seus resultados' })).toBeVisible()
+  await page.goto('/perfil')
+  await expect(page).toHaveURL('/cadastro?proximo=%2Fperfil')
 })
