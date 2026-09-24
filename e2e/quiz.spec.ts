@@ -1,10 +1,12 @@
 import type { Page } from '@playwright/test'
 
 import {
+  botaoContinuar,
   entrar,
   expect,
   marcarRespostas,
   preencherEntrada,
+  progressoDoQuiz,
   respondidaNaTela,
   respostasGuardadas,
   responderOQuiz,
@@ -119,7 +121,7 @@ test('quem nunca respondeu recebe convite, não lista vazia', async ({ page, usu
 /** Marca a opção `opcao` da pergunta visível e avança. */
 async function responderEAvancar(page: Page, opcao: number): Promise<void> {
   await page.locator('fieldset[data-passo]:not([hidden])').getByRole('radio').nth(opcao).check()
-  await page.getByRole('button', { name: 'Avançar' }).click()
+  await botaoContinuar(page).click()
 }
 
 /**
@@ -136,18 +138,24 @@ test('cada resposta fica guardada, e o quiz retoma de onde parou', async ({ page
   // Guardada no momento em que foi dada, antes de avançar.
   await expect.poll(async () => Object.values((await respostasGuardadas(page)) ?? {})).toEqual([1])
 
-  await page.getByRole('button', { name: 'Avançar' }).click()
+  await botaoContinuar(page).click()
   await responderEAvancar(page, 1)
   await responderEAvancar(page, 1)
 
   await page.reload()
 
-  await expect(page.getByText('Pergunta 4 de 10')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Avançar' })).toBeDisabled()
+  await expect(progressoDoQuiz(page)).toHaveAttribute('aria-valuetext', 'Pergunta 4 de 10')
+  await expect(botaoContinuar(page)).toBeDisabled()
+  await expect(
+    page.getByText('Suas respostas estão guardadas neste aparelho. Você parou na pergunta 4.'),
+  ).toBeVisible()
 
   for (const pergunta of [3, 2, 1]) {
     await page.getByRole('button', { name: 'Voltar' }).click()
-    await expect(page.getByText(`Pergunta ${pergunta} de 10`)).toBeVisible()
+    await expect(progressoDoQuiz(page)).toHaveAttribute(
+      'aria-valuetext',
+      `Pergunta ${pergunta} de 10`,
+    )
     await expect(respondidaNaTela(page)).toHaveCount(1)
     await expect(
       page.locator('fieldset[data-passo]:not([hidden])').getByRole('radio').nth(1),
@@ -157,7 +165,34 @@ test('cada resposta fica guardada, e o quiz retoma de onde parou', async ({ page
   // Reabrir o quiz numa aba nova do mesmo navegador também retoma.
   const outra = await page.context().newPage()
   await outra.goto('/quiz')
-  await expect(outra.getByText('Pergunta 4 de 10')).toBeVisible()
+  await expect(progressoDoQuiz(outra)).toHaveAttribute('aria-valuetext', 'Pergunta 4 de 10')
+})
+
+/**
+ * "Recomeçar do zero" esquece as respostas no navegador também: se só limpasse a tela, a
+ * próxima visita retomaria justamente o que a pessoa pediu para esquecer.
+ */
+test('recomeçar do zero apaga as respostas guardadas e volta à primeira pergunta', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await page.goto('/quiz')
+
+  await responderEAvancar(page, 1)
+  await responderEAvancar(page, 1)
+  await page.reload()
+
+  await expect(progressoDoQuiz(page)).toHaveAttribute('aria-valuetext', 'Pergunta 3 de 10')
+  await page.getByRole('button', { name: 'Recomeçar do zero' }).click()
+
+  await expect(progressoDoQuiz(page)).toHaveAttribute('aria-valuetext', 'Pergunta 1 de 10')
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Recomeçar do zero' })).toHaveCount(0)
+  await expect.poll(() => respostasGuardadas(page)).toBeNull()
+
+  await page.reload()
+  await expect(progressoDoQuiz(page)).toHaveAttribute('aria-valuetext', 'Pergunta 1 de 10')
 })
 
 /** Critério 18 da #64: enviado o quiz, o próximo começa em branco. */
@@ -171,8 +206,15 @@ test('depois do envio, as respostas guardadas somem e o próximo quiz começa em
   await responderOQuiz(page, 1)
 
   await page.goto('/quiz')
-  await expect(page.getByText('Pergunta 1 de 10')).toBeVisible()
+  await expect(progressoDoQuiz(page)).toHaveAttribute('aria-valuetext', 'Pergunta 1 de 10')
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+
+  // Quem já tem resultado está refazendo, e o aviso diz que nada se perde (D28). Some na
+  // primeira resposta.
+  const refazendo = page.getByText('Refazer não apaga seus resultados anteriores.')
+  await expect(refazendo).toBeVisible()
+  await page.locator('fieldset[data-passo]:not([hidden])').getByRole('radio').first().check()
+  await expect(refazendo).toHaveCount(0)
 })
 
 /**
@@ -192,19 +234,49 @@ test('sessão caída no envio: as respostas ficam, e dá para entrar e enviar', 
   await page.getByRole('button', { name: 'Ver meu resultado' }).click()
 
   const aviso = page.locator('form').getByRole('alert')
-  await expect(aviso).toContainText('Suas respostas estão guardadas')
+  await expect(aviso).toContainText('suas respostas estão guardadas')
   expect(await contarSubmissoes(usuario)).toBe(0)
+
+  // Enquanto o aviso está na tela, a ação é "Entrar": enviar de novo só repetiria o aviso.
+  await expect(page.getByRole('button', { name: 'Ver meu resultado' })).toBeDisabled()
 
   await aviso.getByRole('link', { name: 'Entrar' }).click()
   await expect(page).toHaveURL('/entrar?proximo=%2Fquiz')
   await preencherEntrada(page, usuario)
 
   await expect(page).toHaveURL(/\/quiz$/)
-  await expect(page.getByText('Pergunta 10 de 10')).toBeVisible()
+  await expect(progressoDoQuiz(page)).toHaveAttribute('aria-valuetext', 'Pergunta 10 de 10')
 
   await page.getByRole('button', { name: 'Ver meu resultado' }).click()
   await page.waitForURL('**/resultado')
 
   expect(await contarSubmissoes(usuario)).toBe(1)
   await expect.poll(() => respostasGuardadas(page)).toBeNull()
+})
+
+/**
+ * O envio sem internet não derruba a tela (D30): a mensagem diz que as respostas estão
+ * guardadas, as dez continuam marcadas, e o mesmo botão tenta de novo quando a rede volta.
+ */
+test('sem conexão no envio: as respostas ficam, e dá para tentar de novo', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await page.goto('/quiz')
+  await marcarRespostas(page, 1)
+
+  await page.context().setOffline(true)
+  await page.getByRole('button', { name: 'Ver meu resultado' }).click()
+
+  const aviso = page.locator('form').getByRole('alert')
+  await expect(aviso).toContainText('Sem conexão. Suas respostas estão guardadas')
+  await expect(respondidaNaTela(page)).toHaveCount(1)
+  expect(await contarSubmissoes(usuario)).toBe(0)
+
+  await page.context().setOffline(false)
+  await page.getByRole('button', { name: 'Ver meu resultado' }).click()
+  await page.waitForURL('**/resultado')
+
+  expect(await contarSubmissoes(usuario)).toBe(1)
 })

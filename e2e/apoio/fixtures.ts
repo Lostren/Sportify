@@ -88,6 +88,21 @@ export function respondidaNaTela(page: Page) {
 }
 
 /**
+ * A barra de progresso do quiz, onde a tela diz em que pergunta está.
+ *
+ * Pela barra, e não pelo texto "Pergunta N de 10": o mesmo texto aparece também no anúncio do
+ * leitor de tela a cada troca de pergunta, e o `getByText` acharia os dois.
+ */
+export function progressoDoQuiz(page: Page) {
+  return page.getByRole('progressbar', { name: 'Progresso do quiz' })
+}
+
+/** O botão que avança para a pergunta seguinte ("Continuar" no design da #71). */
+export function botaoContinuar(page: Page) {
+  return page.getByRole('button', { name: 'Continuar' })
+}
+
+/**
  * Marca as dez respostas pela interface, sem enviar. Começa de onde a tela estiver, que é a
  * primeira pergunta num quiz em branco.
  *
@@ -104,7 +119,7 @@ export async function marcarRespostas(page: Page, escolha = 0): Promise<void> {
     await opcoes.nth(Math.min(escolha, quantas - 1)).check()
 
     if (passo < total - 1) {
-      await page.getByRole('button', { name: 'Avançar' }).click()
+      await botaoContinuar(page).click()
     }
   }
 }
