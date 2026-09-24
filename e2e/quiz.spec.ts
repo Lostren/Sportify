@@ -32,15 +32,20 @@ test('responder o quiz grava a submissão e leva ao resultado', async ({ page, u
   // A linha existe no banco: a Server Action gravou, não só navegou.
   expect(await contarSubmissoes(usuario)).toBe(1)
 
-  const destaques = page.locator('article')
-  await expect(destaques).toHaveCount(3)
+  // Os três primeiros, como cards sobrepostos, com o 1º no centro (critério 21 da #71).
+  const cards = page.getByRole('list', { name: 'Seus três esportes' }).getByRole('button')
+  await expect(cards).toHaveCount(3)
+  await expect(cards.first()).toHaveAttribute('aria-current', 'true')
 
   // A porcentagem é a distância real, e nenhum esporte chega a 100% — se um dia
-  // chegar, ou o cálculo mudou ou a tela virou enfeite.
-  const porcentagens = await destaques.getByText(/^\d+%$/).allTextContents()
-  expect(porcentagens).toHaveLength(3)
+  // chegar, ou o cálculo mudou ou a tela virou enfeite. Ela está no nome de cada card,
+  // que é o que o leitor de tela lê: "1º lugar, Surf, 72%".
+  const rotulos = await cards.evaluateAll((botoes) =>
+    botoes.map((botao) => botao.getAttribute('aria-label') ?? ''),
+  )
+  const numeros = rotulos.map((rotulo) => Number(/, (\d+)%/.exec(rotulo)?.[1]))
+  expect(numeros).toHaveLength(3)
 
-  const numeros = porcentagens.map((texto) => Number(texto.replace('%', '')))
   for (const numero of numeros) {
     expect(numero).toBeGreaterThan(0)
     expect(numero).toBeLessThan(100)
@@ -49,13 +54,8 @@ test('responder o quiz grava a submissão e leva ao resultado', async ({ page, u
   // O pódio vem ordenado; um resultado fora de ordem seria pior que nenhum.
   expect(numeros).toEqual([...numeros].sort((a, b) => b - a))
 
-  // Nenhum link do pódio cai em 404 — as páginas de esporte saem do build como SSG.
-  const primeiro = destaques.first().getByRole('link').first()
-  const href = await primeiro.getAttribute('href')
-  expect(href).toMatch(/^\/esporte\//)
-
-  const resposta = await page.request.get(href!)
-  expect(resposta.status()).toBe(200)
+  // A única saída é "Continuar", para a home (critério 24).
+  await expect(page.getByRole('link', { name: 'Continuar' })).toHaveAttribute('href', '/inicio')
 })
 
 test('a avaliação é gravada e reaparece no histórico', async ({ page, usuario }) => {
