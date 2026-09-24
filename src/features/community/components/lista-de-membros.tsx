@@ -14,23 +14,24 @@ import type { Membro } from '../queries'
  */
 export function ListaDeMembros({ membros }: { membros: readonly Membro[] }) {
   return (
-    <ul className="space-y-2">
+    <ul className="flex flex-col gap-2">
       {membros.map((membro) => (
         <li
           key={membro.id}
-          className="border-border bg-surface-raised flex items-center gap-3 rounded-xl border px-4 py-3"
+          className="bg-surface-raised rounded-row flex min-h-15 items-center gap-3 px-4 py-3"
         >
+          {/* Escura, e não verde: o verde-limão é só da ação principal da tela. */}
           <span
             aria-hidden="true"
-            className="bg-accent text-accent-ink flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-black"
+            className="bg-surface-inverse text-text-inverse rounded-pill flex size-9 shrink-0 items-center justify-center text-sm font-semibold"
           >
             {membro.nome.slice(0, 1).toUpperCase()}
           </span>
 
-          <span className="text-text-1 text-sm font-semibold">{membro.nome}</span>
+          <span className="min-w-0 truncate text-[15px] font-medium">{membro.nome}</span>
 
           {membro.papel === 'admin' ? (
-            <span className="border-border text-text-3 ml-auto rounded-full border px-2 py-0.5 text-xs">
+            <span className="bg-surface-card text-text-2 rounded-pill ml-auto shrink-0 px-2.5 py-1 text-xs font-medium">
               Admin
             </span>
           ) : null}

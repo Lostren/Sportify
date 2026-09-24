@@ -21,10 +21,9 @@ import {
 const CIDADE = 'Vitória — ES'
 
 /**
- * O `<form>` da tela, e não o de sair, que mora no cabeçalho de toda página com sessão.
- * `page.locator('form')` acha os dois e o modo estrito do Playwright reprova — com
- * razão, porque um teste que escolhe "o primeiro form" passa a depender da ordem do
- * layout.
+ * O `<form>` do grupo, achado pelo campo que só ele tem. `page.locator('form')` sozinho
+ * dependeria de a tela ter um formulário só — e um teste que escolhe "o primeiro form"
+ * passa a depender da ordem do layout.
  */
 function formularioDoGrupo(page: Page) {
   return page.locator('form').filter({ has: page.getByLabel('Nome do grupo') })
@@ -183,21 +182,129 @@ test('erro de validação não apaga o que a pessoa escolheu', async ({ page, us
   await expect(page.getByLabel('Nível')).toHaveValue('avancado')
 })
 
-test('a lista separa os meus grupos dos outros, e o filtro é a URL', async ({ page, usuario }) => {
+test('"Seus grupos" vem depois da lista do filtro, e o filtro é a URL', async ({
+  page,
+  usuario,
+}) => {
   await entrar(page, usuario)
-  await criarGrupo(page, 'Ciclismo na Terceira Ponte', 'Ciclismo')
+  await criarGrupo(page, 'Ciclismo na Pedra da Cebola', 'Ciclismo')
 
   await page.goto('/comunidade')
-  await expect(page.getByRole('heading', { name: 'Seus grupos' })).toBeVisible()
+
+  // A ordem é do design (W2-C01): "Grupos de <esporte>" primeiro, "Seus grupos" depois.
+  const titulos = await page.getByRole('heading', { level: 2 }).allTextContents()
+  expect(titulos).toContain('Grupos de todos os esportes')
+  expect(titulos.indexOf('Grupos de todos os esportes')).toBeLessThan(
+    titulos.indexOf('Seus grupos'),
+  )
 
   // O grupo não aparece duas vezes: quem já está nele não precisa "descobri-lo".
-  await expect(page.getByText('Ciclismo na Terceira Ponte')).toHaveCount(1)
+  await expect(page.getByText('Ciclismo na Pedra da Cebola')).toHaveCount(1)
 
   // Filtro que o esquema não reconhece é ignorado, não é erro: a query string é
   // entrada de qualquer pessoa, e a resposta certa para `?nivel=xyz` é a lista.
   const resposta = await page.goto('/comunidade?esporte=surf&nivel=xyz-invalido')
   expect(resposta?.status()).toBe(200)
-  await expect(page.getByText('Nenhum grupo com esses filtros')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Grupos de Surf' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Esporte: Surf' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Nível: nenhum selecionado' })).toBeVisible()
+})
+
+/**
+ * O filtro do design: três pílulas numa barra de vidro, cada uma abrindo a própria lista,
+ * e nenhum botão "Buscar" — escolher já aplica. O que se mede aqui é o teclado e o foco,
+ * que é onde um listbox feito à mão costuma falhar.
+ */
+test('cada filtro abre a sua lista e aplica na hora, sem "Buscar"', async ({
+  page,
+  usuario,
+  browser,
+}) => {
+  // O grupo é de outra pessoa: os da própria conta ficam em "Seus grupos", e não na lista
+  // do filtro.
+  await comOutraPessoa(browser, 'Bia Souza', async (dela) => {
+    await criarGrupo(dela, 'Corrida do Parque Moscoso', 'Corrida')
+  })
+
+  await entrar(page, usuario)
+  await page.goto('/comunidade')
+  await expect(page.getByRole('button', { name: 'Buscar' })).toHaveCount(0)
+
+  const esporte = page.getByRole('button', { name: 'Esporte: nenhum selecionado' })
+  await esporte.click()
+
+  const lista = page.getByRole('listbox', { name: 'Esporte' })
+  await expect(lista).toBeVisible()
+  await expect(lista.getByRole('option', { name: 'Todos', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+
+  // Esc fecha e devolve o foco para a pílula que abriu.
+  await page.keyboard.press('Escape')
+  await expect(lista).toHaveCount(0)
+  await expect(esporte).toBeFocused()
+
+  // Pelo teclado, a lista abre com o foco na opção marcada.
+  await page.keyboard.press('Enter')
+  await expect(lista.getByRole('option', { name: 'Todos', exact: true })).toBeFocused()
+
+  // Tocar fora também fecha: a camada transparente cobre a tela inteira.
+  await page.mouse.click(8, 700)
+  await expect(lista).toHaveCount(0)
+
+  // Uma lista por vez: abrir a cidade não deixa a do esporte aberta.
+  await page.getByRole('button', { name: 'Cidade: nenhum selecionado' }).click()
+  await expect(page.getByRole('listbox', { name: 'Cidade' })).toBeVisible()
+  await expect(page.getByRole('listbox')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+
+  await esporte.click()
+  await lista.getByRole('option', { name: 'Corrida', exact: true }).click()
+
+  await expect(page).toHaveURL(/\/comunidade\?esporte=corrida$/)
+  await expect(page.getByRole('heading', { name: 'Grupos de Corrida' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Corrida do Parque Moscoso' }).first()).toBeVisible()
+
+  // Com valor, a pílula mostra só o valor; o nome acessível ainda diz qual filtro é.
+  await expect(page.getByRole('button', { name: 'Esporte: Corrida' })).toBeVisible()
+
+  // A mudança é anunciada numa região viva, para quem não vê a lista trocar.
+  await expect(page.getByText(/^Mostrando grupos de Corrida\./)).toBeAttached()
+
+  // O filtro é a URL: o voltar do navegador desfaz a escolha.
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Grupos de todos os esportes' })).toBeVisible()
+})
+
+/**
+ * O vazio do esporte é convite, não beco (D14): criar o primeiro, já com o esporte
+ * escolhido, ou ver os outros esportes. Skimboard porque nenhum outro caso da suíte cria
+ * grupo dele, e o banco é recriado a cada execução (`setup-global.ts`).
+ */
+test('esporte sem grupo convida a criar o primeiro, já com o esporte escolhido', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  // Um grupo de outro esporte: sem nenhum grupo no banco, a tela seria o lançamento.
+  await criarGrupo(page, 'Corrida da Curva da Jurema', 'Corrida')
+
+  await page.goto('/comunidade?esporte=skimboard')
+
+  await expect(
+    page.getByRole('heading', { name: 'Nenhum grupo de Skimboard ainda.' }),
+  ).toBeVisible()
+  // Uma ação de criar só: o contornado some neste estado.
+  await expect(page.getByRole('link', { name: 'Criar um grupo', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Ver grupos de outros esportes' })).toHaveAttribute(
+    'href',
+    '/comunidade',
+  )
+
+  await page.getByRole('link', { name: 'Criar o primeiro grupo de Skimboard' }).click()
+  await expect(page).toHaveURL('/comunidade/novo?esporte=skimboard')
+  await expect(page.getByLabel('Esporte')).toHaveValue('skimboard')
 })
 
 test('id que não é uuid vira 404, não erro do servidor', async ({ page, usuario }) => {
@@ -234,9 +341,10 @@ test('o grupo diz quando treina, e a frase é legível', async ({ page, usuario 
   await expect(page.getByText('Terças e quintas, 6h')).toBeVisible()
   await expect(page.getByText('5 km em ritmo leve')).toBeVisible()
 
-  // E o horário vai junto para a listagem, que é onde ele decide a escolha.
+  // E o horário vai junto para a listagem, que é onde ele decide a escolha — lá, na linha
+  // curta do card, com o ponto no lugar da vírgula.
   await page.goto('/comunidade')
-  await expect(page.getByText('Terças e quintas, 6h')).toBeVisible()
+  await expect(page.getByText('Terças e quintas · 6h')).toBeVisible()
 })
 
 /**
