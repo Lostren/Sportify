@@ -35,15 +35,18 @@ Deixar a pessoa conhecer qualquer esporte do catálogo, na ordem do que mais com
 3. **Os esportes que ficaram de fora do resultado**, no fim da mesma lista. O quiz não calcula porcentagem para esporte que a pessoa não pode praticar (hoje, os que precisam de mar: kitesurf, skimboard, stand up paddle e surf, quando ela responde no quiz que praia ou mar não fazem parte da rotina). Eles aparecem sem porcentagem, com o motivo em uma linha. Esconder esses esportes faria a lista ter menos de 20 sem explicação.
 4. **Um esporte aberto** (só um por vez). Ao abrir, a tela rola até o topo do esporte aberto; o que estava aberto fecha. Conteúdo, de cima para baixo:
    1. **Por que combina com você.** A linha que o Resultado já calcula, a partir dos eixos em que a pessoa e o esporte mais se aproximam. É o primeiro porque é o que liga o esporte à pessoa.
-   2. **Sobre o esporte.** A descrição e a história resumida (como surgiu, como se popularizou no mundo e no Brasil, nomes relevantes).
-   3. **Características.** "Como é na prática" (os seis eixos do esporte em barras), "O que ele te dá" (benefícios), a curiosidade e "Como começar".
-   4. **Onde praticar.** Um link "Onde praticar <esporte>" para a tela de locais desse esporte. Não troca o esporte ativo; só mostra os locais.
+   2. **Sobre o esporte.** A descrição e a história completa (como surgiu, como se popularizou no mundo e no Brasil, nomes relevantes). Logo depois, "No Espírito Santo".
+   3. **Características.** "Como é na prática" (os seis eixos do esporte em barras), "O que ele te dá" (benefícios) e a curiosidade.
+   4. **Para quem vai começar.** "Sua primeira vez" (antes "Como começar"), a orientação para iniciante, com o autor, e as dúvidas de quem começa, em pergunta e resposta. Por fim, o custo de entrada.
+   5. **Onde praticar.** Um link "Onde praticar <esporte>" para a tela de locais desse esporte. Não troca o esporte ativo; só mostra os locais.
+
+   *Atualizado em 24/09/2026.* A apresentação é centrada em "Sua primeira vez" e nas dúvidas de quem começa; a história é complemento. Todo bloco que vem da pesquisa editorial (`data/esportes/`) é omitido, com o título, quando ela não trouxe texto com fonte: o do Espírito Santo só aparece quando há fonte, o custo de entrada não cita estabelecimento, e o app não mostra fontes.
 
 **Não há ação de "tornar este o meu esporte" na lista.** O esporte ativo só muda pelo controle "Trocar esporte" da home (D12, D15). Duas formas de trocar, em telas diferentes, criariam duas fontes para a mesma escolha e poriam uma segunda ação principal dentro de cada esporte aberto. Quem gostar de um esporte aqui tem o link de locais dele sem trocar nada, e a troca continua a um toque, na home. Se a pessoa responsável pelo produto quiser a troca também aqui, é uma decisão nova, fora deste brief.
 
 ## O que existe e o que falta de conteúdo por esporte
 
-O catálogo (`src/features/sports/catalog/*.ts`) já tem, para os 20 esportes: nome, emoji, cor, frase curta, descrição, os seis eixos, os requisitos (mar), cinco benefícios, uma curiosidade, "como começar" e os tipos de lugar onde se pratica.
+O catálogo (`src/features/sports/catalog/*.ts`) já tem, para os 20 esportes: nome, emoji, cor, frase curta, descrição, os seis eixos, os requisitos (mar), de três a cinco benefícios, uma curiosidade, "como começar" (hoje "Sua primeira vez") e os tipos de lugar onde se pratica.
 
 **Falta**, e é conteúdo editorial novo (risco de D04 e D26):
 
@@ -52,6 +55,8 @@ O catálogo (`src/features/sports/catalog/*.ts`) já tem, para os 20 esportes: n
 - **"Por que combina" para quem combina pouco.** O Resultado só escreve a linha quando há eixos próximos ("Bate com você em convívio e intensidade."). Nos esportes do meio e do fim da lista, esse motivo muitas vezes não existe. Precisa de uma regra e de um texto para o caso contrário (proposta abaixo).
 
 Desenhe o bloco da história com um texto de marcação ("História de <esporte>, a escrever"), sem inventar fatos.
+
+*Atualizado em 24/09/2026:* a história e o resto do conteúdo editorial chegaram pela pesquisa em `data/esportes/`, convertida por `npm run esportes:textos`. Na tela, não há mais marcação: o bloco sem texto some.
 
 ## Textos reais
 
@@ -63,7 +68,7 @@ Copiados do produto, salvo os marcados como novos.
 - Por que combina, quando há eixos próximos: "Bate com você em <eixo> e <eixo>." Os eixos têm estes nomes: convívio, intensidade, curva de aprendizado, ambiente, estrutura, duração.
 - Por que combina, quando não há: "Combina menos com você: fica longe do que você respondeu em <eixo> e <eixo>." (novo, exige calcular os eixos mais distantes)
 - Ficou de fora: "Ficou de fora do seu resultado. Precisa de praia ou mar por perto, o que não encaixa na sua rotina hoje." (a segunda frase é a do produto; a primeira é nova)
-- Seções do esporte aberto: "Como é na prática", com a linha "Os mesmos seis eixos que descrevem você no quiz. É por isso que a porcentagem do resultado dá para conferir a olho."; "O que ele te dá"; "Como começar".
+- Seções do esporte aberto: "Como é na prática", com a linha "Os mesmos seis eixos que descrevem você no quiz. É por isso que a porcentagem do resultado dá para conferir a olho."; "O que ele te dá"; "Sua primeira vez" (antes "Como começar"); "Orientação para iniciante"; "Dúvidas de quem começa"; "No Espírito Santo"; "Custo de entrada".
 - Link: "Onde praticar <esporte>" (novo, mesmo nome do título da tela de locais).
 - Exemplo real do catálogo, para preencher um esporte aberto (marque como exemplo): Vôlei, 🏐, "Leveza, timing e força de grupo"; curiosidade "O vôlei é o esporte coletivo com mais medalhas olímpicas na história do Brasil."; como começar "Procure grupos que jogam em praças, quadras públicas e praias. O vôlei de praia para iniciantes é um ótimo ponto de entrada — o ambiente é mais descontraído." Use "<porcentagem>" no lugar do número.
 
