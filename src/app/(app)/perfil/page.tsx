@@ -53,7 +53,7 @@ export default async function PerfilPage() {
           Por aqui desde {DATA.format(new Date(perfil.criadoEm))}.
         </p>
         <p className="pt-1">
-          <Link href="/perfil/editar" className="text-accent text-sm underline underline-offset-4">
+          <Link href="/perfil/editar" className="text-text-1 text-sm underline underline-offset-4">
             Editar perfil
           </Link>
         </p>
@@ -66,7 +66,7 @@ export default async function PerfilPage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="text-lg font-bold tracking-tight">Seus grupos</h2>
-          <Link href={ROTA_DA_COMUNIDADE} className={classesDeBotao('secundaria')}>
+          <Link href={ROTA_DA_COMUNIDADE} className={classesDeBotao('contorno')}>
             {grupos.length > 0 ? 'Ver a comunidade' : 'Descobrir grupos'}
           </Link>
         </div>
@@ -84,7 +84,7 @@ export default async function PerfilPage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="text-lg font-bold tracking-tight">Seus resultados</h2>
-          <Link href="/quiz" className={classesDeBotao('secundaria')}>
+          <Link href="/quiz" className={classesDeBotao('contorno')}>
             {historico.length > 0 ? 'Refazer o quiz' : 'Fazer o quiz'}
           </Link>
         </div>
@@ -119,7 +119,7 @@ function Tentativa({ item, atual }: { item: ItemDoHistorico; atual: boolean }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-text-3 text-sm">
           {DATA.format(new Date(item.criadaEm))}
-          {atual ? <span className="text-accent font-semibold"> · resultado atual</span> : null}
+          {atual ? <span className="text-text-1 font-semibold"> · resultado atual</span> : null}
         </p>
 
         {avaliacao ? (
@@ -152,7 +152,7 @@ function Tentativa({ item, atual }: { item: ItemDoHistorico; atual: boolean }) {
           "o meu resultado" depois da próxima vez que a pessoa refizer o quiz. */}
       <Link
         href={atual ? '/resultado' : `/resultado/${item.id}`}
-        className="text-accent inline-block text-sm underline underline-offset-4"
+        className="text-text-1 inline-block text-sm underline underline-offset-4"
       >
         {atual ? 'Ver o resultado completo' : 'Ver esta tentativa'}
       </Link>

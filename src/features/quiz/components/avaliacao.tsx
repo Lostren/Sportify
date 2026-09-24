@@ -41,9 +41,9 @@ export function Avaliacao({ submissao, atual }: { submissao: string; atual: Feed
               aria-pressed={escolhida}
               className={[
                 'flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors',
-                'focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2',
+                '',
                 escolhida
-                  ? 'border-accent bg-accent/10 text-accent'
+                  ? 'border-text-1 bg-surface-card text-text-1'
                   : 'border-border bg-surface-raised text-text-2 hover:border-text-3',
               ].join(' ')}
             >

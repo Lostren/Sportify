@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Perfil · Sportify</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f6f6f3;color:#111311;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#111311}a:hover{color:#3a3f3a}
+button,input{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #111311;outline-offset:3px}
+input:focus{outline:none;border-color:#111311 !important;box-shadow:0 0 0 2px #111311}
+input::placeholder{color:#8a8e88;opacity:1}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes pulsar{0%,100%{opacity:1}50%{opacity:0.55}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</helmet>
+<div style="width: 100%; min-width: 360px; box-sizing: border-box; background: #f6f6f3; overflow-x: hidden; position: relative;">
+<div style="display: flex; flex-direction: column; padding: 8px 0 56px;">
+
+<header style="display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 20px;">
+<a href="Home.dc.html" aria-label="Sportify, ir para a home" style="display: flex; align-items: center; height: 44px; text-decoration: none; font-size: 20px; font-weight: 700; letter-spacing: -0.04em;">Sportify</a>
+<a href="Perfil.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 6px; border-radius: 999px; background: #111311; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500;"><span style="width: 32px; height: 32px; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>Perfil</a>
+</header>
+
+<sc-if value="{{carregando}}" hint-placeholder-val="{{ false }}">
+<div aria-busy="true" style="display: flex; flex-direction: column; gap: 12px; padding: 14px 20px 0;">
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;">Carregando seu perfil…</p>
+<span style="width: 60px; height: 14px; border-radius: 6px; background: #e0e0da;"></span>
+<span style="width: 200px; height: 32px; border-radius: 10px; background: #d8d8d2;"></span>
+<span style="width: 220px; height: 14px; border-radius: 6px; background: #e0e0da;"></span>
+<div style="height: 150px; margin-top: 14px; border-radius: 26px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;"></div>
+<div style="height: 64px; border-radius: 999px; background: #e0e0da; animation: pulsar 1.4s ease-in-out infinite;"></div>
+<div style="height: 76px; margin-top: 12px; border-radius: 24px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{falhaCarregar}}" hint-placeholder-val="{{ false }}">
+<section role="alert" style="display: flex; flex-direction: column; gap: 14px; margin: 20px 20px 0; padding: 22px 20px; border-radius: 28px; background: #ecece8;">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #111311; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"></path><path d="M3 21v-5h5"></path></svg></span>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500;">Não foi possível carregar seu perfil agora.</p>
+<button type="button" style="align-self: flex-start; height: 48px; padding: 0 22px; border: none; border-radius: 999px; background: #111311; color: #ffffff; font-size: 15px; font-weight: 500; cursor: pointer;">Tentar de novo</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ver}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column;">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 20px 0;">
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5b605b;">Perfil</p>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.05; font-weight: 600; letter-spacing: -0.035em;">{{nome}}</h1>
+<p style="margin: 0; font-size: 15px; color: #5b605b;">Por aqui desde 3 de setembro de 2026.</p>
+</div>
+
+<section aria-labelledby="dados-titulo" style="display: flex; flex-direction: column; gap: 10px; margin: 24px 20px 0;">
+<h2 id="dados-titulo" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b605b;">Seus dados</h2>
+<dl style="display: flex; flex-direction: column; margin: 0; padding: 6px; border-radius: 26px; background: #ecece8;">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 20px; background: #ffffff;">
+<dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #5b605b;">E-mail</dt>
+<dd style="margin: 0; font-size: 16px; word-break: break-all;">{{email}}</dd>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; margin-top: 6px; border-radius: 20px; background: #ffffff;">
+<dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #5b605b;">CEP</dt>
+<sc-if value="{{temCep}}" hint-placeholder-val="{{ true }}"><dd style="margin: 0; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 16px;">{{cepSalvo}}</span><span style="font-size: 14px; color: #3a3f3a;">[bairro] · Vitória</span></dd></sc-if>
+<sc-if value="{{semCep}}" hint-placeholder-val="{{ false }}"><dd style="margin: 0; font-size: 16px; color: #3a3f3a;">Nenhum CEP informado.</dd></sc-if>
+</div>
+</dl>
+<button type="button" onClick="{{editar}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 64px; margin-top: 4px; padding: 8px 8px 8px 26px; border: none; border-radius: 999px; background: #111311; color: #ffffff; font-size: 17px; font-weight: 500; cursor: pointer;">Editar perfil<span style="width: 48px; height: 48px; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path></svg></span></button>
+</section>
+
+<a href="SeusResultados.dc.html" style="display: flex; align-items: center; gap: 14px; min-height: 76px; box-sizing: border-box; margin: 28px 20px 0; padding: 12px 12px 12px 14px; border-radius: 24px; background: #ecece8; text-decoration: none;">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8"></path><path d="M7 9h10"></path><rect x="4" y="13" width="16" height="7" rx="2"></rect></svg></span>
+<span style="flex-grow: 1; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;">Seus resultados</span>
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></span>
+</a>
+
+<button type="button" style="align-self: center; display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 28px; padding: 0 16px; border: none; background: transparent; color: #3a3f3a; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3a3f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4"></path><path d="M10 8l-4 4 4 4"></path><path d="M6 12h10"></path></svg>{{textoSair}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{editando}}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{salvar}}" novalidate style="display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 14px 20px 0;">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em;">Editar perfil</h1>
+
+<sc-if value="{{temMsg}}" hint-placeholder-val="{{ false }}">
+<div role="{{msgRole}}" aria-live="{{msgLive}}" style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 18px; background: {{msgFundo}}; color: {{msgCor}}; border: 1px solid {{msgBorda}};">
+<p style="display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 15px; line-height: 1.45;"><span aria-hidden="true" style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 999px; background: {{msgIconeFundo}}; display: flex; align-items: center; justify-content: center; margin-top: 0;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{msgIconeCor}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{msgIcone}}"></path></svg></span><span>{{msgTexto}}<sc-if value="{{msgSalvo}}" hint-placeholder-val="{{ false }}"> <button type="button" onClick="{{voltar}}" style="padding: 0; border: none; background: transparent; color: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">Voltar ao perfil.</button></sc-if></span></p>
+<sc-if value="{{msgSessao}}" hint-placeholder-val="{{ false }}"><a href="#entrar" style="align-self: flex-start; display: flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: #ffffff; color: #111311; text-decoration: none; font-size: 15px; font-weight: 500;">Entrar</a></sc-if>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="nome" style="font-size: 14px; font-weight: 600;">Nome</label>
+<input id="nome" type="text" autocomplete="name" placeholder="Como quer ser chamado" value="{{nomeCampo}}" onChange="{{digNome}}" aria-invalid="{{nomeInvalido}}" aria-describedby="nome-erro" style="box-sizing: border-box; height: 52px; padding: 0 16px; border-radius: 16px; border: 1.5px solid {{bordaNome}}; background: #ffffff; font-size: 17px; color: #111311;">
+<sc-if value="{{temErroNome}}" hint-placeholder-val="{{ false }}"><p id="nome-erro" style="margin: 0; font-size: 13px; font-weight: 500; color: #b42318;">{{erroNome}}</p></sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="cep" style="font-size: 14px; font-weight: 600;">Seu CEP (opcional)</label>
+<input id="cep" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="29060-900" value="{{cepCampo}}" onChange="{{digCep}}" aria-invalid="{{cepInvalido}}" aria-describedby="cep-dica" style="box-sizing: border-box; height: 52px; padding: 0 16px; border-radius: 16px; border: 1.5px solid {{bordaCep}}; background: #ffffff; font-size: 17px; color: #111311;">
+<div id="cep-dica">
+<sc-if value="{{temErroCep}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 4px; font-size: 13px; font-weight: 500; color: #b42318;">{{erroCep}}</p></sc-if>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: #3a3f3a;">Serve para medir a distância até os locais de esporte. É o mesmo CEP da busca em Onde praticar: muda quando você busca por outro lá.</p>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="email" style="font-size: 14px; font-weight: 600;">E-mail</label>
+<div style="position: relative;">
+<input id="email" type="email" value="{{email}}" readonly aria-describedby="email-dica" style="box-sizing: border-box; width: 100%; height: 52px; padding: 0 44px 0 16px; border-radius: 16px; border: 1.5px dashed #c9cac3; background: #ecece8; font-size: 17px; color: #3a3f3a;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b605b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 16px; top: 17px;"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+</div>
+<p id="email-dica" style="margin: 0; font-size: 13px; line-height: 1.45; color: #3a3f3a;">O e-mail não é editado aqui. Para trocar a senha, saia da conta e use "Esqueci minha senha" em Entrar.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px;">
+<button type="submit" disabled="{{salvando}}" aria-busy="{{salvandoAria}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 8px 8px 8px 26px; border: none; border-radius: 999px; background: #111311; color: #ffffff; font-size: 17px; font-weight: 500; opacity: {{opSalvar}}; cursor: pointer;"><span>{{textoSalvar}}</span><span style="width: 48px; height: 48px; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center;"><sc-if value="{{salvando}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="animation: girar 0.8s linear infinite;"><path d="M21 12a9 9 0 1 1-6.2-8.56"></path></svg></sc-if><sc-if value="{{naoSalvando}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></sc-if></span></button>
+<button type="button" onClick="{{voltar}}" style="align-self: center; height: 44px; padding: 0 16px; border: none; background: transparent; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;">Cancelar</button>
+</div>
+</form>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["ver","semCep","carregando","falhaCarregar","editar","validacao","salvando","salvo","erroServico","sessao"],"default":"ver"},"accent":{"editor":"color","default":"#A6D900"},"$preview":{"width":390,"height":673}}'>
+class Component extends DCLogic {
+  inicial() {
+    var e = this.props.estado || 'ver';
+    var base = { tela: 'ver', nome: '[Nome]', cep: '29060-900', msg: null, erroNome: null, erroCep: null };
+    if (e === 'semCep') base.cep = '';
+    if (e === 'carregando' || e === 'falhaCarregar') base.tela = e;
+    if (['editar', 'validacao', 'salvando', 'salvo', 'erroServico', 'sessao'].indexOf(e) >= 0) base.tela = 'editar';
+    if (e === 'validacao') { base.nome = 'M'; base.cep = '2906-09'; base.msg = 'campos'; base.erroNome = 'Use pelo menos 2 caracteres.'; base.erroCep = 'Escreva os oito números do CEP, como 29060-900.'; }
+    if (e === 'salvando') base.salvando = true;
+    if (e === 'salvo') base.msg = 'salvo';
+    if (e === 'erroServico') base.msg = 'servico';
+    if (e === 'sessao') base.msg = 'sessao';
+    base.nomeCampo = base.nome; base.cepCampo = base.cep;
+    return base;
+  }
+  st() { var i = this.inicial(), s = this.state || {}, o = {}; for (var k in i) o[k] = i[k]; for (var k2 in s) o[k2] = s[k2]; return o; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    var self = this;
+    var s = this.st();
+    var M = {
+      salvo: { t: 'Perfil salvo.', f: '#111311', c: '#ffffff', b: '#111311', i: 'm5 12.5 4.5 4.5L19 7.5', fi: '#ffffff', ci: '#111311', role: 'status', live: 'polite' },
+      campos: { t: 'Confira os campos destacados.', f: '#fdecea', c: '#7a1a12', b: '#f3c4bd', i: 'M12 7v6M12 17h.01', fi: '#b42318', ci: '#ffffff', role: 'alert', live: 'assertive' },
+      servico: { t: 'Não foi possível salvar agora. Tente de novo em instantes.', f: '#fdecea', c: '#7a1a12', b: '#f3c4bd', i: 'M12 7v6M12 17h.01', fi: '#b42318', ci: '#ffffff', role: 'alert', live: 'assertive' },
+      sessao: { t: 'Sua sessão expirou. Entre de novo e você volta para esta tela com o que digitou.', f: '#111311', c: '#ffffff', b: '#111311', i: 'M12 7v6M12 17h.01', fi: '#ffffff', ci: '#111311', role: 'alert', live: 'assertive' }
+    };
+    var m = s.msg ? M[s.msg] : null;
+    var editando = s.tela === 'editar';
+    return {
+      accent: this.props.accent ?? '#A6D900',
+      carregando: s.tela === 'carregando',
+      falhaCarregar: s.tela === 'falhaCarregar',
+      ver: s.tela === 'ver',
+      editando: editando,
+      nome: s.nome, email: 'voce@exemplo.com',
+      temCep: !!s.cep, semCep: !s.cep, cepSalvo: s.cep,
+      textoSair: s.saindo ? 'Saindo…' : 'Sair',
+      temMsg: !!m, msgTexto: m ? m.t : '', msgFundo: m ? m.f : '', msgCor: m ? m.c : '', msgBorda: m ? m.b : '', msgIcone: m ? m.i : '', msgIconeFundo: m ? m.fi : '', msgIconeCor: m ? m.ci : '', msgRole: m ? m.role : 'status', msgLive: m ? m.live : 'polite',
+      msgSalvo: s.msg === 'salvo', msgSessao: s.msg === 'sessao',
+      nomeCampo: s.nomeCampo, cepCampo: s.cepCampo,
+      temErroNome: !!s.erroNome, erroNome: s.erroNome || '', nomeInvalido: s.erroNome ? 'true' : 'false', bordaNome: s.erroNome ? '#b42318' : '#d0d1cb',
+      temErroCep: !!s.erroCep, erroCep: s.erroCep || '', cepInvalido: s.erroCep ? 'true' : 'false', bordaCep: s.erroCep ? '#b42318' : '#d0d1cb',
+      salvando: !!s.salvando, naoSalvando: !s.salvando, salvandoAria: s.salvando ? 'true' : 'false', opSalvar: s.salvando ? 0.75 : 1,
+      textoSalvar: s.salvando ? 'Salvando…' : 'Salvar',
+      editar: function () { var c = self.st(); self.setState({ tela: 'editar', msg: null, nomeCampo: c.nome, cepCampo: c.cep, erroNome: null, erroCep: null }); },
+      voltar: function () { self.setState({ tela: 'ver', msg: null }); },
+      digNome: function (ev) { self.setState({ nomeCampo: ev.target.value }); },
+      digCep: function (ev) { self.setState({ cepCampo: ev.target.value.replace(/[^0-9-]/g, '').slice(0, 9) }); },
+      salvar: function (ev) {
+        ev.preventDefault();
+        var c = self.st();
+        var n = (c.nomeCampo || '').trim();
+        var d = (c.cepCampo || '').replace(/[^0-9]/g, '');
+        var en = n.length < 2 ? 'Use pelo menos 2 caracteres.' : (n.length > 40 ? 'No máximo 40 caracteres.' : null);
+        var ec = d.length === 0 ? null : (d.length !== 8 ? 'Escreva os oito números do CEP, como 29060-900.' : (!/^29[01]/.test(d) ? 'Não encontramos esse CEP em Vitória, Vila Velha, Cariacica ou Serra, as cidades que pesquisamos.' : null));
+        if (en || ec) { self.setState({ erroNome: en, erroCep: ec, msg: 'campos' }); return; }
+        self.setState({ salvando: true, msg: null, erroNome: null, erroCep: null });
+        clearTimeout(self.t);
+        self.t = setTimeout(function () { var c2 = self.st(); self.setState({ salvando: false, msg: 'salvo', nome: c2.nomeCampo, cep: c2.cepCampo }); }, 1000);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

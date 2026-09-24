@@ -146,14 +146,14 @@ test('com sessão, o logo leva à página inicial em todas as molduras', async (
 
   for (const rota of ['/perfil', '/esporte/surf', '/nova-senha']) {
     await page.goto(rota)
-    await page.getByRole('link', { name: 'SPORTFY' }).click()
+    await page.getByRole('link', { name: /^Sportify/ }).click()
     await expect(page, `logo em ${rota}`).toHaveURL(inicial)
   }
 })
 
 test('sem sessão, o logo leva à landing', async ({ page }) => {
   await page.goto('/esporte/surf')
-  await page.getByRole('link', { name: 'SPORTFY' }).click()
+  await page.getByRole('link', { name: /^Sportify/ }).click()
 
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: 'Criar conta' })).toBeVisible()

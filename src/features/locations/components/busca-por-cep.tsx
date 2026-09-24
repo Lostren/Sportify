@@ -49,7 +49,7 @@ export function BuscaPorCep({
           erro={erro ? [erro] : undefined}
         />
       </div>
-      <Button type="submit" variante="secundaria" className="mb-1">
+      <Button type="submit" variante="contorno" className="mb-1">
         Buscar por CEP
       </Button>
     </form>

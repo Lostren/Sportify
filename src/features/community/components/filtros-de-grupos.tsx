@@ -59,7 +59,7 @@ export function FiltrosDeGrupos({
         />
       </div>
 
-      <Button type="submit" variante="secundaria">
+      <Button type="submit" variante="contorno">
         Filtrar
       </Button>
     </form>

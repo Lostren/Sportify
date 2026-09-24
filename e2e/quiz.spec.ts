@@ -35,7 +35,7 @@ test('responder o quiz grava a submissão e leva ao resultado', async ({ page, u
 
   // A porcentagem é a distância real, e nenhum esporte chega a 100% — se um dia
   // chegar, ou o cálculo mudou ou a tela virou enfeite.
-  const porcentagens = await destaques.locator('span.text-accent').allTextContents()
+  const porcentagens = await destaques.getByText(/^\d+%$/).allTextContents()
   expect(porcentagens).toHaveLength(3)
 
   const numeros = porcentagens.map((texto) => Number(texto.replace('%', '')))

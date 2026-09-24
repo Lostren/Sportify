@@ -42,7 +42,7 @@ export function ListaDeGrupos(
             <h3 className="text-base font-bold tracking-tight">
               <Link
                 href={rotaDoGrupo(grupo.id)}
-                className="focus-visible:outline-accent hover:text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className=" hover:text-text-soft underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {grupo.nome}
               </Link>

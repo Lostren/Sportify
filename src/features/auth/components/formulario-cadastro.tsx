@@ -39,7 +39,7 @@ export function FormularioDeCadastro({ proximo }: Props) {
         <p className="text-text-2 text-sm">{estado.mensagem}</p>
         <p className="text-text-3 text-sm">
           Não chegou? Verifique o spam ou{' '}
-          <Link href="/cadastro" className="text-accent underline underline-offset-4">
+          <Link href="/cadastro" className="text-text-1 underline underline-offset-4">
             tente outro endereço
           </Link>
           .
@@ -106,7 +106,7 @@ export function FormularioDeCadastro({ proximo }: Props) {
         Já tem conta?{' '}
         <Link
           href={comProximo('/entrar', proximo)}
-          className="text-accent underline underline-offset-4"
+          className="text-text-1 underline underline-offset-4"
         >
           Entrar
         </Link>

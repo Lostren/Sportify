@@ -21,6 +21,7 @@ import { supabaseEnv } from './env'
 const ROTAS_PRIVADAS = [
   '/quiz',
   '/resultado',
+  '/resultados',
   '/perfil',
   ROTA_DA_COMUNIDADE,
   ROTA_DA_NOVA_SENHA,

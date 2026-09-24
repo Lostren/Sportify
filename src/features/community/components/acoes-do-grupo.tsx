@@ -39,7 +39,7 @@ export function AcoesDoGrupo({
   return (
     <form action={sairDoGrupo} className="space-y-2">
       <input type="hidden" name="grupo" value={grupoId} />
-      <Button type="submit" variante="secundaria">
+      <Button type="submit" variante="contorno">
         Sair do grupo
       </Button>
       {souUnicoAdmin ? (

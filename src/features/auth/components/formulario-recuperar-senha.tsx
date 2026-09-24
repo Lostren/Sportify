@@ -35,7 +35,7 @@ export function FormularioDeRecuperacao({ proximo }: Props) {
         <p className="text-text-3 text-sm">
           <Link
             href={comProximo('/entrar', proximo)}
-            className="text-accent underline underline-offset-4"
+            className="text-text-1 underline underline-offset-4"
           >
             Voltar para a entrada
           </Link>
@@ -76,7 +76,7 @@ export function FormularioDeRecuperacao({ proximo }: Props) {
       <p className="text-text-3 text-center text-sm">
         <Link
           href={comProximo('/entrar', proximo)}
-          className="text-accent underline underline-offset-4"
+          className="text-text-1 underline underline-offset-4"
         >
           Voltar para a entrada
         </Link>

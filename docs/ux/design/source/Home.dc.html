@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Home · Sportify</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f6f6f3;color:#111311;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#111311}a:hover{color:#3a3f3a}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #111311;outline-offset:3px}
+.claro:focus-visible{outline-color:#ffffff}
+@keyframes pulsar{0%,100%{opacity:1}50%{opacity:0.55}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</helmet>
+<div style="width: 100%; min-width: 360px; box-sizing: border-box; background: #f6f6f3; overflow-x: hidden; position: relative;">
+<div style="display: flex; flex-direction: column; padding: 8px 0 56px; gap: 8px">
+
+<sc-if value="{{topoTela}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Seu esporte" style="position: relative; width: 100%; margin: -8px 0 -8px; border-radius: 0 0 36px 36px; overflow: hidden; background: {{ativo.cor}}; transition: background 0.3s; height: 540px">
+<img src="{{ativo.foto}}" alt="" style="position: absolute; top: 0; left: 0; display: {{ativo.fotoDisplay}}; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 35%;">
+<sc-if value="{{ativo.semFoto}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-size: 130px; line-height: 1;">{{ativo.emoji}}</span></sc-if>
+<span style="position: absolute; inset: 0; height: 100%; background-color: #0A0C0A66"></span>
+<div style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px 20px 0; color: #ffffff;">
+<header style="display: flex; align-items: center; justify-content: space-between; height: 52px;">
+<a href="#home" class="claro" aria-label="Sportify, ir para a home" style="display: flex; align-items: center; height: 44px; color: #ffffff; text-decoration: none; font-size: 20px; font-weight: 500; letter-spacing: -0.04em">Sportify</a>
+<a href="Perfil.dc.html" class="claro" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 6px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500;"><span style="width: 32px; height: 32px; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>Perfil</a>
+</header>
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 14px">
+<h1 style="margin: 0; font-size: 24px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em">Olá, [Nome].</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, 0.86);">{{contexto}}</p>
+</div>
+</div>
+<div aria-hidden="true" style="height: 376px;"></div>
+<div style="position: absolute; left: 10px; right: 10px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; color: #ffffff">
+
+<div style="box-sizing: border-box; display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; padding-left: 4px; font-size: 56px; line-height: 0.98; font-weight: 500; letter-spacing: -0.04em">{{ativo.nome}}</h2><div style="display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; padding: 0 4px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;">{{ativo.bate}}</span><span aria-hidden="true" style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; color: rgba(255, 255, 255, 0.72);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg><span style="font-size: 16px">{{ativo.ponto1}}</span></span><span aria-hidden="true" style="font-size: 16px; font-weight: 400; color: rgba(255, 255, 255, 0.72)">{{ativo.ponto2}}</span><span style="display: flex; align-items: center; height: 24px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #FFFFFFC1; font-size: 15px; font-weight: 400; padding-right: 10px; border-color: #FFFFFF00; padding-left: 10px">&lt;N&gt;%</span></div></div>
+<button type="button" class="claro" onClick="{{abrirLista}}" aria-haspopup="dialog" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px; padding: 0 6px 0 22px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.18); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #ffffff; font-size: 15px; font-weight: 400; cursor: pointer; padding-top: 4px; padding-bottom: 4px; padding-right: 6px; padding-left: 28px"><span style="font-size: 16px">Trocar esporte</span><span style="height: 64px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center; width: 64px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="height: 16px; width: 16px"><path d="M7 4 3 8l4 4"></path><path d="M3 8h13"></path><path d="m17 20 4-4-4-4"></path><path d="M21 16H8"></path></svg></span></button>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{topoPadrao}}" hint-placeholder-val="{{ false }}">
+<header style="display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 20px;">
+<a href="#home" aria-label="Sportify, ir para a home" style="display: flex; align-items: center; height: 44px; text-decoration: none; font-size: 20px; font-weight: 700; letter-spacing: -0.04em;">Sportify</a>
+<a href="Perfil.dc.html" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 6px; border-radius: 999px; background: #ecece8; text-decoration: none; font-size: 15px; font-weight: 500;"><span style="width: 32px; height: 32px; border-radius: 999px; background: #111311; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>Perfil</a>
+</header>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 20px 0">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em">Olá, [Nome].</h1>
+<sc-if value="{{temResultado}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 1.45; color: #5b605b;">{{contexto}}</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{carregando}}" hint-placeholder-val="{{ false }}">
+<div aria-busy="true" style="display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 0;">
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;">Carregando seu esporte…</p>
+<div style="height: 350px; border-radius: 32px; background: #e6e6e1; animation: pulsar 1.4s ease-in-out infinite;"></div>
+<div style="height: 88px; border-radius: 28px; background: #e6e6e1; animation: pulsar 1.4s ease-in-out infinite;"></div>
+<div style="height: 300px; margin-top: 12px; border-radius: 28px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;"></div>
+<div style="height: 76px; border-radius: 24px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;"></div>
+<div style="height: 76px; border-radius: 24px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;"></div>
+<div style="height: 20px; width: 180px; margin-top: 28px; border-radius: 8px; background: #e6e6e1;"></div>
+<div style="height: 240px; border-radius: 28px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{erroResultado}}" hint-placeholder-val="{{ false }}">
+<section role="alert" style="margin: 20px 20px 0; padding: 24px 20px; border-radius: 28px; background: #ecece8; display: flex; flex-direction: column; gap: 14px;">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #111311; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"></path><path d="M3 21v-5h5"></path></svg></span>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500;">Não conseguimos carregar seu resultado agora. Ele continua guardado.</p>
+<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+<button type="button" style="height: 48px; padding: 0 22px; border: none; border-radius: 999px; background: #111311; color: #ffffff; font-size: 15px; font-weight: 500; cursor: pointer;">Tentar de novo</button>
+<a href="SeusResultados.dc.html" style="display: flex; align-items: center; height: 44px; font-size: 15px; font-weight: 500; text-underline-offset: 4px;">Seus resultados</a>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{pronto}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{falhaTroca}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="display: flex; align-items: center; gap: 10px; margin: 16px 20px 0; padding: 12px 16px; border-radius: 16px; background: #111311; color: #ffffff; font-size: 14px; line-height: 1.4;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0;"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5"></path><path d="M12 16.5h.01"></path></svg>Não conseguimos trocar agora. Tente de novo.</p>
+</sc-if>
+
+<p aria-live="polite" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;">{{anuncio}}</p>
+
+<section aria-labelledby="praticar-titulo" style="display: flex; flex-direction: column; gap: 12px; margin: 32px 20px 0;">
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+<h2 id="praticar-titulo" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em;">Onde praticar</h2>
+<a href="{{ativo.locaisHref}}" style="display: flex; align-items: center; height: 44px; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px;">Ver todos</a>
+</div>
+<sc-if value="{{semLocalizacao}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; justify-content: center; padding: 20px 16px; border-radius: 28px; border: 2px dashed #8c8f88;">
+<button type="button" onClick="{{pedirLocalizacao}}" disabled="{{localizando}}" style="min-height: 44px; padding: 8px 12px; border: none; background: transparent; color: #8c8f88; font-size: 15px; font-weight: 400; line-height: 1.35; text-align: center; text-wrap: balance; cursor: pointer">{{rotuloLocalizar}}</button>
+</div>
+</sc-if>
+<sc-if value="{{comLocalizacao}}" hint-placeholder-val="{{ false }}">
+<ol aria-label="{{rotuloPerto}}" style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none;">
+<sc-for list="{{perto}}" as="l" hint-placeholder-count="3">
+<li>
+<a href="{{ativo.locaisHref}}" style="display: flex; align-items: center; gap: 14px; min-height: 64px; box-sizing: border-box; padding: 10px 18px 10px 10px; border-radius: 22px; background: #ecece8; text-decoration: none;">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></span>
+<span style="flex-grow: 1; min-width: 0; font-size: 16px; font-weight: 500; letter-spacing: -0.01em;">{{l.nome}}</span>
+<span style="flex-shrink: 0; font-size: 14px; color: #3a3f3a;">{{l.km}}</span>
+</a>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+<p aria-live="polite" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;">{{anuncioLocais}}</p>
+</section>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; margin: 24px 20px 0; margin-right: 20px">
+<section aria-label="Buddy Ticket" style="display: flex; min-width: 0;">
+<button type="button" id="buddy-atalho" aria-haspopup="dialog" aria-label="Buddy Ticket: você + 1, primeira aula de {{ativo.nome}} grátis" onClick="{{abrirTicket}}" style="display: flex; flex-direction: column; width: 100%; height: 100%; padding: 3px; box-sizing: border-box; border: none; border-radius: 14px; background: linear-gradient(120deg, #A6D900 0%, #5CC77A 48%, #1F9E8C 100%); box-shadow: 0 18px 36px -24px rgba(31, 158, 140, 0.9); text-align: left; cursor: pointer; font-family: inherit; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px">
+<span style="display: flex; align-items: center; justify-content: center; gap: 6px; color: #0f2a1c; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 2px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f2a1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: #ffffff; height: 12px; width: 12px"><path d="M3 9V6h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6z" stroke-width="1"></path><path d="M14 6v2.5"></path><path d="M14 11v2"></path><path d="M14 15.5V18"></path></svg><span style="color: #ffffff; font-weight: 500; font-size: 8px">Buddy Ticket</span></span>
+<span style="display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; flex-grow: 1; padding: 16px; border-radius: 14px; background: #111311; color: #ffffff; font-size: 10px; padding-top: 16px; padding-right: 16px; padding-bottom: 16px; padding-left: 16px">
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center"><span style="font-size: 15px; line-height: 1; font-weight: 400; letter-spacing: -0.04em; white-space: nowrap; color: #FFFFFFC1">Você + 1</span><span style="font-size: 16px; line-height: 1.3; font-weight: 400; color: #ffffff; font-style: normal">1ª aula grátis</span></span>
+
+</span>
+</button>
+</section>
+<div style="display: flex; min-width: 0; width: 100%">
+<a href="Esportes.dc.html" style="position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; width: 100%; height: 100%; box-sizing: border-box; padding: 16px 16px 14px; border-radius: 20px; background: #ecece8; text-decoration: none; padding-left: 16px; padding-top: 18px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 16px; height: 16px"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;"><span style="font-size: 16px; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Conhecer {{ativo.nome}}</span><span style="font-size: 10px; line-height: 1.3; color: #5b605b">História e características</span></span>
+</a>
+</div>
+</div>
+<section aria-labelledby="comunidade-titulo" style="display: flex; flex-direction: column; gap: 12px; margin: 32px 20px 0;">
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+<h2 id="comunidade-titulo" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em;">Comunidade</h2>
+<a href="Comunidade.dc.html" style="display: flex; align-items: center; height: 44px; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px;">Ver todos</a>
+</div>
+<sc-if value="{{grupos.vazio}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; justify-content: center; padding: 20px 16px; border-radius: 28px; border: 2px dashed #8c8f88;">
+<a href="{{grupos.href}}" style="display: flex; align-items: center; min-height: 44px; padding: 8px 12px; color: #8c8f88; text-decoration: none; font-size: 15px; font-weight: 400; line-height: 1.35; text-align: center; text-wrap: balance;">{{grupos.rotuloVazio}}</a>
+</div>
+</sc-if>
+<sc-if value="{{grupos.comGrupos}}" hint-placeholder-val="{{ false }}">
+<a href="{{grupos.href}}" style="display: flex; align-items: center; gap: 14px; min-height: 76px; box-sizing: border-box; padding: 12px 12px 12px 14px; border-radius: 24px; background: #ecece8; text-decoration: none;">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4"></path><path d="M18.5 14.8c1.6.7 2.6 2.4 3 5.2"></path></svg></span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0;"><span style="font-size: 16px; font-weight: 600; letter-spacing: -0.01em;">{{grupos.titulo}}</span><sc-if value="{{grupos.temSub}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5b605b;">{{grupos.sub}}</span></sc-if></span>
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></span>
+</a>
+</sc-if>
+</section>
+
+<section aria-labelledby="resultado-titulo" style="display: flex; flex-direction: column; gap: 12px; margin: 44px 20px 0;">
+<div style="display: flex; align-items: baseline; justify-content: space-between;">
+<h2 id="resultado-titulo" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em;">{{rotuloResultado}}</h2>
+<a href="SeusResultados.dc.html" style="display: flex; align-items: center; height: 44px; font-size: 14px; font-weight: 500; text-underline-offset: 4px;">Seus resultados</a>
+</div>
+<ol aria-label="Pódio do resultado" style="display: flex; flex-direction: column; margin: 0; padding: 6px; list-style: none; border-radius: 28px; background: #ecece8;">
+<sc-for list="{{podio}}" as="p" hint-placeholder-count="3">
+<li>
+<a href="Resultado.dc.html" aria-label="{{p.rotulo}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px 8px 8px; border-radius: 22px; background: {{p.fundo}}; text-decoration: none;">
+<span style="width: 44px; height: 44px; flex-shrink: 0; position: relative; overflow: hidden; border-radius: 14px; background: {{p.cor}}; display: flex; align-items: center; justify-content: center; font-size: 22px;"><img src="{{p.foto}}" alt="" style="position: absolute; top: 0; left: 0; display: {{p.fotoDisplay}}; width: 100%; height: 100%; object-fit: cover;"><sc-if value="{{p.semFoto}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">{{p.emoji}}</span></sc-if></span>
+<span style="width: 28px; flex-shrink: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em;">{{p.pos}}</span>
+<span style="flex-grow: 1; font-size: 16px; font-weight: 500; letter-spacing: -0.01em;">{{p.nome}}</span>
+<span style="font-size: 14px; color: #3a3f3a;">&lt;N&gt;%</span>
+</a>
+</li>
+</sc-for>
+</ol>
+<div style="display: flex; align-items: center; gap: 14px; margin-top: 4px;">
+<a href="#quiz" style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #c9cac3; text-decoration: none; font-size: 14px; font-weight: 500;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>Refazer o quiz</a>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #5b605b;">Refazer não apaga este resultado. Ele continua em Seus resultados.</p>
+</div>
+</section>
+
+<section aria-labelledby="outros-titulo" style="display: flex; flex-direction: column; gap: 12px; margin: 44px 20px 0;">
+<div style="display: flex; align-items: baseline; justify-content: space-between;">
+<h2 id="outros-titulo" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em;">Outros esportes</h2>
+<a href="Esportes.dc.html" style="display: flex; align-items: center; height: 44px; font-size: 14px; font-weight: 500; text-underline-offset: 4px;">Ver os 20 esportes</a>
+</div>
+<ol style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none;">
+<sc-for list="{{outros}}" as="r" hint-placeholder-count="5">
+<li>
+<a href="Esportes.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 8px 14px 8px 8px; border-radius: 22px; background: #ecece8; text-decoration: none;">
+<span aria-hidden="true" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background: {{r.cor}}; display: flex; align-items: center; justify-content: center; font-size: 24px;">{{r.emoji}}</span>
+<span style="width: 28px; flex-shrink: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em;">{{r.pos}}</span>
+<span style="flex-grow: 1; font-size: 16px; font-weight: 500; letter-spacing: -0.01em;">{{r.nome}}</span>
+<span style="font-size: 14px; color: #3a3f3a;">&lt;N&gt;%</span>
+</a>
+</li>
+</sc-for>
+</ol>
+</section>
+
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{listaAberta}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" id="troca-dialog" aria-modal="true" aria-labelledby="troca-titulo" onKeyDown="{{teclasLista}}" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; background: #f6f6f3;">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 0 20px;">
+<h2 id="troca-titulo" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em;">Trocar esporte</h2>
+<button type="button" aria-label="Fechar" onClick="{{fecharLista}}" style="width: 44px; height: 44px; border: none; border-radius: 999px; background: #ecece8; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+</div>
+<p style="margin: 2px 20px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5b605b;">{{rodaGrupo}}</p>
+<div onWheel="{{rodaWheel}}" onPointerDown="{{rodaInicio}}" onPointerUp="{{rodaFim}}" style="flex-grow: 1; overflow: hidden; padding-top: 12px; touch-action: none;">
+<div aria-hidden="true" style="height: {{rodaEspaco}}px; transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);"></div>
+<ul aria-label="Esportes, na ordem do seu resultado" style="display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none;">
+<sc-for list="{{roda}}" as="t" hint-placeholder-count="7">
+<li style="display: flex; justify-content: center; height: {{t.h}}px; margin-bottom: {{t.m}}px; transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.35s;">
+<button type="button" class="claro" aria-label="{{t.rotulo}}" aria-current="{{t.atual}}" tabindex="{{t.tab}}" onClick="{{t.tocar}}" style="position: relative; width: {{t.w}}; height: 100%; padding: 0; border: none; border-radius: {{t.r}}px; overflow: hidden; background: {{t.cor}}; opacity: {{t.op}}; box-shadow: {{t.sombra}}; cursor: pointer; transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.35s, opacity 0.3s;">
+<img src="{{t.foto}}" alt="" style="position: absolute; top: 0; left: 0; display: {{t.fotoDisplay}}; width: 100%; height: 100%; max-width: none; object-fit: cover;">
+<sc-if value="{{t.semFoto}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: {{t.emojiTam}}px; line-height: 1; opacity: 0.4;">{{t.emoji}}</span></sc-if>
+<span style="position: absolute; inset: 0; background: rgba(10, 12, 10, {{t.escuro}}); transition: background 0.3s;"></span>
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 16px; color: #ffffff; font-size: {{t.fs}}px; line-height: 1; font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; text-align: center; transition: font-size 0.35s;">{{t.nome}}</span>
+<sc-if value="{{t.foco}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; top: 14px; left: 14px; right: 14px; display: flex; flex-wrap: wrap; gap: 6px;">
+<span style="display: flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.26); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #ffffff; font-size: 13px; font-weight: 400;">{{t.posTexto}}</span>
+<span style="display: flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.55); color: #ffffff; font-size: 13px; font-weight: 400;">&lt;N&gt;%</span>
+</span>
+<span style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 999px; background: {{t.botaoFundo}}; color: {{t.botaoCor}}; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 15px; font-weight: 500; text-transform: none;">{{t.botao}}</span>
+</sc-if>
+</button>
+</li>
+</sc-for>
+</ul>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ticketAberto}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; flex-direction: column; justify-content: flex-end;">
+<button type="button" tabindex="-1" aria-label="Fechar Buddy Ticket" onClick="{{fecharTicket}}" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: rgba(17, 19, 17, 0.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); cursor: default;"></button>
+<div role="dialog" id="ticket-dialog" aria-modal="true" aria-labelledby="ticket-titulo" onKeyDown="{{teclasTicket}}" style="position: relative; display: flex; flex-direction: column; max-height: calc(100% - 28px); overflow-y: auto; border-radius: 34px 34px 0 0; background: #f6f6f3; box-shadow: 0 -20px 50px -30px rgba(0, 0, 0, 0.5);">
+<span aria-hidden="true" style="position: absolute; top: -40px; left: 50%; width: 360px; height: 360px; margin-left: -180px; border-radius: 999px; background: radial-gradient(circle, rgba(166, 217, 0, 0.42) 0%, rgba(92, 199, 122, 0.3) 38%, rgba(31, 158, 140, 0.14) 58%, rgba(246, 246, 243, 0) 72%); pointer-events: none;"></span>
+<div style="position: relative; display: flex; flex-direction: column; padding: 10px 20px 28px;">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 999px; background: rgba(17, 19, 17, 0.18);"></span>
+<button type="button" id="ticket-fechar" aria-label="Fechar" onClick="{{fecharTicket}}" style="position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: none; border-radius: 999px; background: rgba(255, 255, 255, 0.7); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+
+<span aria-hidden="true" style="align-self: center; margin-top: 48px; width: 76px; height: 76px; border-radius: 999px; background: linear-gradient(140deg, #A6D900 0%, #5CC77A 50%, #1F9E8C 100%); box-shadow: 0 0 0 10px rgba(166, 217, 0, 0.16), 0 0 60px 18px rgba(92, 199, 122, 0.45); display: flex; align-items: center; justify-content: center;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6z"></path><path d="M14 6v2.5"></path><path d="M14 11v2"></path><path d="M14 15.5V18"></path></svg></span>
+
+<span style="align-self: center; display: flex; align-items: center; gap: 6px; height: 30px; margin-top: 30px; padding: 0 12px; border-radius: 999px; background: #ffffff; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V6h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6z"></path><path d="M14 6v2.5"></path><path d="M14 11v2"></path><path d="M14 15.5V18"></path></svg>Buddy Ticket</span>
+
+<h2 id="ticket-titulo" style="margin: 14px 0 0; text-align: center; font-size: 28px; line-height: 1.12; font-weight: 400; letter-spacing: -0.035em;"><span style="color: #6b6f6a;">Primeira aula de {{ativo.nome}}</span><br><span style="color: #111311; font-weight: 600;">grátis para vocês dois</span></h2>
+<p style="margin: 12px auto 0; max-width: 300px; text-align: center; font-size: 15px; line-height: 1.45; color: #5b605b;">Ir sozinho é o que mais trava. Chame alguém e vão juntos.</p>
+
+<ol aria-label="Como funciona" style="display: flex; gap: 10px; margin: 26px 0 0; padding: 0; list-style: none;">
+<li style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+<span style="width: 100%; height: 60px; border-radius: 20px; background: #ffffff; box-shadow: 0 1px 0 rgba(17, 19, 17, 0.04), 0 8px 18px -14px rgba(17, 19, 17, 0.35); display: flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg></span>
+<span style="font-size: 13px; line-height: 1.3; text-align: center; color: #111311;">Chame alguém</span>
+</li>
+<li style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+<span style="width: 100%; height: 60px; border-radius: 20px; background: #ffffff; box-shadow: 0 1px 0 rgba(17, 19, 17, 0.04), 0 8px 18px -14px rgba(17, 19, 17, 0.35); display: flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M8 3v4"></path><path d="M16 3v4"></path><path d="M3.5 10h17"></path></svg></span>
+<span style="font-size: 13px; line-height: 1.3; text-align: center; color: #111311;">Marquem com o local</span>
+</li>
+<li style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+<span style="width: 100%; height: 60px; border-radius: 20px; background: #ffffff; box-shadow: 0 1px 0 rgba(17, 19, 17, 0.04), 0 8px 18px -14px rgba(17, 19, 17, 0.35); display: flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"></circle><circle cx="16.5" cy="9" r="2.6"></circle><path d="M3 19.5c.8-3.4 3-5.2 5.5-5.2s4.7 1.8 5.5 5.2"></path><path d="M14.5 14.6c.6-.2 1.3-.3 2-.3 2.2 0 3.9 1.5 4.5 4.2"></path></svg></span>
+<span style="font-size: 13px; line-height: 1.3; text-align: center; color: #111311;">Vão juntos</span>
+</li>
+</ol>
+
+<p style="display: flex; align-items: flex-start; gap: 12px; margin: 22px 0 0; padding: 14px 16px; border-radius: 20px; background: #ecece8;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em;">{{ativo.localNome}}</span><span style="font-size: 13px; color: #5b605b;">{{ativo.localEndereco}}</span></span></p>
+
+<a href="#whatsapp" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; margin-top: 18px; border-radius: 999px; background: #111311; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 500;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>Chamar dupla</a>
+<p style="margin: 10px 0 0; text-align: center; font-size: 13px; line-height: 1.45; color: #5b605b;">Quem você chamar não precisa ter conta no Sportify.</p>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"></helmet></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["primeira","volta","trocado","refeito","carregando","erro","erroParcial"],"default":"primeira"},"lista":{"editor":"boolean","default":false},"ticket":{"editor":"boolean","default":false},"locais":{"editor":"enum","options":["auto","semLocalizacao","comLocalizacao"],"default":"auto"},"accent":{"editor":"color","default":"#A6D900"},"$preview":{"width":390,"height":1990}}'>
+class Component extends DCLogic {
+  catalogo() {
+    return {
+      'Surf': { emoji: '🏄', cor: '#1ABC9C', foto: '/_blob/16e47709c879ee0deb98c34261f76c8b', bate: 'Bate com você em convívio e ambiente.', pontos: ['Convívio', 'Ambiente'], local: 'Escola de Surf Onda Limpa · Avenida da Enseada, 830 · Vila Velha' },
+      'Ciclismo': { emoji: '🚴', cor: '#8A8F88', foto: '/_blob/9ad20ef2361d938832ec01b6ad25e64e' },
+      'Escalada': { emoji: '🧗', cor: '#5FA3A0', foto: '/_blob/5a1ebc7bcebd34c52e2001ea34946f6d' },
+      'Natação': { emoji: '🏊', cor: '#3A86C8' },
+      'Corrida': { emoji: '🏃', cor: '#5363C9' },
+      'Vôlei': { emoji: '🏐', cor: '#E0674B' },
+      'Skate': { emoji: '🛹', cor: '#7A5CC4' },
+      'Yoga': { emoji: '🧘', cor: '#4FA36A' },
+      'Basquete': { emoji: '🏀', cor: '#D9772B' },
+      'Beach Tennis': { emoji: '🎾', cor: '#C9A227' },
+      'CrossFit': { emoji: '🏋️', cor: '#6B6F6A' },
+      'Dança': { emoji: '💃', cor: '#C2508A' },
+      'Futebol': { emoji: '⚽', cor: '#3E8E4F' },
+      'Jiu-Jitsu': { emoji: '🥋', cor: '#4A5A8C' },
+      'Judô': { emoji: '🥋', cor: '#7D5A44' },
+      'Musculação': { emoji: '💪', cor: '#8C5A5A' },
+      'Tênis': { emoji: '🎾', cor: '#9DB03A' },
+      'Kitesurf': { emoji: '🪁', cor: '#2BA3B8' },
+      'Stand Up Paddle': { emoji: '🛶', cor: '#3C9CA8' },
+      'Skimboard': { emoji: '🏖️', cor: '#D0A060' }
+    };
+  }
+  ranking(estado) {
+    var base = ['Surf', 'Ciclismo', 'Escalada', 'Natação', 'Corrida', 'Vôlei', 'Skate', 'Yoga', 'Basquete', 'Beach Tennis', 'CrossFit', 'Dança', 'Futebol', 'Jiu-Jitsu', 'Judô', 'Musculação', 'Tênis', 'Kitesurf', 'Stand Up Paddle', 'Skimboard'];
+    if (estado === 'refeito') { base = ['Ciclismo', 'Surf', 'Escalada'].concat(base.slice(3)); }
+    return base;
+  }
+  esporte(nome, i) {
+    var c = this.catalogo()[nome] || {};
+    return {
+      nome: nome, pos: (i + 1) + 'º', num: i + 1,
+      emoji: c.emoji, cor: c.cor, foto: c.foto || '', fotoDisplay: c.foto ? 'block' : 'none', semFoto: !c.foto,
+      bate: c.bate || 'Bate com você em [ponto] e [ponto].',
+      ponto1: c.pontos ? c.pontos[0] : '[Ponto]', ponto2: c.pontos ? c.pontos[1] : '[Ponto]',
+      local: c.local || '[Local do Buddy Ticket de ' + nome + '] · [endereço] · [cidade]',
+      localNome: c.local ? c.local.split(' · ')[0] : '[Local do Buddy Ticket de ' + nome + ']',
+      localEndereco: c.local ? c.local.split(' · ').slice(1).join(' · ').replace('Avenida', 'Av.') : '[Endereço] · [Cidade]',
+      locaisHref: ['Surf', 'Escalada', 'Kitesurf', 'Skimboard', 'Stand Up Paddle'].indexOf(nome) >= 0 ? 'Locais-semLocais.dc.html' : 'Locais.dc.html'
+    };
+  }
+  escolher(nome) {
+    var rank = this.ranking(this.props.estado || 'primeira');
+    var i = rank.indexOf(nome);
+    this.setState({ ativo: nome, listaAberta: false, trocou: true, anuncio: 'Esporte ativo: ' + nome + ', ' + (i + 1) + 'º no seu resultado.' });
+  }
+  componentDidMount() {
+    var self = this;
+    this.tFoco = setTimeout(function () { var fx = document.getElementById('ticket-fechar'); if (fx && !self.focouTicket) { fx.focus({ preventScroll: true }); self.focouTicket = true; } }, 50);
+  }
+  componentDidUpdate() {
+    var tk = document.getElementById('ticket-dialog');
+    if (tk && !this.focouTicket) { var fx = document.getElementById('ticket-fechar'); if (fx) fx.focus({ preventScroll: true }); this.focouTicket = true; }
+    if (!tk && this.focouTicket) { this.focouTicket = false; var at = document.getElementById('buddy-atalho'); if (at) at.focus({ preventScroll: true }); }
+    var dlg = document.getElementById('troca-dialog');
+    if (!dlg) { this.focouLista = false; return; }
+    var alvo = dlg.querySelector('button[tabindex="0"]');
+    var ativo = document.activeElement;
+    var dentro = ativo && dlg.contains(ativo);
+    if (alvo && (!this.focouLista || (dentro && ativo !== alvo && ativo.getAttribute('tabindex') === '-1'))) { alvo.focus({ preventScroll: true }); this.focouLista = true; }
+  }
+  girar(passo) {
+    var st = this.state || {};
+    var rank = this.ranking(this.props.estado || 'primeira');
+    var atual = st.foco != null ? st.foco : Math.max(0, rank.indexOf(st.ativo || (this.props.estado === 'trocado' ? 'Yoga' : rank[0])));
+    var n = Math.max(0, Math.min(rank.length - 1, atual + passo));
+    this.setState({ foco: n, anuncio: rank[n] + ', ' + (n + 1) + 'º no seu resultado' });
+  }
+  pedirLocalizacao() {
+    var self = this;
+    if ((this.state || {}).localizando) return;
+    this.setState({ localizando: true });
+    clearTimeout(this.tLoc);
+    this.tLoc = setTimeout(function () { self.setState({ localizando: false, temLocalizacao: true, anuncioLocais: 'Três locais mais perto de você.' }); }, 900);
+  }
+  componentWillUnmount() { clearTimeout(this.tLoc); clearTimeout(this.tFoco); }
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var estado = this.props.estado || 'primeira';
+    var rank = this.ranking(estado);
+    var inicial = estado === 'trocado' ? 'Yoga' : rank[0];
+    var nomeAtivo = st.ativo || inicial;
+    var iAtivo = rank.indexOf(nomeAtivo);
+    var ativo = this.esporte(nomeAtivo, iAtivo);
+    ativo.rotuloPos = iAtivo === 0 ? 'Seu esporte' : (iAtivo + 1) + 'º no seu resultado';
+    var contexto;
+    if (iAtivo !== 0) contexto = 'Você está explorando ' + nomeAtivo + '.';
+    else if (estado === 'volta') contexto = 'Seu esporte continua sendo ' + nomeAtivo + '.';
+    else if (estado === 'refeito') contexto = 'Seu esporte agora é ' + nomeAtivo + ', o 1º do seu novo resultado.';
+    else if (st.trocou) contexto = 'Seu esporte continua sendo ' + nomeAtivo + '.';
+    else contexto = 'Seu esporte, pelo quiz, é ' + nomeAtivo + '. Veja por onde começar.';
+    var grupos;
+    if (estado === 'erroParcial') grupos = { titulo: 'Grupos de ' + nomeAtivo, temSub: false, sub: '', href: 'Comunidade.dc.html' };
+    else if (estado === 'volta' && iAtivo === 0) grupos = { titulo: 'Grupos de ' + nomeAtivo, temSub: true, sub: '<N> grupos', href: 'Comunidade.dc.html' };
+    else grupos = { titulo: 'Nenhum grupo de ' + nomeAtivo + ' ainda', temSub: true, sub: 'Criar o primeiro', href: 'Comunidade-vazio.dc.html', vazio: true };
+    grupos.vazio = !!grupos.vazio; grupos.comGrupos = !grupos.vazio;
+    grupos.rotuloVazio = 'Ver grupos de ' + nomeAtivo;
+    var podio = rank.slice(0, 3).map(function (n, i) {
+      var e = self.esporte(n, i);
+      e.rotulo = e.pos + ' lugar, ' + n + ', <N>%. Abrir o resultado';
+      e.fundo = 'transparent';
+      return e;
+    });
+    var listaAberta = st.listaAberta != null ? st.listaAberta : !!this.props.lista;
+    var foco = st.foco != null ? st.foco : iAtivo;
+    var H = [280, 84, 56, 44], W = ['calc(100% - 40px)', 'calc(100% - 80px)', 'calc(100% - 128px)', 'calc(100% - 176px)'];
+    var R = [32, 24, 20, 16], FS = [38, 17, 13, 11];
+    var rodaEspaco = 0;
+    for (var k = 1; k <= 3; k++) { if (foco - k < 0) rodaEspaco += H[k] + 10; }
+    var roda = rank.map(function (n, i) {
+      var e = self.esporte(n, i);
+      var d = Math.abs(i - foco);
+      var vis = d <= 3;
+      var ativoItem = n === nomeAtivo;
+      e.foco = d === 0;
+      e.posTexto = e.pos + ' no seu resultado';
+      e.h = vis ? H[d] : 0;
+      e.m = vis ? 10 : 0;
+      e.w = vis ? W[d] : 'calc(100% - 200px)';
+      e.r = vis ? R[d] : 12;
+      e.fs = vis ? FS[d] : 10;
+      e.op = vis ? 1 : 0;
+      e.escuro = d === 0 ? 0.28 : 0.42;
+      e.emojiTam = d === 0 ? 120 : 28;
+      e.sombra = d === 0 ? '0 24px 40px -22px rgba(17, 19, 17, 0.55)' : 'none';
+      e.tab = d === 0 ? '0' : '-1';
+      e.atual = ativoItem ? 'true' : 'false';
+      e.botao = ativoItem ? 'Seu esporte ativo' : 'Escolher ' + n;
+      e.botaoFundo = ativoItem ? 'rgba(255, 255, 255, 0.24)' : '#ffffff';
+      e.botaoCor = ativoItem ? '#ffffff' : '#111311';
+      e.rotulo = e.pos + ' no seu resultado, ' + n + ', <N>%' + (ativoItem ? ', esporte ativo' : '') + (d === 0 ? '. Escolher' : '. Trazer para o centro');
+      e.tocar = function () {
+        if (self.arrastou) { self.arrastou = false; return; }
+        if (i === foco) self.escolher(n); else self.setState({ foco: i });
+      };
+      return e;
+    });
+    var modoLocais = this.props.locais || 'auto';
+    var temLoc = st.temLocalizacao != null ? st.temLocalizacao : (modoLocais === 'comLocalizacao' || (modoLocais === 'auto' && estado === 'volta'));
+    var perto = [1, 2, 3].map(function () { return { nome: '[Nome do local]', km: '<N> km' }; });
+    return {
+      accent: this.props.accent ?? '#A6D900',
+      topoTela: estado !== 'carregando' && estado !== 'erro',
+      topoPadrao: estado === 'carregando' || estado === 'erro',
+      semLocalizacao: !temLoc, comLocalizacao: temLoc,
+      localizando: !!st.localizando,
+      rotuloLocalizar: st.localizando ? 'Buscando sua localização…' : 'Ver os locais de ' + nomeAtivo + ' mais perto de você',
+      pedirLocalizacao: function () { self.pedirLocalizacao(); },
+      perto: perto,
+      rotuloPerto: 'Três locais de ' + nomeAtivo + ' mais perto de você',
+      anuncioLocais: st.anuncioLocais || '',
+      carregando: estado === 'carregando',
+      erroResultado: estado === 'erro',
+      pronto: estado !== 'carregando' && estado !== 'erro',
+      temResultado: estado !== 'carregando' && estado !== 'erro',
+      falhaTroca: estado === 'erroParcial',
+      contexto: contexto,
+      ativo: ativo,
+      grupos: grupos,
+      rotuloResultado: estado === 'refeito' ? 'Resultado de [nova data]' : 'Resultado de [data]',
+      podio: podio,
+      outros: rank.slice(3, 8).map(function (n, i) { return self.esporte(n, i + 3); }),
+      listaAberta: listaAberta,
+      ticketAberto: st.ticket != null ? st.ticket : !!this.props.ticket,
+      abrirTicket: function () { self.setState({ ticket: true }); },
+      fecharTicket: function () { self.setState({ ticket: false }); },
+      teclasTicket: function (ev) {
+        if (ev.key === 'Escape') { self.setState({ ticket: false }); return; }
+        if (ev.key !== 'Tab') return;
+        var d = document.getElementById('ticket-dialog'); if (!d) return;
+        var f = d.querySelectorAll('button, a[href]'); if (!f.length) return;
+        var p = f[0], u = f[f.length - 1];
+        if (ev.shiftKey && document.activeElement === p) { ev.preventDefault(); u.focus(); }
+        else if (!ev.shiftKey && document.activeElement === u) { ev.preventDefault(); p.focus(); }
+      },
+      roda: roda, rodaEspaco: rodaEspaco, rodaGrupo: foco < 3 ? 'Seu top 3' : 'Os outros, na ordem do seu resultado',
+      rodaWheel: function (ev) { var agora = Date.now(); if (self.ultimoGiro && agora - self.ultimoGiro < 260) return; if (Math.abs(ev.deltaY) < 4) return; self.ultimoGiro = agora; self.girar(ev.deltaY > 0 ? 1 : -1); },
+      rodaInicio: function (ev) { self.y0 = ev.clientY; self.arrastou = false; },
+      rodaFim: function (ev) { if (self.y0 == null) return; var dy = ev.clientY - self.y0; self.y0 = null; if (Math.abs(dy) > 30) { self.arrastou = true; self.girar(dy < 0 ? Math.max(1, Math.round(-dy / 70)) : -Math.max(1, Math.round(dy / 70))); } },
+      anuncio: st.anuncio || '',
+      abrirLista: function () { self.setState({ listaAberta: true, foco: iAtivo }); },
+      fecharLista: function () { self.setState({ listaAberta: false }); },
+      teclasLista: function (ev) {
+        if (ev.key === 'Escape') { self.setState({ listaAberta: false }); }
+        else if (ev.key === 'ArrowDown') { ev.preventDefault(); self.girar(1); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); self.girar(-1); }
+        else if (ev.key === 'Enter' || ev.key === ' ') { if (ev.target && ev.target.getAttribute && ev.target.getAttribute('aria-label') === 'Fechar') return; ev.preventDefault(); self.escolher(rank[foco]); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

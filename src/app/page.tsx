@@ -29,9 +29,7 @@ export default async function Home() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-10 px-6 py-16">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-2xl font-black tracking-tight">
-          SPORT<span className="text-accent">FY</span>
-        </span>
+        <span className="text-2xl font-black tracking-tight">Sportify</span>
         <span className="border-border text-text-3 rounded-full border px-2 py-0.5 text-xs">
           em reconstrução
         </span>
@@ -39,7 +37,7 @@ export default async function Home() {
 
       <div className="space-y-4">
         <h1 className="text-4xl leading-tight font-black tracking-tight sm:text-5xl">
-          Descubra seu <em className="text-accent not-italic">esporte</em> ideal.
+          Descubra seu <em className="text-text-1 not-italic">esporte</em> ideal.
         </h1>
         <p className="text-text-2 text-lg">
           {usuario
@@ -60,7 +58,7 @@ export default async function Home() {
           <Link href="/cadastro" className={classesDeBotao()}>
             Criar conta
           </Link>
-          <Link href="/entrar" className={classesDeBotao('secundaria')}>
+          <Link href="/entrar" className={classesDeBotao('contorno')}>
             Entrar
           </Link>
         </div>
@@ -69,7 +67,7 @@ export default async function Home() {
       <dl className="border-border grid grid-cols-3 gap-4 border-t pt-6">
         {stats.map((stat) => (
           <div key={stat.label}>
-            <dt className="text-accent text-3xl font-bold">{stat.value}</dt>
+            <dt className="text-text-1 text-3xl font-bold">{stat.value}</dt>
             <dd className="text-text-3 text-sm">{stat.label}</dd>
           </div>
         ))}

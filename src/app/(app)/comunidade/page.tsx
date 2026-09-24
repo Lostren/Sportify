@@ -45,7 +45,7 @@ export default async function ComunidadePage({ searchParams }: Props) {
           autorização a ninguém.
         </p>
         <p>
-          <Link href={ROTA_DO_GRUPO_NOVO} className={classesDeBotao('primaria')}>
+          <Link href={ROTA_DO_GRUPO_NOVO} className={classesDeBotao('escura')}>
             Criar um grupo
           </Link>
         </p>

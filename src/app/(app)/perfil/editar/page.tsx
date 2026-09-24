@@ -43,7 +43,7 @@ export default async function EditarPerfilPage() {
 
       <p className="text-text-3 border-border border-t pt-6 text-sm">
         E-mail e senha não são editados aqui: trocar a senha começa em{' '}
-        <Link href="/recuperar-senha" className="text-accent underline underline-offset-4">
+        <Link href="/recuperar-senha" className="text-text-1 underline underline-offset-4">
           recuperar senha
         </Link>
         , que confirma o pedido pela sua caixa de entrada.

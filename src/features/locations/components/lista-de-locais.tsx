@@ -52,7 +52,7 @@ export function ListaDeLocais({ locais }: { locais: LocalProximo[] }) {
               {local.website ? (
                 <a
                   href={local.website}
-                  className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
                   rel="noreferrer"
                   target="_blank"
                 >
@@ -71,7 +71,7 @@ export function ListaDeLocais({ locais }: { locais: LocalProximo[] }) {
                   — criar grupo é exatamente a hora de ter conta. */}
               <Link
                 href={`${ROTA_DO_GRUPO_NOVO}?local=${local.id}`}
-                className="text-text-2 hover:text-text-1 focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="text-text-2 hover:text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 Criar grupo aqui
                 <span className="sr-only"> (em {local.name})</span>

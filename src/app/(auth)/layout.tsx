@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         prefetch={false}
         className="text-2xl font-black tracking-tight"
       >
-        SPORT<span className="text-accent">FY</span>
+        Sportify
       </Link>
       {children}
     </main>

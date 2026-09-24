@@ -1,0 +1,107 @@
+/*
+ * Sportify: tokens de tema (Tailwind CSS v4)
+ * Extraídos do Claude Design. Nomes semânticos no padrão do projeto.
+ *
+ * Fonte principal (Google Fonts): "Geist", pesos 400, 500, 600 e 700.
+ *   https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap
+ * Cadastro (W1-S02) usa outro visual: "Space Grotesk" (500, 600, 700) nos
+ * títulos e rótulos e "Inter" (400, 500, 600) no corpo. Veja --font-display.
+ *
+ * Uso: bg-surface, bg-surface-raised, text-text-2, border-border,
+ *      bg-accent text-accent-ink, rounded-card, font-sans...
+ * Opacidade sobre foto: bg-on-media/15, border-on-media/25, bg-scrim/40.
+ */
+
+@theme {
+  /* ---------- Fontes ---------- */
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif; /* só Cadastro */
+  --font-body-auth: "Inter", ui-sans-serif, system-ui, sans-serif;      /* só Cadastro */
+
+  /* ---------- Superfícies ---------- */
+  --color-surface: #f6f6f3;          /* fundo das telas */
+  --color-surface-raised: #ecece8;   /* linhas, cards cinza, caixas de aviso */
+  --color-surface-raised-2: #e7e7e4; /* cards de grupo (Comunidade) e de local (Locais) */
+  --color-surface-card: #ffffff;     /* tiles brancos, opção marcada, pílulas, círculos de ícone */
+  --color-surface-inverse: #111311;  /* botões e caixas escuras (ex.: erro da Home, pílula primária) */
+  --color-skeleton: #e0e1db;         /* blocos de carregamento */
+  --color-skeleton-2: #d6d6d0;
+
+  /* ---------- Bordas ---------- */
+  --color-border: #c9cac3;           /* contornos de botão secundário, divisórias */
+  --color-border-soft: #deded8;
+  --color-border-strong: #6b6f6a;    /* molduras tracejadas dos estados vazios (ver nota de contraste) */
+
+  /* ---------- Texto ---------- */
+  --color-text-1: #111311;           /* texto principal */
+  --color-text-2: #5b605b;           /* texto de apoio (5,9:1 sobre surface) */
+  --color-text-3: #6b6f6a;           /* texto terciário: escurecido de #8c8f88 para passar AA (4,7:1) */
+  --color-text-inverse: #ffffff;     /* texto sobre surface-inverse */
+
+  /* ---------- Ação / marca ---------- */
+  --color-accent: #a6d900;           /* lime: círculo da ação principal */
+  --color-accent-ink: #111311;       /* texto e ícone SOBRE o accent (11:1). Nunca branco sobre lime (1,7:1) */
+  --color-accent-2: #5cc77a;         /* 2º verde do gradiente do Buddy Ticket */
+  --color-accent-3: #1f9e8c;         /* 3º (verde-azulado) do gradiente do Buddy Ticket */
+  --color-accent-deep: #0f2a1c;      /* texto escuro sobre o gradiente, se precisar */
+
+  /* ---------- Estados ---------- */
+  --color-danger: #b42318;           /* erro sobre fundo claro */
+  --color-danger-surface: #fdecea;   /* fundo da caixa de erro (Perfil) */
+  --color-danger-border: #f3c4bd;
+  --color-danger-ink: #7a1a12;       /* texto dentro da caixa de erro */
+  --color-danger-on-media: #ff8a80;  /* ícone de erro sobre fundo escuro/foto (Quiz) */
+
+  /* ---------- Sobre foto / vidro ---------- */
+  --color-on-media: #ffffff;         /* use com opacidade: bg-on-media/14, border-on-media/26, text-on-media/85 */
+  --color-scrim: #0a0c0a;            /* escurecimento das fotos: bg-scrim/40 */
+  --color-media-fallback: #141414;   /* fundo enquanto a foto do Quiz carrega */
+
+  /* ---------- Locais: tipo de lugar ---------- */
+  --color-place-public: #1f7a5a;          /* ponto "Público" */
+  --color-place-public-surface: #dcefe6;
+  --color-place-business: #3553c7;        /* ponto "Estabelecimento" */
+  --color-place-business-surface: #e2e7fa;
+  --color-map-land: #f3f4ef;
+  --color-map-water: #cfdfe1;
+
+  /* ---------- Cadastro (W1-S02): visual escuro próprio ---------- */
+  --color-auth-surface: #080b0e;
+  --color-auth-field: #11161b;
+  --color-auth-border: #1e262e;
+  --color-auth-text-1: #f2f5f7;
+  --color-auth-text-2: #a8b3bd;
+  --color-auth-text-3: #7b8892;
+  --color-auth-danger: #ff6b6b;
+  --color-auth-danger-surface: #1c1214;
+  --color-auth-danger-border: #5a2a2c;
+  --color-auth-button: #ffffff;           /* botão "Criar Conta" (retangular, sem raio) */
+
+  /* ---------- Raios ---------- */
+  --radius-pill: 999px;   /* botões, pílulas, círculos */
+  --radius-sheet: 34px;   /* topo da folha do Buddy Ticket */
+  --radius-card: 28px;    /* cards grandes, Buddy Ticket, Conhecer, opções do Quiz, avisos grandes */
+  --radius-row: 24px;     /* linhas clicáveis (Grupos de X, locais perto) */
+  --radius-tile: 20px;    /* tiles, caixas de aviso, passos do Buddy Ticket */
+  --radius-chip: 14px;    /* miniaturas de esporte */
+  --radius-field: 12px;   /* campos de formulário do Cadastro */
+  --radius-bar: 6px;      /* barras de progresso e eixos */
+
+  /* ---------- Sombras ---------- */
+  --shadow-ticket: 0 18px 36px -24px rgb(31 158 140 / 0.9);
+  --shadow-card-soft: 0 12px 24px -20px rgb(17 19 17 / 0.35);
+  --shadow-sheet: 0 -20px 50px -30px rgb(0 0 0 / 0.5);
+
+  /* ---------- Desfoque (vidro) ---------- */
+  --blur-glass: 18px;     /* backdrop-blur-glass */
+}
+
+/*
+ * Valores que vêm dos DADOS não viram token (exceção combinada):
+ * cor de cada esporte, foto de fundo, largura do progresso e tamanhos da
+ * roda "Trocar esporte". Passe como variável CSS no style e consuma com
+ * classe arbitrária, por exemplo:
+ *   <div style={{ "--sport": esporte.cor }} className="bg-(--sport)" />
+ *   <div style={{ "--p": `${pct}%` }} className="w-(--p)" />
+ * As 20 cores/emoji/fotos dos esportes estão em _base/esportes.json.
+ */

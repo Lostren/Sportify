@@ -153,7 +153,7 @@ export function PertoDeMim({
               key={r}
               type="button"
               onClick={() => listar(estado.ponto, r)}
-              className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Procurar a até {r} km
             </button>

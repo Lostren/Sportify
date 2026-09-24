@@ -146,7 +146,7 @@ export function Quiz() {
           {estado.mensagem}{' '}
           <Link
             href={comProximo('/entrar', ROTA_DO_QUIZ)}
-            className="text-accent font-semibold underline underline-offset-4"
+            className="text-text-1 font-semibold underline underline-offset-4"
           >
             Entrar
           </Link>
@@ -183,7 +183,7 @@ export function Quiz() {
               // exigiria um id único por opção.
               <label
                 key={opcao.text}
-                className="border-border bg-surface-raised has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-accent flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+                className="border-border bg-surface-raised has-[:checked]:border-text-1 has-[:checked]:bg-surface-card has-[:focus-visible]:outline-text-1 flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
               >
                 <input
                   type="radio"
@@ -192,7 +192,7 @@ export function Quiz() {
                   required
                   checked={respostas[indice] === posicao}
                   onChange={() => responder(indice, posicao)}
-                  className="accent-accent mt-1 size-4 shrink-0"
+                  className="accent-text-1 mt-1 size-4 shrink-0"
                 />
                 <span className="text-text-1 text-base">{opcao.text}</span>
               </label>
@@ -203,7 +203,7 @@ export function Quiz() {
 
       <div data-navegacao className="flex items-center justify-between gap-3">
         <Button
-          variante="secundaria"
+          variante="contorno"
           onClick={() => irPara(passo - 1)}
           disabled={passo === 0 || pendente}
         >

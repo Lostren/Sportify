@@ -62,7 +62,7 @@ export function FormularioDePerfil({ atual }: Props) {
           className="border-border bg-surface-raised text-text-2 rounded-xl border px-4 py-3 text-sm"
         >
           {estado.mensagem}{' '}
-          <Link href="/perfil" className="text-accent underline underline-offset-4">
+          <Link href="/perfil" className="text-text-1 underline underline-offset-4">
             Voltar ao perfil
           </Link>
           .

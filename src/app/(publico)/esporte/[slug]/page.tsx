@@ -51,7 +51,7 @@ export default async function EsportePage({ params }: Props) {
         </span>
         <div className="space-y-2">
           <h1 className="text-4xl font-black tracking-tight text-balance">{sport.name}</h1>
-          <p className="text-accent text-lg font-semibold">{sport.tag}</p>
+          <p className="text-text-1 text-lg font-semibold">{sport.tag}</p>
         </div>
 
         {sport.requires.length > 0 ? (
@@ -78,7 +78,7 @@ export default async function EsportePage({ params }: Props) {
         <ul className="text-text-2 space-y-2">
           {sport.benefits.map((beneficio) => (
             <li key={beneficio} className="flex gap-3">
-              <span aria-hidden="true" className="text-accent">
+              <span aria-hidden="true" className="text-text-1">
                 •
               </span>
               {beneficio}
@@ -113,7 +113,7 @@ export default async function EsportePage({ params }: Props) {
         <p className="text-sm">
           <Link
             href={`/locais/${sport.slug}`}
-            className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             Ver locais de {sport.name.toLowerCase()} perto de você
           </Link>

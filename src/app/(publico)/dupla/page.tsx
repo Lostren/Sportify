@@ -51,7 +51,7 @@ export default async function ConviteDeDuplaPage({ searchParams }: Props) {
   return (
     <div className="space-y-10">
       <header className="space-y-3">
-        <p className="text-accent text-sm font-bold tracking-widest uppercase">Buddy Ticket</p>
+        <p className="text-text-1 text-sm font-bold tracking-widest uppercase">Buddy Ticket</p>
 
         <h1 className="text-3xl font-black tracking-tight text-balance sm:text-4xl">
           <span aria-hidden="true">{esporte.emoji}</span> Te chamaram para uma aula de{' '}
@@ -117,7 +117,7 @@ export default async function ConviteDeDuplaPage({ searchParams }: Props) {
         <p className="text-sm">
           <Link
             href={`/esporte/${esporte.slug}`}
-            className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             Ver como começar no {esporte.name}
           </Link>

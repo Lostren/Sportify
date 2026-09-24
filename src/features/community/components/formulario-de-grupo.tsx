@@ -207,7 +207,7 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
               // inteira sem precisar de um id único por dia.
               <label
                 key={dia}
-                className="border-border bg-surface-raised has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-accent flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+                className="border-border bg-surface-raised has-[:checked]:border-text-1 has-[:checked]:bg-surface-card has-[:focus-visible]:outline-text-1 flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
               >
                 <input
                   type="checkbox"
@@ -215,7 +215,7 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
                   value={dia}
                   checked={marcados.has(dia)}
                   onChange={(evento) => alternarDia(dia, evento.target.checked)}
-                  className="accent-accent size-4 shrink-0"
+                  className="accent-text-1 size-4 shrink-0"
                 />
                 <span className="text-text-1">{ROTULO_CURTO_DO_DIA[dia]}</span>
               </label>

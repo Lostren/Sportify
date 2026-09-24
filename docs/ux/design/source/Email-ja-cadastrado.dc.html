@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>E-mail já cadastrado · Criar conta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#080b0e;color:#f2f5f7;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#a6d900}a:hover{color:#bdf01f}
+input::placeholder{color:#7b8892;opacity:1}
+input:focus{outline:none;border-color:#a6d900 !important}
+a:focus-visible,button:focus-visible{outline:2px solid #a6d900;outline-offset:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<main style="width: 360px; height: 780px; box-sizing: border-box; padding: 12px 20px 24px; background: #080b0e; display: flex; flex-direction: column; gap: 20px; overflow: hidden;">
+<a href="#home" aria-label="Sportify, ir para a home" style="display: inline-flex; align-items: center; height: 44px; align-self: flex-start; text-decoration: none; color: #f2f5f7;">
+<span style="font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 18px; font-weight: 500; letter-spacing: 0.02em;">Sportify</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<h1 style="margin: 0; font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 44px; line-height: 0.95; font-weight: 700; letter-spacing: -0.02em; color: #f2f5f7;">Criar conta</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #a8b3bd;">Três campos e você começa o quiz. No fim, os esportes que mais combinam com você, com a porcentagem de cada um.</p>
+</div>
+<form novalidate="" action="#" method="post" style="display: flex; flex-direction: column; gap: 16px; margin: 0;">
+<div role="alert" style="display: flex; gap: 10px; align-items: flex-start; padding: 14px 14px; background: #1c1214; border: 1px solid #5a2a2c; border-radius: 12px; font-size: 14px; line-height: 1.45; font-weight: 500; color: #f2f5f7;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="7" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+<p style="margin: 0;">Esse e-mail já tem conta. Entre em vez de criar outra. <a href="#entrar?email=marina.costa%40gmail.com" style="color: {{accent}}; font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 13px; letter-spacing: 0.06em; font-weight: 700; text-underline-offset: 3px; display: inline-block; padding: 10px 0; margin: -10px 0;">Entrar</a></p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="nome" style="font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #f2f5f7;">Nome</label>
+<input id="nome" name="nome" type="text" autocomplete="name" placeholder="Como quer ser chamado" value="Marina Costa" style="box-sizing: border-box; width: 100%; height: 48px; padding: 0 14px; background: #11161b; border: 1px solid #1e262e; border-radius: 12px; color: #f2f5f7; font-size: 16px; font-family: inherit;">
+
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="email" style="font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #f2f5f7;">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" value="marina.costa@gmail.com" aria-invalid="true" style="box-sizing: border-box; width: 100%; height: 48px; padding: 0 14px; background: #11161b; border: 1px solid #ff6b6b; border-radius: 12px; color: #f2f5f7; font-size: 16px; font-family: inherit;">
+
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="senha" style="font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #f2f5f7;">Senha</label>
+<input id="senha" name="senha" type="password" autocomplete="new-password" value="pedala2026" aria-describedby="senha-dica" style="box-sizing: border-box; width: 100%; height: 48px; padding: 0 14px; background: #11161b; border: 1px solid #1e262e; border-radius: 12px; color: #f2f5f7; font-size: 16px; font-family: inherit;">
+<p id="senha-dica" style="margin: 0; font-size: 13px; line-height: 1.4; color: #7b8892;">Pelo menos 8 caracteres.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px;">
+<button type="submit" style="display: flex; flex-direction: row; align-items: stretch; height: 56px; padding: 0; border: none; border-radius: 0; background: #ffffff; font-family: Inter, system-ui, sans-serif; cursor: pointer;"><span style="flex-grow: 1; display: flex; align-items: center; justify-content: center; color: #080b0e; font-size: 16px; font-weight: 400; letter-spacing: -0.01em">Criar Conta</span><span style="width: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{accent}};"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#080b0e" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span></button>
+<p style="margin: 0; text-align: center; font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: #a8b3bd;">Já tem conta? <a href="#entrar" style="color: {{accent}}; font-weight: 700; text-underline-offset: 3px; text-underline-offset: 4px; display: inline-block; padding: 14px 4px;">Entrar</a></p>
+</div>
+</form>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#a6d900", "options": ["#a6d900", "#b7ec02", "#ff8a3d"]}, "$preview": {"width": 360, "height": 780}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#a6d900' };
+}
+}
+</script>
+</body>
+</html>

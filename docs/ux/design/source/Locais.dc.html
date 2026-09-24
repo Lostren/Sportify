@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Onde praticar · Sportify</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f6f6f3;color:#111311;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#111311}a:hover{color:#3a3f3a}
+button,input{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #111311;outline-offset:3px}
+input:focus{outline:none;border-color:#111311 !important;box-shadow:0 0 0 2px #111311}
+input::placeholder{color:#8a8e88;opacity:1}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes pulsar{0%,100%{opacity:1}50%{opacity:0.55}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</helmet>
+<div style="width: 100%; min-width: 360px; box-sizing: border-box; background: #f6f6f3; overflow-x: hidden; position: relative;">
+<div style="display: flex; flex-direction: column; padding: 8px 0 56px;">
+
+<header style="display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 20px;">
+<a href="Home.dc.html" aria-label="Sportify, ir para a home" style="display: flex; align-items: center; height: 44px; text-decoration: none; font-size: 20px; font-weight: 700; letter-spacing: -0.04em;">Sportify</a>
+<a href="Perfil.dc.html" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 6px; border-radius: 999px; background: #ecece8; text-decoration: none; font-size: 15px; font-weight: 500;"><span style="width: 32px; height: 32px; border-radius: 999px; background: #111311; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>Perfil</a>
+</header>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 20px 0;">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em;">{{titulo}}</h1>
+<p style="display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 14px; line-height: 1.5; color: #5b605b;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3a3f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px;"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg><span>Locais reais na Grande Vitória</span></p>
+</div>
+
+<sc-if value="{{semLocais}}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="sem-titulo" style="display: flex; flex-direction: column; gap: 14px; margin: 22px 20px 0;">
+<div style="position: relative; height: 260px; border-radius: 32px; overflow: hidden; background: {{esp.cor}};">
+<img src="{{esp.foto}}" alt="" style="position: absolute; top: 0; left: 0; display: {{esp.fotoDisplay}}; width: 100%; height: 100%; max-width: none; object-fit: cover;">
+<span style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 12, 10, 0.88) 0%, rgba(10, 12, 10, 0.45) 55%, rgba(10, 12, 10, 0.1) 100%);"></span>
+<h2 id="sem-titulo" style="position: absolute; left: 20px; right: 20px; bottom: 20px; margin: 0; color: #ffffff; font-size: 24px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em;">{{textoSemTitulo}}</h2>
+</div>
+<p style="margin: 0 4px; font-size: 15px; line-height: 1.5; color: #3a3f3a;">{{textoSemApoio}}</p>
+</section>
+</sc-if>
+
+<sc-if value="{{temBusca}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Ponto de partida" style="display: flex; flex-direction: column; gap: 12px; margin: 22px 20px 0;">
+<div role="tablist" aria-label="Como buscar" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 5px; border-radius: 22px; background: #1d1e1c;">
+<button type="button" role="tab" aria-selected="{{abaLocSel}}" aria-busy="{{pedindoAria}}" onClick="{{verPerto}}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 12px; border: none; border-radius: 18px; background: {{abaLocFundo}}; color: {{abaLocCor}}; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s;"><sc-if value="{{pedindo}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="animation: girar 0.8s linear infinite;"><path d="M21 12a9 9 0 1 1-6.2-8.56"></path></svg></sc-if><span>{{textoVerPerto}}</span></button>
+<button type="button" role="tab" aria-selected="{{abaCepSel}}" onClick="{{irCep}}" style="display: flex; align-items: center; justify-content: center; height: 48px; padding: 0 12px; border: none; border-radius: 18px; background: {{abaCepFundo}}; color: {{abaCepCor}}; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s;">Seu CEP</button>
+</div>
+
+<sc-if value="{{abaLoc}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 0 4px;">
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: #3a3f3a;">Usa sua localização só para esta busca. Ela não fica guardada.</p>
+<sc-if value="{{temAvisoLoc}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 18px; background: #ecece8; font-size: 14px; line-height: 1.45;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.5h.01"></path></svg><span>{{avisoLoc}}</span></p>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{abaCep}}" hint-placeholder-val="{{ true }}">
+<form onSubmit="{{buscarCep}}" style="display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0;" novalidate="">
+<label for="cep" style="font-size: 13px; font-weight: 600;">Seu CEP</label>
+<div style="display: flex; gap: 8px;">
+<input id="cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="29060-900" value="{{cep}}" onChange="{{digitarCep}}" aria-invalid="{{cepInvalidoAria}}" aria-describedby="cep-dica" style="flex-grow: 1; min-width: 0; box-sizing: border-box; height: 52px; padding: 0 16px; border-radius: 16px; border: 1.5px solid {{bordaCep}}; background: #ffffff; font-size: 17px; color: #111311;">
+<button type="submit" aria-busy="{{buscandoAria}}" style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; height: 52px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #111311; background: transparent; color: #111311; font-size: 15px; font-weight: 500; cursor: pointer;"><sc-if value="{{buscando}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="animation: girar 0.8s linear infinite;"><path d="M21 12a9 9 0 1 1-6.2-8.56"></path></svg></sc-if><span>{{textoBuscar}}</span></button>
+</div>
+<div id="cep-dica" style="display: flex; flex-direction: column; gap: 4px;">
+<sc-if value="{{temErroCep}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 500; color: #b42318;">{{erroCep}}</p></sc-if>
+<sc-if value="{{temOrientacaoCep}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; line-height: 1.45; color: #3a3f3a;">Por enquanto só temos locais nessas quatro cidades. Se você vai treinar numa delas, busque pelo CEP de lá, como o do trabalho ou da faculdade.</p></sc-if>
+<sc-if value="{{mostraDica}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 13px; line-height: 1.45; color: #3a3f3a;">{{dicaCep}}</p></sc-if>
+</div>
+</form>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{inicio}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px; margin: 18px 24px 0;">
+<p style="margin: 0; font-size: 15px; line-height: 1.5;">Use sua localização ou digite o CEP para ver os locais mais perto de você, do mais próximo ao mais distante.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5b605b;">Não sabe o seu CEP? Use o de um lugar por perto, como o do trabalho ou da faculdade.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{carregando}}" hint-placeholder-val="{{ false }}">
+<div aria-busy="true" style="display: flex; flex-direction: column; gap: 10px; margin: 28px 20px 0;">
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;">Buscando os locais…</p>
+<span style="width: 200px; height: 24px; border-radius: 8px; background: #e0e0da;"></span>
+<span style="width: 240px; height: 14px; border-radius: 6px; background: #e6e6e1;"></span>
+<div style="height: 180px; margin-top: 8px; border-radius: 24px; background: #e6e6e1; animation: pulsar 1.4s ease-in-out infinite;"></div>
+<sc-for list="{{esqueletos}}" as="k" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 24px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;"><div style="display: flex; justify-content: space-between;"><span style="width: 60%; height: 20px; border-radius: 8px; background: #d8d8d2;"></span><span style="width: 48px; height: 20px; border-radius: 8px; background: #d8d8d2;"></span></div><span style="width: 120px; height: 26px; border-radius: 999px; background: #deded8;"></span><span style="width: 70%; height: 14px; border-radius: 6px; background: #deded8;"></span></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{erro}}" hint-placeholder-val="{{ false }}">
+<section role="alert" style="display: flex; flex-direction: column; gap: 14px; margin: 24px 20px 0; padding: 22px 20px; border-radius: 28px; background: #111311; color: #ffffff;">
+<p style="margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500;">Não conseguimos buscar os locais agora. Tente de novo em instantes.</p>
+<button type="button" onClick="{{tentarDeNovo}}" style="align-self: flex-start; height: 48px; padding: 0 22px; border: none; border-radius: 999px; background: #ffffff; color: #111311; font-size: 15px; font-weight: 500; cursor: pointer;">Tentar de novo</button>
+</section>
+</sc-if>
+
+<sc-if value="{{temResultado}}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="resumo" style="display: flex; flex-direction: column; gap: 12px; margin: 28px 20px 0;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h2 id="resumo" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em;">{{resumo}}</h2>
+<p style="display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: #3a3f3a;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3a3f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8z"></path></svg>{{origem}}</p>
+</div>
+
+<sc-if value="{{temAviso}}" hint-placeholder-val="{{ false }}">
+<p style="display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 14px 16px; border-radius: 20px; border: 1.5px dashed #b9bab3; font-size: 14px; line-height: 1.5;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 7.5h.01"></path></svg><span>{{aviso}}</span></p>
+</sc-if>
+
+<sc-if value="{{temLocais}}" hint-placeholder-val="{{ true }}">
+<div role="img" aria-label="{{rotuloMapa}}" style="position: relative; height: 320px; border-radius: 24px; overflow: hidden; background: #e6e8e1;">
+<svg width="100%" height="100%" viewBox="0 0 350 200" preserveAspectRatio="none" aria-hidden="true" style="display: block;">
+<path d="M262 0 C250 40 276 70 262 110 C250 150 272 175 262 200 L350 200 L350 0 Z" fill="#cfdfe1"></path>
+<path d="M0 132 C80 120 160 140 250 118" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round"></path>
+<path d="M60 0 C70 60 90 120 110 200" stroke="#ffffff" stroke-width="6" fill="none"></path>
+<path d="M0 58 C90 70 170 48 262 60" stroke="#ffffff" stroke-width="5" fill="none"></path>
+<path d="M170 0 L200 200" stroke="#ffffff" stroke-width="4" fill="none"></path>
+<path d="M20 180 C90 170 150 184 240 170" stroke="#f3f4ef" stroke-width="3" fill="none"></path>
+</svg>
+<span aria-hidden="true" style="position: absolute; left: 40%; top: 48%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 999px; background: rgba(17, 19, 17, 0.12);"></span>
+<span aria-hidden="true" style="position: absolute; left: 40%; top: 48%; width: 20px; height: 20px; margin: -10px 0 0 -10px; box-sizing: border-box; border-radius: 999px; background: #111311; border: 3px solid #ffffff;"></span>
+<sc-for list="{{pinos}}" as="p" hint-placeholder-count="4"><span aria-hidden="true" style="position: absolute; left: {{p.left}}; top: {{p.top}}; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px; background: {{p.cor}}; border: 2.5px solid #ffffff; box-sizing: border-box;"></span></sc-for>
+<button type="button" aria-label="Ver o mapa em tela cheia" onClick="{{abrirMapa}}" style="position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; padding: 0; border: none; border-radius: 999px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 6px 16px -8px rgba(17, 19, 17, 0.4); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg></button>
+<div aria-hidden="true" style="position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap;">
+<span style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 12px;"><span style="width: 10px; height: 10px; border-radius: 999px; background: #111311;"></span>Você</span>
+<span style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 12px;"><span style="width: 10px; height: 10px; border-radius: 999px; background: #1F7A5A;"></span>Público</span>
+<span style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 12px;"><span style="width: 10px; height: 10px; border-radius: 999px; background: #3553C7;"></span>Estabelecimento</span>
+</div>
+</div>
+
+<ol aria-label="Locais, do mais perto ao mais longe" style="display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none;">
+<sc-for list="{{locais}}" as="l" hint-placeholder-count="3">
+<li style="display: flex; flex-direction: column; gap: 28px; padding: 14px 16px; border-radius: 26px; background-color: #E7E7E4; color: #111311; height: 120px; justify-content: center">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: #6b6f6a;">
+<span style="display: flex; align-items: center; gap: 6px;"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: {{l.ponto}};"></span>{{l.tipo}}</span>
+<span style="flex-shrink: 0;">{{l.distancia}}</span>
+</div>
+<h3 style="margin: 0;"><a href="#local" style="display: block; color: #111311; text-decoration: none; font-size: 22px; line-height: 1.2; font-weight: 500; letter-spacing: -0.03em;">{{l.nome}}</a></h3>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; color: #6b6f6a">
+<span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{l.endereco}}</span>
+<span style="flex-shrink: 0;">{{l.horario}}</span>
+</div>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+
+<button type="button" onClick="{{trocarRaio}}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: {{raioAltura}}; border-radius: 999px; border: {{raioBorda}}; background: {{raioFundo}}; color: #111311; font-size: {{raioFonte}}; font-weight: 500; cursor: pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>{{textoRaio}}</button>
+</section>
+</sc-if>
+
+<section aria-label="Próximos passos com o esporte" style="display: flex; flex-direction: column; gap: 10px; margin: {{margemSaidas}} 20px 0;">
+<a href="Comunidade.dc.html" style="display: flex; align-items: center; gap: 14px; min-height: 76px; box-sizing: border-box; padding: 12px 12px 12px 14px; border-radius: 24px; background: #ecece8; text-decoration: none;">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4"></path><path d="M18.5 14.8c1.6.7 2.6 2.4 3 5.2"></path></svg></span>
+<span style="flex-grow: 1; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;">{{textoGrupos}}</span>
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></span>
+</a>
+<a href="#esportes" style="display: flex; align-items: center; gap: 14px; min-height: 76px; box-sizing: border-box; padding: 12px 12px 12px 14px; border-radius: 24px; background: #ecece8; text-decoration: none;">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"></path></svg></span>
+<span style="flex-grow: 1; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;">{{textoConhecer}}</span>
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></span>
+</a>
+</section>
+
+</div>
+
+<sc-if value="{{mapaCheio}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Mapa dos locais" onKeyDown="{{teclasMapa}}" style="position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #e6e8e1;">
+<svg width="100%" height="100%" viewBox="0 0 350 700" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; display: block;">
+<path d="M262 0 C246 90 280 170 258 280 C240 380 276 470 262 560 C252 620 270 660 262 700 L350 700 L350 0 Z" fill="#cfdfe1"></path>
+<path d="M0 132 C80 120 160 140 250 118" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round"></path>
+<path d="M60 0 C70 120 90 300 110 700" stroke="#ffffff" stroke-width="6" fill="none"></path>
+<path d="M0 58 C90 70 170 48 262 60" stroke="#ffffff" stroke-width="5" fill="none"></path>
+<path d="M170 0 L210 700" stroke="#ffffff" stroke-width="4" fill="none"></path>
+<path d="M0 300 C90 290 170 320 255 300" stroke="#ffffff" stroke-width="6" fill="none"></path>
+<path d="M0 470 C100 455 180 480 262 460" stroke="#f3f4ef" stroke-width="4" fill="none"></path>
+<path d="M20 180 C90 170 150 184 240 170" stroke="#f3f4ef" stroke-width="3" fill="none"></path>
+</svg>
+<span aria-hidden="true" style="position: absolute; left: 40%; top: 32%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 999px; background: rgba(17, 19, 17, 0.12);"></span>
+<span aria-hidden="true" style="position: absolute; left: 40%; top: 32%; width: 18px; height: 18px; margin: -9px 0 0 -9px; box-sizing: border-box; border-radius: 999px; background: #111311; border: 3px solid #ffffff;"></span>
+<sc-for list="{{pinosCheios}}" as="p" hint-placeholder-count="4">
+<button type="button" aria-label="{{p.rotulo}}" onClick="{{p.escolher}}" style="position: absolute; left: {{p.left}}; top: {{p.top}}; z-index: {{p.z}}; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer;"><span style="display: block; width: {{p.tam}}; height: {{p.tam}}; box-sizing: border-box; border-radius: 999px; background: {{p.cor}}; border: 3px solid #ffffff; box-shadow: {{p.sombra}}; transition: width 0.2s, height 0.2s;"></span></button>
+</sc-for>
+
+<div style="position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 30px; background: linear-gradient(to bottom, rgba(230, 232, 225, 0.95) 0%, rgba(230, 232, 225, 0) 100%);">
+<button type="button" aria-label="Voltar para a lista" onClick="{{fecharMapa}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; border-radius: 999px; background: #ffffff; box-shadow: 0 6px 16px -8px rgba(17, 19, 17, 0.4); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg></button>
+<h2 style="margin: 0; min-width: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{resumo}}</h2>
+<button type="button" aria-label="Reduzir o mapa" onClick="{{fecharMapa}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; border-radius: 999px; background: #ffffff; box-shadow: 0 6px 16px -8px rgba(17, 19, 17, 0.4); display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6"></path><path d="M20 10h-6V4"></path><path d="M14 10l7-7"></path><path d="M3 21l7-7"></path></svg></button>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: 28px; background: linear-gradient(to top, rgba(230, 232, 225, 0.9) 0%, rgba(230, 232, 225, 0) 100%);">
+<ol id="mapa-carrossel" aria-label="Locais, do mais perto ao mais longe" onScroll="{{rolarCarrossel}}" style="display: flex; gap: 14px; margin: 0; padding: 26px calc(50% - 88px) 10px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;">
+<sc-for list="{{carrossel}}" as="c" hint-placeholder-count="4">
+<li style="flex-shrink: 0; width: 176px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+<button type="button" aria-label="{{c.rotulo}}" aria-current="{{c.atual}}" onClick="{{c.escolher}}" style="width: 176px; height: 176px; padding: 6px; box-sizing: border-box; border: none; border-radius: 32px; background: #ffffff; box-shadow: 0 18px 34px -18px rgba(17, 19, 17, 0.45); transform: {{c.transform}}; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: pointer;">
+<span style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 100%; border-radius: 26px; background: {{c.fundo}};">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{c.cor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+<span style="font-size: 11px; color: #6b6f6a;">[Foto do local]</span>
+<span style="position: absolute; top: 10px; left: 10px; display: flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); font-size: 11px; color: #111311;">{{c.tipo}}</span>
+</span>
+</button>
+<span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; width: max-content; max-width: 280px; height: 38px; box-sizing: border-box; padding: 0 14px 0 10px; border-radius: 999px; background: #ffffff; box-shadow: 0 8px 18px -12px rgba(17, 19, 17, 0.4); font-size: 13px; font-weight: 600; opacity: {{c.rotuloOpacidade}}; transition: opacity 0.2s;"><svg width="14" height="14" viewBox="0 0 24 24" fill="{{c.cor}}" stroke="none" aria-hidden="true" style="flex-shrink: 0;"><path d="M12 22s-8-6.9-8-12.5a8 8 0 0 1 16 0C20 15.1 12 22 12 22zm0-9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{c.nome}}</span><span style="flex-shrink: 0; font-weight: 400; color: #6b6f6a;">{{c.distancia}}</span></span>
+</li>
+</sc-for>
+</ol>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["inicio","cepGuardado","pedindo","negada","foraLoc","localizacao","nenhum","cepInvalido","cepFora","semLocais","carregando","erro"],"default":"inicio"},"esporte":{"editor":"enum","options":["Vôlei","Surf"],"default":"Vôlei"},"mapa":{"editor":"enum","options":["normal","cheio"],"default":"normal"},"accent":{"editor":"color","default":"#A6D900"},"$preview":{"width":390,"height":901}}'>
+class Component extends DCLogic {
+  inicial() {
+    var e = this.props.estado || 'inicio';
+    var m = {
+      inicio: { modo: 'inicio', cep: '' },
+      cepGuardado: { modo: 'lista', origem: 'cep', cep: '29060-900', guardado: true },
+      pedindo: { modo: 'pedindo', cep: '' },
+      negada: { modo: 'inicio', cep: '', avisoLoc: 'negada' },
+      foraLoc: { modo: 'inicio', cep: '', avisoLoc: 'fora' },
+      localizacao: { modo: 'lista', origem: 'loc', cep: '', cobertura: 'incompleta' },
+      nenhum: { modo: 'nenhum', origem: 'cep', cep: '29060-900', guardado: true },
+      cepInvalido: { modo: 'inicio', cep: '2906-09', erroCep: 'invalido' },
+      cepFora: { modo: 'inicio', cep: '01310-100', erroCep: 'fora' },
+      semLocais: { modo: 'semLocais', cep: '' },
+      carregando: { modo: 'carregando', origem: 'cep', cep: '29060-900' },
+      erro: { modo: 'erro', origem: 'cep', cep: '29060-900' }
+    };
+    return m[e] || m.inicio;
+  }
+  st() { var s = this.state || {}; var i = this.inicial(); var o = {}; for (var k in i) o[k] = i[k]; for (var k2 in s) o[k2] = s[k2]; if (o.raio == null) o.raio = 5; return o; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    var self = this;
+    var s = this.st();
+    var nome = this.props.esporte || 'Vôlei';
+    var fotos = { 'Surf': { cor: '#1ABC9C', foto: '/_blob/16e47709c879ee0deb98c34261f76c8b' }, 'Vôlei': { cor: '#E0674B', foto: '' } };
+    var f = fotos[nome] || { cor: '#8A8F88', foto: '' };
+    var semLocais = s.modo === 'semLocais' || nome === 'Surf';
+    var todos = [
+      { nome: '[Nome do local]', distancia: '240 m', publico: true, completo: true, x: 118, y: 80 },
+      { nome: '[Nome do local]', distancia: '1,2 km', publico: false, completo: false, x: 190, y: 120 },
+      { nome: '[Nome do local]', distancia: '2,8 km', publico: false, completo: true, x: 84, y: 150 },
+      { nome: '[Nome do local]', distancia: '4,6 km', publico: true, completo: false, x: 236, y: 40 },
+      { nome: '[Nome do local]', distancia: '8,3 km', publico: false, completo: true, x: 30, y: 30 },
+      { nome: '[Nome do local]', distancia: '12,9 km', publico: true, completo: false, x: 320, y: 180 }
+    ];
+    var locais = s.modo === 'nenhum' && s.raio === 5 ? [] : todos.filter(function (l, i) { return s.raio === 15 ? true : i < 4; });
+    if (s.modo === 'nenhum' && s.raio === 15) locais = todos.slice(4);
+    locais = locais.map(function (l) {
+      return {
+        nome: l.nome, distancia: l.distancia, completo: l.completo,
+        tipo: l.publico ? 'Público' : 'Estabelecimento',
+        endereco: l.completo ? '[Endereço do local]' : 'Endereço a confirmar', horario: l.completo ? '[Horário de funcionamento]' : 'Horário a confirmar',
+        tipoDesc: l.publico ? 'equipamento ou programa público, de graça' : 'empresa, em geral paga',
+        pilulaFundo: l.publico ? '#dcefe6' : '#e2e7fa', pilulaCor: l.publico ? '#0f4d37' : '#23377f', ponto: l.publico ? '#1F7A5A' : '#3553C7',
+        left: (l.x / 350 * 100).toFixed(1) + '%', top: (l.y / 200 * 100).toFixed(1) + '%', cor: l.publico ? '#1F7A5A' : '#3553C7'
+      };
+    });
+    var mapaCheio = s.mapaCheio != null ? s.mapaCheio : this.props.mapa === 'cheio';
+    var ativoMapa = Math.min(s.ativoMapa || 0, Math.max(0, locais.length - 1));
+    var irPara = function (i) {
+      self.setState({ ativoMapa: i });
+      var el = document.getElementById('mapa-carrossel');
+      if (el) el.scrollTo({ left: i * 190, behavior: 'smooth' });
+    };
+    var pinosCheios = locais.map(function (l, i) {
+      var at = i === ativoMapa;
+      return {
+        left: l.left, top: (8 + parseFloat(l.top) * 0.5).toFixed(1) + '%',
+        cor: l.cor, tam: at ? '26px' : '16px', z: at ? 3 : 2,
+        sombra: at ? '0 0 0 6px rgba(17, 19, 17, 0.14)' : 'none',
+        rotulo: l.nome + ', ' + l.distancia,
+        escolher: function () { irPara(i); }
+      };
+    });
+    var carrossel = locais.map(function (l, i) {
+      var d = i - ativoMapa;
+      return {
+        nome: l.nome, distancia: l.distancia, tipo: l.tipo, cor: l.cor,
+        fundo: l.tipo === 'Público' ? '#dcefe6' : '#e2e7fa',
+        rotulo: l.nome + ', ' + l.tipo + ', ' + l.distancia,
+        atual: d === 0 ? 'true' : 'false',
+        transform: d === 0 ? 'none' : (d < 0 ? 'rotate(-7deg) scale(0.88) translateY(14px)' : 'rotate(7deg) scale(0.88) translateY(14px)'),
+        rotuloOpacidade: d === 0 ? 1 : 0,
+        escolher: function () { irPara(i); }
+      };
+    });
+    var n = locais.length;
+    var resumo = n === 0 ? 'Nenhum local a até ' + s.raio + ' km' : (n === 1 ? '1 local a até ' + s.raio + ' km' : n + ' locais a até ' + s.raio + ' km');
+    var aviso = '';
+    if (s.modo === 'nenhum' && n === 0) aviso = 'Mapeamos ' + nome + ' em Vitória e nenhum local ficou dentro deste raio. Tente aumentá-lo.';
+    else if (s.cobertura === 'incompleta') aviso = 'A lista de ' + nome + ' em Vitória ainda está incompleta: seguimos procurando.';
+    var temResultado = (s.modo === 'lista' || s.modo === 'nenhum') && !semLocais;
+    var acento = this.props.accent ?? '#A6D900';
+    var aba = s.aba || ((s.modo === 'pedindo' || s.avisoLoc || s.origem === 'loc') ? 'loc' : 'cep');
+    var erroCep = s.erroCep === 'invalido' ? 'Escreva os oito números do CEP, como 29060-900.' : (s.erroCep === 'fora' ? 'Não encontramos esse CEP em Vitória, Vila Velha, Cariacica ou Serra, as cidades que pesquisamos.' : '');
+    var avisoLoc = s.avisoLoc === 'negada' ? 'Não conseguimos usar sua localização. Busque pelo CEP.' : (s.avisoLoc === 'fora' ? 'Você está fora de Vitória, Vila Velha, Cariacica e Serra, as cidades que pesquisamos. Se vai treinar numa delas, busque pelo CEP de lá.' : '');
+    var destacaRaio = n === 0;
+    return {
+      accent: acento,
+      titulo: 'Onde praticar ' + nome,
+      esp: { cor: f.cor, foto: f.foto, fotoDisplay: f.foto ? 'block' : 'none' },
+      semLocais: semLocais,
+      textoSemTitulo: 'Ainda não temos locais de ' + nome + ' cadastrados na Grande Vitória.',
+      textoSemApoio: 'Cada local entra com prova de que existe e está aberto, e a pesquisa de ' + nome + ' ainda não terminou.',
+      temBusca: !semLocais,
+      pedindo: s.modo === 'pedindo', naoPedindo: s.modo !== 'pedindo',
+      pedindoAria: s.modo === 'pedindo' ? 'true' : 'false',
+      textoVerPerto: s.modo === 'pedindo' ? 'Procurando…' : 'Perto de mim',
+      abaLoc: aba === 'loc', abaCep: aba === 'cep',
+      abaLocSel: aba === 'loc' ? 'true' : 'false', abaCepSel: aba === 'cep' ? 'true' : 'false',
+      abaLocFundo: aba === 'loc' ? acento : 'transparent', abaLocCor: aba === 'loc' ? '#111311' : 'rgba(255, 255, 255, 0.72)',
+      abaCepFundo: aba === 'cep' ? acento : 'transparent', abaCepCor: aba === 'cep' ? '#111311' : 'rgba(255, 255, 255, 0.72)',
+      irCep: function () { clearTimeout(self.t); self.setState({ aba: 'cep', modo: self.st().modo === 'pedindo' ? 'inicio' : self.st().modo, avisoLoc: null }); },
+      temAvisoLoc: !!avisoLoc, avisoLoc: avisoLoc,
+      cep: s.cep,
+      bordaCep: s.erroCep ? '#b42318' : (s.avisoLoc ? '#111311' : '#d0d1cb'),
+      cepInvalidoAria: s.erroCep ? 'true' : 'false',
+      buscando: s.modo === 'carregando', buscandoAria: s.modo === 'carregando' ? 'true' : 'false',
+      textoBuscar: s.modo === 'carregando' ? 'Buscando…' : 'Buscar',
+      temErroCep: !!erroCep, erroCep: erroCep,
+      temOrientacaoCep: s.erroCep === 'fora',
+      mostraDica: !s.erroCep,
+      dicaCep: s.guardado ? 'O último CEP que você buscou. Troque quando quiser.' : 'Só para medir a distância. Guardamos na sua conta para as próximas buscas.',
+      inicio: s.modo === 'inicio' && !semLocais,
+      carregando: s.modo === 'carregando' && !semLocais,
+      erro: s.modo === 'erro' && !semLocais,
+      esqueletos: [1, 2, 3],
+      temResultado: temResultado,
+      mapaCheio: mapaCheio && temResultado && n > 0,
+      pinosCheios: pinosCheios, carrossel: carrossel,
+      abrirMapa: function () { self.setState({ mapaCheio: true, ativoMapa: 0 }); },
+      fecharMapa: function () { self.setState({ mapaCheio: false }); },
+      teclasMapa: function (ev) { if (ev.key === 'Escape') self.setState({ mapaCheio: false }); },
+      rolarCarrossel: function (ev) { var i = Math.round(ev.currentTarget.scrollLeft / 190); if (i !== self.st().ativoMapa) self.setState({ ativoMapa: i }); },
+      resumo: resumo,
+      origem: s.origem === 'loc' ? 'A partir da sua localização atual.' : 'A partir de [bairro], Vitória.',
+      temAviso: !!aviso, aviso: aviso,
+      temLocais: n > 0,
+      rotuloMapa: 'Mapa com você e ' + resumo.toLowerCase() + '. A lista abaixo tem os mesmos locais.',
+      pinos: locais,
+      locais: locais,
+      textoRaio: s.raio === 5 ? 'Procurar a até 15 km' : 'Procurar a até 5 km',
+      raioAltura: destacaRaio ? '56px' : '48px',
+      raioBorda: destacaRaio ? '1.5px solid #111311' : '1px solid #c9cac3',
+      raioFundo: destacaRaio ? '#ffffff' : 'transparent',
+      raioFonte: destacaRaio ? '16px' : '15px',
+      margemSaidas: semLocais ? '20px' : '36px',
+      textoGrupos: 'Grupos de ' + nome,
+      textoConhecer: 'Conhecer ' + nome,
+      verPerto: function () {
+        self.setState({ aba: 'loc', modo: 'pedindo', avisoLoc: null, erroCep: null });
+        clearTimeout(self.t);
+        self.t = setTimeout(function () { self.setState({ modo: 'lista', origem: 'loc', cobertura: null }); }, 1400);
+      },
+      digitarCep: function (ev) { self.setState({ cep: ev.target.value.replace(/[^0-9-]/g, '').slice(0, 9) }); },
+      buscarCep: function (ev) {
+        ev.preventDefault();
+        var d = (self.st().cep || '').replace(/[^0-9]/g, '');
+        if (d.length !== 8) { self.setState({ erroCep: 'invalido', avisoLoc: null }); return; }
+        if (!/^29[01]/.test(d)) { self.setState({ erroCep: 'fora', avisoLoc: null }); return; }
+        self.setState({ modo: 'carregando', erroCep: null, avisoLoc: null, origem: 'cep' });
+        clearTimeout(self.t);
+        self.t = setTimeout(function () { self.setState({ modo: 'lista', guardado: true, cobertura: null }); }, 1000);
+      },
+      trocarRaio: function () { self.setState({ raio: self.st().raio === 5 ? 15 : 5 }); },
+      tentarDeNovo: function () { self.setState({ modo: 'carregando' }); clearTimeout(self.t); self.t = setTimeout(function () { self.setState({ modo: 'lista' }); }, 1000); }
+    };
+  }
+}
+</script>
+</body>
+</html>

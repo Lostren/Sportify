@@ -35,7 +35,7 @@ export async function TicketDeDupla({ esporte }: { esporte: Sport }) {
       className="border-accent/40 bg-surface-raised overflow-hidden rounded-2xl border border-dashed"
     >
       <div className="space-y-2 p-5">
-        <p className="text-accent text-xs font-bold tracking-widest uppercase">Buddy Ticket</p>
+        <p className="text-text-1 text-xs font-bold tracking-widest uppercase">Buddy Ticket</p>
 
         <h2 id="buddy-ticket" className="text-xl font-black tracking-tight text-balance">
           <span aria-hidden="true">{esporte.emoji}</span> Sua primeira aula de {esporte.name} é de

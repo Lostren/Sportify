@@ -1,24 +1,32 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '@/lib/cn'
 
-type Variante = 'primaria' | 'secundaria'
-
 /**
- * `focus-visible` explícito em vez do anel padrão do navegador: o fundo escuro come
- * o outline azul do Chrome. Navegar o formulário inteiro por teclado tem que ser
- * possível — é um dos itens de UX que o rebuild-plan §6 manda corrigir na passagem.
+ * As quatro formas de botão do design (#71).
+ *
+ * - `principal`: a ação principal da tela, uma por tela. Pílula escura de 64 px com o círculo
+ *   verde-limão à direita — é o único lugar em que o limão aparece como botão. O ícone do
+ *   círculo vem em `<CirculoDoBotao>`.
+ * - `escura`: ação secundária com peso, como "Tentar de novo".
+ * - `contorno`: ação secundária leve, como "Refazer o quiz".
+ * - `clara`: a escura invertida, para usar sobre fundo escuro ou foto.
  */
+type Variante = 'principal' | 'escura' | 'contorno' | 'clara'
+
 const BASE = [
-  'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3',
-  'text-sm font-bold tracking-tight transition-colors',
-  'focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2',
-  'disabled:cursor-not-allowed disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 rounded-pill font-medium',
+  'transition-colors disabled:cursor-not-allowed disabled:opacity-35',
+  'aria-disabled:cursor-not-allowed aria-disabled:opacity-35',
 ].join(' ')
 
 const VARIANTES: Record<Variante, string> = {
-  primaria: 'bg-accent text-accent-ink hover:bg-accent/90',
-  secundaria: 'border-border bg-surface-raised text-text-1 hover:border-text-3 border',
+  principal:
+    'bg-surface-inverse text-text-inverse min-h-16 justify-between py-2 pr-2 pl-6.5 text-[17px] hover:bg-surface-inverse/90',
+  escura:
+    'bg-surface-inverse text-text-inverse h-12 px-5.5 text-[15px] hover:bg-surface-inverse/90',
+  contorno: 'border-border text-text-1 h-11 border px-4.5 text-sm hover:border-text-2',
+  clara: 'bg-surface-card text-text-1 h-11 px-5.5 text-[15px] hover:bg-surface-card/90',
 }
 
 /**
@@ -28,17 +36,24 @@ const VARIANTES: Record<Variante, string> = {
  * `<button>` num `<Link>` produz `<a><button>`: markup inválido, dois elementos
  * focáveis onde o usuário vê um, e um Tab a mais em cada navegação por teclado.
  */
-export function classesDeBotao(variante: Variante = 'primaria', className?: string) {
+export function classesDeBotao(variante: Variante = 'escura', className?: string) {
   return cn(BASE, VARIANTES[variante], className)
+}
+
+/** O círculo verde-limão do botão `principal`, com o ícone da ação dentro. */
+export function CirculoDoBotao({ children }: { children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="bg-accent text-accent-ink flex size-12 shrink-0 items-center justify-center rounded-pill"
+    >
+      {children}
+    </span>
+  )
 }
 
 type ButtonProps = ComponentProps<'button'> & { variante?: Variante }
 
-export function Button({
-  variante = 'primaria',
-  className,
-  type = 'button',
-  ...props
-}: ButtonProps) {
+export function Button({ variante = 'escura', className, type = 'button', ...props }: ButtonProps) {
   return <button type={type} className={classesDeBotao(variante, className)} {...props} />
 }

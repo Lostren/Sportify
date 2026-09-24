@@ -52,7 +52,7 @@ export default async function GrupoPage({ params }: Props) {
         <p className="text-text-3 text-sm">
           <Link
             href={ROTA_DA_COMUNIDADE}
-            className="focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className=" underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             Comunidade
           </Link>
@@ -104,7 +104,7 @@ export default async function GrupoPage({ params }: Props) {
               // o admin do grupo —, e não por nós.
               rel="noopener noreferrer nofollow"
               target="_blank"
-              className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Falar com o grupo
               <span className="sr-only"> (abre {destinoDoContato(grupo.contato)} em nova aba)</span>
@@ -114,7 +114,7 @@ export default async function GrupoPage({ params }: Props) {
 
         {grupo.meuPapel === 'admin' ? (
           <p>
-            <Link href={`${rotaDoGrupo(grupo.id)}/editar`} className={classesDeBotao('secundaria')}>
+            <Link href={`${rotaDoGrupo(grupo.id)}/editar`} className={classesDeBotao('contorno')}>
               Editar grupo
             </Link>
           </p>

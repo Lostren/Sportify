@@ -14,7 +14,7 @@ function Botao() {
   const { pending } = useFormStatus()
 
   return (
-    <Button type="submit" variante="secundaria" disabled={pending} aria-busy={pending}>
+    <Button type="submit" variante="contorno" disabled={pending} aria-busy={pending}>
       {pending ? 'Saindo…' : 'Sair'}
     </Button>
   )

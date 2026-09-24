@@ -43,7 +43,7 @@ export default async function GrupoNovoPage({ searchParams }: Props) {
       <p className="border-border border-t pt-6 text-sm">
         <Link
           href={ROTA_DA_COMUNIDADE}
-          className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           Ver os grupos que já existem
         </Link>

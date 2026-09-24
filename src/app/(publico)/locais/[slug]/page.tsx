@@ -120,7 +120,7 @@ export default async function LocaisPage({ params, searchParams }: Props) {
               <Link
                 key={r}
                 href={`/locais/${sport.slug}?cep=${digitos}&raio=${r}`}
-                className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 Procurar a até {r} km
               </Link>
@@ -137,7 +137,7 @@ export default async function LocaisPage({ params, searchParams }: Props) {
       <p className="border-border flex flex-wrap gap-x-6 gap-y-2 border-t pt-6 text-sm">
         <Link
           href={`/esporte/${sport.slug}`}
-          className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           Ver como é praticar {sport.name.toLowerCase()}
         </Link>
@@ -147,7 +147,7 @@ export default async function LocaisPage({ params, searchParams }: Props) {
             deste esporte — sem inventar rota nova. */}
         <Link
           href={`${ROTA_DA_COMUNIDADE}?esporte=${sport.slug}`}
-          className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-text-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           Ver grupos de {sport.name.toLowerCase()}
         </Link>

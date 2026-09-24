@@ -48,7 +48,7 @@ export function Resultado({ submissao, atual }: Props) {
       {atual ? <EsquecerRespostasEnviadas respostas={submissao.respostas} /> : null}
 
       <header className="space-y-3">
-        <p className="text-accent text-sm font-bold tracking-widest uppercase">
+        <p className="text-text-1 text-sm font-bold tracking-widest uppercase">
           {atual ? 'Seu resultado' : `Tentativa de ${DATA.format(new Date(submissao.criadaEm))}`}
         </p>
         <h1 className="text-3xl font-black tracking-tight text-balance sm:text-4xl">
@@ -67,7 +67,7 @@ export function Resultado({ submissao, atual }: Props) {
             className="border-border bg-surface-raised text-text-2 rounded-xl border px-4 py-3 text-sm"
           >
             Esta não é a sua tentativa mais recente — as respostas eram as daquele dia.{' '}
-            <Link href="/resultado" className="text-accent underline underline-offset-4">
+            <Link href="/resultado" className="text-text-1 underline underline-offset-4">
               Ver o resultado atual
             </Link>
             .
@@ -91,7 +91,7 @@ export function Resultado({ submissao, atual }: Props) {
               <li key={match.sport.slug}>
                 <Link
                   href={`/esporte/${match.sport.slug}`}
-                  className="focus-visible:outline-accent flex items-center gap-4 px-5 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2"
+                  className=" flex items-center gap-4 px-5 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2"
                 >
                   <span className="text-2xl" aria-hidden="true">
                     {match.sport.emoji}
@@ -150,12 +150,12 @@ export function Resultado({ submissao, atual }: Props) {
       <Avaliacao submissao={submissao.id} atual={submissao.feedback} />
 
       <div className="border-border flex flex-wrap items-center gap-4 border-t pt-6">
-        <Link href="/quiz" className={classesDeBotao('secundaria')}>
+        <Link href="/quiz" className={classesDeBotao('contorno')}>
           Refazer o quiz
         </Link>
         <p className="text-text-3 text-sm">
           Refazer não apaga este resultado — cada tentativa vira uma linha do{' '}
-          <Link href="/perfil" className="text-accent underline underline-offset-4">
+          <Link href="/perfil" className="text-text-1 underline underline-offset-4">
             seu histórico
           </Link>
           .
@@ -193,7 +193,7 @@ function CartaoDeDestaque({ match, posicao }: { match: MatchResult; posicao: num
           <p className="text-text-2 text-sm">{match.sport.tag}</p>
         </div>
 
-        <span className="text-accent text-2xl font-black">{match.score}%</span>
+        <span className="text-text-1 text-2xl font-black">{match.score}%</span>
       </div>
 
       {razao ? <p className="text-text-3 text-sm">{razao}</p> : null}

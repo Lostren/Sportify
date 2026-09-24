@@ -74,7 +74,7 @@ export function FormularioDeEntrada({ proximo, aviso }: Props) {
         <p>
           <Link
             href={comProximo('/recuperar-senha', proximo)}
-            className="text-accent underline underline-offset-4"
+            className="text-text-1 underline underline-offset-4"
           >
             Esqueci minha senha
           </Link>
@@ -83,7 +83,7 @@ export function FormularioDeEntrada({ proximo, aviso }: Props) {
           Ainda não tem conta?{' '}
           <Link
             href={comProximo('/cadastro', proximo)}
-            className="text-accent underline underline-offset-4"
+            className="text-text-1 underline underline-offset-4"
           >
             Criar conta
           </Link>
