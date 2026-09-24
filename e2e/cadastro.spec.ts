@@ -165,7 +165,7 @@ test('recuperação de senha fecha o ciclo pelo e-mail', async ({ page, usuario 
 
   // A senha antiga tem que passar a ser recusada: sem isto o teste provaria só que a
   // tela não deu erro, não que a troca aconteceu.
-  await page.goto('/')
+  await page.goto('/perfil')
   await page.getByRole('button', { name: 'Sair' }).click()
 
   // Esperar o estado anônimo aparecer, e não só clicar: o POST do logout ainda está em

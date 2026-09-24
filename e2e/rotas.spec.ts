@@ -133,7 +133,18 @@ test('com sessão e sem resultado, a home leva ao quiz', async ({ page, usuario 
   await expect(page).toHaveURL(/\/quiz$/)
 })
 
-/** Critério 7 da #64: nenhuma das três telas de entrada aparece para quem tem sessão. */
+test('com sessão e sem resultado, a landing leva ao quiz', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto('/')
+
+  await expect(page).toHaveURL(/\/quiz$/)
+})
+
+/**
+ * Critério 7 da #64: nenhuma das telas de entrada aparece para quem tem sessão. A landing é
+ * uma delas: quem já tem conta e abre o app pelo endereço dele cai na home, e não numa tela
+ * cujo único botão é "Fazer o quiz".
+ */
 test('quem já tem sessão não vê as telas de entrada, e vai para a página inicial', async ({
   page,
   usuario,
@@ -141,7 +152,7 @@ test('quem já tem sessão não vê as telas de entrada, e vai para a página in
   await contaComResultado(page, usuario)
   await entrar(page, usuario)
 
-  for (const rota of ['/entrar', '/cadastro', '/recuperar-senha']) {
+  for (const rota of ['/', '/entrar', '/cadastro', '/recuperar-senha']) {
     await page.goto(rota)
     await expect(page, `${rota} com sessão`).toHaveURL(HOME)
   }
@@ -178,9 +189,7 @@ test('sem sessão, o logo leva à landing', async ({ page }) => {
 test('sair encerra a sessão e volta ao estado anônimo', async ({ page, usuario }) => {
   await entrar(page, usuario)
 
-  await page.goto('/')
-  await expect(page.getByText(`Olá, ${usuario.nome}`)).toBeVisible()
-
+  await page.goto('/perfil')
   await page.getByRole('button', { name: 'Sair' }).click()
 
   await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible()
