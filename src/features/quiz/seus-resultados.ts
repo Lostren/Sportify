@@ -31,10 +31,9 @@ export type SeusResultados =
  * A leitura de Seus resultados: os resultados da conta, cada um com o 1º lugar, e o esporte
  * ativo, que decide o aviso de troca junto de "Refazer o quiz".
  *
- * Existe ao lado de `historicoDeSubmissoes()` por dois motivos. Aquela devolve lista vazia
- * quando o banco falha, e aqui a falha precisa sair diferente de "você ainda não respondeu o
- * quiz": quem lê isso por causa de um erro acha que perdeu o que tinha (brief W2-N03). E a
- * tela precisa saber se há mais que o limite, então pede um a mais do que mostra.
+ * A falha de leitura sai diferente de "você ainda não respondeu o quiz": quem lê isso por causa
+ * de um erro acha que perdeu o que tinha (brief W2-N03). E a tela precisa saber se há mais que
+ * o limite, então pede um a mais do que mostra.
  *
  * Lê só `id`, `created_at` e `results`: os dois outros `jsonb` da submissão não aparecem
  * aqui. As duas consultas são independentes e vão juntas.

@@ -21,8 +21,8 @@ export type PerfilDaConta = {
  * Os dados da conta, para `/perfil` e `/perfil/editar` (#71): nome, e-mail, CEP e a data de
  * entrada. Nada mais — grupos e resultados saíram do perfil (D21).
  *
- * Existe ao lado de `perfilCompleto()` porque o perfil novo mostra o e-mail, que está na
- * sessão e não em `profiles`, e deixou de mostrar o ano de nascimento. A cidade sai do mesmo
+ * Lê o e-mail da sessão, porque ele não está em `profiles`, e não lê o ano de nascimento,
+ * que o perfil deixou de mostrar. A cidade sai do mesmo
  * arquivo de CEPs que dá o bairro, e não do join com `cities`: é o nome que a tela escreve
  * ("<bairro> · <cidade>"), e as duas fontes nunca discordam, porque `city_id` é gravado a
  * partir dele (`enderecoDaConta`).
