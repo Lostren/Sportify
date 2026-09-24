@@ -1,10 +1,6 @@
 import { contaComResultado, entrar, expect, preencherEntrada, test } from './apoio/fixtures'
 
-/**
- * A página inicial de quem tem resultado: a home (#71). `contaComResultado` ainda devolve o
- * permalink do resultado, que era a página inicial antes da home; os testes daqui usam só o
- * efeito dela — a conta com resultado e a página sem sessão.
- */
+/** A página inicial de quem tem resultado: a home (#71), que `contaComResultado` também devolve. */
 const HOME = '/inicio'
 
 /**
@@ -39,18 +35,15 @@ for (const rota of [
   })
 }
 
-test('as páginas de esporte são públicas e indexáveis', async ({ page }) => {
-  const resposta = await page.goto('/esporte/surf')
+/**
+ * A lista de esportes substituiu as páginas de cada esporte (#71, D26) e continua pública e
+ * indexável; o redirecionamento das páginas antigas é conferido em `esportes.spec.ts`.
+ */
+test('a lista de esportes é pública e indexável', async ({ page }) => {
+  const resposta = await page.goto('/esportes')
 
   expect(resposta?.status()).toBe(200)
-  await expect(page).toHaveTitle(/Surf/)
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1)
-})
-
-test('slug inventado é 404, não página vazia', async ({ page }) => {
-  const resposta = await page.goto('/esporte/quadribol')
-
-  expect(resposta?.status()).toBe(404)
 })
 
 /**
@@ -156,14 +149,14 @@ test('quem já tem sessão não vê as telas de entrada, e vai para a página in
 
 /**
  * Critério 9 da #64. O logo é o mesmo nas três molduras — com sessão (`/perfil`), pública
- * (`/esporte/surf`, estática, que não lê a sessão) e de entrada (`/nova-senha`, a única
+ * (`/esportes`) e de entrada (`/nova-senha`, a única
  * dessa moldura que se abre com sessão) —, e quem o resolve é o middleware.
  */
 test('com sessão, o logo leva à página inicial em todas as molduras', async ({ page, usuario }) => {
   await contaComResultado(page, usuario)
   await entrar(page, usuario)
 
-  for (const rota of ['/perfil', '/esporte/surf', '/nova-senha']) {
+  for (const rota of ['/perfil', '/esportes', '/nova-senha']) {
     await page.goto(rota)
     await page.getByRole('link', { name: /^Sportify/ }).click()
     await expect(page, `logo em ${rota}`).toHaveURL(HOME)
@@ -171,7 +164,7 @@ test('com sessão, o logo leva à página inicial em todas as molduras', async (
 })
 
 test('sem sessão, o logo leva à landing', async ({ page }) => {
-  await page.goto('/esporte/surf')
+  await page.goto('/esportes')
   await page.getByRole('link', { name: /^Sportify/ }).click()
 
   await expect(page).toHaveURL('/')

@@ -4,7 +4,6 @@ import {
   apagarUsuario,
   criarUsuarioConfirmado,
   primeiraCidade,
-  ultimaSubmissaoId,
   type UsuarioDeTeste,
 } from './supabase'
 
@@ -53,8 +52,8 @@ export async function preencherEntrada(page: Page, usuario: UsuarioDeTeste): Pro
 }
 
 /**
- * Deixa a conta com um resultado gravado, e a página sem sessão. Devolve o permalink do
- * resultado, que é a página inicial dessa conta.
+ * Deixa a conta com um resultado gravado, e a página sem sessão. Devolve a página inicial
+ * dessa conta, que com resultado é a home.
  *
  * Tira a sessão apagando os cookies, e não pelo botão "Sair": o que se quer é o estado de
  * quem chega sem sessão, e o logout por POST ainda estaria em voo na navegação seguinte.
@@ -62,9 +61,9 @@ export async function preencherEntrada(page: Page, usuario: UsuarioDeTeste): Pro
 export async function contaComResultado(page: Page, usuario: UsuarioDeTeste): Promise<string> {
   await entrar(page, usuario)
   await responderOQuiz(page)
-  const id = await ultimaSubmissaoId(usuario)
   await page.context().clearCookies()
-  return `/resultado/${id}`
+  // A página inicial de quem tem resultado é a home (#71).
+  return '/inicio'
 }
 
 /**

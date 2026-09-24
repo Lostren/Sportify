@@ -14,8 +14,8 @@ import { supabaseEnv } from './env'
  * A home (`ROTA_DA_PAGINA_INICIAL`) também exige, e fica de fora desta lista só porque tem
  * regra própria em `updateSession`: sem sessão ela leva à landing, e não ao cadastro.
  *
- * `/esporte/[slug]` fica de fora de propósito — a página de detalhe é pública e
- * indexável (Fase 4), e é ela que dá ao produto alguma superfície de busca.
+ * `/esportes` fica de fora de propósito — a lista é pública e indexável, e é ela que dá ao
+ * produto alguma superfície de busca desde que as páginas de cada esporte saíram (#71, D26).
  *
  * `/comunidade` entra inteira. Grupo é aberto para quem tem conta, não para quem não
  * tem (decisão A, §8): todas as policies da migration 010 comparam com `auth.uid()`,
