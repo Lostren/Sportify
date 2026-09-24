@@ -40,10 +40,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /*
- * Sem `loading.tsx`, embora o design desenhe o estado de carregando: a busca por CEP é uma
- * action que redireciona para esta mesma rota, e no build de produção essa navegação nunca
- * termina quando a rota tem um `loading.tsx` — a tela fica parada no CEP digitado. O mesmo
- * aconteceu no resultado e na home (ver `resultado/page.tsx`).
+ * A busca por CEP é uma action que redireciona para esta mesma rota, e a tela nova passa pelo
+ * `Suspense` do `loading.tsx`. No Next 15.5, isso às vezes deixava a tela parada no CEP
+ * digitado para sempre; quem resolve é `scripts/ping-perdido-do-react.cjs`.
+ *
+ * O esporte desconhecido já foi barrado pelo `layout.tsx`, antes do esqueleto. O `notFound()`
+ * daqui não dispara mais, e fica só para o TypeScript saber que `sport` existe.
  */
 export default async function LocaisPage({ params, searchParams }: Props) {
   const { slug } = await params

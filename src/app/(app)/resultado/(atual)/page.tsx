@@ -15,15 +15,13 @@ export const metadata: Metadata = {
 type Busca = Record<string, string | string[] | undefined>
 
 /*
- * O resultado não tem `loading.tsx`, embora o design desenhe o estado de carregando, por dois
- * motivos medidos no build de produção:
+ * Esta página mora no grupo `(atual)` só para que o `loading.tsx` dela não cubra o permalink
+ * (`resultado/[id]`): lá, o esqueleto faria a resposta começar antes da leitura, e o
+ * `notFound()` de um id alheio ou inexistente sairia com status 200 em vez de 404.
  *
- * - Com ele, a avaliação nunca termina de gravar na tela: a action revalida esta rota, e a
- *   transição que traz a resposta fica presa em "Gravando…" para sempre.
- * - Sobre o permalink, ele faz a resposta começar antes da leitura, e o `notFound()` de um id
- *   alheio ou inexistente sai com status 200 em vez de 404.
- *
- * A leitura é uma consulta só, e a tela anterior continua visível até ela chegar.
+ * A avaliação revalida esta rota e redesenha o resultado por dentro do `Suspense` do
+ * `loading.tsx`. No Next 15.5, isso às vezes deixava a transição presa em "Gravando…" para
+ * sempre; quem resolve é `scripts/ping-perdido-do-react.cjs`.
  */
 
 export default async function ResultadoPage({ searchParams }: { searchParams: Promise<Busca> }) {
