@@ -9,17 +9,16 @@ export const volei: Sport = {
   axes: { social: 5, intensity: 3, learningCurve: 3, outdoor: 3, structure: 2, sessionLength: 3 },
   requires: [],
   description:
-    'O vôlei é o esporte do timing. Cada toque, levantamento e cortada é uma conversa silenciosa entre o time. No Brasil, das praias aos ginásios, o vôlei conecta pessoas de todos os perfis.',
+    'No vôlei, dois times separados por uma rede rebatem a bola de um lado para o outro, e o ponto sai quando ela toca o chão do adversário. Existe a versão de quadra e a de praia, jogada na areia.',
   benefits: [
-    'Trabalho de salto e explosão muscular',
-    'Coordenação e timing refinados',
-    'Trabalho em equipe obrigatório',
-    'Versão de praia, com contato com a natureza',
-    'Baixo índice de lesões em relação à intensidade',
+    'Mais resistência cardiorrespiratória',
+    'Mais agilidade e equilíbrio',
+    'Mais resistência muscular',
+    'Melhora da saúde mental e do bem-estar',
   ],
-  fact: 'O vôlei é o esporte coletivo com mais medalhas olímpicas na história do Brasil.',
+  fact: 'O vôlei foi criado para ser menos desgastante que o basquete, pensado para os sócios mais velhos de uma ACM nos Estados Unidos.',
   howToStart:
-    'Procure grupos que jogam em praças, quadras públicas e praias. O vôlei de praia para iniciantes é um ótimo ponto de entrada — o ambiente é mais descontraído.',
+    'Nas escolinhas de vôlei de praia da Grande Vitória existe turma para quem nunca jogou. Em uma delas, a aula dura 1h30: 45 minutos de treino e 45 de jogo. Vá com roupa folgada e de cor clara e leve água para beber antes, durante e depois. Se puder escolher, prefira os horários mais frescos do dia.',
   where: [
     'Praias (vôlei de areia)',
     'Quadras cobertas de clubes',

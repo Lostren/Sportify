@@ -9,16 +9,14 @@ export const surf: Sport = {
   axes: { social: 3, intensity: 4, learningCurve: 5, outdoor: 5, structure: 1, sessionLength: 4 },
   requires: ['sea'],
   description:
-    'Surf não é só esporte — é estilo de vida e conexão com a natureza no estado mais bruto. A sensação de pegar uma onda não tem equivalente. O oceano ensina paciência, humildade e presença, nessa ordem.',
+    'No surf, você rema deitado sobre uma prancha, pega a onda e fica de pé para deslizar nela. Parece só equilíbrio, mas boa parte do tempo na água é remando.',
   benefits: [
-    'Força de core, braços e pernas',
-    'Equilíbrio e propriocepção avançados',
-    'Conexão profunda com a natureza',
-    'Bem-estar mental e redução de ansiedade',
-    'Comunidade com valores próprios',
+    'Condicionamento aeróbio com muita remada',
+    'Menor mortalidade por doenças crônicas',
+    'Melhora da saúde mental e do bem-estar',
   ],
-  fact: 'Uma hora de surf aciona mais de 20 grupos musculares e gasta entre 400 e 600 calorias.',
+  fact: 'Em competições, surfistas passam 54% do tempo remando e só 8% deslizando nas ondas.',
   howToStart:
-    'Procure uma escola na praia mais próxima. Aula com instrutor é essencial no início, por segurança e técnica. Em 5 a 10 aulas a maioria já consegue ficar de pé na prancha.',
+    'A aula dura de 1 hora a 1 hora e 15 minutos e começa na areia, com orientações de segurança, aquecimento e treino do movimento. Prancha, parafina e lycra podem vir incluídas; você leva roupa de banho, protetor solar, água e toalha. No mar, a prática começa com água na cintura. Muitos iniciantes já ficam em pé na primeira aula.',
   where: ['Escolas de surf', 'Praias de ondas para iniciantes', 'Piscinas de ondas'],
 }

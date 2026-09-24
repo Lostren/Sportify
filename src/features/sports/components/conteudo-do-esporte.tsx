@@ -79,9 +79,9 @@ export function ConteudoDoEsporte({
 
       <Secao titulo="Sobre o esporte">
         <p className="text-text-soft text-[15px] leading-[1.6]">{esporte.description}</p>
-        {editorial ? (
+        {editorial.historiaCompleta ? (
           <p className="bg-surface-raised text-text-soft rounded-chip px-4 py-3.5 text-sm leading-normal">
-            {editorial.historia}
+            {editorial.historiaCompleta}
           </p>
         ) : null}
       </Secao>

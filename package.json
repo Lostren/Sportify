@@ -21,6 +21,7 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "db:locais": "vite-node -c vitest.config.ts scripts/locais/carregar.ts | docker exec -i $(docker ps -q -f name=supabase_db | head -1) psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q",
+    "esportes:textos": "vite-node -c vitest.config.ts scripts/esportes/converter.ts",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test"
   },
   "dependencies": {

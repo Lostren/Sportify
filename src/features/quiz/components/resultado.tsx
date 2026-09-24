@@ -198,7 +198,7 @@ function paraCard(
   const { sport } = match
   const porque = porQueCombina(match, perfil)
   const empate = destaques.find((outro) => outro !== match && outro.score === match.score)
-  const historia = editorialDoEsporte(sport.slug)?.historia
+  const historia = editorialDoEsporte(sport.slug).historiaCurta
 
   return {
     slug: sport.slug,

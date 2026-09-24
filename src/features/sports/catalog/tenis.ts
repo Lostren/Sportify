@@ -9,16 +9,15 @@ export const tenis: Sport = {
   axes: { social: 2, intensity: 4, learningCurve: 4, outdoor: 4, structure: 4, sessionLength: 4 },
   requires: [],
   description:
-    'O tênis é um esporte para a vida inteira. Exige técnica, tática e resistência ao mesmo tempo. Jogar bem leva tempo, mas cada fase do aprendizado já é gratificante — e a troca de bolas entre dois jogadores é quase uma conversa.',
+    'No tênis, você usa uma raquete para passar a bola por cima da rede, para o lado do adversário, em simples ou em duplas. Nas aulas para iniciantes, é comum usar bolas mais lentas e quadra menor.',
   benefits: [
-    'Reflexo e agilidade lateral refinados',
-    'Queima calórica alta por partida',
-    'Foco mental e estratégia constante',
-    'Pode ser praticado até a terceira idade',
-    'Equilíbrio entre o social e o competitivo',
+    'Menor risco de morte cardiovascular',
+    'Melhor aptidão aeróbia',
+    'Menor percentual de gordura corporal',
+    'Ossos mais saudáveis',
   ],
-  fact: 'Jogar tênis com regularidade está associado a uma expectativa de vida quase 10 anos maior do que a de quem não pratica esportes.',
+  fact: 'Num estudo dinamarquês com 8.577 pessoas, jogar tênis foi associado a 9,7 anos a mais de expectativa de vida em relação a quem era sedentário.',
   howToStart:
-    'Procure quadras públicas ou clubes com programa de iniciação. Cerca de 10 aulas com professor já dão base para jogar de forma recreativa, e raquete costuma ser emprestada no início.',
+    'As primeiras aulas ensinam empunhadura, posicionamento, golpes básicos, movimentação e regras, com trocas de bola simplificadas. É comum usar espaço menor e bolas mais lentas. Vá com roupa que deixe braços e pernas livres e, se tiver, calçado para esportes de quadra. Na Grande Vitória, há escola com primeira aula gratuita e aulas de 60 minutos, que empresta raquete e bolas.',
   where: ['Clubes de tênis', 'Quadras municipais', 'Academias com quadra', 'Parques equipados'],
 }

@@ -9,16 +9,14 @@ export const yoga: Sport = {
   axes: { social: 2, intensity: 2, learningCurve: 2, outdoor: 2, structure: 3, sessionLength: 2 },
   requires: [],
   description:
-    'Yoga é muito mais que alongamento. É uma prática milenar que integra corpo, mente e respiração. É o contraponto de um mundo acelerado — e um dos melhores preventivos para lesões em outros esportes.',
+    'O yoga é uma prática antiga, nascida na Índia, que trabalha corpo e mente com posturas, técnicas de respiração e meditação. Existem vários estilos, como o hatha-yoga.',
   benefits: [
-    'Flexibilidade e mobilidade articular',
-    'Redução comprovada de estresse e ansiedade',
-    'Melhora do foco e da clareza mental',
-    'Fortalecimento do core e da postura',
-    'Qualidade do sono melhorada',
+    'Ajuda a reduzir o estresse',
+    'Pode aliviar sintomas de ansiedade',
+    'Pode melhorar a qualidade do sono',
   ],
-  fact: 'Praticar yoga 3x por semana reduz o nível de cortisol, o hormônio do estresse, em até 30%.',
+  fact: 'Desde 2016, o yoga faz parte da lista de Patrimônio Cultural Imaterial da UNESCO, numa candidatura apresentada pela Índia.',
   howToStart:
-    'Comece por uma turma de iniciantes ou por Hatha Yoga, que é mais lento. Com 20 minutos por dia já se percebe diferença em cerca de 2 semanas.',
+    'Uma aula de yoga trabalha o corpo e a mente e costuma se associar à meditação. Há estilos diferentes, como o hatha-yoga. Se quiser começar sem pagar, pergunte na sua Unidade Básica de Saúde, porque a oferta de yoga no SUS varia de cidade para cidade.',
   where: ['Estúdios de yoga', 'Parques, ao ar livre', 'Em casa, com aula guiada', 'SESC'],
 }
