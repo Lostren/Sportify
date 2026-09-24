@@ -52,6 +52,9 @@ async function excessoHorizontal(page: Page): Promise<number> {
 
 async function conferir(page: Page, rota: string): Promise<void> {
   await page.goto(rota)
+  // As telas que leem o banco mostram primeiro o esqueleto, marcado com `aria-busy`. O que se
+  // mede é a tela pronta: o esqueleto é decorativo e não tem título.
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
   expect(await violacoes(page), `violações de a11y em ${rota}`).toEqual([])
   expect(await excessoHorizontal(page), `rolagem horizontal em ${rota}`).toBeLessThanOrEqual(0)
 }
@@ -61,7 +64,9 @@ for (const rota of [
   '/entrar',
   '/cadastro',
   '/recuperar-senha',
-  '/esporte/surf',
+  '/esportes',
+  '/esportes?aberto=surf',
+  '/dupla?t=volei-arena-saque-e-bloqueio',
   '/locais/musculacao?cep=29055-350',
 ]) {
   test(`${rota} passa no axe e não vaza na horizontal`, async ({ page }) => {
@@ -73,10 +78,14 @@ test('as telas com sessão passam no axe', async ({ page, usuario }) => {
   await entrar(page, usuario)
 
   await conferir(page, '/quiz')
+  await conferir(page, '/resultados')
 
   await responderOQuiz(page)
   await conferir(page, '/resultado')
-  await conferir(page, `/resultado/${await ultimaSubmissaoId(usuario)}`)
+  await conferir(page, `/resultado/${await ultimaSubmissaoId(usuario)}?de=inicio`)
+  await conferir(page, '/inicio')
+  await conferir(page, '/resultados')
+  await conferir(page, '/esportes')
   await conferir(page, '/perfil')
   await conferir(page, '/perfil/editar')
   await conferir(page, '/comunidade')

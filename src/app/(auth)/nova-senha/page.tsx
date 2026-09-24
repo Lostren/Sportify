@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { FormularioDeNovaSenha } from '@/features/auth/components/formulario-nova-senha'
+import { CabecalhoDeEntrada } from '@/features/auth/components/visual-de-entrada'
 import { caminhoSeguro } from '@/features/auth/proximo'
 
 export const metadata: Metadata = {
@@ -24,10 +25,7 @@ export default async function NovaSenhaPage({
 
   return (
     <>
-      <div className="space-y-2">
-        <h1 className="text-3xl font-black tracking-tight">Nova senha</h1>
-        <p className="text-text-2 text-sm">Escolha uma senha nova para a sua conta.</p>
-      </div>
+      <CabecalhoDeEntrada titulo="Nova senha" frase="Escolha uma senha nova para a sua conta." />
 
       <FormularioDeNovaSenha proximo={caminhoSeguro(proximo)} />
     </>

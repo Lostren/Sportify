@@ -2,7 +2,7 @@ import { SPORTS } from '@/features/sports/catalog'
 import type { Database } from '@/lib/database.types'
 import { createClient } from '@/lib/supabase/server'
 
-import type { MatchResult, Ranking } from './domain/match'
+import type { Ranking } from './domain/match'
 import type { QuizProfile } from './domain/profile'
 import { reidratar } from './domain/submissao'
 import {
@@ -29,14 +29,6 @@ export type Submissao = {
   respostas: readonly number[]
 }
 
-/** Uma tentativa no histórico: só o pódio, que é o que a lista do perfil mostra. */
-export type ItemDoHistorico = {
-  id: string
-  criadaEm: string
-  podio: readonly MatchResult[]
-  feedback: Feedback | null
-}
-
 /** As colunas que as leituras precisam, escritas uma vez só. */
 const COLUNAS = 'id, created_at, algo_version, answers, axis_profile, results, feedback'
 
@@ -48,8 +40,6 @@ type LinhaDeSubmissao = Pick<
   Database['public']['Tables']['quiz_submissions']['Row'],
   'id' | 'created_at' | 'algo_version' | 'answers' | 'axis_profile' | 'results' | 'feedback'
 >
-
-const PODIO = 3
 
 /**
  * A linha do banco na forma que a tela usa, ou `null` se ela não valida.
@@ -158,51 +148,6 @@ export async function submissaoPorId(id: string): Promise<Submissao | null> {
   }
 
   return data ? paraSubmissao(data) : null
-}
-
-/**
- * O histórico, do mais recente para o mais antigo.
- *
- * É a leitura para a qual o índice `(user_id, created_at desc)` da migration 003 existe.
- *
- * Linha em formato inesperado é pulada, não derruba a lista: uma submissão gravada por
- * uma versão anterior do modelo não pode custar ao usuário o resto do histórico dele.
- */
-export async function historicoDeSubmissoes(limite = 20): Promise<ItemDoHistorico[]> {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) return []
-
-  const { data, error } = await supabase
-    .from('quiz_submissions')
-    .select(COLUNAS)
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(limite)
-
-  if (error) {
-    console.error('[quiz] falha ao ler o histórico', { message: error.message })
-    return []
-  }
-
-  return data.flatMap((linha) => {
-    const submissao = paraSubmissao(linha)
-
-    if (!submissao) return []
-
-    return [
-      {
-        id: submissao.id,
-        criadaEm: submissao.criadaEm,
-        podio: submissao.ranking.matches.slice(0, PODIO),
-        feedback: submissao.feedback,
-      },
-    ]
-  })
 }
 
 /**

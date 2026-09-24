@@ -1,0 +1,105 @@
+[
+  {
+    "nome": "Surf",
+    "emoji": "🏄",
+    "cor": "#1ABC9C",
+    "foto": "assets/fotos/surf.jpg"
+  },
+  {
+    "nome": "Ciclismo",
+    "emoji": "🚴",
+    "cor": "#8A8F88",
+    "foto": "assets/fotos/ciclismo.jpg"
+  },
+  {
+    "nome": "Escalada",
+    "emoji": "🧗",
+    "cor": "#5FA3A0",
+    "foto": "assets/fotos/escalada.jpg"
+  },
+  {
+    "nome": "Natação",
+    "emoji": "🏊",
+    "cor": "#3A86C8"
+  },
+  {
+    "nome": "Corrida",
+    "emoji": "🏃",
+    "cor": "#5363C9"
+  },
+  {
+    "nome": "Vôlei",
+    "emoji": "🏐",
+    "cor": "#E0674B"
+  },
+  {
+    "nome": "Skate",
+    "emoji": "🛹",
+    "cor": "#7A5CC4"
+  },
+  {
+    "nome": "Yoga",
+    "emoji": "🧘",
+    "cor": "#4FA36A"
+  },
+  {
+    "nome": "Basquete",
+    "emoji": "🏀",
+    "cor": "#D9772B"
+  },
+  {
+    "nome": "Beach Tennis",
+    "emoji": "🎾",
+    "cor": "#C9A227"
+  },
+  {
+    "nome": "CrossFit",
+    "emoji": "🏋️",
+    "cor": "#6B6F6A"
+  },
+  {
+    "nome": "Dança",
+    "emoji": "💃",
+    "cor": "#C2508A"
+  },
+  {
+    "nome": "Futebol",
+    "emoji": "⚽",
+    "cor": "#3E8E4F"
+  },
+  {
+    "nome": "Jiu-Jitsu",
+    "emoji": "🥋",
+    "cor": "#4A5A8C"
+  },
+  {
+    "nome": "Judô",
+    "emoji": "🥋",
+    "cor": "#7D5A44"
+  },
+  {
+    "nome": "Musculação",
+    "emoji": "💪",
+    "cor": "#8C5A5A"
+  },
+  {
+    "nome": "Tênis",
+    "emoji": "🎾",
+    "cor": "#9DB03A"
+  },
+  {
+    "nome": "Kitesurf",
+    "emoji": "🪁",
+    "cor": "#2BA3B8"
+  },
+  {
+    "nome": "Stand Up Paddle",
+    "emoji": "🛶",
+    "cor": "#3C9CA8"
+  },
+  {
+    "nome": "Skimboard",
+    "emoji": "🏖️",
+    "cor": "#D0A060"
+  }
+]

@@ -9,16 +9,14 @@ export const skimboard: Sport = {
   axes: { social: 3, intensity: 4, learningCurve: 4, outdoor: 5, structure: 1, sessionLength: 2 },
   requires: ['sea'],
   description:
-    'O skimboard é um esporte radical de praia. O atleta corre em direção a uma lâmina fina de água, lança a prancha e desliza sobre as ondas já quebradas. É explosivo, curto e viciante.',
+    'No skimboard, você corre em direção à onda na beira da água, lança a prancha e pula sobre ela para deslizar. O esporte combina elementos de surf, skate e snowboard.',
   benefits: [
-    'Melhora do equilíbrio e da coordenação motora',
-    'Força e resistência nas pernas e no core',
-    'Explosão muscular e agilidade',
-    'Bem-estar mental e conexão com a natureza',
-    'Criatividade e autoestima',
+    'Menor mortalidade por doenças crônicas',
+    'Melhora da saúde mental',
+    'Mais autoestima e sensação de bem-estar',
   ],
-  fact: 'O Espírito Santo tem tradição na modalidade, com atletas locais em competições nacionais.',
+  fact: 'Os primeiros skimboards eram discos arredondados de sequoia, feitos por salva-vidas de Laguna Beach, na Califórnia, para deslizar sobre a água.',
   howToStart:
-    'Escolha uma praia de maré baixa e areia lisa. Comece descalço, com deslizes curtos na beira, antes de tentar qualquer manobra.',
+    'O movimento básico é correr em direção à onda, lançar a prancha e pular sobre ela. Tudo acontece na beira da água, perto da areia. Na Grande Vitória, Camburi e a Praia da Costa têm extensas áreas de maré rasa e ondas que quebram perto da costa na maré cheia.',
   where: ['Praias com faixa de maré ampla', 'Áreas de mar calmo', 'Eventos e encontros na praia'],
 }

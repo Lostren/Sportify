@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test'
+
 import { entrar, expect, preencherEntrada, responderOQuiz, test } from './apoio/fixtures'
 import {
   apagarUsuario,
@@ -7,7 +9,7 @@ import {
 } from './apoio/supabase'
 
 /**
- * `/resultado/[id]` — o permalink de uma tentativa.
+ * `/resultado/[id]` — o permalink de um resultado.
  *
  * Metade destes testes é sobre o que a rota **recusa**. Uma URL que carrega o id de uma
  * linha do banco é exatamente o lugar onde autorização quebrada não aparece: a página
@@ -15,7 +17,20 @@ import {
  * outros.
  */
 
-test('a tentativa atual abre pelo permalink, sem aviso de antiga', async ({ page, usuario }) => {
+const AVISO_DE_ANTIGO = 'Este não é o seu resultado mais recente'
+
+/** Toca na faixa à vista de um card lateral, perto da borda de fora dele. */
+async function tocarNaBorda(card: Locator, lado: 'esquerda' | 'direita') {
+  const caixa = await card.boundingBox()
+  if (!caixa) throw new Error('o card não está na tela')
+  const x = lado === 'esquerda' ? 12 : caixa.width - 12
+  await card.click({ position: { x, y: caixa.height / 2 } })
+}
+
+test('o resultado mais recente abre pelo permalink, sem aviso de antigo', async ({
+  page,
+  usuario,
+}) => {
   await entrar(page, usuario)
   await responderOQuiz(page)
 
@@ -24,10 +39,13 @@ test('a tentativa atual abre pelo permalink, sem aviso de antiga', async ({ page
 
   expect(resposta?.status()).toBe(200)
   await expect(page.getByText('Seu resultado', { exact: true })).toBeVisible()
-  await expect(page.getByText('não é a sua tentativa mais recente')).toHaveCount(0)
+  await expect(page.getByText(AVISO_DE_ANTIGO)).toHaveCount(0)
 })
 
-test('uma tentativa antiga se anuncia como antiga e leva à atual', async ({ page, usuario }) => {
+test('um resultado antigo se anuncia como antigo e leva ao mais recente', async ({
+  page,
+  usuario,
+}) => {
   await entrar(page, usuario)
 
   await responderOQuiz(page, 0)
@@ -37,33 +55,108 @@ test('uma tentativa antiga se anuncia como antiga e leva à atual', async ({ pag
 
   await page.goto(`/resultado/${antiga}`)
 
-  await expect(page.getByText('não é a sua tentativa mais recente')).toBeVisible()
+  await expect(page.getByText(AVISO_DE_ANTIGO)).toBeVisible()
+  await expect(page.getByText(/^Resultado de \d+ de /)).toBeVisible()
 
-  await page.getByRole('link', { name: 'Ver o resultado atual' }).click()
+  await page.getByRole('link', { name: 'Ver o resultado mais recente' }).click()
   await expect(page).toHaveURL(/\/resultado$/)
 })
 
 /**
- * O caso que justifica a rota inteira: antes disso o histórico mostrava o pódio de cada
- * tentativa e só a mais recente abria.
+ * Critério 24 da #71: a saída do resultado diz para onde volta. Na primeira vez é
+ * "Continuar"; reaberto pela home ou por Seus resultados, é o caminho de volta, pelo `?de=`
+ * que as duas telas põem no link.
  */
-test('o histórico abre qualquer tentativa, não só a última', async ({ page, usuario }) => {
+test('reaberto, o resultado volta para a tela de origem', async ({ page, usuario }) => {
   await entrar(page, usuario)
+  await responderOQuiz(page)
 
-  await responderOQuiz(page, 0)
-  const antiga = await ultimaSubmissaoId(usuario)
+  await expect(page.getByRole('link', { name: 'Continuar' })).toHaveAttribute('href', '/inicio')
 
-  await responderOQuiz(page, 1)
+  const id = await ultimaSubmissaoId(usuario)
 
-  await page.goto('/perfil')
+  await page.goto(`/resultado/${id}?de=inicio`)
+  await expect(page.getByText(/^Resultado de /)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Voltar para a home' })).toHaveAttribute(
+    'href',
+    '/inicio',
+  )
+  await expect(page.getByRole('link', { name: 'Continuar' })).toHaveCount(0)
 
-  await expect(page.getByRole('link', { name: 'Ver o resultado completo' })).toHaveCount(1)
-
-  await page.getByRole('link', { name: 'Ver esta tentativa' }).click()
-  await expect(page).toHaveURL(`/resultado/${antiga}`)
+  await page.goto(`/resultado/${id}?de=resultados`)
+  await expect(page.getByRole('link', { name: 'Voltar para Seus resultados' })).toHaveAttribute(
+    'href',
+    '/resultados',
+  )
 })
 
-test('avaliar pelo permalink grava, e o histórico mostra', async ({ page, usuario }) => {
+/**
+ * Critério 21: arrastar nunca é o único jeito de trocar de card. Aqui, o teclado e o toque
+ * simples — setas trocam, tocar num lateral o traz ao centro, Enter abre, Esc fecha.
+ */
+test('os três cards trocam pelo teclado e pelo toque, e o do centro abre', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await responderOQuiz(page)
+
+  const cards = page.getByRole('list', { name: 'Seus três esportes' }).getByRole('button')
+  await expect(cards.nth(0)).toHaveAttribute('aria-current', 'true')
+
+  await cards.nth(0).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(cards.nth(1)).toHaveAttribute('aria-current', 'true')
+  await expect(cards.nth(1)).toBeFocused()
+
+  // Tocar num lateral só o traz ao centro, sem abrir. O lateral está atrás do card do
+  // centro, e só a borda dele fica à vista: é nela que o dedo toca. Com o 2º no centro, o 3º
+  // está à direita.
+  await tocarNaBorda(cards.nth(2), 'direita')
+  await expect(cards.nth(2)).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // Com o 3º no centro, o 1º passou para a direita. Enter no card do centro abre.
+  await tocarNaBorda(cards.nth(0), 'direita')
+  await expect(cards.nth(0)).toHaveAttribute('aria-current', 'true')
+  await cards.nth(0).focus()
+  await page.keyboard.press('Enter')
+
+  const aberto = page.getByRole('dialog')
+  await expect(aberto).toBeVisible()
+  await expect(aberto.getByRole('heading', { name: 'Por que combina com você' })).toBeVisible()
+
+  // Dentro do card aberto dá para passar ao próximo sem fechar.
+  await aberto.getByRole('button', { name: /^2º lugar/ }).click()
+  await expect(aberto.getByRole('button', { name: /^2º lugar/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(cards.nth(1)).toHaveAttribute('aria-current', 'true')
+})
+
+test('o ?esporte= do link põe aquele esporte no centro', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await responderOQuiz(page)
+
+  const cards = page.getByRole('list', { name: 'Seus três esportes' }).getByRole('button')
+  const segundo = await cards.nth(1).getAttribute('data-esporte')
+  expect(segundo).toBeTruthy()
+
+  const id = await ultimaSubmissaoId(usuario)
+
+  await page.goto(`/resultado/${id}?de=inicio&esporte=${segundo}`)
+  await expect(cards.nth(1)).toHaveAttribute('aria-current', 'true')
+
+  // Um esporte fora dos três não é erro: o 1º fica no centro, como sempre.
+  await page.goto(`/resultado/${id}?de=inicio&esporte=quadribol`)
+  await expect(cards.nth(0)).toHaveAttribute('aria-current', 'true')
+})
+
+test('avaliar pelo permalink grava, e a avaliação volta marcada', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await responderOQuiz(page)
 
@@ -73,15 +166,19 @@ test('avaliar pelo permalink grava, e o histórico mostra', async ({ page, usuar
   await page.getByRole('button', { name: 'Mais ou menos' }).click()
   await expect(page.getByText('Anotado')).toBeVisible()
 
-  await page.goto('/perfil')
-  await expect(page.getByText('Mais ou menos')).toBeVisible()
+  // Reaberto, a avaliação mostra a resposta dada antes, marcada (brief do S08, estado 3).
+  await page.goto(`/resultado/${id}?de=resultados`)
+  await expect(page.getByRole('button', { name: 'Mais ou menos' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 })
 
 /**
  * O negativo que mais importa. A RLS já torna a linha invisível; o 404 é o que impede
  * a rota de virar oráculo de "essa submissão existe" para quem tiver uma lista de uuids.
  */
-test('a tentativa de outra pessoa é 404', async ({ page, browser, usuario }) => {
+test('o resultado de outra pessoa é 404', async ({ page, browser, usuario }) => {
   const cidade = await primeiraCidade()
   const bruno = await criarUsuarioConfirmado('Bruno Lima', cidade.id)
 
@@ -96,6 +193,7 @@ test('a tentativa de outra pessoa é 404', async ({ page, browser, usuario }) =>
   const resposta = await page.goto(`/resultado/${alheia}`)
 
   expect(resposta?.status()).toBe(404)
+  await expect(page.getByText('Não encontramos esse resultado.')).toBeVisible()
   await expect(page.getByText('Bruno')).toHaveCount(0)
 
   await apagarUsuario(bruno.id)
@@ -107,6 +205,10 @@ test('id inexistente é 404', async ({ page, usuario }) => {
   const resposta = await page.goto('/resultado/00000000-0000-4000-8000-000000000000')
 
   expect(resposta?.status()).toBe(404)
+  await expect(page.getByRole('link', { name: 'Ver Seus resultados' })).toHaveAttribute(
+    'href',
+    '/resultados',
+  )
 })
 
 /**
@@ -131,7 +233,7 @@ test('o permalink exige sessão', async ({ page }) => {
 /**
  * Quem perde a sessão olhando o próprio resultado e tenta avaliá-lo volta ao mesmo
  * resultado depois de entrar (critério 13 da #64), e não à página inicial, que aqui seria
- * outra tentativa: a mais recente.
+ * outro resultado: o mais recente.
  */
 test('avaliar sem sessão e entrar devolve ao mesmo resultado', async ({ page, usuario }) => {
   await entrar(page, usuario)
@@ -150,5 +252,5 @@ test('avaliar sem sessão e entrar devolve ao mesmo resultado', async ({ page, u
   await preencherEntrada(page, usuario)
 
   await expect(page).toHaveURL(rota)
-  await expect(page.getByText('não é a sua tentativa mais recente')).toBeVisible()
+  await expect(page.getByText(AVISO_DE_ANTIGO)).toBeVisible()
 })

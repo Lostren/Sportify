@@ -3,38 +3,156 @@
 /**
  * Tokens do design system.
  *
- * A identidade do protótipo (fundo escuro, verde-limão, tipografia pesada) era boa —
- * o que faltava era sistema. Aqui as cores são declaradas uma vez e consumidas por
- * utilitários do Tailwind, em vez de repetidas ao longo de 2.840 linhas de CSS.
+ * Os valores vêm do design aprovado no Claude Design (`docs/ux/design/_base/theme.css`, issue
+ * #71): tema claro, verde-limão só na ação principal, Geist em pesos médios. Os nomes são os
+ * mesmos do tema escuro de antes — `surface`, `text-1`, `accent` —, e foi isso que permitiu
+ * trocar o tema inteiro trocando só os valores.
+ *
+ * Uma cor, uma vez: nenhuma tela escreve hexadecimal. O que vem dos dados (a cor de cada
+ * esporte, a largura de uma barra) entra como variável CSS no `style` e é consumido por
+ * classe arbitrária, `bg-(--esporte)`.
  */
 @theme {
-  --color-surface: #080b0e;
-  --color-surface-raised: #11161b;
-  --color-border: #1e262e;
+  /* Superfícies */
+  --color-surface: #f6f6f3;
+  --color-surface-raised: #ecece8;
+  --color-surface-raised-2: #e7e7e4;
+  --color-surface-card: #ffffff;
+  --color-surface-inverse: #111311;
+  --color-skeleton: #e0e1db;
+  --color-skeleton-2: #d6d6d0;
 
-  --color-accent: #b7ec02;
-  --color-accent-ink: #080b0e;
+  /* Bordas */
+  --color-border: #c9cac3;
+  --color-border-soft: #deded8;
+  /* A moldura tracejada dos estados vazios. O design desenhou #8c8f88, no limite do 3:1 que o
+     WCAG pede de borda com sentido sobre o fundo e abaixo dele nos cards cinza (2,8:1); este
+     fica com folga (4,7:1). */
+  --color-border-strong: #6b6f6a;
 
-  --color-text-1: #f2f5f7;
-  --color-text-2: #a8b3bd;
-  /* 5.43:1 sobre `surface` e 5.01:1 sobre `surface-raised`. Era #6b7883, que dava
-     4.36 e 4.02 — reprovava o AA do WCAG (4.5:1) nos dois fundos, e este token veste
-     justamente o texto pequeno: legenda, dica de campo e rótulo de eixo. O axe do
-     `e2e/a11y.spec.ts` é quem passou a cobrar. */
-  --color-text-3: #7b8892;
+  /* Texto */
+  --color-text-1: #111311;
+  /* Entre o principal e o de apoio: distância, contagem, a linha de baixo de um item. O design
+     usa esse tom em toda tela e o `theme.css` não o nomeou. */
+  --color-text-soft: #3a3f3a;
+  --color-text-2: #5b605b; /* 5,9:1 sobre surface */
+  /* 5,2:1 sobre `surface`, 4,8:1 sobre `surface-raised` e 4,6:1 sobre `surface-raised-2`: passa
+     o AA do texto pequeno em todo fundo claro em que ele aparece. O design desenhou #8c8f88
+     (3,0:1) e o `theme.css` o corrigiu para #6b6f6a, que ainda reprova nos cards cinza (4,3:1);
+     o axe do `e2e/a11y.spec.ts` é quem cobra. */
+  --color-text-3: #646863;
+  --color-text-inverse: #ffffff;
 
-  /* Estado de erro. Existe como token porque mensagem de formulário, borda de campo
-     inválido e alerta de topo precisam ser a mesma cor — no protótipo o erro nem
-     chegava à tela, ia para o `console.error`. */
-  --color-danger: #ff6b6b;
+  /* Ação e marca. Nunca texto branco sobre o limão: 1,7:1. */
+  --color-accent: #a6d900;
+  --color-accent-ink: #111311;
+  --color-accent-2: #5cc77a;
+  --color-accent-3: #1f9e8c;
+  --color-accent-deep: #0f2a1c;
+
+  /* Erro. `danger` é a cor do texto de erro sobre o fundo claro; as outras, a caixa. */
+  --color-danger: #b42318;
+  --color-danger-surface: #fdecea;
+  --color-danger-border: #f3c4bd;
+  --color-danger-ink: #7a1a12;
+  --color-danger-on-media: #ff8a80;
+
+  /* Sobre foto. `on-media` só com opacidade: `bg-on-media/20`, `border-on-media/24`. */
+  --color-on-media: #ffffff;
+  --color-scrim: #0a0c0a;
+  --color-media-fallback: #141414;
+
+  /* Locais: o tipo de lugar, no pino do mapa e na pílula do card. */
+  --color-place-public: #1f7a5a;
+  --color-place-public-surface: #dcefe6;
+  --color-place-business: #3553c7;
+  --color-place-business-surface: #e2e7fa;
+
+  /* Telas de entrada (cadastro, entrar, recuperar e nova senha): o visual escuro próprio
+     que o design deu a elas, e o único lugar em que o tema escuro de antes sobrevive. */
+  --color-auth-surface: #080b0e;
+  --color-auth-field: #11161b;
+  --color-auth-border: #1e262e;
+  --color-auth-text-1: #f2f5f7;
+  --color-auth-text-2: #a8b3bd;
+  --color-auth-text-3: #7b8892;
+  --color-auth-danger: #ff6b6b;
+  --color-auth-danger-surface: #1c1214;
+  --color-auth-danger-border: #5a2a2c;
+  --color-auth-button: #ffffff;
+
+  /* Raios */
+  --radius-pill: 999px;
+  --radius-sheet: 34px;
+  --radius-card: 28px;
+  --radius-row: 24px;
+  --radius-tile: 20px;
+  --radius-chip: 14px;
+  --radius-field: 12px;
+  --radius-bar: 6px;
+
+  /* Sombras */
+  --shadow-ticket: 0 18px 36px -24px rgb(31 158 140 / 0.9);
+  --shadow-card-soft: 0 12px 24px -20px rgb(17 19 17 / 0.35);
+  --shadow-tile: 0 1px 0 rgb(17 19 17 / 0.04), 0 8px 18px -14px rgb(17 19 17 / 0.35);
+  --shadow-sheet: 0 -20px 50px -30px rgb(0 0 0 / 0.5);
+
+  --blur-glass: 18px;
+
+  --animate-pulsar: pulsar 1.4s ease-in-out infinite;
+  --animate-girar: girar 0.8s linear infinite;
+
+  @keyframes pulsar {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes girar {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/**
+ * As fontes chegam pelo `next/font` como variáveis no `<html>` (`src/app/layout.tsx` e a
+ * moldura de entrada). `inline` faz a utilidade usar a variável em vez de copiar o valor dela
+ * no build, quando a variável ainda não existe.
+ */
+@theme inline {
+  --font-sans: var(--fonte-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--fonte-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body-auth: var(--fonte-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background: var(--color-surface);
   color: var(--color-text-1);
   -webkit-font-smoothing: antialiased;
+}
+
+/* O anel de foco do design: 3 px na cor do texto, afastado 3 px. Sobre foto, o componente
+   troca a cor com `focus-visible:outline-on-media`. */
+:where(a, button, [role='button'], [tabindex]):focus-visible {
+  outline: 3px solid var(--color-text-1);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }

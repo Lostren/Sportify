@@ -1,13 +1,45 @@
+import { Inter, Space_Grotesk } from 'next/font/google'
 import Link from 'next/link'
 
-import { classesDeBotao } from '@/components/ui/button'
 import { BotaoDeSair } from '@/features/auth/components/botao-sair'
+import {
+  BOTAO_DE_ENTRADA,
+  COLUNA_DE_ENTRADA,
+  FUNDO_DE_ENTRADA,
+  LINK_DE_ENTRADA,
+  LinhaDeLink,
+  LogoDeEntrada,
+  MioloDoBotaoDeEntrada,
+} from '@/features/auth/components/visual-de-entrada'
 import { usuarioAtual } from '@/features/auth/queries'
 import { QUIZ_QUESTIONS } from '@/features/quiz/domain/questions'
 import { SPORTS_COUNT } from '@/features/sports/catalog'
+import { cn } from '@/lib/cn'
+
+/**
+ * As fontes do fluxo de entrada, carregadas de novo aqui porque a landing não mora na moldura
+ * `(auth)`. O `next/font` junta as duas chamadas num arquivo só no build.
+ */
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['500', '600', '700'],
+  variable: '--fonte-space-grotesk',
+  display: 'swap',
+})
+
+const inter = Inter({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600'],
+  variable: '--fonte-inter',
+  display: 'swap',
+})
 
 /**
  * Landing.
+ *
+ * Não tem design próprio: é a porta do fluxo de entrada, então segue o visual escuro do
+ * cadastro (critério 38 da #71) — a mesma coluna, o mesmo logo, o mesmo botão branco com o
+ * bloco limão e o mesmo "Já tem conta? Entrar".
  *
  * Os números vêm do catálogo e do quiz, nunca escritos à mão — o protótipo anunciava
  * "14 esportes mapeados" com 20 no banco e 18 na lista rolante da mesma tela.
@@ -27,53 +59,54 @@ export default async function Home() {
   ]
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-10 px-6 py-16">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-2xl font-black tracking-tight">
-          SPORT<span className="text-accent">FY</span>
-        </span>
-        <span className="border-border text-text-3 rounded-full border px-2 py-0.5 text-xs">
-          em reconstrução
-        </span>
-      </div>
+    <div className={cn(spaceGrotesk.variable, inter.variable, FUNDO_DE_ENTRADA)}>
+      <main className={cn(COLUNA_DE_ENTRADA, 'min-h-dvh')}>
+        <LogoDeEntrada />
 
-      <div className="space-y-4">
-        <h1 className="text-4xl leading-tight font-black tracking-tight sm:text-5xl">
-          Descubra seu <em className="text-accent not-italic">esporte</em> ideal.
-        </h1>
-        <p className="text-text-2 text-lg">
-          {usuario
-            ? `Olá, ${usuario.displayName}. Dez perguntas, e você vê o que combina com você.`
-            : 'Dez perguntas honestas e um match que você consegue conferir — a porcentagem mede afinidade de verdade, não entusiasmo.'}
-        </p>
-      </div>
-
-      {usuario ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/quiz" className={classesDeBotao()}>
-            Fazer o quiz
-          </Link>
-          <BotaoDeSair />
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-3">
-          <Link href="/cadastro" className={classesDeBotao()}>
-            Criar conta
-          </Link>
-          <Link href="/entrar" className={classesDeBotao('secundaria')}>
-            Entrar
-          </Link>
-        </div>
-      )}
-
-      <dl className="border-border grid grid-cols-3 gap-4 border-t pt-6">
-        {stats.map((stat) => (
-          <div key={stat.label}>
-            <dt className="text-accent text-3xl font-bold">{stat.value}</dt>
-            <dd className="text-text-3 text-sm">{stat.label}</dd>
+        <div className="flex flex-1 flex-col justify-center gap-10 py-8">
+          <div className="flex flex-col gap-4">
+            <h1 className="font-display text-[52px] leading-[0.92] font-bold tracking-[-0.02em] uppercase">
+              Descubra seu esporte ideal.
+            </h1>
+            <p className="text-auth-text-2 text-[17px] leading-normal">
+              {usuario
+                ? `Olá, ${usuario.displayName}. Dez perguntas, e você vê o que combina com você.`
+                : 'Dez perguntas honestas e um match que você consegue conferir — a porcentagem mede afinidade de verdade, não entusiasmo.'}
+            </p>
           </div>
-        ))}
-      </dl>
-    </main>
+
+          {usuario ? (
+            <div className="flex flex-col gap-3">
+              <Link href="/quiz" className={BOTAO_DE_ENTRADA}>
+                <MioloDoBotaoDeEntrada>Fazer o quiz</MioloDoBotaoDeEntrada>
+              </Link>
+              {/* O botão de sair é o do app, desenhado para o fundo claro: aqui o texto e a
+                  borda trocam para os tons do fundo escuro, ou ele some. */}
+              <BotaoDeSair className="[&_button]:border-auth-text-3 [&_button]:text-auth-text-1 self-center" />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1">
+              <Link href="/cadastro" className={BOTAO_DE_ENTRADA}>
+                <MioloDoBotaoDeEntrada>Criar conta</MioloDoBotaoDeEntrada>
+              </Link>
+              <LinhaDeLink pergunta="Já tem conta?" centralizada>
+                <Link href="/entrar" className={`${LINK_DE_ENTRADA} px-1`}>
+                  Entrar
+                </Link>
+              </LinhaDeLink>
+            </div>
+          )}
+
+          <dl className="border-auth-border grid grid-cols-3 gap-4 border-t pt-6">
+            {stats.map((stat) => (
+              <div key={stat.label}>
+                <dt className="font-display text-[32px] leading-none font-bold">{stat.value}</dt>
+                <dd className="text-auth-text-2 mt-2 text-sm">{stat.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </main>
+    </div>
   )
 }

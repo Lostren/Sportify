@@ -9,17 +9,16 @@ export const musculacao: Sport = {
   axes: { social: 1, intensity: 4, learningCurve: 2, outdoor: 1, structure: 5, sessionLength: 2 },
   requires: [],
   description:
-    'A musculação é ciência aplicada ao corpo. Com método e consistência, ela transforma não só a aparência, mas a saúde metabólica, hormonal e óssea. É o esporte da autodisciplina — o único rival é você mesmo.',
+    'Musculação é o treino de força com pesos e aparelhos, em que os músculos trabalham contra uma resistência. Com orientação de um profissional de Educação Física, ela aumenta a força e a massa muscular.',
   benefits: [
-    'Aumento de massa muscular e metabolismo basal',
-    'Saúde óssea e prevenção de osteoporose',
-    'Melhora da postura e da força funcional',
-    'Progressão mensurável e satisfatória',
-    'Impacto positivo na saúde hormonal',
+    'Mais força e massa muscular',
+    'Associada a menor mortalidade geral',
+    'Associada a menor risco de diabetes',
+    'Reduz sintomas de depressão',
   ],
-  fact: 'Depois dos 30 anos perdemos cerca de 1% de massa muscular por ano sem treino de força — a musculação reverte esse processo.',
+  fact: 'Com a idade, a força costuma cair de 2 a 5 vezes mais rápido que a massa muscular, segundo estudos que mediram as duas nas mesmas pessoas.',
   howToStart:
-    'Comece com acompanhamento profissional por pelo menos um mês para aprender a técnica. Foque nos movimentos compostos: agachamento, levantamento terra, supino e remada. Técnica vale mais que carga.',
+    'Vá de roupa de ginástica e tênis e peça ajuda ao profissional da academia: você tem direito a orientação adequada. Nos aparelhos, a dica de um especialista é alinhar suas articulações com as do equipamento. Sentir-se inseguro no começo é normal. Dor muscular pode aparecer, com pico entre 24 e 72 horas, e o corpo leva cerca de duas semanas para começar a se adaptar.',
   where: [
     'Academias de bairro',
     'Academias low-cost',

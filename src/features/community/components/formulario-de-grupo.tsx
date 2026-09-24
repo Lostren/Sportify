@@ -3,8 +3,9 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Button, CirculoDoBotao } from '@/components/ui/button'
 import { SelectField, TextField } from '@/components/ui/field'
+import { IconeCheck } from '@/components/ui/icones'
 import type { Cidade } from '@/features/cities/queries'
 import { SPORTS } from '@/features/sports/catalog'
 import {
@@ -29,6 +30,12 @@ type Props = {
   local: { id: string; nome: string; sportSlug: string; cityId: string } | null
   /** O grupo que está sendo editado. `null` é criação. */
   grupo: Grupo | null
+  /**
+   * O esporte que já vem escolhido na criação, quando a pessoa chega de um filtro dele
+   * (`?esporte=`, de "Criar o primeiro grupo de Surf"). O local, se houver, tem precedência:
+   * é ele que decide o esporte, e os dois só divergiriam num link montado à mão.
+   */
+  esporte?: string | null
 }
 
 /**
@@ -44,7 +51,7 @@ type Props = {
  * transformaria o grupo em outro sem avisar quem já está dentro; quem quer outro esporte
  * cria outro grupo, que é barato. A action recusa de qualquer forma.
  */
-export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
+export function FormularioDeGrupo({ cidades, local, grupo, esporte = null }: Props) {
   const editando = grupo !== null
   const [estado, acao, pendente] = useActionState(
     editando ? editarGrupo : criarGrupo,
@@ -55,7 +62,7 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
   // precedência: sem isso, errar um campo apagaria os outros.
   const valor = {
     name: estado.valores?.name ?? grupo?.nome ?? '',
-    sportSlug: estado.valores?.sportSlug ?? local?.sportSlug ?? '',
+    sportSlug: estado.valores?.sportSlug ?? local?.sportSlug ?? esporte ?? '',
     cityId: estado.valores?.cityId ?? local?.cityId ?? '',
     level: estado.valores?.level ?? grupo?.nivel ?? 'todos',
     description: estado.valores?.description ?? grupo?.descricao ?? '',
@@ -96,7 +103,7 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
       {estado.status === 'erro' && estado.mensagem ? (
         <p
           role="alert"
-          className="border-danger/40 bg-danger/10 text-danger rounded-xl border px-4 py-3 text-sm"
+          className="border-danger-border bg-danger-surface text-danger-ink rounded-tile border px-4 py-3 text-sm"
         >
           {estado.mensagem}
         </p>
@@ -153,7 +160,7 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
                   action confere que ele existe, que é do esporte escolhido e que fica na
                   cidade escolhida. Campo oculto é entrada do usuário como qualquer outra. */}
               <input type="hidden" name="locationId" value={local.id} />
-              <p className="border-border text-text-2 rounded-xl border border-dashed px-4 py-3 text-sm">
+              <p className="border-border-strong text-text-soft rounded-tile border border-dashed px-4 py-3 text-sm">
                 Este grupo vai ficar ancorado em{' '}
                 <strong className="font-semibold">{local.nome}</strong>. Quem abrir o local vai
                 encontrar vocês.
@@ -184,15 +191,15 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
           Dias estruturados, e não texto livre, porque é o que permite a pergunta que o
           produto existe para responder: "quem treina sábado de manhã perto de mim". Em
           texto livre, cada grupo escreveria de um jeito e nada disso seria pesquisável. */}
-      <fieldset className="border-border space-y-4 rounded-xl border p-4">
-        <legend className="text-text-2 px-1 text-sm font-semibold">Quando vocês treinam</legend>
+      <fieldset className="border-border rounded-tile space-y-4 border p-4">
+        <legend className="text-text-1 px-1 text-sm font-semibold">Quando vocês treinam</legend>
 
-        <p className="text-text-3 text-sm">
+        <p className="text-text-2 text-sm">
           Opcional, e é o que mais ajuda alguém a decidir se cabe na rotina dela.
         </p>
 
         <div className="space-y-1.5">
-          <span className="text-text-2 block text-sm font-semibold" id="meetsDays-rotulo">
+          <span className="block text-sm font-semibold" id="meetsDays-rotulo">
             Dias
           </span>
           <div
@@ -207,7 +214,7 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
               // inteira sem precisar de um id único por dia.
               <label
                 key={dia}
-                className="border-border bg-surface-raised has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-accent flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+                className="border-border bg-surface-card text-text-1 has-checked:border-text-1 has-checked:bg-surface-inverse has-checked:text-text-inverse has-focus-visible:outline-text-1 rounded-pill flex h-11 cursor-pointer items-center gap-2 border px-3.5 text-sm transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-3"
               >
                 <input
                   type="checkbox"
@@ -215,9 +222,9 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
                   value={dia}
                   checked={marcados.has(dia)}
                   onChange={(evento) => alternarDia(dia, evento.target.checked)}
-                  className="accent-accent size-4 shrink-0"
+                  className="accent-text-1 size-4 shrink-0"
                 />
-                <span className="text-text-1">{ROTULO_CURTO_DO_DIA[dia]}</span>
+                <span>{ROTULO_CURTO_DO_DIA[dia]}</span>
               </label>
             ))}
           </div>
@@ -260,14 +267,17 @@ export function FormularioDeGrupo({ cidades, local, grupo }: Props) {
         erro={estado.erros?.contactUrl}
       />
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={pendente} aria-busy={pendente}>
-          {pendente ? 'Salvando…' : editando ? 'Salvar' : 'Criar grupo'}
+      <div className="flex flex-col gap-2 pt-2">
+        <Button type="submit" variante="principal" disabled={pendente} aria-busy={pendente}>
+          <span>{pendente ? 'Salvando…' : editando ? 'Salvar' : 'Criar grupo'}</span>
+          <CirculoDoBotao>
+            <IconeCheck tamanho={20} traco={2.2} />
+          </CirculoDoBotao>
         </Button>
 
         <Link
           href={editando ? rotaDoGrupo(grupo.id) : ROTA_DA_COMUNIDADE}
-          className="text-text-3 text-sm underline underline-offset-4"
+          className="text-text-2 flex h-11 items-center justify-center text-[15px] font-medium underline underline-offset-4"
         >
           Cancelar
         </Link>

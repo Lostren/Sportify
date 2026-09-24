@@ -18,8 +18,14 @@ export type EstadoDaRecuperacao = EstadoDeFormulario<'email', 'enviado'>
 
 export type EstadoDaNovaSenha = EstadoDeFormulario<'password' | 'confirmacao', never>
 
-/** O CEP é o único dado de endereço: a cidade sai dele (D05 do plano de UX). */
-export type EstadoDoPerfil = EstadoDeFormulario<'displayName' | 'birthYear' | 'cep', 'salvo'>
+/**
+ * O CEP é o único dado de endereço: a cidade sai dele (D05 do plano de UX). O ano de
+ * nascimento saiu da edição (#71): nada no produto o usa.
+ *
+ * `sessao-expirada` é um status próprio, e não um `erro` com outra frase, porque a tela
+ * responde a ele de outro jeito: oferece "Entrar" levando o que a pessoa digitou (D31).
+ */
+export type EstadoDoPerfil = EstadoDeFormulario<'displayName' | 'cep', 'salvo' | 'sessao-expirada'>
 
 export const ESTADO_INICIAL_DO_CADASTRO: EstadoDoCadastro = { status: 'inicial' }
 export const ESTADO_INICIAL_DA_ENTRADA: EstadoDaEntrada = { status: 'inicial' }

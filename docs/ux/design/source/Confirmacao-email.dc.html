@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Confirmação por e-mail (desligada hoje) · Criar conta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#080b0e;color:#f2f5f7;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#a6d900}a:hover{color:#bdf01f}
+input::placeholder{color:#7b8892;opacity:1}
+input:focus{outline:none;border-color:#a6d900 !important}
+a:focus-visible,button:focus-visible{outline:2px solid #a6d900;outline-offset:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<main style="width: 360px; height: 560px; box-sizing: border-box; padding: 12px 20px 24px; background: #080b0e; display: flex; flex-direction: column; gap: 20px; overflow: hidden;">
+<a href="#home" aria-label="Sportify, ir para a home" style="display: inline-flex; align-items: center; height: 44px; align-self: flex-start; text-decoration: none; color: #f2f5f7;">
+<span style="font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 18px; font-weight: 500; letter-spacing: 0.02em;">Sportify</span>
+</a>
+<section aria-labelledby="conf-titulo" style="display: flex; flex-direction: column; gap: 16px; padding: 24px 20px; background: #11161b; border: 1px solid #1e262e; border-radius: 16px; margin-top: 24px;">
+<div style="width: 56px; height: 56px; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#080b0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 6-10 7L2 6"></path></svg></div>
+<h1 id="conf-titulo" style="margin: 0; font-family: 'Cabinet Grotesk', 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; font-size: 32px; line-height: 0.98; font-weight: 700; letter-spacing: -0.02em; color: #f2f5f7;">Confira seu e-mail</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #a8b3bd;">Enviamos um link de confirmação para <strong style="color: #f2f5f7; font-weight: 700; word-break: break-all;">marina.costa@gmail.com</strong>. Abra o link para ativar a conta.</p>
+<div style="height: 1px; background: #1e262e;"></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #7b8892;">Não chegou? Verifique o spam ou <a href="Main.dc.html" style="color: {{accent}}; font-weight: 700; text-underline-offset: 3px; display: inline-block; padding: 12px 0; margin: -12px 0;">tente outro endereço</a>.</p>
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#a6d900", "options": ["#a6d900", "#b7ec02", "#ff8a3d"]}, "$preview": {"width": 360, "height": 560}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#a6d900' };
+}
+}
+</script>
+</body>
+</html>

@@ -2,11 +2,15 @@
 
 import { useActionState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { TextField } from '@/components/ui/field'
-
 import { definirNovaSenha } from '../actions'
 import { ESTADO_INICIAL_DA_NOVA_SENHA } from '../estado'
+import { useConferenciaDeConexao } from './usar-conferencia-de-conexao'
+import {
+  AlertaDeEntrada,
+  BotaoDeEntrada,
+  CampoDeEntrada,
+  MENSAGEM_SEM_CONEXAO,
+} from './visual-de-entrada'
 
 type Props = {
   /**
@@ -18,43 +22,43 @@ type Props = {
 
 export function FormularioDeNovaSenha({ proximo }: Props) {
   const [estado, acao, pendente] = useActionState(definirNovaSenha, ESTADO_INICIAL_DA_NOVA_SENHA)
+  const { semConexao, conferirAoEnviar } = useConferenciaDeConexao()
 
   return (
-    <form action={acao} className="space-y-5">
+    <form action={acao} onSubmit={conferirAoEnviar} className="flex flex-col gap-4">
       <input type="hidden" name="proximo" value={proximo ?? ''} />
 
-      {estado.status === 'erro' && estado.mensagem ? (
-        <p
-          role="alert"
-          className="border-danger/40 bg-danger/10 text-danger rounded-xl border px-4 py-3 text-sm"
-        >
-          {estado.mensagem}
-        </p>
+      {semConexao ? (
+        <AlertaDeEntrada tom="sem-conexao">{MENSAGEM_SEM_CONEXAO}</AlertaDeEntrada>
+      ) : estado.status === 'erro' && estado.mensagem ? (
+        <AlertaDeEntrada>{estado.mensagem}</AlertaDeEntrada>
       ) : null}
 
-      <TextField
+      <CampoDeEntrada
         label="Nova senha"
         name="password"
         type="password"
         autoComplete="new-password"
         required
         minLength={8}
+        readOnly={pendente}
         dica="Pelo menos 8 caracteres."
         erro={estado.erros?.password}
       />
 
-      <TextField
+      <CampoDeEntrada
         label="Repita a nova senha"
         name="confirmacao"
         type="password"
         autoComplete="new-password"
         required
+        readOnly={pendente}
         erro={estado.erros?.confirmacao}
       />
 
-      <Button type="submit" disabled={pendente} aria-busy={pendente} className="w-full">
-        {pendente ? 'Salvando…' : 'Salvar senha'}
-      </Button>
+      <div className="mt-2">
+        <BotaoDeEntrada enviando={pendente} texto="Salvar senha" textoEnviando="Salvando…" />
+      </div>
     </form>
   )
 }

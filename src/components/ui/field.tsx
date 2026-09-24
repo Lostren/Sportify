@@ -15,10 +15,16 @@ type Base = {
   dica?: string
 }
 
+/**
+ * O campo do design (#71): 52 px, cantos de 16 px e borda de 1,5 px que escurece no foco. O foco
+ * é a borda mais um anel da mesma cor, e não o contorno afastado dos botões: num campo, o anel
+ * colado é o que diz onde o texto vai entrar.
+ */
 const CONTROLE = [
-  'w-full rounded-xl border px-4 py-3 text-base',
-  'bg-surface-raised text-text-1 placeholder:text-text-3',
-  'focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2',
+  'h-13 w-full rounded-2xl border-[1.5px] px-4 text-[17px]',
+  'bg-surface-card text-text-1 placeholder:text-text-3',
+  'focus:border-text-1 focus:shadow-[0_0_0_2px_var(--color-text-1)] focus:outline-none',
+  'read-only:bg-surface-raised read-only:text-text-soft read-only:border-dashed',
   // Variante arbitrária de propósito: `aria-invalid` não está no conjunto padrão do
   // Tailwind, e `aria-[invalid=true]` funciona sem depender de configuração extra.
   'border-border aria-[invalid=true]:border-danger',
@@ -27,17 +33,17 @@ const CONTROLE = [
 function Envelope({ label, name, erro, dica, children }: Base & { children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={name} className="text-text-2 block text-sm font-semibold">
+      <label htmlFor={name} className="block text-sm font-semibold">
         {label}
       </label>
       {children}
       {dica ? (
-        <p id={`${name}-dica`} className="text-text-3 text-xs">
+        <p id={`${name}-dica`} className="text-text-soft text-[13px] leading-[1.45]">
           {dica}
         </p>
       ) : null}
       {erro ? (
-        <p id={`${name}-erro`} className="text-danger text-sm">
+        <p id={`${name}-erro`} className="text-danger text-[13px] font-medium">
           {erro.join(' ')}
         </p>
       ) : null}

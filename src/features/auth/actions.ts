@@ -17,6 +17,7 @@ import type {
   EstadoDoPerfil,
 } from './estado'
 import { enderecoDaConta } from './endereco-da-conta'
+import { MENSAGEM_EMAIL_JA_CADASTRADO } from './mensagens'
 import { paginaInicial } from './pagina-inicial'
 import { caminhoSeguro, comProximo, ROTA_DA_NOVA_SENHA, ROTA_DO_QUIZ } from './proximo'
 import {
@@ -122,7 +123,8 @@ function mensagemDoErro(error: AuthError): string {
   switch (error.code) {
     case 'user_already_exists':
     case 'email_exists':
-      return 'Esse e-mail já tem conta. Entre em vez de criar outra.'
+      // A tela do cadastro reconhece esta frase para marcar o campo e oferecer "Entrar".
+      return MENSAGEM_EMAIL_JA_CADASTRADO
     case 'weak_password':
       return 'Escolha uma senha mais forte.'
     case 'email_address_invalid':
@@ -294,13 +296,13 @@ export async function definirNovaSenha(
 }
 
 /**
- * Salva nome, ano de nascimento e CEP, e a cidade que sai do CEP.
+ * Salva nome e CEP, e a cidade que sai do CEP.
  *
  * A cidade não é perguntada (D05 do plano de UX): `city_id` é a cidade do CEP, ou `null`
  * quando a pessoa deixa o CEP em branco. Assim a conta nunca diz duas coisas diferentes
  * sobre onde a pessoa está.
  *
- * O `update` alcança **só** estas quatro colunas, e não porque esta função se contém: as
+ * O `update` alcança **só** estas três colunas, e não porque esta função se contém: as
  * migrations 005 e 009 concedem `update` coluna a coluna, então o Postgres recusa qualquer
  * outra por falta de privilégio antes de olhar a política. É a mesma defesa em camadas
  * de `quiz_submissions.feedback`.
@@ -319,7 +321,6 @@ export async function atualizarPerfil(
 ): Promise<EstadoDoPerfil> {
   const bruto = {
     displayName: texto(formData, 'displayName'),
-    birthYear: texto(formData, 'birthYear'),
     cep: texto(formData, 'cep'),
   }
 
@@ -349,12 +350,13 @@ export async function atualizarPerfil(
     data: { user },
   } = await supabase.auth.getUser()
 
-  // O middleware já barrou quem não tem sessão antes do render. Isto é a segunda linha,
-  // para o caso de a action ser chamada fora da página que ela serve.
+  // O middleware já barrou quem não tem sessão antes do render, mas deixa passar o POST da
+  // action. Quem perdeu a sessão com a tela aberta cai aqui, e a tela oferece "Entrar" com o
+  // que foi digitado (D31).
   if (!user) {
     return {
-      status: 'erro',
-      mensagem: 'Sua sessão expirou. Entre de novo para salvar as mudanças.',
+      status: 'sessao-expirada',
+      mensagem: 'Sua sessão expirou. Entre de novo e você volta para esta tela com o que digitou.',
       valores: bruto,
     }
   }
@@ -363,7 +365,6 @@ export async function atualizarPerfil(
     .from('profiles')
     .update({
       display_name: resultado.data.displayName,
-      birth_year: resultado.data.birthYear,
       ...(await enderecoDaConta(cep)),
     })
     .eq('id', user.id)

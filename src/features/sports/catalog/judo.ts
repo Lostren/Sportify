@@ -9,17 +9,15 @@ export const judo: Sport = {
   axes: { social: 3, intensity: 5, learningCurve: 4, outdoor: 1, structure: 5, sessionLength: 2 },
   requires: [],
   description:
-    'O judô é arte marcial e esporte olímpico de origem japonesa que integra mente, corpo e espírito. No tatame, o judoca usa a energia do adversário a seu favor, aprendendo disciplina, foco e equilíbrio.',
+    'O judô é uma luta olímpica criada no Japão, em 1882, em que o objetivo principal é projetar o outro, ou seja, derrubá-lo no tatame. Antes de aprender a derrubar, você aprende a cair sem se machucar.',
   benefits: [
-    'Condicionamento físico integral e flexibilidade',
-    'Coordenação motora e equilíbrio aprimorados',
-    'Disciplina, foco e autocontrole',
-    'Autoestima e autoconfiança',
-    'Respeito mútuo e senso de comunidade',
+    'Associado a ossos mais saudáveis',
+    'Mais força, equilíbrio e flexibilidade',
+    'Saúde mental e autoestima',
   ],
-  fact: 'A UNESCO considera o judô a atividade esportiva mais indicada para crianças e jovens.',
+  fact: 'Com 28 medalhas olímpicas, sendo 5 de ouro, o judô é o esporte que mais deu medalhas ao Brasil.',
   howToStart:
-    'Procure uma academia ou projeto social da sua região. As primeiras aulas são de quedas e projeções — o judogui pode ser adquirido depois de decidir que vai continuar.',
+    'A aula começa com aquecimento, e logo você aprende as quedas (ukemi), a forma segura de cair, além de posturas e os primeiros golpes. Não precisa comprar o judogi, a roupa de treino, logo de cara: muitas escolas oferecem material nos primeiros treinos. Iniciante usa faixa branca. Nos núcleos gratuitos de Vila Velha, pedem identidade e atestado médico.',
   where: [
     'Academias e clubes de judô',
     'Projetos sociais e escolas',

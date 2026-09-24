@@ -9,9 +9,9 @@ export const ROTA_DA_NOVA_SENHA = '/nova-senha'
 export const ROTA_DO_QUIZ = '/quiz'
 
 /**
- * O endereço do logo. Não é página: o middleware responde por ele,
- * redirecionando para a página inicial de quem tem sessão, ou para a landing de quem não
- * tem. Um endereço fixo é o que deixa o logo igual em todas as molduras — inclusive na
+ * O endereço do logo, e a home (#71). O middleware decide antes do render: com sessão e
+ * resultado, a home aparece; com sessão e sem resultado, vai para o quiz; sem sessão, para a
+ * landing. Um endereço fixo é o que deixa o logo igual em todas as molduras — inclusive na
  * pública, que é estática e não pode ler a sessão para escolher o `href`.
  */
 export const ROTA_DA_PAGINA_INICIAL = '/inicio'

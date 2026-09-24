@@ -10,16 +10,14 @@ export const beachTennis: Sport = {
   axes: { social: 5, intensity: 4, learningCurve: 2, outdoor: 5, structure: 1, sessionLength: 2 },
   requires: [],
   description:
-    'O beach tennis combina tênis, vôlei de praia e badminton em quadras de areia. Surgiu na Itália nos anos 1980 e virou febre no litoral brasileiro — em boa parte porque a barreira de entrada é baixa e o clima é social.',
+    'O beach tennis é jogado na areia, com raquete e bola, e mistura elementos do tênis, do vôlei de praia e do badminton.',
   benefits: [
-    'Condicionamento cardiovascular intenso',
-    'Força e resistência muscular',
-    'Queima de calorias acelerada',
-    'Menor impacto nas articulações, por causa da areia',
-    'Socialização e bem-estar mental',
+    'Menor mortalidade por doenças crônicas',
+    'Melhora da saúde mental',
+    'Mais autoestima e sensação de bem-estar',
   ],
-  fact: 'É um dos esportes de maior crescimento no Brasil na última década, com arenas dedicadas em praticamente todas as capitais litorâneas.',
+  fact: 'O primeiro torneio de beach tennis no Brasil foi em Florianópolis, em 2010, e teve só 36 inscritos.',
   howToStart:
-    'Encontre uma arena de areia em clube, praia ou academia. Raquete e bola costumam ser alugadas na hora. Use roupa leve e protetor solar.',
+    'A aula costuma durar uma hora, com aquecimento, técnica e um pouco de jogo. Em muitos lugares, quem nunca jogou entra direto na turma de iniciantes, sem avaliação. Vá com roupa leve de academia. Muitos clubes alugam a raquete.',
   where: ['Arenas de areia', 'Clubes esportivos', 'Praias com quadras montadas', 'Academias'],
 }

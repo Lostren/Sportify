@@ -4,7 +4,6 @@ import {
   apagarUsuario,
   criarUsuarioConfirmado,
   primeiraCidade,
-  ultimaSubmissaoId,
   type UsuarioDeTeste,
 } from './supabase'
 
@@ -53,8 +52,8 @@ export async function preencherEntrada(page: Page, usuario: UsuarioDeTeste): Pro
 }
 
 /**
- * Deixa a conta com um resultado gravado, e a página sem sessão. Devolve o permalink do
- * resultado, que é a página inicial dessa conta.
+ * Deixa a conta com um resultado gravado, e a página sem sessão. Devolve a página inicial
+ * dessa conta, que com resultado é a home.
  *
  * Tira a sessão apagando os cookies, e não pelo botão "Sair": o que se quer é o estado de
  * quem chega sem sessão, e o logout por POST ainda estaria em voo na navegação seguinte.
@@ -62,9 +61,9 @@ export async function preencherEntrada(page: Page, usuario: UsuarioDeTeste): Pro
 export async function contaComResultado(page: Page, usuario: UsuarioDeTeste): Promise<string> {
   await entrar(page, usuario)
   await responderOQuiz(page)
-  const id = await ultimaSubmissaoId(usuario)
   await page.context().clearCookies()
-  return `/resultado/${id}`
+  // A página inicial de quem tem resultado é a home (#71).
+  return '/inicio'
 }
 
 /**
@@ -88,6 +87,21 @@ export function respondidaNaTela(page: Page) {
 }
 
 /**
+ * A barra de progresso do quiz, onde a tela diz em que pergunta está.
+ *
+ * Pela barra, e não pelo texto "Pergunta N de 10": o mesmo texto aparece também no anúncio do
+ * leitor de tela a cada troca de pergunta, e o `getByText` acharia os dois.
+ */
+export function progressoDoQuiz(page: Page) {
+  return page.getByRole('progressbar', { name: 'Progresso do quiz' })
+}
+
+/** O botão que avança para a pergunta seguinte ("Continuar" no design da #71). */
+export function botaoContinuar(page: Page) {
+  return page.getByRole('button', { name: 'Continuar' })
+}
+
+/**
  * Marca as dez respostas pela interface, sem enviar. Começa de onde a tela estiver, que é a
  * primeira pergunta num quiz em branco.
  *
@@ -104,7 +118,7 @@ export async function marcarRespostas(page: Page, escolha = 0): Promise<void> {
     await opcoes.nth(Math.min(escolha, quantas - 1)).check()
 
     if (passo < total - 1) {
-      await page.getByRole('button', { name: 'Avançar' }).click()
+      await botaoContinuar(page).click()
     }
   }
 }

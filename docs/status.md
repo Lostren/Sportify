@@ -23,6 +23,7 @@ Atualizado em 22 de setembro de 2026.
 | v3 — Comunidade | Grupos abertos, horário, link de contato, cruzamento com os locais | **No ar** — migrations `010`–`012` aplicadas em produção em 20 de setembro de 2026 (§5) |
 | Buddy — demo | "Chamar dupla" e a página do convite, aposta S4 | **No ar, e é mockup**: nenhuma tabela, nenhum dado real de parceiro (§5) |
 | Entrada e volta — issue #64 | Cadastro curto, página inicial, quiz que não perde respostas, esporte ativo, locais por localização | **Os 33 critérios cobertos** — PRs #65 a #68 e #70; falta o `db push` da migration `013` em produção (§5) |
+| Novo front-end — issue #71 | O design do Claude Design em todas as telas: tema claro, home em `/inicio`, Buddy Ticket na home, resultado em três cards, `/esportes` e `/resultados` | **Em PR** — um PR só, um commit por tela. A home depende da migration `013` em produção |
 
 ## 2. O que existe hoje
 
@@ -154,6 +155,11 @@ Quatro decisões que o código materializa:
 | `src/features/sports/components/eixos.tsx` | Os seis eixos em barras, usado pela pessoa e pelo esporte |
 | `historicoDeSubmissoes()` em `features/quiz/queries.ts` | A leitura para a qual o índice da migration 003 existe |
 | `perfilCompleto()` em `features/auth/queries.ts` | Nome, cidade e ano — o join que o cabeçalho não paga |
+
+Na #71 esta tabela virou história: as páginas de esporte deram lugar a `/esportes` (com
+redirecionamento permanente), o histórico saiu do perfil para `/resultados`
+(`features/quiz/seus-resultados.ts`), o perfil passou a ler `perfilDaConta()`, e `eixos.tsx`,
+`historicoDeSubmissoes()` e `perfilCompleto()` foram removidos.
 
 Três decisões deste par de telas:
 

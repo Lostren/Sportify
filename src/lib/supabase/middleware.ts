@@ -11,8 +11,11 @@ import { supabaseEnv } from './env'
 /**
  * Rotas que exigem sessão. Prefixos: `/perfil` cobre `/perfil/editar`.
  *
- * `/esporte/[slug]` fica de fora de propósito — a página de detalhe é pública e
- * indexável (Fase 4), e é ela que dá ao produto alguma superfície de busca.
+ * A home (`ROTA_DA_PAGINA_INICIAL`) também exige, e fica de fora desta lista só porque tem
+ * regra própria em `updateSession`: sem sessão ela leva à landing, e não ao cadastro.
+ *
+ * `/esportes` fica de fora de propósito — a lista é pública e indexável, e é ela que dá ao
+ * produto alguma superfície de busca desde que as páginas de cada esporte saíram (#71, D26).
  *
  * `/comunidade` entra inteira. Grupo é aberto para quem tem conta, não para quem não
  * tem (decisão A, §8): todas as policies da migration 010 comparam com `auth.uid()`,
@@ -21,6 +24,7 @@ import { supabaseEnv } from './env'
 const ROTAS_PRIVADAS = [
   '/quiz',
   '/resultado',
+  '/resultados',
   '/perfil',
   ROTA_DA_COMUNIDADE,
   ROTA_DA_NOVA_SENHA,
@@ -98,6 +102,20 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname, search } = request.nextUrl
 
+  // A home é privada, mas sem sessão vai para a landing, e não para o cadastro como as outras
+  // rotas privadas: `/inicio` é o endereço do logo, e quem toca no logo sem conta está
+  // procurando a porta de entrada do site, não uma tela que pediu conta. Com sessão, ela só
+  // renderiza para quem tem resultado — a regra única de página inicial decide, e quem não
+  // tem vai para o quiz.
+  if (pathname === ROTA_DA_PAGINA_INICIAL) {
+    if (!user) return redirecionarPara(request, '/', response)
+
+    const inicial = await paginaInicial(supabase, user.id)
+    return inicial === ROTA_DA_PAGINA_INICIAL
+      ? response
+      : redirecionarPara(request, inicial, response)
+  }
+
   if (!user && combina(pathname, ROTAS_PRIVADAS)) {
     // Para o cadastro, e não para a tela de entrar (D06 do plano de UX): quem chega a uma
     // tela que exige conta vindo de uma página pública, na maioria das vezes, ainda não
@@ -112,15 +130,11 @@ export async function updateSession(request: NextRequest) {
     return redirecionarPreservandoCookies(destino, response)
   }
 
-  // A consulta da página inicial só acontece nestes dois ramos, que são raros: quem abre
-  // uma tela de entrada já tendo sessão, ou quem clica no logo. Nas demais navegações o
-  // middleware continua custando só o `getUser`.
+  // A consulta da página inicial só acontece aqui e na home, acima: quem abre uma tela de
+  // entrada já tendo sessão, ou quem abre a home. Nas demais navegações o middleware continua
+  // custando só o `getUser`.
   if (user && combina(pathname, ROTAS_DE_ENTRADA)) {
     return redirecionarPara(request, await paginaInicial(supabase, user.id), response)
-  }
-
-  if (pathname === ROTA_DA_PAGINA_INICIAL) {
-    return redirecionarPara(request, user ? await paginaInicial(supabase, user.id) : '/', response)
   }
 
   return response

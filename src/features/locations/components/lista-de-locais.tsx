@@ -1,85 +1,57 @@
-import Link from 'next/link'
-
-import { ROTA_DO_GRUPO_NOVO } from '@/features/community/rotas'
+import { cn } from '@/lib/cn'
 
 import { distanciaEscrita } from '../domain/distancia'
 import type { LocalProximo } from '../queries'
-
-/** Público é de graça, e para quem vai começar isso é o primeiro filtro. */
-const RAMO: Record<string, { rotulo: string; descricao: string }> = {
-  publico: { rotulo: 'Público', descricao: 'equipamento ou programa público, de graça' },
-  estabelecimento: { rotulo: 'Estabelecimento', descricao: 'empresa, em geral paga' },
-}
+import { tipoDoLocal } from '../tipo'
 
 /**
- * Os locais em ordem de distância.
+ * Os locais em ordem de distância, no card do design (W2-L01), que é o mesmo dos grupos da
+ * Comunidade: em cima o tipo e a distância, no meio o nome, embaixo o endereço e o horário.
  *
  * A distância vai em texto, não só na ordem: "1,2 km" é a informação que decide, e ordem
- * sozinha não diz o quanto. O ramo entra como texto, e não como cor ou ícone, pelo mesmo
+ * sozinha não diz o quanto. O tipo entra como texto, e não só como o ponto colorido, pelo mesmo
  * motivo — é o que responde "vou ter que pagar?".
+ *
+ * O que falta não some: "Endereço a confirmar" diz que a base ainda não tem o dado, em vez de
+ * deixar a pessoa achando que o card está quebrado. "Site" e "Criar grupo" saíram do card no
+ * design (TEXTOS-DIVERGENTES).
  */
 export function ListaDeLocais({ locais }: { locais: LocalProximo[] }) {
   return (
-    <ul className="space-y-3">
+    <ol aria-label="Locais, do mais perto ao mais longe" className="flex flex-col gap-2.5">
       {locais.map((local) => {
-        const ramo = RAMO[local.kind]
+        const tipo = tipoDoLocal(local.kind)
         return (
           <li
             key={local.id}
-            className="border-border bg-surface-raised space-y-2 rounded-2xl border p-5"
+            className="bg-surface-raised-2 text-text-1 flex min-h-30 flex-col justify-center gap-7 rounded-[26px] px-4 py-3.5"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="text-base font-bold tracking-tight">{local.name}</h3>
-              <p className="text-text-2 text-sm">
+            <p className="text-text-3 flex items-center justify-between gap-3 text-xs">
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden="true" className={cn('rounded-pill size-1.5', tipo.ponto)} />
+                {tipo.rotulo}
+              </span>
+              <span className="shrink-0">
                 <span className="sr-only">Distância: </span>
                 {distanciaEscrita(local.distance_meters)}
-              </p>
-            </div>
+              </span>
+            </p>
 
-            {ramo ? (
-              <p className="text-text-3 text-xs">
-                <span className="border-border rounded-full border px-2 py-0.5">{ramo.rotulo}</span>
-                <span className="ml-2">{ramo.descricao}</span>
-              </p>
-            ) : null}
+            <h3 className="text-[22px] leading-[1.2] font-medium tracking-[-0.03em]">
+              {local.name}
+            </h3>
 
-            {local.address ? <p className="text-text-2 text-sm">{local.address}</p> : null}
-            {local.opening_hours ? (
-              <p className="text-text-3 text-sm">{local.opening_hours}</p>
-            ) : null}
-
-            <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {local.website ? (
-                <a
-                  href={local.website}
-                  className="text-accent focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  Site do local
-                  <span className="sr-only"> ({local.name}, abre em nova aba)</span>
-                </a>
-              ) : null}
-
-              {/* O cruzamento da v2 com a v3: a base de locais é o que nenhum
-                  concorrente genérico copia, e é aqui que ela vira comunidade. O local
-                  viaja na URL e o formulário já abre com o esporte e a cidade dele —
-                  a action confere os três antes de gravar (migration 010, decisão B).
-
-                  A tela é pública e `/comunidade/novo` não: quem não tem sessão vai
-                  parar no cadastro com `?proximo=` e volta para cá depois. É o funil certo
-                  — criar grupo é exatamente a hora de ter conta. */}
-              <Link
-                href={`${ROTA_DO_GRUPO_NOVO}?local=${local.id}`}
-                className="text-text-2 hover:text-text-1 focus-visible:outline-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                Criar grupo aqui
-                <span className="sr-only"> (em {local.name})</span>
-              </Link>
+            <p className="text-text-3 flex items-start justify-between gap-3 text-[11px]">
+              <span className="min-w-0 truncate">{local.address || 'Endereço a confirmar'}</span>
+              {/* O horário da base pode ser longo ("TER e QUI 7h05–9h15 e 14h10–17h…"): ele
+                  quebra linha no canto dele, em vez de empurrar o endereço para fora. */}
+              <span className="max-w-1/2 shrink-0 text-right">
+                {local.opening_hours || 'Horário a confirmar'}
+              </span>
             </p>
           </li>
         )
       })}
-    </ul>
+    </ol>
   )
 }

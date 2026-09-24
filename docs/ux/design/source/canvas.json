@@ -1,0 +1,1031 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Artboard-sti8.dc.html": {
+      "h": 600,
+      "page": "home",
+      "title": "Artboard 2",
+      "w": 800,
+      "x": -930,
+      "y": 645
+    },
+    "Comunidade-carregando.dc.html": {
+      "h": 1004,
+      "page": "comunidade",
+      "title": "6 · Carregando",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Comunidade-dobra.dc.html": {
+      "h": 844,
+      "page": "comunidade",
+      "title": "2 · Pessoa sem grupos · primeira dobra",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Comunidade-erro.dc.html": {
+      "h": 630,
+      "page": "comunidade",
+      "title": "7 · Erro ao carregar",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Comunidade-filtroAberto.dc.html": {
+      "h": 844,
+      "page": "comunidade",
+      "title": "9 · Filtro de esporte aberto",
+      "w": 390,
+      "x": 4230,
+      "y": 0
+    },
+    "Comunidade-filtros.dc.html": {
+      "h": 584,
+      "page": "comunidade",
+      "title": "8 · Vazio com cidade e nível",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "Comunidade-lancamento.dc.html": {
+      "h": 868,
+      "page": "comunidade",
+      "title": "5 · Lançamento: nenhum grupo",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Comunidade-semSeus.dc.html": {
+      "h": 879,
+      "page": "comunidade",
+      "title": "2 · Com grupos, pessoa sem grupos",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Comunidade-soSeus.dc.html": {
+      "h": 818,
+      "page": "comunidade",
+      "title": "4 · Só os grupos da pessoa no esporte",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Comunidade-vazio.dc.html": {
+      "h": 818,
+      "page": "comunidade",
+      "title": "3 · Filtro vazio (Surf sem grupos)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Comunidade.dc.html": {
+      "h": 1190,
+      "is_interactive": true,
+      "page": "comunidade",
+      "title": "1 · Com grupos, os da pessoa em cima (protótipo)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Confirmacao-email.dc.html": {
+      "h": 560,
+      "title": "7 · Confirmação por e-mail (desligada hoje)",
+      "w": 360,
+      "x": 2640,
+      "y": 0
+    },
+    "Email-ja-cadastrado.dc.html": {
+      "h": 780,
+      "title": "3 · E-mail já cadastrado",
+      "w": 360,
+      "x": 1320,
+      "y": 0
+    },
+    "Enviando.dc.html": {
+      "h": 700,
+      "title": "5 · Enviando",
+      "w": 360,
+      "x": 2200,
+      "y": 0
+    },
+    "Erro-de-rede.dc.html": {
+      "h": 780,
+      "title": "4 · Erro de rede ou do serviço",
+      "w": 360,
+      "x": 1760,
+      "y": 0
+    },
+    "Esportes-abertoMeio.dc.html": {
+      "h": 1486,
+      "page": "esportes",
+      "title": "2 · Vôlei aberto (com motivo), rolado até ele",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Esportes-abertoMenos.dc.html": {
+      "h": 1356,
+      "page": "esportes",
+      "title": "2b · Musculação aberta (combina menos)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Esportes-carregando.dc.html": {
+      "h": 982,
+      "page": "esportes",
+      "title": "5 · Carregando",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Esportes-chegada.dc.html": {
+      "h": 1334,
+      "page": "esportes",
+      "title": "3 · Chegada por Conhecer Yoga (esporte ativo)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Esportes-erro.dc.html": {
+      "h": 1939,
+      "page": "esportes",
+      "title": "6 · Erro ao ler o resultado (ordem alfabética)",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Esportes-foraAberto.dc.html": {
+      "h": 1377,
+      "page": "esportes",
+      "title": "4 · Surf ficou de fora, aberto",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Esportes-semMar.dc.html": {
+      "h": 2091,
+      "page": "esportes",
+      "title": "1b · Fechada, com os que ficaram de fora no fim",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Esportes.dc.html": {
+      "h": 2091,
+      "is_interactive": true,
+      "page": "esportes",
+      "title": "1 · Fechada (protótipo: abra e troque)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Home-carregando.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "6 · Carregando",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Home-dobra.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "1 · Primeira visita · primeira dobra",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Home-erro-parcial.dc.html": {
+      "h": 2041,
+      "page": "home",
+      "title": "7b · Troca falhou e contagem de grupos falhou",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "Home-erro.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "7 · Resultado não carregou",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Home-lista.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "3b · Lista \"Trocar esporte\" aberta",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Home-refeito.dc.html": {
+      "h": 2010,
+      "page": "home",
+      "title": "4 · Depois de refazer o quiz",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Home-trocado.dc.html": {
+      "h": 1990,
+      "page": "home",
+      "title": "3 · Esporte trocado pela pessoa (Yoga)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Home-volta.dc.html": {
+      "h": 2069,
+      "page": "home",
+      "title": "2 · Volta dias depois (com grupos e localização)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Home.dc.html": {
+      "h": 1990,
+      "is_interactive": true,
+      "page": "home",
+      "title": "Protótipo · primeira visita (troque o esporte)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Locais-carregando.dc.html": {
+      "h": 1239,
+      "page": "locais",
+      "title": "12 · Carregando",
+      "w": 390,
+      "x": 4700,
+      "y": 0
+    },
+    "Locais-cepFora.dc.html": {
+      "h": 792,
+      "page": "locais",
+      "title": "10 · CEP fora da área",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "Locais-cepGuardado.dc.html": {
+      "h": 1698,
+      "page": "locais",
+      "title": "2 e 6 · Com CEP guardado, lista completa",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Locais-cepInvalido.dc.html": {
+      "h": 712,
+      "page": "locais",
+      "title": "9 · CEP inválido",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Locais-erro.dc.html": {
+      "h": 778,
+      "page": "locais",
+      "title": "13 · Erro do sistema",
+      "w": 390,
+      "x": 5170,
+      "y": 0
+    },
+    "Locais-foraLoc.dc.html": {
+      "h": 767,
+      "page": "locais",
+      "title": "5 · Localização fora da área",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Locais-localizacao.dc.html": {
+      "h": 1703,
+      "page": "locais",
+      "title": "6 e 8 · Pela localização, cobertura incompleta",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Locais-mapa.dc.html": {
+      "h": 844,
+      "page": "locais",
+      "title": "6b · Mapa em tela cheia, com carrossel",
+      "w": 390,
+      "x": 5640,
+      "y": 0
+    },
+    "Locais-negada.dc.html": {
+      "h": 727,
+      "page": "locais",
+      "title": "4 · Localização negada",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Locais-nenhum.dc.html": {
+      "h": 845,
+      "page": "locais",
+      "title": "7 · Nenhum local no raio",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Locais-pedindo.dc.html": {
+      "h": 844,
+      "page": "locais",
+      "title": "3 · Pedindo a localização",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Locais-semLocais.dc.html": {
+      "h": 844,
+      "page": "locais",
+      "title": "11 · Esporte sem nenhum local (Surf)",
+      "w": 390,
+      "x": 4230,
+      "y": 0
+    },
+    "Locais.dc.html": {
+      "h": 731,
+      "is_interactive": true,
+      "page": "locais",
+      "title": "1 · Primeira visita, sem ponto de partida (protótipo)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 700,
+      "title": "1 · Vazio",
+      "w": 360,
+      "x": 0,
+      "y": 0
+    },
+    "Perfil-carregando.dc.html": {
+      "h": 566,
+      "page": "perfil",
+      "title": "1 · Carregando",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Perfil-editar.dc.html": {
+      "h": 702,
+      "page": "perfil",
+      "title": "4 · Editar",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Perfil-erroServico.dc.html": {
+      "h": 793,
+      "page": "perfil",
+      "title": "8 · Erro do serviço",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Perfil-falhaCarregar.dc.html": {
+      "h": 350,
+      "page": "perfil",
+      "title": "10 · Falha ao carregar",
+      "w": 390,
+      "x": 4230,
+      "y": 0
+    },
+    "Perfil-salvando.dc.html": {
+      "h": 702,
+      "page": "perfil",
+      "title": "6 · Salvando",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Perfil-salvo.dc.html": {
+      "h": 772,
+      "page": "perfil",
+      "title": "7 · Salvo",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Perfil-semCep.dc.html": {
+      "h": 655,
+      "page": "perfil",
+      "title": "3 · Ver, sem CEP",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Perfil-sessao.dc.html": {
+      "h": 871,
+      "page": "perfil",
+      "title": "9 · Sessão expirada ao salvar",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "Perfil-validacao.dc.html": {
+      "h": 812,
+      "page": "perfil",
+      "title": "5 · Validação",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Perfil.dc.html": {
+      "h": 673,
+      "is_interactive": true,
+      "page": "perfil",
+      "title": "2 · Ver, com CEP (protótipo: editar e salvar)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Quiz-enviando.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "5 · Enviando",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Quiz-falhaGravar.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "7b · Falha ao gravar",
+      "w": 390,
+      "x": 4230,
+      "y": 0
+    },
+    "Quiz-meio.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "2 · Meio do quiz, opção marcada",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Quiz-refazendo.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "8 · Refazendo o quiz",
+      "w": 390,
+      "x": 4700,
+      "y": 0
+    },
+    "Quiz-retomada.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "3 · Voltando depois de recarregar (pergunta 7)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Quiz-retomadaVoltou.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "3b · Retomada, voltou à pergunta 3",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Quiz-semConexao.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "7 · Sem conexão no envio",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "Quiz-sessao.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "6 · Sessão expirada no envio",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Quiz-ultima.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "4 · Última pergunta",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Quiz-voltouMeio.dc.html": {
+      "h": 844,
+      "page": "quiz",
+      "title": "2b · Voltou: a resposta anterior continua marcada",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Quiz.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "quiz",
+      "title": "1 · Primeira pergunta (protótipo)",
+      "w": 390,
+      "x": 5,
+      "y": 0
+    },
+    "Resultado-2-ativo.dc.html": {
+      "h": 844,
+      "page": "resultado",
+      "title": "2º no centro, depois de arrastar",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Resultado-aberto-1.dc.html": {
+      "h": 1740,
+      "page": "resultado",
+      "title": "Card aberto · 1º Surf",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Resultado-aberto-2.dc.html": {
+      "h": 1740,
+      "page": "resultado",
+      "title": "Card aberto · passou para o 2º",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Resultado-aberto-3.dc.html": {
+      "h": 1740,
+      "page": "resultado",
+      "title": "Card aberto · 3º",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Resultado-dobra.dc.html": {
+      "h": 844,
+      "page": "resultado",
+      "title": "1 · Primeira dobra (844 px)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Resultado-imersivo-2.dc.html": {
+      "h": 844,
+      "page": "resultado",
+      "title": "V2 · Trocou para o 2º",
+      "w": 390,
+      "x": 1410,
+      "y": 2380
+    },
+    "Resultado-imersivo-fundo.dc.html": {
+      "h": 844,
+      "page": "resultado",
+      "title": "V2 · Mais rolado: Conheça o esporte",
+      "w": 390,
+      "x": 940,
+      "y": 2380
+    },
+    "Resultado-imersivo-rolado.dc.html": {
+      "h": 844,
+      "page": "resultado",
+      "title": "V2 · Rolado: o texto sobe sobre a foto",
+      "w": 390,
+      "x": 470,
+      "y": 2380
+    },
+    "Resultado-imersivo.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "resultado",
+      "title": "V2 · Protótipo: primeira tela (troque, role, feche)",
+      "w": 390,
+      "x": 0,
+      "y": 2380
+    },
+    "Resultado.dc.html": {
+      "h": 1740,
+      "is_interactive": true,
+      "page": "resultado",
+      "title": "Protótipo · tela inteira (arraste, toque, abra)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "SeusResultados-carregando.dc.html": {
+      "h": 495,
+      "page": "seus-resultados",
+      "title": "4 · Carregando",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "SeusResultados-erro.dc.html": {
+      "h": 449,
+      "page": "seus-resultados",
+      "title": "5 · Erro ao ler os resultados",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "SeusResultados-nenhum.dc.html": {
+      "h": 316,
+      "page": "seus-resultados",
+      "title": "6 · Nenhum resultado",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "SeusResultados-trocado.dc.html": {
+      "h": 825,
+      "page": "seus-resultados",
+      "title": "3 · Vários, esporte ativo trocado",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "SeusResultados-um.dc.html": {
+      "h": 578,
+      "page": "seus-resultados",
+      "title": "1 · Um resultado",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "SeusResultados-umTrocado.dc.html": {
+      "h": 631,
+      "page": "seus-resultados",
+      "title": "3b · Um resultado, esporte ativo trocado",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "SeusResultados.dc.html": {
+      "h": 751,
+      "page": "seus-resultados",
+      "title": "2 · Vários resultados",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Validacao.dc.html": {
+      "h": 820,
+      "title": "2 · Validação por campo",
+      "w": 360,
+      "x": 880,
+      "y": 0
+    },
+    "Vazio-com-destino.dc.html": {
+      "h": 720,
+      "title": "1b · Vazio, vindo de página pública",
+      "w": 360,
+      "x": 440,
+      "y": 0
+    },
+    "Home-ticket.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "8 · Buddy Ticket aberto",
+      "w": 390,
+      "x": 4230,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-09-22T18:42:43Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "quiz",
+    "view": "canvas"
+  },
+  "notes": {
+    "com_notas": {
+      "fill": "gray",
+      "page": "comunidade",
+      "text": "Notas\n· Filtros numa barra de vidro sobre a foto: esporte, cidade e nível (cada um com ícone e seta) e o botão branco \"Buscar\". Cada um abre a própria lista, uma por vez; Esc ou tocar fora fecha. Sem opção, mostra o nome do filtro; com opção, só o valor (sem o ícone, para caber). Os filtros aplicam ao escolher; \"Buscar\" fecha a lista e leva aos resultados. O de esporte não muda o esporte ativo (D15).\n· Filtros aplicam ao mudar; o botão \"Filtrar\" fica só para quando não houver JavaScript.\n· Cards: no topo o nível e o esporte (pequenos, em cinza); no centro só o nome do grupo; embaixo o local e o dia com horário. Só o nome é link.\n· Nomes de grupos, locais e contagens são marcadores.\n· O estado 5 precisa de uma contagem sem filtro que o código ainda não faz.",
+      "w": 380,
+      "x": 0,
+      "y": 1680
+    },
+    "com_titulo": {
+      "kind": "title1",
+      "maxW": 4620,
+      "page": "comunidade",
+      "text": "Comunidade · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "esp_notas": {
+      "fill": "gray",
+      "page": "esportes",
+      "text": "Notas\n· Uma lista só, na ordem do ranking; os três primeiros têm linha maior e fundo branco. Um aberto por vez: abrir rola até o topo dele e leva o foco ao conteúdo (salto imediato com \"reduzir movimento\").\n· Os quadros 2, 2b, 3 e 4 mostram a tela já rolada até o esporte aberto.\n· 1b e 4 usam o cenário de quem disse que praia ou mar não fazem parte da rotina: Surf, Kitesurf, Skimboard e Stand Up Paddle vão para o fim, marcados \"Fora\", sem porcentagem.\n· As barras dos eixos são ilustrativas: os valores reais vêm do catálogo. A cor do esporte entra só como acento fino (filete e borda do marcador).\n· Frase curta, descrição, benefícios, curiosidade e como começar estão marcados, exceto o exemplo real do Vôlei. História: \"a escrever\", sem fatos inventados.\n· Sem botão \"Tornar meu esporte\" e sem botão verde.",
+      "w": 400,
+      "x": 0,
+      "y": 2180
+    },
+    "esp_titulo": {
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "esportes",
+      "text": "Todos os esportes · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "estado6": {
+      "fill": "green",
+      "text": "6 · Depois do cadastro\nSem tela de sucesso. A conta nasce ativa e a pessoa vai direto para a pergunta 1 de 10 do quiz, ou para o destino guardado se veio de outra tela (D10, D31). A transição não pode parecer erro nem recarregamento em branco: o quiz dá as boas-vindas.",
+      "w": 340,
+      "x": 0,
+      "y": 940
+    },
+    "estado8": {
+      "fill": "blue",
+      "text": "8 · Já com sessão\nA pessoa não vê esta tela: vai para a home, se já tem resultado, ou para o quiz, se não tem.",
+      "w": 340,
+      "x": 420,
+      "y": 940
+    },
+    "home_notas": {
+      "fill": "gray",
+      "page": "home",
+      "text": "Notas\n· Estado 5 (esporte sem grupos) é o padrão da primeira visita e do esporte trocado: \"Nenhum grupo de <esporte> ainda · Criar o primeiro\".\n· Os esportes tirados por exigirem mar não aparecem na lista de troca porque, neste exemplo, o 1º lugar é Surf. Quando houver exclusão, eles entram no fim da lista, sem porcentagem, com o motivo.\n· Só o local do Buddy Ticket de Surf vem do produto (fictício de propósito). Os outros estão como [Local do Buddy Ticket].\n· Nome, data e porcentagens ficam como [Nome], [data] e <N>%.\n· Onde praticar: sem localização, o quadro tracejado pede a localização (no protótipo, simula a espera e mostra a lista). Com localização (quadro 2), os três locais mais perto, com nome e distância. \"Ver todos\" leva para Onde praticar.",
+      "w": 380,
+      "x": 0,
+      "y": 2520
+    },
+    "home_titulo": {
+      "kind": "title1",
+      "maxW": 4150,
+      "page": "home",
+      "text": "Home · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "loc_notas": {
+      "fill": "gray",
+      "page": "locais",
+      "text": "Notas\n· Protótipo: \"Ver perto de mim\" simula a espera e lista pela localização. No CEP, 8 números que começam com 290/291 listam; menos de 8 dão erro; outros caem em \"fora da área\". O raio alterna 5/15 km.\n· Outros avisos de cobertura (mesma caixa tracejada): \"Ainda não terminamos de mapear <esporte> em <cidade>, então pode haver local que não está aqui.\" · \"Ainda não pesquisamos <esporte> em <cidade>. O que aparece aqui pode estar incompleto.\" · \"Procuramos <esporte> em <cidade> e não encontramos nenhum local. Se você conhece um, escreva para a gente.\"\n· Mapa ilustrativo: fundo claro, você em preto, público em verde, estabelecimento em azul (as mesmas cores das pílulas). A lista vem depois dele no layout, mas é o que o leitor de tela lê; o mapa é uma imagem com rótulo.\n· Nomes, endereços e horários são marcadores.\n· Mapa em tela cheia: o botão no canto do mapa amplia para a tela toda. A lista vira um carrossel embaixo (o card do centro mostra o nome e a distância; os laterais ficam inclinados). Tocar num pino leva ao card dele; a seta ou Esc voltam. Sem fotos dos locais ainda: o card mostra [Foto do local].",
+      "w": 400,
+      "x": 0,
+      "y": 2080
+    },
+    "loc_titulo": {
+      "kind": "title1",
+      "maxW": 6030,
+      "page": "locais",
+      "text": "Onde praticar · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "mensagens": {
+      "fill": "gray",
+      "text": "Outras mensagens gerais (mesmo componente do estado 4):\n· Escolha uma senha mais forte.\n· Esse e-mail não parece válido.\n· Muitas tentativas seguidas. Espere um minuto e tente de novo.\n· O cadastro está temporariamente fechado.\n· Não foi possível criar a conta agora. Tente de novo em instantes.",
+      "w": 360,
+      "x": 1760,
+      "y": 940
+    },
+    "pf_notas": {
+      "fill": "gray",
+      "page": "perfil",
+      "text": "Notas\n· Só nome, e-mail (só leitura) e CEP opcional. Sem ano de nascimento, cidade, bairro, senha ou excluir conta.\n· \"Perfil\" na moldura fica preenchido e com aria-current nesta tela. Nas outras telas, o \"Perfil\" da moldura agora leva para cá.\n· A confirmação \"Perfil salvo.\" é anunciada sem interromper (status); os erros, como alerta.\n· Nome, e-mail e datas são marcadores.",
+      "w": 380,
+      "x": 0,
+      "y": 980
+    },
+    "pf_titulo": {
+      "kind": "title1",
+      "maxW": 4620,
+      "page": "perfil",
+      "text": "Perfil · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "quiz_notas": {
+      "fill": "gray",
+      "page": "quiz",
+      "text": "Notas\n· Uma pergunta por vez: emoji, enunciado como título visual (o \"Quiz do Sportify\" existe só para leitor de tela) e a frase de apoio. Ao trocar de pergunta, o foco vai para o enunciado.\n· Opções como cartões inteiros tocáveis (role radio). A escolhida ganha fundo branco, borda preta e a marca com check, não só cor.\n· \"Avançar\" só libera depois de escolher; não avança sozinho. Na 10ª vira \"Ver meu resultado\", que leva direto ao Resultado (sucesso não tem tela).\n· Sessão expirada: \"Entrar\" é a única ação principal; \"Ver meu resultado\" fica desabilitado.\n· Retomada e Refazendo são avisos informativos, sem cara de erro. Nada de \"tem certeza que quer sair?\", cronômetro, prévia de esportes ou links para comunidade e locais.",
+      "w": 400,
+      "x": 0,
+      "y": 1000
+    },
+    "quiz_titulo": {
+      "kind": "title1",
+      "maxW": 5090,
+      "page": "quiz",
+      "text": "Quiz · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "res_conteudo": {
+      "fill": "gray",
+      "page": "resultado",
+      "text": "Conteúdo de exemplo\nSó o Surf tem texto de verdade (frase, porquê e história). Escalada e Corrida mostram o espaço para textos a escrever. As cores e os emojis de Escalada, Corrida e 4º a 8º são provisórios: use as cores reais do catálogo. As porcentagens ficam como <N>%.",
+      "w": 360,
+      "x": 1410,
+      "y": 1820
+    },
+    "res_titulo": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "resultado",
+      "text": "Resultado · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "res_trocar": {
+      "fill": "green",
+      "page": "resultado",
+      "text": "Trocar e abrir\n· Arrastar para os lados troca o card do centro.\n· Tocar num card lateral traz ele para o centro, sem abrir.\n· Tocar no card do centro, ou em \"Por que combina\", abre.\n· Os marcadores 1º 2º 3º também trocam, e dizem qual está ativo.\n· Teclado: setas trocam, Enter ou Espaço abrem, Esc fecha.\n· Leitor de tela: lista de três, e o card ativo é anunciado ao trocar.\n· Reduzir movimento: sem animação de deslizar.",
+      "w": 360,
+      "x": 0,
+      "y": 1820
+    },
+    "res_v2_notas": {
+      "fill": "gray",
+      "page": "resultado",
+      "text": "Versão 2 do card aberto\n· A foto ocupa a tela toda e fica parada; por cima dela, uma camada #000000 a 25%, e o texto rola por cima das duas.\n· A troca de esporte fica fixa no topo, ao centro; o fechar vira um círculo à esquerda. Trocar de esporte volta o texto ao topo.\n· Arrastar para os lados e Esc continuam valendo.\n· Para abrir a v2 a partir da pilha, use a prop \"abrirComo: imersivo\" no Resultado; o quadro 1 da v2 já vem assim.",
+      "w": 380,
+      "x": 1880,
+      "y": 2380
+    },
+    "res_v2_titulo": {
+      "kind": "title1",
+      "maxW": 2000,
+      "page": "resultado",
+      "text": "Card aberto · versão 2 (foto em tela cheia)",
+      "w": 240,
+      "x": 0,
+      "y": 2240
+    },
+    "sr_notas": {
+      "fill": "gray",
+      "page": "seus-resultados",
+      "text": "Notas\n· Cada item é um link só (o card inteiro) e abre o Resultado daquela data. O nome acessível diz a data e o 1º lugar.\n· As datas são exemplos do formato: sem ano no ano corrente, com ano nos anteriores. Porcentagens como <N>%.\n· O 1º lugar se repete (Surf, Surf) e depois muda (Ciclismo, Corrida); a lista não comenta a diferença.\n· Se a leitura continuar limitada a 20, entra \"Mostrando os 20 mais recentes.\" no fim da lista.",
+      "w": 380,
+      "x": 0,
+      "y": 920
+    },
+    "sr_titulo": {
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "seus-resultados",
+      "text": "Seus resultados · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titulo": {
+      "kind": "title1",
+      "text": "Criar conta · Sportify",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Vazio-com-destino.dc.html",
+    "Validacao.dc.html",
+    "Email-ja-cadastrado.dc.html",
+    "Erro-de-rede.dc.html",
+    "Enviando.dc.html",
+    "Confirmacao-email.dc.html",
+    "Resultado-dobra.dc.html",
+    "Resultado.dc.html",
+    "Resultado-2-ativo.dc.html",
+    "Resultado-aberto-1.dc.html",
+    "Resultado-aberto-2.dc.html",
+    "Resultado-aberto-3.dc.html",
+    "Resultado-imersivo.dc.html",
+    "Resultado-imersivo-rolado.dc.html",
+    "Resultado-imersivo-fundo.dc.html",
+    "Resultado-imersivo-2.dc.html",
+    "Comunidade-dobra.dc.html",
+    "Comunidade.dc.html",
+    "Comunidade-semSeus.dc.html",
+    "Comunidade-vazio.dc.html",
+    "Comunidade-soSeus.dc.html",
+    "Comunidade-lancamento.dc.html",
+    "Comunidade-carregando.dc.html",
+    "Comunidade-erro.dc.html",
+    "Comunidade-filtros.dc.html",
+    "Comunidade-filtroAberto.dc.html",
+    "Locais.dc.html",
+    "Locais-cepGuardado.dc.html",
+    "Locais-pedindo.dc.html",
+    "Locais-negada.dc.html",
+    "Locais-foraLoc.dc.html",
+    "Locais-localizacao.dc.html",
+    "Locais-mapa.dc.html",
+    "Locais-nenhum.dc.html",
+    "Locais-cepInvalido.dc.html",
+    "Locais-cepFora.dc.html",
+    "Locais-semLocais.dc.html",
+    "Locais-carregando.dc.html",
+    "Locais-erro.dc.html",
+    "SeusResultados-um.dc.html",
+    "SeusResultados.dc.html",
+    "SeusResultados-trocado.dc.html",
+    "SeusResultados-umTrocado.dc.html",
+    "SeusResultados-carregando.dc.html",
+    "SeusResultados-erro.dc.html",
+    "SeusResultados-nenhum.dc.html",
+    "Perfil-carregando.dc.html",
+    "Perfil.dc.html",
+    "Perfil-semCep.dc.html",
+    "Perfil-editar.dc.html",
+    "Perfil-validacao.dc.html",
+    "Perfil-salvando.dc.html",
+    "Perfil-salvo.dc.html",
+    "Perfil-erroServico.dc.html",
+    "Perfil-sessao.dc.html",
+    "Perfil-falhaCarregar.dc.html",
+    "Esportes.dc.html",
+    "Esportes-abertoMeio.dc.html",
+    "Esportes-abertoMenos.dc.html",
+    "Esportes-chegada.dc.html",
+    "Esportes-semMar.dc.html",
+    "Esportes-foraAberto.dc.html",
+    "Esportes-carregando.dc.html",
+    "Esportes-erro.dc.html",
+    "Home-dobra.dc.html",
+    "Home.dc.html",
+    "Home-volta.dc.html",
+    "Home-trocado.dc.html",
+    "Home-lista.dc.html",
+    "Home-refeito.dc.html",
+    "Home-carregando.dc.html",
+    "Home-erro.dc.html",
+    "Home-erro-parcial.dc.html",
+    "Artboard-sti8.dc.html",
+    "Quiz.dc.html",
+    "Quiz-meio.dc.html",
+    "Quiz-voltouMeio.dc.html",
+    "Quiz-retomada.dc.html",
+    "Quiz-retomadaVoltou.dc.html",
+    "Quiz-ultima.dc.html",
+    "Quiz-enviando.dc.html",
+    "Quiz-sessao.dc.html",
+    "Quiz-semConexao.dc.html",
+    "Quiz-falhaGravar.dc.html",
+    "Quiz-refazendo.dc.html",
+    "Home-ticket.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "cadastro",
+      "name": "Cadastro"
+    },
+    {
+      "id": "quiz",
+      "name": "Quiz"
+    },
+    {
+      "id": "resultado",
+      "name": "Resultado"
+    },
+    {
+      "id": "home",
+      "name": "Home"
+    },
+    {
+      "id": "comunidade",
+      "name": "Comunidade"
+    },
+    {
+      "id": "locais",
+      "name": "Onde praticar"
+    },
+    {
+      "id": "seus-resultados",
+      "name": "Seus resultados"
+    },
+    {
+      "id": "perfil",
+      "name": "Perfil"
+    },
+    {
+      "id": "esportes",
+      "name": "Todos os esportes"
+    }
+  ],
+  "title": "Criar conta · Sportify"
+}

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Comunidade · Sportify</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f6f6f3;color:#111311;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#111311}a:hover{color:#3a3f3a}
+button,select{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #111311;outline-offset:3px}
+select:focus-visible{outline:none}
+.claro:focus-visible{outline-color:#ffffff}
+@media (max-width: 379px){.fx-ico{display:none}}
+label:focus-within{box-shadow:0 0 0 3px #111311}
+@keyframes pulsar{0%,100%{opacity:1}50%{opacity:0.55}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</helmet>
+<div style="width: 100%; min-width: 360px; box-sizing: border-box; background: #f6f6f3; overflow-x: hidden; position: relative;">
+<div style="display: flex; flex-direction: column; padding: 8px 0 56px;">
+
+<section aria-label="Comunidade" style="position: relative; display: flex; flex-direction: column; box-sizing: border-box; margin-top: -8px; padding: 8px 0 22px; color: #ffffff; min-height: 288px; height: 304px">
+<div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 0 0 36px 36px; overflow: hidden; background: #2a2c2a; height: 100%; bottom: 0px">
+<img src="/_blob/2b06a4905f245eeda0358fc550ee0b80" alt="" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 45%;">
+<span style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10, 12, 10, 0.5) 0%, rgba(10, 12, 10, 0.25) 45%, rgba(10, 12, 10, 0.55) 100%);"></span>
+</div>
+<header style="position: relative; display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 20px;">
+<a href="Home.dc.html" class="claro" aria-label="Sportify, ir para a home" style="display: flex; align-items: center; height: 44px; color: #ffffff; text-decoration: none; font-size: 20px; font-weight: 500; letter-spacing: -0.04em">Sportify</a>
+<a href="Perfil.dc.html" class="claro" style="display: flex; align-items: center; gap: 8px; padding: 0 16px 0 6px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500; padding-left: 4px; padding-top: 4px; padding-bottom: 4px"><span style="width: 28px; height: 28px; border-radius: 999px; background: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width: 12px; height: 12px"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span><span style="font-size: 13px; font-weight: 400">Perfil</span></a>
+</header>
+
+<div style="position: relative; display: flex; flex-direction: column; gap: 14px; padding: 14px 20px 0">
+<h1 style="margin: 0; font-size: 48px; line-height: 1.08; font-weight: 500; letter-spacing: -0.035em">Comunidade</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, 0.86)">Grupos de treino na Grande Vitória. Todos são abertos - não precisa de autorização para entrar.</p>
+</div>
+
+<sc-if value="{{temFiltro}}" hint-placeholder-val="{{ true }}">
+<div role="search" aria-label="Filtrar grupos" onKeyDown="{{teclasFiltro}}" style="position: relative; z-index: 5; margin: auto 20px 0; padding-top: 24px">
+<sc-if value="{{filtroAberto}}" hint-placeholder-val="{{ false }}"><button type="button" tabindex="-1" aria-label="Fechar lista" onClick="{{fecharFiltro}}" style="position: fixed; inset: 0; z-index: 1; padding: 0; border: none; background: transparent; cursor: default;"></button></sc-if>
+<div style="position: relative; z-index: 2; display: flex; align-items: center; gap: 0; box-sizing: border-box; padding: 4px 4px 4px 6px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.32); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); padding-left: 18px; background-color: #FFFFFF19; padding-top: 0px; padding-bottom: 0px; border-color: #FFFFFF2E; height: 68px">
+<sc-for list="{{filtros}}" as="f" hint-placeholder-count="3">
+<button type="button" class="claro" aria-haspopup="listbox" aria-expanded="{{f.expandido}}" aria-label="{{f.rotuloA11y}}" onClick="{{f.alternar}}" style="display: flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; height: 44px; padding: 0 6px; border: none; border-radius: 999px; background: {{f.fundo}}; color: #ffffff; text-align: left; cursor: pointer; transition: background 0.2s; width: 100%">
+<sc-if value="{{f.iconeBusca}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="fx-ico" style="flex-shrink: 0;"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></sc-if>
+<sc-if value="{{f.iconeLocal}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fx-ico" style="flex-shrink: 0;"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></sc-if>
+<sc-if value="{{f.iconeNivel}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="fx-ico" style="flex-shrink: 0;"><path d="M6 19v-4"></path><path d="M12 19V10"></path><path d="M18 19V5"></path></svg></sc-if>
+<span style="min-width: 0; font-size: 13px; font-weight: {{f.peso}}; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.texto}}</span>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; transform: rotate({{f.giro}}); transition: transform 0.2s;"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+</sc-for>
+
+</div>
+<sc-if value="{{filtroAberto}}" hint-placeholder-val="{{ false }}">
+<ul role="listbox" aria-label="{{listaTitulo}}" style="position: absolute; top: 62px; left: 0; right: 0; z-index: 3; display: flex; flex-direction: column; gap: 2px; max-height: 340px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; border-radius: 22px; background: #ffffff; box-shadow: 0 24px 48px -20px rgba(17, 19, 17, 0.35), 0 0 0 1px #e0e1db;">
+<sc-for list="{{opcoesAbertas}}" as="o" hint-placeholder-count="5">
+<li role="option" aria-selected="{{o.marcada}}">
+<button type="button" onClick="{{o.escolher}}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: none; border-radius: 16px; background: {{o.fundo}}; color: #111311; font-size: 15px; font-weight: {{o.peso}}; text-align: left; cursor: pointer;"><span>{{o.rotulo}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; opacity: {{o.check}};"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></button>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</div>
+</sc-if>
+</section>
+
+
+
+
+<sc-if value="{{carregando}}" hint-placeholder-val="{{ false }}">
+<div aria-busy="true" style="display: flex; flex-direction: column; gap: 10px; margin: 28px 20px 0;">
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;">Carregando os grupos…</p>
+<div style="width: 180px; height: 24px; border-radius: 8px; background: #e6e6e1; margin-bottom: 4px;"></div>
+<sc-for list="{{esqueletos}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;">
+<div style="display: flex; justify-content: space-between;"><span style="width: 88px; height: 28px; border-radius: 999px; background: #deded8;"></span><span style="width: 72px; height: 16px; border-radius: 6px; background: #deded8; align-self: center;"></span></div>
+<span style="width: 70%; height: 22px; border-radius: 8px; background: #d6d6d0;"></span>
+<span style="width: 55%; height: 14px; border-radius: 6px; background: #deded8;"></span>
+<span style="width: 45%; height: 14px; border-radius: 6px; background: #deded8;"></span>
+<span style="width: 132px; height: 28px; border-radius: 999px; background: #deded8;"></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{erro}}" hint-placeholder-val="{{ false }}">
+<section role="alert" style="display: flex; flex-direction: column; gap: 14px; margin: 28px 20px 0; padding: 24px 20px; border-radius: 28px; background: #ecece8;">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #111311; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"></path><path d="M3 21v-5h5"></path></svg></span>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500;">Não conseguimos carregar os grupos agora. Tente de novo em instantes.</p>
+<button type="button" style="align-self: flex-start; height: 48px; padding: 0 22px; border: none; border-radius: 999px; background: #111311; color: #ffffff; font-size: 15px; font-weight: 500; cursor: pointer;">Tentar de novo</button>
+</section>
+</sc-if>
+
+<sc-if value="{{lancamento}}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="comeco-titulo" style="display: flex; flex-direction: column; gap: 16px; margin: 24px 20px 0;">
+<div style="position: relative; height: 320px; border-radius: 32px; overflow: hidden; background: {{esporteAtivo.cor}};">
+<img src="{{esporteAtivo.foto}}" alt="" style="position: absolute; top: 0; left: 0; display: {{esporteAtivo.fotoDisplay}}; width: 100%; height: 100%; max-width: none; object-fit: cover;">
+<span style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 12, 10, 0.88) 0%, rgba(10, 12, 10, 0.45) 50%, rgba(10, 12, 10, 0.1) 100%);"></span>
+<span style="position: absolute; top: 14px; left: 14px; display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.26); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #ffffff; font-size: 12px;">Você chegou cedo</span>
+<h2 id="comeco-titulo" style="position: absolute; left: 20px; right: 20px; bottom: 20px; margin: 0; color: #ffffff; font-size: 30px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em;">Ainda não há nenhum grupo. O primeiro pode ser o seu.</h2>
+</div>
+<p style="margin: 0 4px; font-size: 15px; line-height: 1.5; color: #3a3f3a;">Quem cria vira administrador, e qualquer pessoa com conta entra depois, sem pedir autorização.</p>
+<a href="#criar-grupo" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 8px 8px 24px; box-sizing: border-box; border-radius: 999px; background: #111311; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 500;"><span>{{textoCriarAtivo}}</span><span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></a>
+</section>
+</sc-if>
+
+<sc-if value="{{temLista}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="lista-titulo" style="display: flex; flex-direction: column; gap: 12px; margin: 32px 20px 0;">
+<h2 id="lista-titulo" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em;">{{tituloLista}}</h2>
+<p aria-live="polite" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;">{{anuncio}}</p>
+
+<sc-if value="{{temGrupos}}" hint-placeholder-val="{{ true }}">
+<ul style="display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none;">
+<sc-for list="{{grupos}}" as="g" hint-placeholder-count="3">
+<li style="display: flex; flex-direction: column; gap: 28px; padding: 14px 16px; border-radius: 26px; background-color: #E7E7E4; color: #111311; height: 120px; justify-content: center">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: #6b6f6a;">
+<span>{{g.nivel}}</span>
+<span style="flex-shrink: 0;">{{g.esporte}}</span>
+</div>
+<h3 style="margin: 0;"><a href="#grupo" style="display: block; color: #111311; text-decoration: none; font-size: 22px; line-height: 1.2; font-weight: 500; letter-spacing: -0.03em;">{{g.nome}}</a></h3>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; color: #6b6f6a">
+<span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{g.onde}}</span>
+<span style="flex-shrink: 0;">{{g.quandoCurto}}</span>
+</div>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+
+<sc-if value="{{vazioEsporte}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 22px 20px 20px; border-radius: 28px; border: 1.5px dashed #b9bab3; background: #ffffff;">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 16px; background: {{esporteFiltro.cor}}; display: flex; align-items: center; justify-content: center; font-size: 24px;">{{esporteFiltro.emoji}}</span>
+<h3 style="margin: 0; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em;">Nenhum grupo de {{esporteFiltro.nome}} ainda.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3a3f3a;">O primeiro pode ser o seu. Quem cria vira administrador, e qualquer pessoa com conta entra depois, sem pedir autorização.</p>
+<a href="#criar-grupo" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; margin-top: 4px; padding: 6px 6px 6px 22px; box-sizing: border-box; border-radius: 999px; background: #111311; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 500;"><span>{{textoCriarFiltro}}</span><span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></a>
+<button type="button" onClick="{{verTodos}}" style="align-self: center; height: 44px; padding: 0 12px; border: none; background: transparent; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;">Ver grupos de outros esportes</button>
+</div>
+</sc-if>
+
+<sc-if value="{{soSeus}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 24px; background: #ecece8;">
+<p style="margin: 0; font-size: 15px; line-height: 1.5;">Além dos seus, ainda não há outros grupos de {{esporteFiltro.nome}}.</p>
+<button type="button" onClick="{{verTodos}}" style="align-self: flex-start; height: 44px; padding: 0; border: none; background: transparent; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;">Ver grupos de outros esportes</button>
+</div>
+</sc-if>
+
+<sc-if value="{{vazioFiltros}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 18px 20px; border-radius: 24px; background: #ecece8;">
+<p style="margin: 0; font-size: 15px; line-height: 1.5;">Nenhum grupo com esses filtros. Tente afrouxar um deles, ou crie o primeiro.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{criarSecundario}}" hint-placeholder-val="{{ true }}">
+<a href="#criar-grupo" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; margin-top: 8px; border-radius: 999px; border: 1.5px solid #111311; text-decoration: none; font-size: 15px; font-weight: 500;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Criar um grupo</a>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{temSeus}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="seus-titulo" style="display: flex; flex-direction: column; gap: 12px; margin: 28px 20px 0;">
+<h2 id="seus-titulo" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em;">Seus grupos</h2>
+<ul style="display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none;">
+<sc-for list="{{seus}}" as="g" hint-placeholder-count="2">
+<li style="display: flex; flex-direction: column; gap: 18px; padding: 14px 16px; border-radius: 26px; background-color: #E7E7E4; color: #111311;">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: #6b6f6a;">
+<span>{{g.nivel}}</span>
+<span style="flex-shrink: 0;">{{g.esporte}}</span>
+</div>
+<h3 style="margin: 0;"><a href="#grupo" style="display: block; color: #111311; text-decoration: none; font-size: 22px; line-height: 1.2; font-weight: 500; letter-spacing: -0.03em;">{{g.nome}}</a></h3>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: #6b6f6a;">
+<span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{g.onde}}</span>
+<span style="flex-shrink: 0;">{{g.quandoCurto}}</span>
+</div>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["comGrupos","semSeus","vazio","soSeus","lancamento","carregando","erro","filtros"],"default":"comGrupos"},"aberto":{"editor":"enum","options":["nenhum","esporte","cidade","nivel"],"default":"nenhum"},"accent":{"editor":"color","default":"#A6D900"},"$preview":{"width":390,"height":1577}}'>
+class Component extends DCLogic {
+  esportes() {
+    return {
+      'Surf': { emoji: '🏄', cor: '#1ABC9C', foto: '/_blob/16e47709c879ee0deb98c34261f76c8b' },
+      'Ciclismo': { emoji: '🚴', cor: '#8A8F88', foto: '/_blob/9ad20ef2361d938832ec01b6ad25e64e' },
+      'Escalada': { emoji: '🧗', cor: '#5FA3A0', foto: '/_blob/5a1ebc7bcebd34c52e2001ea34946f6d' },
+      'Natação': { emoji: '🏊', cor: '#3A86C8' },
+      'Corrida': { emoji: '🏃', cor: '#5363C9' },
+      'Vôlei': { emoji: '🏐', cor: '#E0674B' },
+      'Skate': { emoji: '🛹', cor: '#7A5CC4' },
+      'Yoga': { emoji: '🧘', cor: '#4FA36A' },
+      'Beach Tennis': { emoji: '🎾', cor: '#C9A227' },
+      'Futebol': { emoji: '⚽', cor: '#3E8E4F' }
+    };
+  }
+  dados(estado) {
+    var g = function (esporte, cidade, local, quando, nivel, membros) {
+      var partes = quando.split(', ');
+      return { nome: '[Nome do grupo de ' + esporte + ']', esporte: esporte, cidade: cidade, local: local ? '[' + local + ']' : '[Local a combinar]', onde: local ? '[' + local + '] · ' + cidade : cidade, quando: quando, dias: partes[0], hora: partes[1] || '', quandoCurto: partes[0] + (partes[1] ? ' · ' + partes[1] : ''), nivel: nivel, membros: membros || '<N> pessoas' };
+    };
+    var outros = [
+      g('Vôlei', 'Vitória', 'Nome do local', 'Sábados, 7h', 'Todos os níveis'),
+      g('Corrida', 'Vila Velha', null, 'Terças e quintas, 6h', 'Para quem está começando'),
+      g('Beach Tennis', 'Vitória', 'Nome do local', 'De segunda a sexta, 7h30', 'Nível intermediário', '1 pessoa')
+    ];
+    var surf = [
+      g('Surf', 'Vila Velha', 'Nome do local', 'Sábados e domingos, 6h', 'Para quem está começando'),
+      g('Surf', 'Serra', null, 'Todo dia, 6h', 'Nível intermediário'),
+      g('Surf', 'Vitória', 'Nome do local', 'Terças e quintas, 17h30', 'Todos os níveis', 'Sem ninguém ainda')
+    ];
+    var meuSurf = g('Surf', 'Vila Velha', 'Nome do local', 'Sábados, 7h', 'Todos os níveis');
+    meuSurf.papel = 'Você administra';
+    var minhaCorrida = g('Corrida', 'Vitória', null, 'Terças e quintas, 6h', 'Nível intermediário');
+    minhaCorrida.papel = 'Você participa';
+    if (estado === 'comGrupos') return { seus: [meuSurf, minhaCorrida], grupos: surf.concat(outros) };
+    if (estado === 'semSeus') return { seus: [], grupos: surf.concat(outros) };
+    if (estado === 'vazio') return { seus: [], grupos: outros };
+    if (estado === 'soSeus') return { seus: [meuSurf], grupos: outros };
+    if (estado === 'filtros') return { seus: [], grupos: surf.concat(outros) };
+    return { seus: [], grupos: [] };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var estado = this.props.estado || 'comGrupos';
+    var cat = this.esportes();
+    var ativo = 'Surf';
+    var d = this.dados(estado);
+    var esporte = st.esporte != null ? st.esporte : ativo;
+    var cidade = st.cidade != null ? st.cidade : (estado === 'filtros' ? 'Serra' : '');
+    var nivel = st.nivel != null ? st.nivel : (estado === 'filtros' ? 'Nível avançado' : '');
+    var carregando = estado === 'carregando', erro = estado === 'erro', lancamento = estado === 'lancamento';
+    var enfeitar = function (x) {
+      var c = cat[x.esporte] || {};
+      x.emoji = c.emoji;
+      x.status = x.papel || 'Aberto para entrar';
+      x.statusCor = x.papel ? (self.props.accent ?? '#A6D900') : 'rgba(255, 255, 255, 0.62)';
+      x.papelFundo = x.papel === 'Você administra' ? '#111311' : '#ffffff';
+      x.papelCor = x.papel === 'Você administra' ? '#ffffff' : '#111311';
+      return x;
+    };
+    var lista = d.grupos.filter(function (x) {
+      return (!esporte || x.esporte === esporte) && (!cidade || x.cidade === cidade) && (!nivel || x.nivel === nivel);
+    }).map(enfeitar);
+    var meusNoEsporte = d.seus.filter(function (x) { return !esporte || x.esporte === esporte; }).length;
+    var vazio = lista.length === 0;
+    var outrosFiltros = !!(cidade || nivel);
+    var fotoDe = function (n) { var c = cat[n] || {}; return { nome: n, emoji: c.emoji, cor: c.cor || '#8A8F88', foto: c.foto || '', fotoDisplay: c.foto ? 'block' : 'none' }; };
+    var nomes = Object.keys(cat).filter(function (n) { return n !== ativo; });
+    var opcoes = [{ valor: ativo, rotulo: ativo + ' · seu esporte' }, { valor: '', rotulo: 'Todos' }].concat(nomes.map(function (n) { return { valor: n, rotulo: n }; }));
+    var temLista = !carregando && !erro && !lancamento;
+    var aberto = st.aberto !== undefined ? st.aberto : ((this.props.aberto && this.props.aberto !== 'nenhum') ? this.props.aberto : null);
+    var cidades = [{ valor: '', rotulo: 'Todas' }].concat(['Vitória', 'Vila Velha', 'Serra', 'Cariacica'].map(function (c) { return { valor: c, rotulo: c }; }));
+    var niveis = [{ valor: '', rotulo: 'Todos', curto: 'Todos' }, { valor: 'Para quem está começando', rotulo: 'Para quem está começando', curto: 'Começando' }, { valor: 'Nível intermediário', rotulo: 'Intermediário', curto: 'Intermediário' }, { valor: 'Nível avançado', rotulo: 'Avançado', curto: 'Avançado' }, { valor: 'Todos os níveis', rotulo: 'Todos os níveis', curto: 'Todos os níveis' }];
+    var defs = [
+      { id: 'esporte', titulo: 'Esporte', atual: esporte, opcoes: opcoes, curto: esporte },
+      { id: 'cidade', titulo: 'Cidade', atual: cidade, opcoes: cidades, curto: cidade },
+      { id: 'nivel', titulo: 'Nível', atual: nivel, opcoes: niveis, curto: nivel ? (niveis.filter(function (n) { return n.valor === nivel; })[0] || {}).curto : '' }
+    ];
+    var filtros = defs.map(function (d) {
+      var ab = aberto === d.id;
+      return {
+        titulo: d.titulo, valor: d.curto, expandido: ab ? 'true' : 'false',
+        texto: d.curto || d.titulo, peso: d.curto ? 500 : 400, opacidade: 1,
+        rotuloA11y: d.curto ? d.titulo + ': ' + d.curto : d.titulo + ': nenhum selecionado',
+        fundo: ab ? 'rgba(255, 255, 255, 0.22)' : 'transparent', giro: ab ? '180deg' : '0deg',
+        iconeBusca: d.id === 'esporte' && !d.curto, iconeLocal: d.id === 'cidade' && !d.curto, iconeNivel: d.id === 'nivel' && !d.curto,
+        alternar: function () { self.setState({ aberto: ab ? null : d.id }); }
+      };
+    });
+    var defAberta = defs.filter(function (d) { return d.id === aberto; })[0];
+    var opcoesAbertas = defAberta ? defAberta.opcoes.map(function (o) {
+      var marcada = o.valor === defAberta.atual;
+      return {
+        rotulo: o.rotulo, marcada: marcada ? 'true' : 'false', check: marcada ? 1 : 0,
+        fundo: marcada ? '#ecece8' : 'transparent', peso: marcada ? 600 : 400,
+        escolher: function () {
+          var mud = { aberto: null }; mud[defAberta.id] = o.valor;
+          if (defAberta.id === 'esporte') mud.anuncio = o.valor ? 'Mostrando grupos de ' + o.valor : 'Mostrando grupos de todos os esportes';
+          self.setState(mud);
+        }
+      };
+    }) : [];
+    return {
+      accent: this.props.accent ?? '#A6D900',
+      carregando: carregando, erro: erro, lancamento: lancamento,
+      temSeus: !lancamento && !carregando && !erro && d.seus.length > 0,
+      seus: d.seus.map(enfeitar),
+      temFiltro: !lancamento,
+      filtros: filtros, filtroAberto: !!defAberta, opcoesAbertas: opcoesAbertas,
+      listaTitulo: defAberta ? defAberta.titulo : '',
+      fecharFiltro: function () { self.setState({ aberto: null }); },
+      buscar: function () { self.setState({ aberto: null }); var t = document.getElementById('lista-titulo'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+      teclasFiltro: function (ev) { if (ev.key === 'Escape') self.setState({ aberto: null }); },
+      filtroEsporte: esporte, filtroCidade: cidade, filtroNivel: nivel,
+      ehSeuEsporte: esporte === ativo,
+      opcoesEsporte: opcoes,
+      esqueletos: [1, 2, 3],
+      textoCriarAtivo: 'Criar o primeiro grupo de ' + ativo,
+      textoCriarFiltro: 'Criar o primeiro grupo de ' + (esporte || ativo),
+      esporteAtivo: fotoDe(ativo),
+      esporteFiltro: fotoDe(esporte || ativo),
+      temLista: temLista,
+      tituloLista: esporte ? 'Grupos de ' + esporte : 'Grupos de todos os esportes',
+      temGrupos: !vazio,
+      grupos: lista,
+      vazioEsporte: vazio && !outrosFiltros && !!esporte && meusNoEsporte === 0,
+      soSeus: vazio && !outrosFiltros && !!esporte && meusNoEsporte > 0,
+      vazioFiltros: vazio && (outrosFiltros || !esporte),
+      criarSecundario: !(vazio && !outrosFiltros && !!esporte && meusNoEsporte === 0),
+      anuncio: st.anuncio || '',
+      naoEnviar: function (ev) { ev.preventDefault(); },
+      mudarEsporte: function (ev) { var v = ev.target.value; self.setState({ esporte: v, anuncio: v ? 'Mostrando grupos de ' + v : 'Mostrando grupos de todos os esportes' }); },
+      mudarCidade: function (ev) { self.setState({ cidade: ev.target.value }); },
+      mudarNivel: function (ev) { self.setState({ nivel: ev.target.value }); },
+      verTodos: function () { self.setState({ esporte: '', anuncio: 'Mostrando grupos de todos os esportes' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

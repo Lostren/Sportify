@@ -11,11 +11,9 @@ export const basquete: Sport = {
   description:
     'O basquete é explosão, criatividade e trabalho em equipe em cada lance. É um dos esportes mais completos em habilidades motoras — você corre, pula, arremessa, defende e se comunica o tempo todo.',
   benefits: [
-    'Condicionamento físico completo',
-    'Coordenação motora e reflexos apurados',
-    'Raciocínio rápido e tomada de decisão',
-    'Trabalho em equipe e comunicação',
-    'Queima calórica alta',
+    'Menor mortalidade por doenças crônicas',
+    'Melhora da saúde mental',
+    'Mais autoestima e sensação de bem-estar',
   ],
   fact: 'Uma hora de basquete equivale, em gasto energético, a um treino intervalado completo de academia.',
   howToStart:

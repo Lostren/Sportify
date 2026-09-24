@@ -9,17 +9,16 @@ export const jiuJitsu: Sport = {
   axes: { social: 4, intensity: 4, learningCurve: 4, outdoor: 1, structure: 5, sessionLength: 2 },
   requires: [],
   description:
-    'O Jiu-Jitsu brasileiro é xadrez com o corpo — estratégia, técnica e inteligência valem mais que força bruta. Você aprende a se defender, a respirar sob pressão e a respeitar limites: os seus e os do outro.',
+    'O jiu-jitsu brasileiro é uma luta de agarre, com boa parte no chão, em que você busca controlar o outro e fazê-lo desistir com uma finalização. Foi adaptado para que pessoas menores dominassem adversários mais fortes.',
   benefits: [
-    'Defesa pessoal real e eficiente',
-    'Força funcional e resistência muscular',
-    'Disciplina mental e controle emocional',
-    'Comunidade com forte espírito de equipe',
-    'Progressão clara pelo sistema de faixas',
+    'Mais força e resistência muscular',
+    'Melhor condicionamento cardiorrespiratório',
+    'Menos gordura corporal',
+    'Saúde mental e autoestima',
   ],
-  fact: 'Praticantes de Jiu-Jitsu apresentam níveis menores de ansiedade e maior resiliência emocional.',
+  fact: 'Em 2018, a família Gracie, que criou o jiu-jitsu brasileiro, foi declarada patrimônio cultural imaterial da cidade do Rio de Janeiro.',
   howToStart:
-    'Procure uma academia de BJJ — a primeira aula costuma ser gratuita. Não é preciso condicionamento prévio: o próprio treino te condiciona enquanto você aprende.',
+    'Na aula experimental, a academia costuma emprestar o kimono; por baixo, vá de camiseta e bermuda sem bolsos. Tem aquecimento, técnica mostrada pelo professor e treino em dupla, e você não é obrigado a lutar no primeiro dia. Leve água e chinelo, e vá com as unhas curtas e sem anéis ou brincos. Nos núcleos gratuitos de Vila Velha, pedem identidade e atestado médico.',
   where: [
     'Academias de artes marciais',
     'Clubes esportivos com tatame',

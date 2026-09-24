@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Todos os esportes · Sportify</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f6f6f3;color:#111311;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#111311}a:hover{color:#3a3f3a}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #111311;outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+@keyframes pulsar{0%,100%{opacity:1}50%{opacity:0.55}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</helmet>
+<div style="width: 100%; min-width: 360px; box-sizing: border-box; background: #f6f6f3; overflow-x: hidden; position: relative;">
+<div style="display: flex; flex-direction: column; padding: 8px 0 56px;">
+
+<header style="display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 20px;">
+<a href="Home.dc.html" aria-label="Sportify, ir para a home" style="display: flex; align-items: center; height: 44px; text-decoration: none; font-size: 20px; font-weight: 700; letter-spacing: -0.04em;">Sportify</a>
+<a href="Perfil.dc.html" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 6px; border-radius: 999px; background: #ecece8; text-decoration: none; font-size: 15px; font-weight: 500;"><span style="width: 32px; height: 32px; border-radius: 999px; background: #111311; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>Perfil</a>
+</header>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 20px 0;">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em;">Todos os esportes</h1>
+<sc-if value="{{temOrdem}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 1.45; color: #5b605b;">Na ordem do seu resultado mais recente, do que mais combina com você ao que menos combina.</p></sc-if>
+</div>
+
+<sc-if value="{{erro}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; flex-direction: column; gap: 12px; margin: 18px 20px 0; padding: 16px 18px; border-radius: 22px; background: #111311; color: #ffffff;">
+<p style="margin: 0; font-size: 15px; line-height: 1.45;">Não conseguimos carregar o seu resultado agora. Os esportes aparecem em ordem alfabética, sem a sua porcentagem.</p>
+<button type="button" style="align-self: flex-start; height: 44px; padding: 0 20px; border: none; border-radius: 999px; background: #ffffff; color: #111311; font-size: 15px; font-weight: 500; cursor: pointer;">Tentar de novo</button>
+</div>
+</sc-if>
+
+<sc-if value="{{carregando}}" hint-placeholder-val="{{ false }}">
+<div aria-busy="true" style="display: flex; flex-direction: column; gap: 8px; margin: 22px 20px 0;">
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;">Carregando os esportes na ordem do seu resultado…</p>
+<sc-for list="{{esqueletos}}" as="k" hint-placeholder-count="8">
+<div style="display: flex; align-items: center; gap: 12px; height: {{k.h}}; box-sizing: border-box; padding: 10px 14px 10px 10px; border-radius: 24px; background: #ecece8; animation: pulsar 1.4s ease-in-out infinite;"><span style="width: 22px; height: 16px; border-radius: 5px; background: #d6d6d0;"></span><span style="width: {{k.t}}; height: {{k.t}}; border-radius: 16px; background: #deded8;"></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px;"><span style="width: 55%; height: 16px; border-radius: 6px; background: #d6d6d0;"></span><span style="width: 75%; height: 12px; border-radius: 6px; background: #deded8;"></span></span><span style="width: 44px; height: 16px; border-radius: 6px; background: #d6d6d0;"></span></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{temLista}}" hint-placeholder-val="{{ true }}">
+<ol style="display: flex; flex-direction: column; gap: 8px; margin: 22px 20px 0; padding: 0; list-style: none;">
+<sc-for list="{{lista}}" as="e" hint-placeholder-count="8">
+<li id="{{e.id}}" style="border-radius: 24px; background: {{e.fundo}}; border: 1px solid {{e.borda}}; overflow: hidden; scroll-margin-top: 12px;">
+<h2 style="margin: 0;">
+<button type="button" aria-expanded="{{e.expandido}}" aria-controls="{{e.idConteudo}}" onClick="{{e.alternar}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: {{e.altura}}; padding: 10px 12px 10px 10px; border: none; background: transparent; text-align: left; cursor: pointer; color: #111311;">
+<span style="width: 24px; flex-shrink: 0; text-align: center; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: {{e.corPos}};">{{e.pos}}</span>
+<span style="position: relative; width: {{e.thumb}}; height: {{e.thumb}}; flex-shrink: 0; overflow: hidden; border-radius: 16px; background: {{e.cor}}; display: flex; align-items: center; justify-content: center; font-size: {{e.emojiTam}};"><img src="{{e.foto}}" alt="" style="position: absolute; top: 0; left: 0; display: {{e.fotoDisplay}}; width: 100%; height: 100%; object-fit: cover;"><sc-if value="{{e.semFoto}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">{{e.emoji}}</span></sc-if></span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+<span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"><span style="font-size: {{e.nomeTam}}; font-weight: 600; letter-spacing: -0.02em;">{{e.nome}}</span><sc-if value="{{e.ativo}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: #111311; color: #ffffff; font-size: 11px; font-weight: 500;">Seu esporte</span></sc-if></span>
+<span style="font-size: 13px; line-height: 1.35; color: #3a3f3a;">{{e.frase}}</span>
+</span>
+<sc-if value="{{e.temPct}}" hint-placeholder-val="{{ true }}"><span style="flex-shrink: 0; display: flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid #c9cac3; font-size: 14px; font-weight: 500;">&lt;N&gt;%</span></sc-if>
+<sc-if value="{{e.foraRes}}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; display: flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px dashed #b9bab3; font-size: 12px; color: #3a3f3a;">Fora</span></sc-if>
+<span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 999px; background: {{e.setaFundo}}; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{e.setaCor}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{e.giro}}); transition: transform 0.25s;"><path d="m6 9 6 6 6-6"></path></svg></span>
+</button>
+</h2>
+<sc-if value="{{e.aberto}}" hint-placeholder-val="{{ false }}">
+<div id="{{e.idConteudo}}" tabindex="-1" style="display: flex; flex-direction: column; gap: 22px; padding: 6px 16px 18px;">
+<div style="height: 3px; border-radius: 999px; background: {{e.cor}};"></div>
+
+<sc-if value="{{e.temPorque}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 6px;">
+<h3 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b605b;">Por que combina com você</h3>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500; letter-spacing: -0.01em;">{{e.porque}}</p>
+</section>
+</sc-if>
+<sc-if value="{{e.foraRes}}" hint-placeholder-val="{{ false }}">
+<p style="display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 14px 16px; border-radius: 18px; border: 1.5px dashed #b9bab3; font-size: 15px; line-height: 1.45;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 7.5h.01"></path></svg><span>Ficou de fora do seu resultado. Precisa de praia ou mar por perto, o que não encaixa na sua rotina hoje.</span></p>
+</sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 10px;">
+<h3 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b605b;">Sobre o esporte</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3a3f3a;">{{e.descricao}}</p>
+<p style="margin: 0; padding: 14px 16px; border-radius: 16px; background: {{e.caixa}}; font-size: 14px; line-height: 1.5; color: #3a3f3a;">{{e.historia}}</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px;">
+<h3 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b605b;">Como é na prática</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #3a3f3a;">Os mesmos seis eixos que descrevem você no quiz. É por isso que a porcentagem do resultado dá para conferir a olho.</p>
+<ul style="display: flex; flex-direction: column; gap: 12px; margin: 4px 0 0; padding: 0; list-style: none;">
+<sc-for list="{{e.eixos}}" as="x" hint-placeholder-count="6">
+<li aria-label="{{x.rotulo}}" style="display: flex; flex-direction: column; gap: 5px;">
+<span aria-hidden="true" style="font-size: 14px; font-weight: 600;">{{x.nome}}</span>
+<span aria-hidden="true" style="position: relative; height: 8px; border-radius: 999px; background: {{e.trilho}};"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{x.pct}}; border-radius: 999px; background: #111311;"></span><span style="position: absolute; top: 50%; left: {{x.pct}}; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 999px; background: #ffffff; border: 3px solid {{e.cor}}; box-sizing: border-box;"></span></span>
+<span aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 12px; color: #5b605b;"><span>{{x.de}}</span><span>{{x.ate}}</span></span>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px;">
+<h3 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b605b;">O que ele te dá</h3>
+<ul style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none;">
+<sc-for list="{{e.beneficios}}" as="b" hint-placeholder-count="5">
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.45;"><span aria-hidden="true" style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 999px; background: #111311; display: flex; align-items: center; justify-content: center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span>{{b}}</li>
+</sc-for>
+</ul>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; background: {{e.caixa}};">
+<h3 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b605b;">Curiosidade</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.5;">{{e.curiosidade}}</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 6px;">
+<h3 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b605b;">Como começar</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55;">{{e.comecar}}</p>
+</section>
+
+<a href="{{e.locaisHref}}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 6px 6px 6px 20px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #111311; text-decoration: none; font-size: 15px; font-weight: 500;"><span>{{e.textoLocais}}</span><span style="width: 44px; height: 44px; border-radius: 999px; background: #111311; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></span></a>
+</div>
+</sc-if>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["fechada","abertoMeio","abertoMenos","chegada","foraAberto","semMar","carregando","erro"],"default":"fechada"},"accent":{"editor":"color","default":"#A6D900"},"$preview":{"width":390,"height":2091}}'>
+class Component extends DCLogic {
+  cat() {
+    return {
+      'Surf': ['🏄', '#1ABC9C', '/_blob/16e47709c879ee0deb98c34261f76c8b', 'Dançar com o oceano'],
+      'Ciclismo': ['🚴', '#8A8F88', '/_blob/9ad20ef2361d938832ec01b6ad25e64e'],
+      'Escalada': ['🧗', '#5FA3A0', '/_blob/5a1ebc7bcebd34c52e2001ea34946f6d'],
+      'Natação': ['🏊', '#3A86C8'], 'Corrida': ['🏃', '#5363C9'],
+      'Vôlei': ['🏐', '#E0674B', '', 'Leveza, timing e força de grupo'],
+      'Skate': ['🛹', '#7A5CC4'], 'Yoga': ['🧘', '#4FA36A'], 'Basquete': ['🏀', '#D9772B'], 'Beach Tennis': ['🎾', '#C9A227'],
+      'CrossFit': ['🏋️', '#6B6F6A'], 'Dança': ['💃', '#C2508A'], 'Futebol': ['⚽', '#3E8E4F'], 'Jiu-Jitsu': ['🥋', '#4A5A8C'],
+      'Judô': ['🥋', '#7D5A44'], 'Musculação': ['💪', '#8C5A5A'], 'Tênis': ['🎾', '#9DB03A'], 'Kitesurf': ['🪁', '#2BA3B8'],
+      'Stand Up Paddle': ['🛶', '#3C9CA8'], 'Skimboard': ['🏖️', '#D0A060']
+    };
+  }
+  cenario() {
+    var e = this.props.estado || 'fechada';
+    var base = ['Surf', 'Ciclismo', 'Escalada', 'Natação', 'Corrida', 'Vôlei', 'Skate', 'Yoga', 'Basquete', 'Beach Tennis', 'CrossFit', 'Dança', 'Futebol', 'Jiu-Jitsu', 'Judô', 'Musculação', 'Tênis', 'Kitesurf', 'Stand Up Paddle', 'Skimboard'];
+    var semMar = e === 'semMar' || e === 'foraAberto';
+    if (semMar) return { ordem: base.filter(function (n) { return ['Surf', 'Kitesurf', 'Stand Up Paddle', 'Skimboard'].indexOf(n) < 0; }), fora: ['Kitesurf', 'Skimboard', 'Stand Up Paddle', 'Surf'], ativo: 'Ciclismo', aberto: e === 'foraAberto' ? 'Surf' : null };
+    if (e === 'erro') return { ordem: base.slice().sort(function (a, b) { return a.localeCompare(b, 'pt'); }), fora: [], ativo: 'Surf', aberto: null, alfa: true };
+    return { ordem: base, fora: [], ativo: e === 'chegada' ? 'Yoga' : 'Surf', aberto: e === 'abertoMeio' ? 'Vôlei' : (e === 'abertoMenos' ? 'Musculação' : (e === 'chegada' ? 'Yoga' : null)) };
+  }
+  alternar(nome) {
+    var s = this.state || {};
+    var atual = s.aberto !== undefined ? s.aberto : this.cenario().aberto;
+    this.setState({ aberto: atual === nome ? null : nome, rolar: atual === nome ? null : nome });
+  }
+  componentDidUpdate() {
+    var s = this.state || {};
+    if (!s.rolar) return;
+    var alvo = s.rolar;
+    this.setState({ rolar: null });
+    var id = 'esporte-' + alvo.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+    var el = document.getElementById(id);
+    var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el) {
+      el.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+      var c = document.getElementById(id + '-conteudo');
+      if (c) c.focus({ preventScroll: true });
+    }
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var estado = this.props.estado || 'fechada';
+    var cat = this.cat();
+    var cen = this.cenario();
+    var aberto = st.aberto !== undefined ? st.aberto : cen.aberto;
+    var eixosNomes = [['Convívio', 'Sozinho', 'Em grupo'], ['Intensidade', 'Leve', 'Explosivo'], ['Curva de aprendizado', 'Participar hoje', 'Meses até fluir'], ['Ambiente', 'Espaço fechado', 'Ar livre'], ['Estrutura', 'Livre', 'Programa'], ['Duração', 'Até 40 min', 'Mais de 2 h']];
+    var hash = function (s, k) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i) + k * 17) % 997; return 12 + (h % 77); };
+    var semAcento = function (n) { return n.toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); };
+    var todos = cen.ordem.map(function (n, i) { return { n: n, i: i, fora: false }; }).concat(cen.fora.map(function (n) { return { n: n, i: -1, fora: true }; }));
+    var total = cen.ordem.length;
+    var lista = todos.map(function (t) {
+      var c = cat[t.n] || [];
+      var topo = !cen.alfa && !t.fora && t.i < 3;
+      var ab = aberto === t.n;
+      var id = 'esporte-' + semAcento(t.n);
+      var porque;
+      if (t.n === 'Surf') porque = 'Bate com você em convívio e ambiente.';
+      else if (t.n === 'Vôlei') porque = 'Bate com você em convívio e intensidade.';
+      else if (t.i >= total - 5) porque = 'Combina menos com você: fica longe do que você respondeu em [eixo] e [eixo].';
+      else porque = 'Bate com você em [eixo] e [eixo].';
+      var ehVolei = t.n === 'Vôlei';
+      return {
+        id: id, idConteudo: id + '-conteudo',
+        nome: t.n, pos: t.fora ? '—' : (cen.alfa ? '' : String(t.i + 1)), corPos: t.fora ? '#8a8e88' : '#111311',
+        emoji: c[0], cor: c[1], foto: c[2] || '', fotoDisplay: c[2] ? 'block' : 'none', semFoto: !c[2],
+        frase: c[3] || '[Frase curta do catálogo]',
+        ativo: t.n === cen.ativo,
+        temPct: !t.fora && !cen.alfa, foraRes: t.fora,
+        fundo: ab ? '#ffffff' : (topo ? '#ffffff' : '#ecece8'), borda: ab ? '#d8d9d3' : (topo ? '#e0e1db' : 'transparent'),
+        altura: topo ? '84px' : '68px', thumb: topo ? '60px' : '44px', emojiTam: topo ? '28px' : '22px', nomeTam: topo ? '18px' : '16px',
+        setaFundo: ab ? '#111311' : (topo ? '#f0f0ec' : '#ffffff'), setaCor: ab ? '#ffffff' : '#111311', giro: ab ? '180deg' : '0deg',
+        expandido: ab ? 'true' : 'false', aberto: ab,
+        alternar: function () { self.alternar(t.n); },
+        temPorque: !t.fora && !cen.alfa, porque: porque,
+        descricao: '[Descrição de ' + t.n + ', do catálogo.]',
+        historia: 'História de ' + t.n + ', a escrever: como surgiu, como se popularizou no mundo e no Brasil, nomes relevantes.',
+        caixa: '#f0f0ec', trilho: '#e2e2dc',
+        eixos: eixosNomes.map(function (x, k) { var v = hash(t.n, k); return { nome: x[0], de: x[1], ate: x[2], pct: v + '%', rotulo: x[0] + ': ' + v + ' de 100, entre ' + x[1].toLowerCase() + ' e ' + x[2].toLowerCase() }; }),
+        beneficios: ['[Benefício do catálogo]', '[Benefício do catálogo]', '[Benefício do catálogo]', '[Benefício do catálogo]', '[Benefício do catálogo]'],
+        curiosidade: ehVolei ? 'O vôlei é o esporte coletivo com mais medalhas olímpicas na história do Brasil.' : '[Curiosidade do catálogo]',
+        comecar: ehVolei ? 'Procure grupos que jogam em praças, quadras públicas e praias. O vôlei de praia para iniciantes é um ótimo ponto de entrada — o ambiente é mais descontraído.' : '[Como começar, do catálogo]',
+        textoLocais: 'Onde praticar ' + t.n,
+        locaisHref: ['Surf', 'Escalada', 'Kitesurf', 'Skimboard', 'Stand Up Paddle'].indexOf(t.n) >= 0 ? 'Locais-semLocais.dc.html' : 'Locais.dc.html'
+      };
+    });
+    var esq = [];
+    for (var i = 0; i < 9; i++) esq.push({ h: i < 3 ? '84px' : '68px', t: i < 3 ? '60px' : '44px' });
+    return {
+      accent: this.props.accent ?? '#A6D900',
+      carregando: estado === 'carregando',
+      erro: estado === 'erro',
+      temOrdem: estado !== 'erro',
+      temLista: estado !== 'carregando',
+      esqueletos: esq,
+      lista: lista
+    };
+  }
+}
+</script>
+</body>
+</html>

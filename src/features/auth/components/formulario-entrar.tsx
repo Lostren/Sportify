@@ -1,14 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
-
-import { Button } from '@/components/ui/button'
-import { TextField } from '@/components/ui/field'
+import { useActionState, useEffect, useRef, useState } from 'react'
 
 import { entrar } from '../actions'
 import { ESTADO_INICIAL_DA_ENTRADA } from '../estado'
 import { comProximo } from '../proximo'
+import { comEmail } from './com-email'
+import { useConferenciaDeConexao } from './usar-conferencia-de-conexao'
+import {
+  AlertaDeEntrada,
+  BotaoDeEntrada,
+  CampoDeEntrada,
+  LINK_DE_ENTRADA,
+  LinhaDeLink,
+  MENSAGEM_SEM_CONEXAO,
+} from './visual-de-entrada'
 
 type Props = {
   /**
@@ -18,34 +25,61 @@ type Props = {
   proximo: string | null
   /** Aviso vindo do callback, já traduzido de um código conhecido. */
   aviso?: string
+  /** Se o aviso é de link vencido ou inválido, que ganha "Pedir novo link" dentro dele. */
+  avisoPedeNovoLink?: boolean
+  /** O e-mail que veio do cadastro ("esse e-mail já tem conta"), para não redigitar. */
+  emailInicial?: string
 }
 
-export function FormularioDeEntrada({ proximo, aviso }: Props) {
+/**
+ * Entrar segue o desenho do cadastro, a tela irmã (o design não desenhou esta): a caixa no
+ * topo, os campos, o botão e os links embaixo, na ordem do brief W3-S03.
+ */
+export function FormularioDeEntrada({ proximo, aviso, avisoPedeNovoLink, emailInicial }: Props) {
   const [estado, acao, pendente] = useActionState(entrar, ESTADO_INICIAL_DA_ENTRADA)
+  const { semConexao, conferirAoEnviar } = useConferenciaDeConexao()
+
+  // "Esqueci minha senha" e "Pedir novo link" levam o e-mail já digitado para a recuperação,
+  // e por isso o campo é acompanhado aqui, mesmo sendo não controlado.
+  const [emailDigitado, setEmailDigitado] = useState(emailInicial ?? '')
+  const linkDeRecuperacao = comEmail(comProximo('/recuperar-senha', proximo), emailDigitado)
+
+  // Credencial errada ou falha do serviço: o e-mail fica, a senha volta vazia e o foco vai
+  // para ela, que é o que a pessoa vai redigitar. Com erro de campo, o foco fica onde está.
+  const campoDeSenha = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (estado.status === 'erro' && !estado.erros) campoDeSenha.current?.focus()
+  }, [estado])
 
   return (
-    <form action={acao} className="space-y-5">
+    <form action={acao} onSubmit={conferirAoEnviar} className="flex flex-col gap-4">
       <input type="hidden" name="proximo" value={proximo ?? ''} />
 
       {aviso ? (
-        <p
-          role="status"
-          className="border-border bg-surface-raised text-text-2 rounded-xl border px-4 py-3 text-sm"
-        >
+        <AlertaDeEntrada tom="aviso">
           {aviso}
-        </p>
+          {avisoPedeNovoLink ? (
+            <>
+              {' '}
+              <Link
+                href={linkDeRecuperacao}
+                className={`${LINK_DE_ENTRADA} text-[13px] tracking-[0.06em] uppercase`}
+              >
+                Pedir novo link
+              </Link>
+            </>
+          ) : null}
+        </AlertaDeEntrada>
       ) : null}
 
-      {estado.status === 'erro' && estado.mensagem ? (
-        <p
-          role="alert"
-          className="border-danger/40 bg-danger/10 text-danger rounded-xl border px-4 py-3 text-sm"
-        >
-          {estado.mensagem}
-        </p>
+      {semConexao ? (
+        <AlertaDeEntrada tom="sem-conexao">{MENSAGEM_SEM_CONEXAO}</AlertaDeEntrada>
+      ) : estado.status === 'erro' && estado.mensagem ? (
+        <AlertaDeEntrada>{estado.mensagem}</AlertaDeEntrada>
       ) : null}
 
-      <TextField
+      <CampoDeEntrada
         label="E-mail"
         name="email"
         type="email"
@@ -53,41 +87,37 @@ export function FormularioDeEntrada({ proximo, aviso }: Props) {
         autoComplete="email"
         required
         placeholder="voce@exemplo.com"
-        defaultValue={estado.valores?.email}
+        readOnly={pendente}
+        defaultValue={estado.valores?.email ?? emailInicial}
+        onChange={(evento) => setEmailDigitado(evento.currentTarget.value)}
         erro={estado.erros?.email}
       />
 
-      <TextField
+      <CampoDeEntrada
+        ref={campoDeSenha}
         label="Senha"
         name="password"
         type="password"
         autoComplete="current-password"
         required
+        readOnly={pendente}
         erro={estado.erros?.password}
       />
 
-      <Button type="submit" disabled={pendente} aria-busy={pendente} className="w-full">
-        {pendente ? 'Entrando…' : 'Entrar'}
-      </Button>
+      <div className="mt-2 flex flex-col gap-1">
+        <BotaoDeEntrada enviando={pendente} texto="Entrar" textoEnviando="Entrando…" />
 
-      <div className="text-text-3 space-y-2 text-center text-sm">
-        <p>
-          <Link
-            href={comProximo('/recuperar-senha', proximo)}
-            className="text-accent underline underline-offset-4"
-          >
+        <LinhaDeLink centralizada>
+          <Link href={linkDeRecuperacao} className={`${LINK_DE_ENTRADA} px-1`}>
             Esqueci minha senha
           </Link>
-        </p>
-        <p>
-          Ainda não tem conta?{' '}
-          <Link
-            href={comProximo('/cadastro', proximo)}
-            className="text-accent underline underline-offset-4"
-          >
+        </LinhaDeLink>
+
+        <LinhaDeLink pergunta="Ainda não tem conta?" centralizada>
+          <Link href={comProximo('/cadastro', proximo)} className={`${LINK_DE_ENTRADA} px-1`}>
             Criar conta
           </Link>
-        </p>
+        </LinhaDeLink>
       </div>
     </form>
   )
