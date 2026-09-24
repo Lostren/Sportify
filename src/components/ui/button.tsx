@@ -15,7 +15,7 @@ import { cn } from '@/lib/cn'
 type Variante = 'principal' | 'escura' | 'contorno' | 'clara'
 
 const BASE = [
-  'inline-flex items-center justify-center gap-2 rounded-pill font-medium',
+  'inline-flex items-center gap-2 rounded-pill font-medium',
   'transition-colors disabled:cursor-not-allowed disabled:opacity-35',
   'aria-disabled:cursor-not-allowed aria-disabled:opacity-35',
 ].join(' ')
@@ -24,9 +24,11 @@ const VARIANTES: Record<Variante, string> = {
   principal:
     'bg-surface-inverse text-text-inverse min-h-16 justify-between py-2 pr-2 pl-6.5 text-[17px] hover:bg-surface-inverse/90',
   escura:
-    'bg-surface-inverse text-text-inverse h-12 px-5.5 text-[15px] hover:bg-surface-inverse/90',
-  contorno: 'border-border text-text-1 h-11 border px-4.5 text-sm hover:border-text-2',
-  clara: 'bg-surface-card text-text-1 h-11 px-5.5 text-[15px] hover:bg-surface-card/90',
+    'bg-surface-inverse text-text-inverse h-12 justify-center px-5.5 text-[15px] hover:bg-surface-inverse/90',
+  contorno:
+    'border-border text-text-1 h-11 justify-center border px-4.5 text-sm hover:border-text-2',
+  clara:
+    'bg-surface-card text-text-1 h-11 justify-center px-5.5 text-[15px] hover:bg-surface-card/90',
 }
 
 /**
