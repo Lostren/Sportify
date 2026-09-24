@@ -203,7 +203,7 @@ export function Quiz({ jaTemResultado }: { jaTemResultado: boolean }) {
   }
 
   return (
-    <div className="text-on-media relative isolate flex min-h-dvh flex-col pt-2 pb-7">
+    <div className="text-on-media bg-media-fallback relative isolate flex min-h-dvh flex-col pt-2 pb-7">
       <FundoDaPergunta passo={passo} total={TOTAL} />
 
       <Topo tom="foto" className="px-5" />

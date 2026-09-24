@@ -9,7 +9,8 @@ const LINHAS = Array.from({ length: 9 }, (_, indice) => indice < 3)
  *
  * Esqueleto, e não o catálogo em ordem alfabética: a ordem depende do resultado, e mostrar os
  * esportes numa ordem para trocá-la meio segundo depois é a lista "piscando" que o brief pede
- * para evitar. Título e linha de contexto não dependem de nada e já aparecem.
+ * para evitar. O título já aparece; a linha de contexto não, porque depende de haver resultado:
+ * "na ordem do seu resultado" seria falso para um visitante.
  */
 export default function Carregando() {
   return (
@@ -20,13 +21,11 @@ export default function Carregando() {
         <h1 className="text-[30px] leading-[1.08] font-semibold tracking-[-0.035em]">
           Todos os esportes
         </h1>
-        <p className="text-text-2 text-[15px] leading-[1.45]">
-          Na ordem do seu resultado mais recente, do que mais combina com você ao que menos combina.
-        </p>
+        <span aria-hidden="true" className="bg-skeleton rounded-bar h-4 w-[85%]" />
       </div>
 
       <div aria-busy="true" className="mt-5.5 flex flex-col gap-2">
-        <p className="sr-only">Carregando os esportes na ordem do seu resultado…</p>
+        <p className="sr-only">Carregando os esportes…</p>
         {LINHAS.map((destaque, indice) => (
           <div
             key={indice}

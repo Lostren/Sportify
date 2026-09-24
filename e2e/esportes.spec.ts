@@ -39,7 +39,7 @@ test('sem sessão, a lista traz os 20 em ordem alfabética, sem porcentagem', as
 
   await expect(page.getByText(/^\d+%$/)).toHaveCount(0)
   // Sem sessão não há resultado que tenha falhado: nada de aviso de erro.
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0)
 })
 
 test('com resultado, a ordem é a do ranking e o esporte ativo está marcado', async ({

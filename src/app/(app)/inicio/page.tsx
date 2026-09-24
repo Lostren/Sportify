@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { Suspense } from 'react'
 
 import { ROTA_DO_QUIZ } from '@/features/auth/proximo'
 import { BuddyTicket } from '@/features/buddy/components/buddy-ticket'
@@ -11,7 +10,6 @@ import {
   AtalhoConhecer,
   AtalhoDaComunidade,
   BlocoDoResultado,
-  HomeCarregando,
   HomeComErro,
   OutrosEsportes,
 } from '@/features/home/components/blocos'
@@ -58,8 +56,10 @@ const OUTROS = 5
  * nunca a ordem. O middleware já garantiu que a pessoa tem sessão e resultado; a página refaz
  * a leitura porque é ela que distingue "não tem" de "não consegui ler".
  *
- * A moldura e a saudação saem primeiro, com o nome; o resto chega por streaming, com a forma
- * dos blocos no lugar enquanto isso (estado "Carregando" do brief).
+ * Sem `Suspense` em volta do conteúdo, embora o design desenhe o estado de carregando: a troca
+ * de esporte revalida esta rota, e no build de produção a transição de uma action que redesenha
+ * conteúdo dentro de um `Suspense` nunca termina — a tela fica em "Trocando para…" para sempre.
+ * O mesmo aconteceu no resultado e nos locais (ver `resultado/page.tsx`).
  */
 export default async function InicioPage() {
   const perfil = await perfilDaHome()
@@ -68,11 +68,7 @@ export default async function InicioPage() {
   // entre ele e o render.
   if (!perfil) redirect('/')
 
-  return (
-    <Suspense fallback={<HomeCarregando nome={perfil.nome} />}>
-      <ConteudoDaHome perfil={perfil} />
-    </Suspense>
-  )
+  return <ConteudoDaHome perfil={perfil} />
 }
 
 async function ConteudoDaHome({ perfil }: { perfil: PerfilDaHome }) {

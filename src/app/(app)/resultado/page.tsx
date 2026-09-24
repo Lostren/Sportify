@@ -14,6 +14,18 @@ export const metadata: Metadata = {
 
 type Busca = Record<string, string | string[] | undefined>
 
+/*
+ * O resultado não tem `loading.tsx`, embora o design desenhe o estado de carregando, por dois
+ * motivos medidos no build de produção:
+ *
+ * - Com ele, a avaliação nunca termina de gravar na tela: a action revalida esta rota, e a
+ *   transição que traz a resposta fica presa em "Gravando…" para sempre.
+ * - Sobre o permalink, ele faz a resposta começar antes da leitura, e o `notFound()` de um id
+ *   alheio ou inexistente sai com status 200 em vez de 404.
+ *
+ * A leitura é uma consulta só, e a tela anterior continua visível até ela chegar.
+ */
+
 export default async function ResultadoPage({ searchParams }: { searchParams: Promise<Busca> }) {
   const busca = await searchParams
   const origem = origemDoResultado(busca.de)

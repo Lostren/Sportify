@@ -186,7 +186,9 @@ test('se a troca não salvar, o esporte anterior continua ativo', async ({ page,
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
 
-  await expect(page.getByRole('alert')).toHaveText('Não conseguimos trocar agora. Tente de novo.')
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+    'Não conseguimos trocar agora. Tente de novo.',
+  )
   await expect(titulo).toHaveText(antes!)
   expect(await esporteAtivo(usuario)).toBe(primeiro)
 })

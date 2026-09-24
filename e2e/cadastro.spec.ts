@@ -240,7 +240,7 @@ test('link de recuperação vencido com sessão leva à página inicial', async 
 
   await page.goto(link)
   await expect(page).toHaveURL((url) => url.pathname === inicial)
-  await expect(page.getByText('Seu resultado', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /^Olá/ })).toBeVisible()
 })
 
 /**

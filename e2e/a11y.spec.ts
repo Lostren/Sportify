@@ -52,6 +52,9 @@ async function excessoHorizontal(page: Page): Promise<number> {
 
 async function conferir(page: Page, rota: string): Promise<void> {
   await page.goto(rota)
+  // As telas que leem o banco mostram primeiro o esqueleto, marcado com `aria-busy`. O que se
+  // mede é a tela pronta: o esqueleto é decorativo e não tem título.
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
   expect(await violacoes(page), `violações de a11y em ${rota}`).toEqual([])
   expect(await excessoHorizontal(page), `rolagem horizontal em ${rota}`).toBeLessThanOrEqual(0)
 }

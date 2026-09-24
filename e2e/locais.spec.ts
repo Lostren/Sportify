@@ -99,7 +99,7 @@ test('esporte sem nenhum local diz isso antes de pedir o ponto de partida', asyn
     }),
   ).toBeVisible()
   await expect(page.getByRole('tab')).toHaveCount(0)
-  await expect(page.getByLabel('Seu CEP')).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: 'Seu CEP' })).toHaveCount(0)
   await expect(page.getByRole('listitem')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Grupos de Escalada' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Conhecer Escalada' })).toBeVisible()
@@ -133,7 +133,7 @@ test('quem tem sessão abre a tela já listando, na aba do CEP guardado', async 
   await expect(page.getByRole('tab', SEU_CEP)).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tab', PERTO_DE_MIM)).toHaveAttribute('aria-selected', 'false')
   await expect(page.getByText('A partir de Roda Dagua, Cariacica.')).toBeVisible()
-  await expect(page.getByLabel('Seu CEP')).toHaveValue('29140010')
+  await expect(page.getByRole('textbox', { name: 'Seu CEP' })).toHaveValue('29140010')
   await expect(page.getByText('O último CEP que você buscou. Troque quando quiser.')).toBeVisible()
 })
 
@@ -159,7 +159,7 @@ test('CEP da URL tem precedência sobre o da conta, e abrir o link não grava', 
 test('visitante sem sessão continua vendo o campo vazio', async ({ page }) => {
   await page.goto('/locais/musculacao')
 
-  await expect(page.getByLabel('Seu CEP')).toHaveValue('')
+  await expect(page.getByRole('textbox', { name: 'Seu CEP' })).toHaveValue('')
   await expect(page.getByText(/ou digite o CEP para ver os locais/)).toBeVisible()
   await expect(page.getByText(/Não sabe o seu CEP\?/)).toBeVisible()
 })
@@ -170,7 +170,7 @@ test('visitante sem sessão continua vendo o campo vazio', async ({ page }) => {
  * (critério 5).
  */
 async function buscarPeloCep(page: Page, cep: string): Promise<void> {
-  await page.getByLabel('Seu CEP').fill(cep)
+  await page.getByRole('textbox', { name: 'Seu CEP' }).fill(cep)
   await page.getByRole('button', { name: 'Buscar', exact: true }).click()
 }
 
@@ -201,7 +201,7 @@ test('com sessão, buscar um CEP válido grava na conta, com a cidade dele', asy
   // E a visita seguinte já abre listando a partir dele (critério 31).
   await page.goto('/locais/musculacao')
   await expect(page.getByText('A partir de Praia do Canto, Vitória.')).toBeVisible()
-  await expect(page.getByLabel('Seu CEP')).toHaveValue('29055350')
+  await expect(page.getByRole('textbox', { name: 'Seu CEP' })).toHaveValue('29055350')
 })
 
 test('CEP inválido, não reconhecido ou vazio não é gravado', async ({ page, usuario }) => {
@@ -211,7 +211,7 @@ test('CEP inválido, não reconhecido ou vazio não é gravado', async ({ page, 
   await buscarPeloCep(page, '2905')
   await expect(page.getByText('Escreva os oito números do CEP, como 29060-900.')).toBeVisible()
   // O valor digitado continua no campo.
-  await expect(page.getByLabel('Seu CEP')).toHaveValue('2905')
+  await expect(page.getByRole('textbox', { name: 'Seu CEP' })).toHaveValue('2905')
 
   // 01310-100 é a Avenida Paulista: forma válida, cidade nenhuma nossa.
   await buscarPeloCep(page, '01310-100')
@@ -333,6 +333,7 @@ function escapar(texto: string): string {
  */
 test('o mapa em tela cheia traz o carrossel sincronizado com os pinos', async ({ page }) => {
   await page.goto('/locais/musculacao?cep=29055-350')
+  await expect(page.getByRole('listitem').getByRole('heading', { level: 3 }).first()).toBeVisible()
   const nomes = await page
     .getByRole('listitem')
     .getByRole('heading', { level: 3 })
@@ -498,7 +499,7 @@ test('a tela oferece "Perto de mim" e só pede a localização no toque', async 
   await expect(page.getByRole('tablist', { name: 'Como buscar' })).toBeVisible()
   await expect(page.getByRole('tab', PERTO_DE_MIM)).toBeVisible()
   await expect(page.getByRole('tab', SEU_CEP)).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByLabel('Seu CEP')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Seu CEP' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Buscar', exact: true })).toBeVisible()
 
   // Abrir a tela não pede nada: a página já hidratou e ainda não houve pedido.
@@ -589,7 +590,7 @@ test('localização fora das quatro cidades orienta a buscar pelo CEP de onde va
   )
   await expect(page.getByRole('listitem')).toHaveCount(0)
   await page.getByRole('tab', SEU_CEP).click()
-  await expect(page.getByLabel('Seu CEP')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Seu CEP' })).toBeVisible()
 })
 
 test('localização negada orienta a busca por CEP, sem erro de sistema', async ({

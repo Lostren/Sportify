@@ -190,6 +190,7 @@ test('"Seus grupos" vem depois da lista do filtro, e o filtro é a URL', async (
   await criarGrupo(page, 'Ciclismo na Pedra da Cebola', 'Ciclismo')
 
   await page.goto('/comunidade')
+  await expect(page.getByRole('heading', { level: 2, name: 'Seus grupos' })).toBeVisible()
 
   // A ordem é do design (W2-C01): "Grupos de <esporte>" primeiro, "Seus grupos" depois.
   const titulos = await page.getByRole('heading', { level: 2 }).allTextContents()

@@ -253,6 +253,7 @@ test.describe('Buddy Ticket', () => {
     await responderOQuiz(page)
 
     await expect(page.getByRole('link', { name: /^Chamar dupla/ })).toHaveCount(0)
-    await expect(page.getByText('Buddy Ticket')).toHaveCount(0)
+    // A linha do que vem a seguir cita o Buddy Ticket pelo nome; o que não pode haver é o selo.
+    await expect(page.getByText('Buddy Ticket', { exact: true })).toHaveCount(0)
   })
 })

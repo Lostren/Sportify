@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react'
 
 import { AvisoDeErro } from '@/components/ui/aviso-de-erro'
 import { classesDeBotao } from '@/components/ui/button'
-import { Esqueleto } from '@/components/ui/esqueleto'
 import { IconeGrupo, IconeLivro, IconeRefazer } from '@/components/ui/icones'
 import { LinhaDeAtalho } from '@/components/ui/linha-de-atalho'
 import { Topo } from '@/components/ui/topo'
@@ -234,28 +233,6 @@ function TopoSemEsporte({ nome }: { nome: string }) {
         </h1>
       </div>
     </>
-  )
-}
-
-/**
- * Carregando: a moldura e a saudação aparecem logo, e os blocos 3 a 6 mostram a forma deles no
- * lugar certo, para nada pular quando o conteúdo chegar.
- */
-export function HomeCarregando({ nome }: { nome: string }) {
-  return (
-    <div className="pt-2 pb-14">
-      <TopoSemEsporte nome={nome} />
-      <div aria-busy="true" className="flex flex-col gap-3 px-5 pt-5">
-        <p className="sr-only">Carregando seu esporte…</p>
-        <Esqueleto className="h-87.5" />
-        <Esqueleto className="h-22" />
-        <Esqueleto className="mt-3 h-75" />
-        <Esqueleto className="h-19" />
-        <Esqueleto className="h-19" />
-        <Esqueleto parado className="mt-7 h-5 w-45" />
-        <Esqueleto className="h-60" />
-      </div>
-    </div>
   )
 }
 

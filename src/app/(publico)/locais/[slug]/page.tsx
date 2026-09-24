@@ -39,6 +39,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+/*
+ * Sem `loading.tsx`, embora o design desenhe o estado de carregando: a busca por CEP é uma
+ * action que redireciona para esta mesma rota, e no build de produção essa navegação nunca
+ * termina quando a rota tem um `loading.tsx` — a tela fica parada no CEP digitado. O mesmo
+ * aconteceu no resultado e na home (ver `resultado/page.tsx`).
+ */
 export default async function LocaisPage({ params, searchParams }: Props) {
   const { slug } = await params
   const { cep: cepDigitado, raio } = await searchParams

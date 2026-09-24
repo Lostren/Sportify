@@ -58,7 +58,7 @@ test('responder o quiz grava a submissão e leva ao resultado', async ({ page, u
   await expect(page.getByRole('link', { name: 'Continuar' })).toHaveAttribute('href', '/inicio')
 })
 
-test('a avaliação é gravada e reaparece no histórico', async ({ page, usuario }) => {
+test('a avaliação é gravada e reaparece ao reabrir o resultado', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await responderOQuiz(page)
 
@@ -70,17 +70,20 @@ test('a avaliação é gravada e reaparece no histórico', async ({ page, usuari
     'true',
   )
 
-  await page.goto('/perfil')
-  await expect(page.getByText('Mais ou menos')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Mais ou menos' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 })
 
 /**
  * `quiz_submissions` é histórico imutável: refazer cria linha nova. A garantia mora na
  * RLS e num trigger (migration 003), e o que este teste cobre é o outro lado — que a
- * tela realmente oferece refazer e que a tentativa antiga continua visível, com a
+ * tela realmente oferece refazer e que o resultado antigo continua em Seus resultados, com a
  * avaliação que já tinha.
  */
-test('refazer o quiz não apaga a tentativa anterior', async ({ page, usuario }) => {
+test('refazer o quiz não apaga o resultado anterior', async ({ page, usuario }) => {
   await entrar(page, usuario)
 
   await responderOQuiz(page, 0)
@@ -91,24 +94,23 @@ test('refazer o quiz não apaga a tentativa anterior', async ({ page, usuario })
 
   expect(await contarSubmissoes(usuario)).toBe(2)
 
-  await page.goto('/perfil')
+  await page.goto('/resultados')
 
-  const tentativas = page.getByRole('listitem').filter({ has: page.getByRole('list') })
-  await expect(tentativas).toHaveCount(2)
+  const resultados = page.getByRole('link', { name: /^Resultado de/ })
+  await expect(resultados).toHaveCount(2)
 
-  // Só a mais recente aponta para /resultado: não existe permalink por submissão, e um
-  // link que abrisse o resultado errado seria pior que link nenhum.
-  await expect(page.getByRole('link', { name: 'Ver o resultado completo' })).toHaveCount(1)
-  await expect(page.getByText('resultado atual')).toHaveCount(1)
-
-  // A avaliação da primeira tentativa sobreviveu ao segundo envio.
-  await expect(page.getByText('Fez sentido')).toBeVisible()
+  // A avaliação do primeiro resultado sobreviveu ao segundo envio.
+  await resultados.nth(1).click()
+  await expect(page.getByRole('button', { name: 'Faz sentido' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 })
 
 test('quem nunca respondeu recebe convite, não lista vazia', async ({ page, usuario }) => {
   await entrar(page, usuario)
 
-  await page.goto('/perfil')
+  await page.goto('/resultados')
 
   await expect(page.getByText('Você ainda não respondeu o quiz.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Fazer o quiz' })).toBeVisible()
