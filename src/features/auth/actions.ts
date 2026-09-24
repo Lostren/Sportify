@@ -17,6 +17,7 @@ import type {
   EstadoDoPerfil,
 } from './estado'
 import { enderecoDaConta } from './endereco-da-conta'
+import { MENSAGEM_EMAIL_JA_CADASTRADO } from './mensagens'
 import { paginaInicial } from './pagina-inicial'
 import { caminhoSeguro, comProximo, ROTA_DA_NOVA_SENHA, ROTA_DO_QUIZ } from './proximo'
 import {
@@ -122,7 +123,8 @@ function mensagemDoErro(error: AuthError): string {
   switch (error.code) {
     case 'user_already_exists':
     case 'email_exists':
-      return 'Esse e-mail já tem conta. Entre em vez de criar outra.'
+      // A tela do cadastro reconhece esta frase para marcar o campo e oferecer "Entrar".
+      return MENSAGEM_EMAIL_JA_CADASTRADO
     case 'weak_password':
       return 'Escolha uma senha mais forte.'
     case 'email_address_invalid':

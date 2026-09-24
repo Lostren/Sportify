@@ -68,6 +68,11 @@ npx playwright install chromium
 src/
 ├── app/                       # rotas do App Router — fininhas, só compõem
 ├── features/
+│   ├── auth/                  # cadastro, entrada, recuperação de senha, perfil
+│   ├── buddy/                 # "chamar dupla" — mockup de frontend, sem banco
+│   ├── cities/                # as 4 cidades da Grande Vitória
+│   ├── community/             # grupos abertos (v3)
+│   ├── locations/             # locais por CEP, mapa, CEP → ponto (v2)
 │   ├── quiz/domain/           # TypeScript PURO: perguntas, perfil, match
 │   └── sports/
 │       ├── domain/            # eixos e o tipo Sport
@@ -76,8 +81,10 @@ src/
 ```
 
 Fora de `src/` fica `e2e/`, a suíte de ponta a ponta: ela sobe o build de produção,
-recria o banco e exercita cadastro, quiz, resultado e histórico num navegador de
-verdade — inclusive o link de confirmação, que sai do Mailpit.
+recria o banco, carrega os locais e exercita cadastro, quiz, resultado, perfil, locais e
+comunidade num navegador de verdade — inclusive o link de recuperação de senha, que sai do
+Mailpit. É o único e-mail que o produto ainda manda: a confirmação de cadastro foi
+desligada em 9 de setembro de 2026 ([docs/status.md](docs/status.md) §5).
 
 A regra que sustenta o resto: **`features/*/domain/` não importa React, Next nem
 Supabase.** É TypeScript puro, testável em milissegundos, e há uma regra de ESLint que
