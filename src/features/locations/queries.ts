@@ -57,3 +57,27 @@ export async function coberturaDoEsporte(cidade: string, esporte: string): Promi
 
   return (data?.status as Cobertura) ?? null
 }
+
+/**
+ * Se o esporte tem ao menos um local em alguma das quatro cidades.
+ *
+ * Existe para o estado "esporte sem nenhum local" do design (W2-L01): cinco esportes do
+ * catálogo ainda não têm local nenhum, e o esporte ativo da home pode ser qualquer um dos 20.
+ * Sem esta pergunta, a tela pediria o CEP ou a localização para só então dizer que não há nada.
+ *
+ * `head: true` com `count`: a resposta é só o número, sem linha nenhuma.
+ */
+export async function esporteTemLocais(esporte: string): Promise<boolean> {
+  const supabase = await createClient()
+
+  const { count, error } = await supabase
+    .from('sport_locations')
+    .select('id', { count: 'exact', head: true })
+    .eq('sport_slug', esporte)
+
+  if (error) {
+    throw new Error(`Falha ao contar os locais: ${error.message}`)
+  }
+
+  return (count ?? 0) > 0
+}
