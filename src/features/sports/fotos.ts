@@ -10,18 +10,24 @@
  */
 const COM_FOTO: ReadonlySet<string> = new Set([
   'basquete',
+  'beach-tennis',
   'ciclismo',
   'corrida',
   'crossfit',
+  'danca',
   'escalada',
   'futebol',
+  'jiu-jitsu',
   'judo',
   'kitesurf',
   'musculacao',
   'natacao',
+  'skate',
   'skimboard',
+  'stand-up-paddle',
   'surf',
   'tenis',
+  'volei',
   'yoga',
 ])
 
