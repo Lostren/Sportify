@@ -37,9 +37,18 @@ export type CardDoResultado = {
   empateCom: string | null
   encontros: readonly { ponto: string; texto: string }[]
   afasta: { ponto: string; texto: string } | null
-  /** Os parágrafos de "Conheça o esporte": descrição, história (se houver) e a curiosidade. */
-  apresentacao: readonly string[]
+  /** "Conheça o esporte", já na ordem da tela. Ver `paraCard`, em `resultado.tsx`. */
+  apresentacao: readonly BlocoDaApresentacao[]
 }
+
+/**
+ * Um bloco de "Conheça o esporte". O parágrafo vai sem título, como sempre foi; a orientação e
+ * as dúvidas precisam de um, porque não se explicam sozinhas no meio do texto.
+ */
+export type BlocoDaApresentacao =
+  | { tipo: 'paragrafo'; texto: string }
+  | { tipo: 'orientacao'; texto: string; autor: string }
+  | { tipo: 'duvidas'; itens: readonly { pergunta: string; resposta: string }[] }
 
 /** A distância, em px, a partir da qual um arrasto vira troca de card, e não toque. */
 const ARRASTO_MINIMO = 40
@@ -621,10 +630,8 @@ function CardAberto({
                   >
                     Conheça o esporte
                   </h3>
-                  {card.apresentacao.map((paragrafo) => (
-                    <p key={paragrafo} className="text-on-media/92 text-base leading-[1.6]">
-                      {paragrafo}
-                    </p>
+                  {card.apresentacao.map((bloco, i) => (
+                    <BlocoDoConheca key={`${bloco.tipo}-${i}`} bloco={bloco} />
                   ))}
                 </section>
               ) : null}
@@ -655,6 +662,47 @@ function CardAberto({
       ) : null}
     </dialog>
   )
+}
+
+/**
+ * Um bloco de "Conheça o esporte", com o texto, o título e a caixa de vidro que o card aberto
+ * já usa: o título como o de "Onde vocês se afastam", a caixa como a de cada ponto que combina.
+ */
+function BlocoDoConheca({ bloco }: { bloco: BlocoDaApresentacao }) {
+  const titulo = 'text-on-media/85 mt-2.5 text-xs font-semibold tracking-[0.08em] uppercase'
+  const caixa =
+    'bg-on-media/16 border-on-media/20 rounded-row backdrop-blur-glass flex flex-col gap-0.75 border p-4 text-shadow-none'
+
+  switch (bloco.tipo) {
+    case 'paragrafo':
+      return <p className="text-on-media/92 text-base leading-[1.6]">{bloco.texto}</p>
+
+    case 'orientacao':
+      return (
+        <>
+          <h4 className={titulo}>Orientação para iniciante</h4>
+          <figure className={caixa}>
+            <blockquote className="text-base leading-normal">{bloco.texto}</blockquote>
+            <figcaption className="text-on-media/80 text-[13px]">— {bloco.autor}</figcaption>
+          </figure>
+        </>
+      )
+
+    case 'duvidas':
+      return (
+        <>
+          <h4 className={titulo}>Dúvidas de quem começa</h4>
+          <dl className="flex flex-col gap-2.5">
+            {bloco.itens.map((item) => (
+              <div key={item.pergunta} className={caixa}>
+                <dt className="text-base font-semibold">{item.pergunta}</dt>
+                <dd className="text-on-media/90 text-[15px] leading-[1.45]">{item.resposta}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )
+  }
 }
 
 /** As duas setas que se afastam, do "Onde vocês se afastam". Só existe aqui. */

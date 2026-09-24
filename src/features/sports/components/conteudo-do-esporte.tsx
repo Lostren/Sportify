@@ -29,16 +29,17 @@ function Secao({
 }
 
 /**
- * Um esporte aberto na lista de esportes: por que combina, sobre o esporte, características e
- * onde praticar, nessa ordem (brief N02). O porquê vem primeiro porque é o que liga o esporte
- * à pessoa; o resto é o mesmo para todo mundo, e vem do catálogo.
+ * Um esporte aberto na lista de esportes: por que combina, sobre o esporte, características,
+ * como começar e onde praticar, nessa ordem (brief N02). O porquê vem primeiro porque é o que
+ * liga o esporte à pessoa; o resto é o mesmo para todo mundo, e vem do catálogo e do editorial.
  *
  * - `porque` ausente e `fora` ausente: a lista sem resultado (sem sessão, ou o resultado não
  *   carregou). O esporte abre do mesmo jeito, só sem a parte que dependia da pessoa.
  * - `fora`: o esporte ficou de fora por requisito. No lugar do porquê, o motivo — e nenhuma
  *   porcentagem, porque o quiz não calculou uma.
- * - A história só aparece quando existe (`editorial.ts`). Não há "a escrever" na tela: um
- *   bloco vazio promete um conteúdo que ninguém escreveu.
+ * - Os blocos do editorial (história, Espírito Santo, orientação, dúvidas e custo) só
+ *   aparecem quando a pesquisa os trouxe. Não há "a escrever" na tela: um bloco vazio promete
+ *   um conteúdo que ninguém escreveu.
  *
  * Não há ação de tornar o esporte o seu (D12, D15): a troca mora só na home. O único link é
  * para os locais, que mostra onde praticar sem trocar nada.
@@ -86,6 +87,12 @@ export function ConteudoDoEsporte({
         ) : null}
       </Secao>
 
+      {editorial.noEspiritoSanto ? (
+        <Secao titulo="No Espírito Santo" className="gap-1.5">
+          <p className="text-text-soft text-[15px] leading-[1.6]">{editorial.noEspiritoSanto}</p>
+        </Secao>
+      ) : null}
+
       <Secao titulo="Como é na prática">
         <p className="text-text-soft text-[13px] leading-normal">
           Os mesmos seis eixos que descrevem você no quiz. É por isso que a porcentagem do resultado
@@ -114,9 +121,41 @@ export function ConteudoDoEsporte({
         <p className="text-[15px] leading-normal">{esporte.fact}</p>
       </Secao>
 
-      <Secao titulo="Como começar" className="gap-1.5">
+      <Secao titulo="Sua primeira vez" className="gap-1.5">
         <p className="text-[15px] leading-[1.55]">{esporte.howToStart}</p>
       </Secao>
+
+      {editorial.orientacao ? (
+        <Secao titulo="Orientação para iniciante" className="gap-1.5">
+          <figure className="flex flex-col gap-1.5">
+            <blockquote className="text-[15px] leading-[1.55]">
+              {editorial.orientacao.texto}
+            </blockquote>
+            <figcaption className="text-text-soft text-[13px] leading-normal">
+              — {editorial.orientacao.autor}
+            </figcaption>
+          </figure>
+        </Secao>
+      ) : null}
+
+      {editorial.duvidas ? (
+        <Secao titulo="Dúvidas de quem começa">
+          <dl className="flex flex-col gap-3">
+            {editorial.duvidas.map((duvida) => (
+              <div key={duvida.pergunta} className="flex flex-col gap-0.75">
+                <dt className="text-[15px] leading-[1.45] font-semibold">{duvida.pergunta}</dt>
+                <dd className="text-text-soft text-[15px] leading-[1.55]">{duvida.resposta}</dd>
+              </div>
+            ))}
+          </dl>
+        </Secao>
+      ) : null}
+
+      {editorial.custo ? (
+        <Secao titulo="Custo de entrada" className="gap-1.5">
+          <p className="text-[15px] leading-[1.55]">{editorial.custo}</p>
+        </Secao>
+      ) : null}
 
       <Link
         href={`/locais/${esporte.slug}`}

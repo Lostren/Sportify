@@ -12,7 +12,7 @@ import type { Submissao } from '../queries'
 import { comOrigem, saidaDoResultado, type OrigemDoResultado } from '../resultado-origem'
 import { Avaliacao } from './avaliacao'
 import { EsquecerRespostasEnviadas } from './esquecer-respostas-enviadas'
-import { ResultadoCards, type CardDoResultado } from './resultado-cards'
+import { ResultadoCards, type BlocoDaApresentacao, type CardDoResultado } from './resultado-cards'
 import { ResultadoSaida } from './resultado-saida'
 
 const DESTAQUES = 3
@@ -198,7 +198,6 @@ function paraCard(
   const { sport } = match
   const porque = porQueCombina(match, perfil)
   const empate = destaques.find((outro) => outro !== match && outro.score === match.score)
-  const historia = editorialDoEsporte(sport.slug).historiaCurta
 
   return {
     slug: sport.slug,
@@ -214,14 +213,30 @@ function paraCard(
     empateCom: empate?.sport.name ?? null,
     encontros: porque.encontros.map(({ ponto, texto }) => ({ ponto, texto })),
     afasta: porque.afasta ? { ponto: porque.afasta.ponto, texto: porque.afasta.texto } : null,
-    // A descrição e a curiosidade já estão no catálogo; a história entra no meio quando o
-    // texto editorial chegar (`editorial.ts`). Sem ela, o bloco não ganha "a escrever".
-    apresentacao: [
-      sport.description,
-      ...(historia ? historia.split(/\n\s*\n/).map((paragrafo) => paragrafo.trim()) : []),
-      sport.fact,
-    ].filter((paragrafo) => paragrafo.length > 0),
+    apresentacao: apresentacao(sport),
   }
+}
+
+/**
+ * "Conheça o esporte", centrado em quem vai começar: o que é o esporte, como é a primeira vez,
+ * a orientação e as dúvidas de quem começa; a história curta, o esporte no Espírito Santo e a
+ * curiosidade vêm como complemento. Descrição, primeira vez e curiosidade são do catálogo; o
+ * resto, do editorial, e o bloco que a pesquisa não trouxe fica de fora, sem "a escrever".
+ */
+function apresentacao(sport: MatchResult['sport']): BlocoDaApresentacao[] {
+  const editorial = editorialDoEsporte(sport.slug)
+  const paragrafo = (texto: string | undefined): BlocoDaApresentacao[] =>
+    texto ? [{ tipo: 'paragrafo', texto }] : []
+
+  return [
+    ...paragrafo(sport.description),
+    ...paragrafo(sport.howToStart),
+    ...(editorial.orientacao ? [{ tipo: 'orientacao' as const, ...editorial.orientacao }] : []),
+    ...(editorial.duvidas ? [{ tipo: 'duvidas' as const, itens: editorial.duvidas }] : []),
+    ...paragrafo(editorial.historiaCurta),
+    ...paragrafo(editorial.noEspiritoSanto),
+    ...paragrafo(sport.fact),
+  ]
 }
 
 function OutroEsporte({
