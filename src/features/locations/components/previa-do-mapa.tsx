@@ -77,7 +77,8 @@ export function PreviaDoMapa({
         aoFechar={() => setAberto(false)}
         idDoTitulo={ID_DO_TITULO}
         telaCheia
-        className="overflow-hidden [&>button[aria-label=Fechar]]:hidden"
+        semFechar
+        className="overflow-hidden"
       >
         {aberto ? (
           <MapaEmTelaCheia

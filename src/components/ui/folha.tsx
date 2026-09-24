@@ -27,6 +27,7 @@ export function Folha({
   aoFechar,
   idDoTitulo,
   telaCheia = false,
+  semFechar = false,
   className,
   children,
 }: {
@@ -35,6 +36,8 @@ export function Folha({
   /** O `id` do título dentro da folha, que vira o nome do diálogo. */
   idDoTitulo: string
   telaCheia?: boolean
+  /** Para a tela que desenha os próprios controles de fechar (o mapa em tela cheia). */
+  semFechar?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -142,7 +145,7 @@ export function Folha({
         </div>
       )}
       {children}
-      <BotaoFecharInterno aoFechar={fechar} />
+      {semFechar ? null : <BotaoFecharInterno aoFechar={fechar} />}
     </dialog>
   )
 }
