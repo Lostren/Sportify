@@ -1,6 +1,13 @@
 import { contaComResultado, entrar, expect, preencherEntrada, test } from './apoio/fixtures'
 
 /**
+ * A página inicial de quem tem resultado: a home (#71). `contaComResultado` ainda devolve o
+ * permalink do resultado, que era a página inicial antes da home; os testes daqui usam só o
+ * efeito dela — a conta com resultado e a página sem sessão.
+ */
+const HOME = '/inicio'
+
+/**
  * O middleware é a primeira linha, antes do render. Estas rotas eram verificadas à mão
  * a cada mudança; aqui elas passam a falhar sozinhas.
  *
@@ -60,12 +67,12 @@ for (const hostil of ['//evil.com', 'https://evil.com', '/\\evil.com']) {
     page,
     usuario,
   }) => {
-    const inicial = await contaComResultado(page, usuario)
+    await contaComResultado(page, usuario)
 
     await page.goto(`/entrar?proximo=${encodeURIComponent(hostil)}`)
     await preencherEntrada(page, usuario)
 
-    await expect(page).toHaveURL(inicial)
+    await expect(page).toHaveURL(HOME)
     expect(new URL(page.url()).host).toBe('127.0.0.1:3000')
   })
 }
@@ -98,8 +105,9 @@ test('entrar com destino guardado vai para ele, e não para a página inicial', 
 })
 
 /**
- * A página inicial é o resultado mais recente, para quem tem um, ou o quiz, para quem não
- * tem (critério 6 da #64). Os dois ramos, porque um só passaria com o destino fixo antigo.
+ * A página inicial é a home, para quem tem resultado, ou o quiz, para quem não tem (critério 6
+ * da #64, com o ramo "tem resultado" mudado pelo critério 6 da #71). Os dois ramos, porque um
+ * só passaria com um destino fixo.
  */
 test('entrar sem destino, sem resultado, leva ao quiz', async ({ page, usuario }) => {
   await page.goto('/entrar')
@@ -108,17 +116,28 @@ test('entrar sem destino, sem resultado, leva ao quiz', async ({ page, usuario }
   await expect(page).toHaveURL(/\/quiz$/)
 })
 
-test('entrar sem destino, com resultado, leva ao resultado mais recente', async ({
-  page,
-  usuario,
-}) => {
-  const inicial = await contaComResultado(page, usuario)
+test('entrar sem destino, com resultado, leva à home', async ({ page, usuario }) => {
+  await contaComResultado(page, usuario)
 
   await page.goto('/entrar')
   await preencherEntrada(page, usuario)
 
-  await expect(page).toHaveURL(inicial)
-  await expect(page.getByText('Seu resultado', { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(HOME)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Olá, ${usuario.nome}.`)
+})
+
+/** A home é privada, e o endereço do logo: sem sessão, a porta de entrada é a landing. */
+test('sem sessão, a home leva à landing', async ({ page }) => {
+  await page.goto(HOME)
+
+  await expect(page).toHaveURL('/')
+})
+
+test('com sessão e sem resultado, a home leva ao quiz', async ({ page, usuario }) => {
+  await entrar(page, usuario)
+  await page.goto(HOME)
+
+  await expect(page).toHaveURL(/\/quiz$/)
 })
 
 /** Critério 7 da #64: nenhuma das três telas de entrada aparece para quem tem sessão. */
@@ -126,12 +145,12 @@ test('quem já tem sessão não vê as telas de entrada, e vai para a página in
   page,
   usuario,
 }) => {
-  const inicial = await contaComResultado(page, usuario)
+  await contaComResultado(page, usuario)
   await entrar(page, usuario)
 
   for (const rota of ['/entrar', '/cadastro', '/recuperar-senha']) {
     await page.goto(rota)
-    await expect(page, `${rota} com sessão`).toHaveURL(inicial)
+    await expect(page, `${rota} com sessão`).toHaveURL(HOME)
   }
 })
 
@@ -141,13 +160,13 @@ test('quem já tem sessão não vê as telas de entrada, e vai para a página in
  * dessa moldura que se abre com sessão) —, e quem o resolve é o middleware.
  */
 test('com sessão, o logo leva à página inicial em todas as molduras', async ({ page, usuario }) => {
-  const inicial = await contaComResultado(page, usuario)
+  await contaComResultado(page, usuario)
   await entrar(page, usuario)
 
   for (const rota of ['/perfil', '/esporte/surf', '/nova-senha']) {
     await page.goto(rota)
     await page.getByRole('link', { name: /^Sportify/ }).click()
-    await expect(page, `logo em ${rota}`).toHaveURL(inicial)
+    await expect(page, `logo em ${rota}`).toHaveURL(HOME)
   }
 })
 
