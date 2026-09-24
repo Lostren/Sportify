@@ -61,7 +61,9 @@ for (const rota of [
   '/entrar',
   '/cadastro',
   '/recuperar-senha',
-  '/esporte/surf',
+  '/esportes',
+  '/esportes?aberto=surf',
+  '/dupla?t=volei-arena-saque-e-bloqueio',
   '/locais/musculacao?cep=29055-350',
 ]) {
   test(`${rota} passa no axe e não vaza na horizontal`, async ({ page }) => {
@@ -73,10 +75,14 @@ test('as telas com sessão passam no axe', async ({ page, usuario }) => {
   await entrar(page, usuario)
 
   await conferir(page, '/quiz')
+  await conferir(page, '/resultados')
 
   await responderOQuiz(page)
   await conferir(page, '/resultado')
-  await conferir(page, `/resultado/${await ultimaSubmissaoId(usuario)}`)
+  await conferir(page, `/resultado/${await ultimaSubmissaoId(usuario)}?de=inicio`)
+  await conferir(page, '/inicio')
+  await conferir(page, '/resultados')
+  await conferir(page, '/esportes')
   await conferir(page, '/perfil')
   await conferir(page, '/perfil/editar')
   await conferir(page, '/comunidade')
