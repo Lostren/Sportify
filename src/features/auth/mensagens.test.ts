@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { avisoDeLink } from './mensagens'
+import { avisoDeLink, avisoPedeNovoLink } from './mensagens'
 
 describe('avisoDeLink', () => {
   it('traduz código conhecido', () => {
@@ -15,5 +15,18 @@ describe('avisoDeLink', () => {
   it('não escorrega para propriedade herdada de Object', () => {
     expect(avisoDeLink('toString')).toBeUndefined()
     expect(avisoDeLink('constructor')).toBeUndefined()
+  })
+})
+
+describe('avisoPedeNovoLink', () => {
+  it('oferece novo link só para link vencido ou inválido', () => {
+    expect(avisoPedeNovoLink('link-expirado')).toBe(true)
+    expect(avisoPedeNovoLink('link-invalido')).toBe(true)
+    expect(avisoPedeNovoLink('senha-alterada')).toBe(false)
+  })
+
+  it('ignora código desconhecido ou ausente', () => {
+    expect(avisoPedeNovoLink('toString')).toBe(false)
+    expect(avisoPedeNovoLink(undefined)).toBe(false)
   })
 })

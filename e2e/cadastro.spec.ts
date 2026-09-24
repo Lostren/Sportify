@@ -110,8 +110,15 @@ test('cadastro com e-mail já usado avisa, e não cria conta nova', async ({ pag
 
   await page.getByRole('button', { name: 'Criar conta' }).click()
 
-  await expect(page.locator('form').getByRole('alert')).toContainText('já tem conta')
+  const alerta = page.locator('form').getByRole('alert')
+  await expect(alerta).toContainText('já tem conta')
   await expect(page).toHaveURL(/\/cadastro/)
+
+  // O "Entrar" mora dentro da própria mensagem e leva o e-mail digitado (estado 3 do design):
+  // a pessoa não procura o link no rodapé nem redigita o endereço.
+  await alerta.getByRole('link', { name: 'Entrar' }).click()
+  await expect(page).toHaveURL(`/entrar?email=${encodeURIComponent(usuario.email)}`)
+  await expect(page.getByLabel('E-mail')).toHaveValue(usuario.email)
 })
 
 /**
@@ -263,6 +270,25 @@ test('entrada inválida é recusada pelo servidor, não só pelo navegador', asy
   await expect(page.getByText('Use pelo menos 2 caracteres.')).toBeVisible()
   await expect(page.getByText('E-mail inválido.')).toBeVisible()
   await expect(page.getByText('Use pelo menos 8 caracteres.')).toBeVisible()
+
+  // Os valores voltam nos campos, inclusive a senha, que antes voltava em branco (estado 2 do
+  // brief do cadastro). A senha não vem do servidor: a tela a guarda no envio.
+  await expect(page.getByLabel('Nome')).toHaveValue('A')
+  await expect(page.getByLabel('Senha', { exact: true })).toHaveValue('curta')
+})
+
+/** "Esqueci minha senha" leva o e-mail já digitado, e a recuperação abre com ele (brief W3-S03). */
+test('esqueci minha senha leva o e-mail digitado', async ({ page }) => {
+  const email = emailUnico('esqueci')
+
+  await page.goto('/entrar?proximo=%2Fperfil')
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByRole('link', { name: 'Esqueci minha senha' }).click()
+
+  await expect(page).toHaveURL(
+    `/recuperar-senha?proximo=%2Fperfil&email=${encodeURIComponent(email)}`,
+  )
+  await expect(page.getByLabel('E-mail')).toHaveValue(email)
 })
 
 /**

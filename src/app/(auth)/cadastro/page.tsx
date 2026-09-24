@@ -13,7 +13,11 @@ export const metadata: Metadata = {
  * render.
  *
  * É também onde cai quem abre sem sessão uma tela que exige conta, com o destino no
- * `proximo`. O link "Entrar" do formulário carrega o mesmo destino, para quem já tem conta.
+ * `proximo`. O link "Entrar" do formulário carrega o mesmo destino, para quem já tem conta,
+ * e nesse caso sobe para junto do título.
+ *
+ * O cabeçalho está dentro do formulário, porque o cartão de confirmação por e-mail toma o
+ * lugar dos dois.
  */
 export default async function CadastroPage({
   searchParams,
@@ -22,14 +26,5 @@ export default async function CadastroPage({
 }) {
   const { proximo } = await searchParams
 
-  return (
-    <>
-      <div className="space-y-2">
-        <h1 className="text-3xl font-black tracking-tight">Criar conta</h1>
-        <p className="text-text-2 text-sm">Nome, e-mail e senha, e você já pode fazer o quiz.</p>
-      </div>
-
-      <FormularioDeCadastro proximo={caminhoSeguro(proximo)} />
-    </>
-  )
+  return <FormularioDeCadastro proximo={caminhoSeguro(proximo)} />
 }
