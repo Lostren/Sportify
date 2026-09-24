@@ -138,6 +138,32 @@ test('os três cards trocam pelo teclado e pelo toque, e o do centro abre', asyn
   await expect(cards.nth(1)).toHaveAttribute('aria-current', 'true')
 })
 
+/**
+ * O fim do card aberto leva à home sem precisar fechá-lo antes. E o voltar da home cai no
+ * resultado de uma vez só: o card tinha posto uma entrada no histórico ao abrir, e o link a
+ * substitui em vez de empilhar outra.
+ */
+test('do card aberto dá para ir à home, e o voltar devolve ao resultado', async ({
+  page,
+  usuario,
+}) => {
+  await entrar(page, usuario)
+  await responderOQuiz(page)
+  const resultado = page.url()
+
+  await page.getByRole('list', { name: 'Seus três esportes' }).getByRole('button').nth(0).click()
+  const aberto = page.getByRole('dialog')
+  await expect(aberto).toBeVisible()
+
+  await aberto.getByRole('link', { name: 'Ir para a home' }).click()
+  await expect(page).toHaveURL('/inicio')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.goBack()
+  await expect(page).toHaveURL(resultado)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
 test('o ?esporte= do link põe aquele esporte no centro', async ({ page, usuario }) => {
   await entrar(page, usuario)
   await responderOQuiz(page)
