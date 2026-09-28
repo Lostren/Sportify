@@ -1,5 +1,3 @@
-import { Inter, Space_Grotesk } from 'next/font/google'
-
 import {
   COLUNA_DE_ENTRADA,
   FUNDO_DE_ENTRADA,
@@ -7,25 +5,13 @@ import {
 } from '@/features/auth/components/visual-de-entrada'
 import { cn } from '@/lib/cn'
 
+import { inter, spaceGrotesk } from '../fontes/entrada'
+
 /**
  * As duas fontes que só o fluxo de entrada usa (W1-S02 do design): Space Grotesk nos títulos e
  * rótulos, Inter no corpo. Carregadas aqui, e não no layout raiz, para que o resto do app não
  * baixe fontes que não mostra. Os pesos são os que o design pede ao Google Fonts.
  */
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['500', '600', '700'],
-  variable: '--fonte-space-grotesk',
-  display: 'swap',
-})
-
-const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600'],
-  variable: '--fonte-inter',
-  display: 'swap',
-})
-
 /**
  * Moldura das telas de entrada. O grupo `(auth)` não vira segmento de URL — serve
  * para `/entrar` e `/cadastro` dividirem esta casca sem virarem `/auth/entrar`.
