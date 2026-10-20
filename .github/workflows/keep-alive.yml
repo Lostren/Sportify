@@ -1,0 +1,40 @@
+name: Keep-alive do Supabase
+
+# No plano gratuito, o projeto de produção pausa depois de 7 dias sem uso: o
+# subdomínio some do DNS e cadastro, login e quiz param com o site de pé. Foi o
+# que aconteceu em 19 de outubro de 2026 (status.md §6). Uma leitura a cada 3
+# dias mantém o projeto em uso com folga, mesmo que o agendamento do GitHub
+# atrase algumas horas.
+#
+# O GitHub desliga workflows agendados de repositórios sem commit há 60 dias.
+# Se isso acontecer, o projeto volta a pausar: reative em Actions → este
+# workflow → "Enable workflow".
+on:
+  schedule:
+    - cron: '0 12 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # A URL não é segredo (está no deploy.md); a chave anon também é pública,
+      # vai no bundle do navegador, mas fica num secret para não fixar no
+      # repositório uma chave que pode ser rotacionada. `sports` tem leitura
+      # pública por RLS, então a chave anon basta e nada é escrito.
+      #
+      # Se a consulta falhar, o job fica vermelho e o GitHub avisa por e-mail:
+      # é o sinal de que o projeto pausou mesmo assim, ou de que a chave mudou.
+      - name: Lê uma linha de sports em produção
+        env:
+          SUPABASE_URL: https://fwveqgtatklrgfaeamfx.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Secret SUPABASE_ANON_KEY não configurado"
+            exit 1
+          fi
+          curl --fail-with-body -sS --max-time 30 \
+            "$SUPABASE_URL/rest/v1/sports?select=slug&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY"
