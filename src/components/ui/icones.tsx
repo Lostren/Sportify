@@ -39,6 +39,15 @@ export function IconePerfil(props: Props) {
   )
 }
 
+export function IconeInicio(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="M4 10.5 12 4l8 6.5" />
+      <path d="M6 9v10.5h4.5V14h3v5.5H18V9" />
+    </Icone>
+  )
+}
+
 export function IconeSeta(props: Props) {
   return (
     <Icone {...props}>

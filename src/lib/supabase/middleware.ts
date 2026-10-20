@@ -33,6 +33,10 @@ const ROTAS_PRIVADAS = [
 /**
  * Telas de entrada: quem já tem sessão não deveria vê-las, e vai para a página inicial.
  *
+ * A landing (`/`) é uma delas: é o endereço que a pessoa digita ou guarda para abrir o app, e
+ * quem já tem conta e sessão abre direto na home, e não numa tela cujo único botão é "Fazer o
+ * quiz". Ela só vale por inteiro — `/` como prefixo casaria com o site todo.
+ *
  * `/nova-senha` fica de fora de propósito — ela *exige* sessão, a que o link de
  * recuperação acabou de criar. Incluí-la aqui tiraria o usuário dela no meio da troca de
  * senha.
@@ -41,6 +45,10 @@ const ROTAS_DE_ENTRADA = ['/entrar', '/cadastro', '/recuperar-senha'] as const
 
 function combina(caminho: string, rotas: readonly string[]) {
   return rotas.some((rota) => caminho === rota || caminho.startsWith(`${rota}/`))
+}
+
+function eTelaDeEntrada(caminho: string) {
+  return caminho === '/' || combina(caminho, ROTAS_DE_ENTRADA)
 }
 
 /**
@@ -133,7 +141,7 @@ export async function updateSession(request: NextRequest) {
   // A consulta da página inicial só acontece aqui e na home, acima: quem abre uma tela de
   // entrada já tendo sessão, ou quem abre a home. Nas demais navegações o middleware continua
   // custando só o `getUser`.
-  if (user && combina(pathname, ROTAS_DE_ENTRADA)) {
+  if (user && eTelaDeEntrada(pathname)) {
     return redirecionarPara(request, await paginaInicial(supabase, user.id), response)
   }
 

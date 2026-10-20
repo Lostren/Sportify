@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import {
   useEffect,
   useId,
@@ -12,7 +13,14 @@ import {
   type UIEvent,
 } from 'react'
 
-import { IconeCheck, IconeFechar, IconeSeta, IconeSetaParaBaixo } from '@/components/ui/icones'
+import {
+  IconeCheck,
+  IconeFechar,
+  IconeInicio,
+  IconeSeta,
+  IconeSetaParaBaixo,
+} from '@/components/ui/icones'
+import { ROTA_DA_PAGINA_INICIAL } from '@/features/auth/proximo'
 import { cn } from '@/lib/cn'
 
 /**
@@ -636,20 +644,37 @@ function CardAberto({
                 </section>
               ) : null}
 
-              {proximo && proximo !== card ? (
-                <button
-                  type="button"
-                  onClick={() => irPara(ativo + 1)}
-                  className="border-on-media/30 bg-surface-inverse/50 rounded-pill focus-visible:outline-on-media flex h-15 items-center justify-between border pr-1.75 pl-6 text-base font-medium text-shadow-none backdrop-blur-lg"
+              <div className="flex gap-2.5">
+                {proximo && proximo !== card ? (
+                  <button
+                    type="button"
+                    onClick={() => irPara(ativo + 1)}
+                    className="border-on-media/30 bg-surface-inverse/50 rounded-pill focus-visible:outline-on-media flex h-15 min-w-0 grow items-center justify-between gap-2 border pr-1.75 pl-6 text-base font-medium text-shadow-none backdrop-blur-lg"
+                  >
+                    <span className="truncate">
+                      Próximo: {proximo.posicao}º {proximo.nome}
+                    </span>
+                    <span className="bg-surface-card text-text-1 rounded-pill flex size-11.5 shrink-0 items-center justify-center">
+                      <IconeSeta tamanho={18} traco={2.2} />
+                    </span>
+                  </button>
+                ) : null}
+
+                {/* Quem terminou de ler vai para a home sem ter de fechar o card antes. `replace`
+                    troca a entrada que o card pôs no histórico ao abrir: sem ele, o voltar da
+                    home cairia nessa entrada, uma cópia do resultado, e seria preciso voltar
+                    duas vezes. Sem prefetch, como o logo: o destino depende de uma consulta
+                    que só vale a pena pagar no clique. */}
+                <Link
+                  href={ROTA_DA_PAGINA_INICIAL}
+                  replace
+                  prefetch={false}
+                  aria-label="Ir para a home"
+                  className="border-on-media/30 bg-surface-inverse/50 rounded-pill focus-visible:outline-on-media text-on-media flex size-15 shrink-0 items-center justify-center border backdrop-blur-lg"
                 >
-                  <span>
-                    Próximo: {proximo.posicao}º {proximo.nome}
-                  </span>
-                  <span className="bg-surface-card text-text-1 rounded-pill flex size-11.5 items-center justify-center">
-                    <IconeSeta tamanho={18} traco={2.2} />
-                  </span>
-                </button>
-              ) : null}
+                  <IconeInicio tamanho={22} />
+                </Link>
+              </div>
             </div>
           </div>
 
