@@ -1,4 +1,3 @@
-import { Inter, Space_Grotesk } from 'next/font/google'
 import Link from 'next/link'
 
 import {
@@ -14,23 +13,7 @@ import { QUIZ_QUESTIONS } from '@/features/quiz/domain/questions'
 import { SPORTS_COUNT } from '@/features/sports/catalog'
 import { cn } from '@/lib/cn'
 
-/**
- * As fontes do fluxo de entrada, carregadas de novo aqui porque a landing não mora na moldura
- * `(auth)`. O `next/font` junta as duas chamadas num arquivo só no build.
- */
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['500', '600', '700'],
-  variable: '--fonte-space-grotesk',
-  display: 'swap',
-})
-
-const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600'],
-  variable: '--fonte-inter',
-  display: 'swap',
-})
+import { inter, spaceGrotesk } from './fontes/entrada'
 
 /**
  * Landing.

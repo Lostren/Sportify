@@ -1,18 +1,7 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist } from 'next/font/google'
 import './globals.css'
 
-/**
- * Geist, a fonte do design (#71), servida pelo próprio site: o `next/font` baixa o arquivo no
- * build, e a página não depende de o Google Fonts responder. Os quatro pesos são os que o
- * design usa; nenhum título passa de 700.
- */
-const geist = Geist({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--fonte-geist',
-  display: 'swap',
-})
+import { geist } from './fontes/geist'
 
 export const metadata: Metadata = {
   title: {
