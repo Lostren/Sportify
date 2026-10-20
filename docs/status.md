@@ -5,7 +5,7 @@ Registro corrente da reconstrução. O [product-brief.md](./product-brief.md) de
 [data-model.md](./data-model.md) o *o quê*. Este diz **até onde chegamos**, e o
 [backlog.md](./backlog.md) **o que vem agora**, em ordem.
 
-Atualizado em 22 de setembro de 2026.
+Atualizado em 19 de outubro de 2026.
 
 ---
 
@@ -22,8 +22,8 @@ Atualizado em 22 de setembro de 2026.
 | v2 — Locais | Pesquisa, carga, tela por CEP e mapa (issue #37) | No ar — falta a conferência manual da #48 e os esportes sem arquivo (§5) |
 | v3 — Comunidade | Grupos abertos, horário, link de contato, cruzamento com os locais | **No ar** — migrations `010`–`012` aplicadas em produção em 20 de setembro de 2026 (§5) |
 | Buddy — demo | "Chamar dupla" e a página do convite, aposta S4 | **No ar, e é mockup**: nenhuma tabela, nenhum dado real de parceiro (§5) |
-| Entrada e volta — issue #64 | Cadastro curto, página inicial, quiz que não perde respostas, esporte ativo, locais por localização | **Os 33 critérios cobertos** — PRs #65 a #68 e #70; falta o `db push` da migration `013` em produção (§5) |
-| Novo front-end — issue #71 | O design do Claude Design em todas as telas: tema claro, home em `/inicio`, Buddy Ticket na home, resultado em três cards, `/esportes` e `/resultados` | **Em PR** — um PR só, um commit por tela. A home depende da migration `013` em produção |
+| Entrada e volta — issue #64 | Cadastro curto, página inicial, quiz que não perde respostas, esporte ativo, locais por localização | **No ar** — PRs #65 a #68 e #70; migration `013` aplicada em produção em 24 de setembro de 2026 (§5) |
+| Novo front-end — issue #71 | O design do Claude Design em todas as telas: tema claro, home em `/inicio`, Buddy Ticket na home, resultado em três cards, `/esportes` e `/resultados` | **No ar** — PR #72, mesclado em 24 de setembro de 2026, um commit por tela. O #73 serve as fontes do repositório, e o build não depende mais do Google Fonts. Em PR (#74): a home para quem já tem conta, fotos de esporte no quiz e o atalho para a home no resultado |
 
 ## 2. O que existe hoje
 
@@ -812,9 +812,13 @@ cobertos:
 
 O que falta:
 
-1. **`db push` da `013` em produção**, com o snapshot do `rollback.md` §3.3 antes. Até lá,
-   produção funciona igual — nada no app lê a coluna —, mas o esporte ativo não é mantido.
-   O #70 não traz migration.
+1. ~~**`db push` da `013` em produção**~~ — aplicado em 24 de setembro de 2026, com o
+   snapshot `20260924160716` do `rollback.md` §3.3 tirado antes e certificado (retratos iguais,
+   manifesto gerado, e produção conferida igual a ele imediatamente antes do push). O retrato
+   depois do push mostra só o que a `013` cria: a coluna, o grant de `update` para
+   `authenticated`, a função, o trigger e a chave estrangeira, sem órfãos. O backfill deu o
+   esporte ativo às 41 contas que tinham resultado, das 47, sem nenhuma divergente do 1º lugar
+   do resultado mais recente. O #70 não traz migration.
 2. **Fechar a issue**, decisão do mantenedor.
 
 Depois do #70, a suíte ponta a ponta tem 125 testes, todos passando contra o Supabase local.
@@ -878,7 +882,9 @@ abertos. A fila, com os itens dos outros documentos cruzados e postos em ordem, 
 | 46 grafias de bairro do CNEFE seguem duplicadas | O `DSC_LOCALIDADE` é digitado endereço por endereço, e o CNEFE não tem código de bairro — `COD_SETOR` é setor censitário, mais fino. `canonizarBairros` (`ceps.ts`) junta as 18 que dá para provar: numeral romano/arábico, e "Bairro X" só quando "X" existe sozinho na cidade. As outras exigem julgamento — erro de digitação ("Consoacao", "Vila Nova de Colres"), abreviação ("V N de Colares") — e **juntar por semelhança apagaria bairro real**: dos 111 pares parecidos, a maioria é bairro diferente de verdade ("Serra Dourada I/II/III", "Santa Lucia" e "Santa Luiza"). É cosmético: as duas grafias levam a CEPs no mesmo lugar, e o erro de distância é ruído perto do raio de 5 km. O campo que filtra digitando tira o incômodo sem inventar decisão |
 | O plano de rollback nunca foi ensaiado contra dados de produção | Escrito em 11 de setembro de 2026 em [rollback.md](./rollback.md), e ensaiado inteiro até 17 de setembro, pela issue #30: a §7.1 no Supabase local, a §7.2 contra seis projetos descartáveis da nuvem. Nas duas últimas passagens a carga completou, `auth` voltou a ponto de uma conta restaurada entrar com a senha de antes, a mutação plantada não sobreviveu à restauração num alvo novo, e o comparador aprovou. **Toda origem de ensaio foi sintética** — o Supabase local semeado —, e produção entrou só por leitura de catálogo. O que segue sem prova, e não se prova fora de um incidente: uma carga de produção de verdade, um alvo da mesma leva de identificador que produção contra a trava do alvo, e o fechamento das escritas com a Vercel no caminho |
 | ~~Os rádios de endereço podem ter o mesmo reset do `<select>`~~ | Deixou de existir em 22 de setembro de 2026: o PR #65 tirou a alternativa "Não sei meu CEP", e com ela os rádios de `enderecoModo`. Os rádios do quiz tinham o mesmo defeito e foram consertados no PR #67 |
-| A migration `013` não está em produção | Mesclada em 22 de setembro de 2026 (PR #68) e aplicada só no local. O `db push` segue o `rollback.md` §3.3, e a reversão está no §4 de lá |
+| ~~A migration `013` não está em produção~~ | Aplicada em 24 de setembro de 2026, depois do snapshot certificado `20260924160716` (§5, issue #64). A reversão está no `rollback.md` §4 |
+| Não existe janela sem escrita para tirar o snapshot do `db push` | Em 24 de setembro de 2026, três snapshots foram descartados antes do certificado porque entrou cadastro ou quiz durante os dumps ou entre o snapshot e o push: as contas foram de 10 para 47 no dia. O `rollback.md` §3.3 supõe um intervalo de alguns minutos sem escrita, e com o produto em uso isso depende de sorte. O próximo push com gente usando precisa de outro caminho: pausar os cadastros durante a janela ou um horário de madrugada combinado |
+| O projeto de produção pausa sozinho no plano gratuito | Em 19 de outubro de 2026 o `fwveqgtatklrgfaeamfx` foi encontrado pausado depois de 7 dias sem uso: o subdomínio deixa de existir no DNS, e cadastro, login e quiz param com o site ainda de pé. Foi reativado pelo dashboard no mesmo dia, com os dados intactos, e uma conta criada logo depois provou a escrita. Não há nada que impeça a próxima pausa: falta uma consulta agendada que mantenha o projeto em uso, ou o plano Pro |
 | `apagarUsuario` dos fixtures de e2e falha em silêncio | `auth.admin.deleteUser` é chamado sem conferir o erro, e desde a `010` ele falha quando a conta criou um grupo (a mesma FK restrita acima). Não acumula entre execuções — o `globalSetup` recria o banco —, mas torna falsa a promessa de que cada teste limpa o que criou. Apareceu ao semear dados de demonstração e achar seis contas "Ana Souza" vivas |
 | `sport_locations` não entra no `A-contagem` do `verifica-banco.sql` | São 961 linhas em produção e nenhuma contagem as vigia numa restauração. A lista foi escrita na v1 e nunca cresceu para a v2; `groups` e `group_members` entraram em 20 de setembro de 2026 porque são dado que só o usuário produz. Local é reconstruível por importação, o que explica a prioridade — não a ausência |
 | O snapshot anterior ao `db push` da v3 ficou sem manifesto | Em 20 de setembro de 2026 os passos 5 e 6 do `rollback.md` §3.3 foram pulados: os cinco dumps saíram, o retrato de conferência e o `cmp` não. A janela fechou quando o push rodou, e sem manifesto as travas da §5 recusariam restaurar a partir daquele snapshot. Os arquivos existem e são um backup real; o que falta é a prova de que vieram do mesmo instante. Um snapshot completo e certificado foi tirado logo depois, sobre o estado já migrado |
