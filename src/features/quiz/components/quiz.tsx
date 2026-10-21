@@ -208,7 +208,15 @@ export function Quiz({ jaTemResultado }: { jaTemResultado: boolean }) {
 
       <Topo tom="foto" className="px-5" />
 
-      <form ref={formulario} action={acao} className="flex grow flex-col">
+      {/* A barra de progresso, a pergunta e a navegação dividem a altura que sobra: a barra
+          presa em cima, a navegação embaixo e a pergunta no meio, com o espaço repartido entre
+          as duas. O `gap-7` é o mínimo quando a tela é baixa e não sobra nada. As perguntas que
+          não são a atual estão `hidden` e não contam no espaçamento. */}
+      <form
+        ref={formulario}
+        action={acao}
+        className="mx-5 flex grow flex-col justify-between gap-7"
+      >
         {/*
           Sem JavaScript o passo a passo não existe: o React nunca hidrata, e as perguntas
           seguintes ficariam escondidas para sempre. Aqui elas aparecem todas de uma vez,
@@ -224,7 +232,7 @@ export function Quiz({ jaTemResultado }: { jaTemResultado: boolean }) {
           `}</style>
         </noscript>
 
-        <div className="mx-5 mt-3.5 flex flex-col gap-2.5">
+        <div className="mt-3.5 flex flex-col gap-2.5">
           {retomadaEm !== null ? (
             <Aviso icone={<IconeCheck tamanho={18} />}>
               Suas respostas estão guardadas neste aparelho. Você parou na pergunta {retomadaEm}.{' '}
@@ -281,7 +289,7 @@ export function Quiz({ jaTemResultado }: { jaTemResultado: boolean }) {
             key={pergunta.id}
             data-passo
             hidden={indice !== passo}
-            className="mx-5 mt-7.5 min-w-0 border-0 p-0"
+            className="min-w-0 border-0 p-0"
           >
             <div className="flex flex-col gap-2.5">
               {/* `tabIndex={-1}` torna o enunciado focável por código sem entrar na ordem do
@@ -322,7 +330,7 @@ export function Quiz({ jaTemResultado }: { jaTemResultado: boolean }) {
 
         <nav
           aria-label="Navegação do quiz"
-          className="mx-5 mt-auto flex items-center justify-between gap-2 pt-7 min-[390px]:gap-2.5"
+          className="flex items-center justify-between gap-2 min-[390px]:gap-2.5"
         >
           <button
             type="button"
@@ -479,7 +487,7 @@ function Opcao({
   return (
     <label
       className={cn(
-        'group rounded-card border-on-media/22 bg-on-media/12 relative flex h-20 items-center gap-3.5 border pr-4.5 pl-3.5 transition-colors',
+        'group rounded-card border-on-media/22 bg-on-media/12 backdrop-blur-glass relative flex h-20 items-center gap-3.5 border pr-4.5 pl-3.5 transition-colors',
         'hover:bg-on-media/20 has-checked:bg-on-media/30 has-checked:hover:bg-on-media/30',
         'has-focus-visible:outline-on-media has-focus-visible:outline-3 has-focus-visible:outline-offset-3',
         'has-disabled:cursor-not-allowed',
