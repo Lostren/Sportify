@@ -19,10 +19,10 @@ import { IconePausar, IconeTocar } from '@/components/ui/icones'
  * `fixed`, e não `absolute`, pelo mesmo motivo do fundo do quiz: no computador a coluna é
  * estreita, e o vídeo cobre a janela inteira.
  *
- * O vídeo em `public/landing/` é provisório: o "Silhouette of a runner in the city" do Mixkit
- * (n.º 608, Mixkit License, uso comercial livre e sem crédito obrigatório), 8 s a partir do
- * segundo 2, em 720p e sem áudio. Para trocar, basta substituir `fundo.webm`, `fundo.mp4` e
- * `fundo-poster.jpg` (um quadro do próprio vídeo) mantendo os nomes.
+ * O vídeo em `public/landing/` é uma montagem de esportes de 7,4 s, em 720p e sem áudio, e o
+ * `fundo-poster.jpg` é o primeiro quadro dele, para a troca da imagem pelo vídeo não pular.
+ * Para trocar, basta substituir os três arquivos mantendo os nomes, e medir de novo o
+ * contraste do escurecimento abaixo.
  */
 export function VideoDeFundo() {
   const video = useRef<HTMLVideoElement>(null)
@@ -91,9 +91,12 @@ export function VideoDeFundo() {
             </>
           )}
         </video>
-        {/* O escurecimento que segura o contraste do texto branco: mais forte embaixo, onde
-            ficam o botão e os números, e um pouco em cima, onde fica o logo. */}
-        <span className="from-scrim/60 via-scrim/50 to-scrim/80 absolute inset-0 bg-linear-to-b via-40%" />
+        {/* O escurecimento que segura o contraste do texto. Os valores foram medidos quadro a
+            quadro, a 390 e a 1440 de largura: com eles, o texto cinza (`auth-text-2`) fica acima
+            de 4,5:1 até sobre o trecho mais claro do vídeo, o céu atrás do corredor. O meio é o
+            mais escuro porque é onde ficam o parágrafo e o "Já tem conta?". Vídeo novo, medição
+            nova: um vídeo mais claro pode pedir mais. */}
+        <span className="from-scrim/65 via-scrim/75 to-scrim/85 absolute inset-0 bg-linear-to-b via-45%" />
       </div>
 
       {tocavel && (
