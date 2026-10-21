@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import type { ComponentProps, ReactNode } from 'react'
 
+import { CirculoDoBotao, classesDeBotao } from '@/components/ui/button'
 import {
   IconeAlerta,
+  IconeAvancar,
   IconeCarregando,
-  IconeDiagonal,
   IconeEmail,
   IconeInfo,
   IconeSemConexao,
@@ -21,6 +22,11 @@ import { ROTA_DA_PAGINA_INICIAL } from '../proximo'
  * Não estão em `src/components/ui/` de propósito: fora destas telas nada é escuro, e um campo
  * `auth` ao lado do `TextField` claro convidaria a usar o errado. Nenhuma tem estado, então
  * servem tanto às páginas (Server Components) quanto aos formulários (cliente).
+ *
+ * Só as cores são próprias. A tipografia, o botão e o formato dos campos são os do resto do app:
+ * Geist em frase normal, sem caixa alta, e a pílula com o círculo limão. Até outubro de 2026 a
+ * entrada tinha Space Grotesk e Inter em caixa alta e um botão retangular, e a pessoa passava
+ * da landing para o resultado como se mudasse de produto.
  */
 
 /**
@@ -33,16 +39,21 @@ import { ROTA_DA_PAGINA_INICIAL } from '../proximo'
  *   qualquer classe vence.
  */
 export const FUNDO_DE_ENTRADA = cn(
-  'bg-auth-surface text-auth-text-1 font-body-auth min-h-dvh [color-scheme:dark]',
+  'bg-auth-surface text-auth-text-1 min-h-dvh [color-scheme:dark]',
   '[&_a:focus-visible]:outline-accent [&_button:focus-visible]:outline-accent',
   '[&_a:focus-visible]:outline-2 [&_button:focus-visible]:outline-2',
 )
 
-/** A coluna das telas de entrada: 20 px nas laterais e 20 px entre os blocos, como no design. */
-export const COLUNA_DE_ENTRADA = 'mx-auto flex w-full max-w-120 flex-col gap-5 px-5 pt-3 pb-6'
+/**
+ * A coluna das telas de entrada e da landing: 24 px nas laterais e 20 px entre os blocos. As
+ * laterais eram 20 px, como no design; com o título grande e a pílula de 64 px, 24 px dão
+ * mais respiro da borda.
+ */
+export const COLUNA_DE_ENTRADA = 'mx-auto flex w-full max-w-120 flex-col gap-5 px-6 pt-3 pb-6'
 
 /**
- * "SPORTIFY", que leva à página inicial. O middleware resolve o destino: a landing para quem
+ * "Sportify", que leva à página inicial: a letra do `<Topo>`, em semibold, um peso abaixo do
+ * de lá, para não disputar com o título. O middleware resolve o destino: a landing para quem
  * não tem sessão, a página inicial para quem tem (em `/nova-senha` há sessão). Sem prefetch
  * pelo mesmo motivo do `<Topo>`: o destino custa uma consulta que só vale pagar no clique.
  */
@@ -52,14 +63,14 @@ export function LogoDeEntrada() {
       href={ROTA_DA_PAGINA_INICIAL}
       prefetch={false}
       aria-label="Sportify, ir para a home"
-      className="font-display text-auth-text-1 inline-flex h-11 items-center self-start text-lg font-medium tracking-[0.02em] uppercase"
+      className="text-auth-text-1 inline-flex h-11 items-center self-start text-lg font-semibold tracking-[-0.04em]"
     >
       Sportify
     </Link>
   )
 }
 
-/** Título em caixa alta e a frase de apoio; `children` é o que o design põe logo abaixo. */
+/** Título e frase de apoio, centralizados; `children` é o que o design põe logo abaixo. */
 export function CabecalhoDeEntrada({
   titulo,
   frase,
@@ -70,24 +81,25 @@ export function CabecalhoDeEntrada({
   children?: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="font-display text-[44px] leading-[0.95] font-bold tracking-[-0.02em] uppercase">
+    <div className="flex flex-col gap-3 text-center">
+      <h1 className="text-[52px] leading-none font-semibold tracking-[-0.035em] text-balance">
         {titulo}
       </h1>
-      <p className="text-auth-text-2 text-[15px] leading-normal">{frase}</p>
+      <p className="text-auth-text-2 text-base leading-normal">{frase}</p>
       {children}
     </div>
   )
 }
 
 /**
- * O link verde em caixa alta: "Entrar", "Criar conta", "Pedir novo link". O padding vertical
- * com a margem negativa do mesmo tamanho dá os 44 px de alvo sem empurrar a linha.
+ * O link sublinhado: "Entrar", "Criar conta", "Pedir novo link". É o link do app, na cor clara
+ * do texto: o limão fica só no círculo do botão. O padding vertical com a margem negativa do
+ * mesmo tamanho dá os 44 px de alvo sem empurrar a linha.
  */
 export const LINK_DE_ENTRADA =
-  'font-display text-accent -my-3.5 inline-block py-3.5 font-bold underline underline-offset-4 hover:decoration-2'
+  'text-auth-text-1 -my-3.5 inline-block py-3.5 font-medium underline underline-offset-4 hover:decoration-2'
 
-/** "Já tem conta? Entrar" e parentes: a pergunta em cinza e o link verde. */
+/** "Já tem conta? Entrar" e parentes: a pergunta em cinza e o link claro. */
 export function LinhaDeLink({
   pergunta,
   children,
@@ -101,7 +113,7 @@ export function LinhaDeLink({
   return (
     <p
       className={cn(
-        'font-display text-auth-text-2 text-[13px] leading-normal font-semibold tracking-[0.06em] uppercase',
+        'text-auth-text-2 text-[15px] leading-normal',
         centralizada && 'py-3.5 text-center',
       )}
     >
@@ -167,8 +179,9 @@ type CampoProps = {
 } & Omit<ComponentProps<'input'>, 'name' | 'id'>
 
 /**
- * O campo escuro do design: rótulo em caixa alta, 48 px de altura e raio de 12 px, erro
- * embaixo. O id sai do `name`, como no `TextField`.
+ * O campo escuro: o rótulo e a borda do `TextField` do app, e a altura (60 px), a pílula e o
+ * recuo do texto do botão principal logo abaixo, para campo e botão formarem uma coluna só.
+ * Erro embaixo. O id sai do `name`, como no `TextField`.
  *
  * O foco é a borda limão mais um anel de 1 px da mesma cor. O design desenhou só a borda, mas
  * uma troca de cor de borda sozinha é fácil de não ver, e o teste de teclado de
@@ -189,10 +202,7 @@ export function CampoDeEntrada({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label
-        htmlFor={name}
-        className="font-display text-xs font-semibold tracking-[0.08em] uppercase"
-      >
+      <label htmlFor={name} className="text-auth-text-1/75 block text-sm font-semibold">
         {label}
       </label>
       <input
@@ -201,7 +211,7 @@ export function CampoDeEntrada({
         aria-invalid={erro || invalido ? true : undefined}
         aria-describedby={descricao}
         className={cn(
-          'rounded-field bg-auth-field text-auth-text-1 h-12 w-full border px-3.5 text-base',
+          'bg-auth-field text-auth-text-1 rounded-pill h-15 w-full border-[1.5px] px-6.5 text-[17px]',
           'border-auth-border placeholder:text-auth-text-3 aria-[invalid=true]:border-auth-danger',
           'focus:border-accent focus:shadow-[0_0_0_1px_var(--color-accent)] focus:outline-none',
           className,
@@ -223,14 +233,13 @@ export function CampoDeEntrada({
 }
 
 /**
- * O botão do design: retângulo branco, sem raio, com o quadrado limão e a seta à direita.
- * Enviando, a seta vira o círculo girando.
+ * O botão principal do app, invertido para o fundo escuro: a pílula branca com o círculo limão
+ * e a seta à direita. Enviando, a seta vira o círculo girando.
  *
  * As classes existem sozinhas para a landing, onde a mesma forma é um link (`<a>`) e não um
  * `<button>`: navegação continua sendo link.
  */
-export const BOTAO_DE_ENTRADA =
-  'bg-auth-button text-auth-surface flex h-14 w-full items-stretch disabled:cursor-progress'
+export const BOTAO_DE_ENTRADA = classesDeBotao('principal-clara', 'w-full disabled:cursor-progress')
 
 export function MioloDoBotaoDeEntrada({
   children,
@@ -241,16 +250,14 @@ export function MioloDoBotaoDeEntrada({
 }) {
   return (
     <>
-      <span className="flex grow items-center justify-center text-base tracking-[-0.01em]">
-        {children}
-      </span>
-      <span aria-hidden="true" className="bg-accent flex w-14 shrink-0 items-center justify-center">
+      <span>{children}</span>
+      <CirculoDoBotao>
         {enviando ? (
-          <IconeCarregando tamanho={22} traco={2} className="animate-girar" />
+          <IconeCarregando tamanho={20} className="animate-girar" />
         ) : (
-          <IconeDiagonal tamanho={24} traco={1.75} strokeLinecap="square" />
+          <IconeAvancar tamanho={20} />
         )}
-      </span>
+      </CirculoDoBotao>
     </>
   )
 }
@@ -308,7 +315,7 @@ export function CartaoConfiraEmail({
       </span>
       <h1
         id="confira-email-titulo"
-        className="font-display text-[32px] leading-[0.98] font-bold tracking-[-0.02em] uppercase"
+        className="text-2xl leading-[1.08] font-semibold tracking-[-0.035em]"
       >
         {titulo}
       </h1>
@@ -321,6 +328,6 @@ export function CartaoConfiraEmail({
   )
 }
 
-/** O link verde de dentro do texto corrido do cartão, sem caixa alta. */
+/** O link de dentro do texto corrido do cartão. */
 export const LINK_NO_TEXTO =
-  'text-accent -my-3.5 inline-block py-3.5 font-bold underline underline-offset-[3px] hover:decoration-2'
+  'text-auth-text-1 -my-3.5 inline-block py-3.5 font-medium underline underline-offset-4 hover:decoration-2'

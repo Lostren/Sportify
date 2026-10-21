@@ -120,14 +120,12 @@
 }
 
 /**
- * As fontes chegam pelo `next/font` como variáveis no `<html>` (`src/app/layout.tsx` e a
- * moldura de entrada). `inline` faz a utilidade usar a variável em vez de copiar o valor dela
- * no build, quando a variável ainda não existe.
+ * A fonte chega pelo `next/font` como variável no `<html>` (`src/app/layout.tsx`). `inline`
+ * faz a utilidade usar a variável em vez de copiar o valor dela no build, quando a variável
+ * ainda não existe.
  */
 @theme inline {
   --font-sans: var(--fonte-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--fonte-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-body-auth: var(--fonte-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {

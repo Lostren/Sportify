@@ -62,10 +62,7 @@ export function FormularioDeEntrada({ proximo, aviso, avisoPedeNovoLink, emailIn
           {avisoPedeNovoLink ? (
             <>
               {' '}
-              <Link
-                href={linkDeRecuperacao}
-                className={`${LINK_DE_ENTRADA} text-[13px] tracking-[0.06em] uppercase`}
-              >
+              <Link href={linkDeRecuperacao} className={LINK_DE_ENTRADA}>
                 Pedir novo link
               </Link>
             </>

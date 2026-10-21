@@ -5,13 +5,6 @@ import {
 } from '@/features/auth/components/visual-de-entrada'
 import { cn } from '@/lib/cn'
 
-import { inter, spaceGrotesk } from '../fontes/entrada'
-
-/**
- * As duas fontes que só o fluxo de entrada usa (W1-S02 do design): Space Grotesk nos títulos e
- * rótulos, Inter no corpo. Carregadas aqui, e não no layout raiz, para que o resto do app não
- * baixe fontes que não mostra. Os pesos são os que o design pede ao Google Fonts.
- */
 /**
  * Moldura das telas de entrada. O grupo `(auth)` não vira segmento de URL — serve
  * para `/entrar` e `/cadastro` dividirem esta casca sem virarem `/auth/entrar`.
@@ -24,13 +17,17 @@ import { inter, spaceGrotesk } from '../fontes/entrada'
  * O logo vive aqui porque é igual nas quatro telas, e aponta para a página inicial, que o
  * middleware resolve: quase sempre não há sessão e ele leva à landing, mas em `/nova-senha`
  * há, e ele leva à página inicial.
+ *
+ * O conteúdo de cada tela fica centralizado na vertical, no espaço abaixo do logo: o
+ * formulário é curto, e no topo deixava a metade de baixo da tela vazia. O `gap-9` separa os
+ * blocos de cada tela (o cabeçalho, o aviso, o formulário), que chegam como fragmentos.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={cn(spaceGrotesk.variable, inter.variable, FUNDO_DE_ENTRADA)}>
+    <div className={FUNDO_DE_ENTRADA}>
       <main className={cn(COLUNA_DE_ENTRADA, 'min-h-dvh')}>
         <LogoDeEntrada />
-        {children}
+        <div className="flex flex-1 flex-col justify-center gap-9">{children}</div>
       </main>
     </div>
   )

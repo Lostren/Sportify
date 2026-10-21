@@ -91,12 +91,11 @@ export function VideoDeFundo() {
             </>
           )}
         </video>
-        {/* O escurecimento que segura o contraste do texto. Os valores foram medidos quadro a
-            quadro, a 390 e a 1440 de largura: com eles, o texto cinza (`auth-text-2`) fica acima
-            de 4,5:1 até sobre o trecho mais claro do vídeo, o céu atrás do corredor. O meio é o
-            mais escuro porque é onde ficam o parágrafo e o "Já tem conta?". Vídeo novo, medição
-            nova: um vídeo mais claro pode pedir mais. */}
-        <span className="from-scrim/65 via-scrim/75 to-scrim/85 absolute inset-0 bg-linear-to-b via-45%" />
+        {/* O escurecimento: quase nada em cima, para o vídeo aparecer, e mais forte embaixo,
+            onde ficam o título, o texto e os botões. Com o texto embaixo da tela, o escuro do
+            meio para cima só apagava o vídeo. Vídeo novo pede conferir o contraste de novo:
+            um vídeo mais claro pode pedir mais. */}
+        <span className="from-scrim/10 via-scrim/50 to-scrim/75 absolute inset-0 bg-linear-to-b via-45%" />
       </div>
 
       {tocavel && (
