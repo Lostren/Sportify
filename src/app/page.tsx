@@ -9,6 +9,7 @@ import {
   LogoDeEntrada,
   MioloDoBotaoDeEntrada,
 } from '@/features/auth/components/visual-de-entrada'
+import { VideoDeFundo } from '@/features/auth/components/video-de-fundo'
 import { QUIZ_QUESTIONS } from '@/features/quiz/domain/questions'
 import { SPORTS_COUNT } from '@/features/sports/catalog'
 import { cn } from '@/lib/cn'
@@ -21,6 +22,10 @@ import { inter, spaceGrotesk } from './fontes/entrada'
  * Não tem design próprio: é a porta do fluxo de entrada, então segue o visual escuro do
  * cadastro (critério 38 da #71) — a mesma coluna, o mesmo logo, o mesmo botão branco com o
  * bloco limão e o mesmo "Já tem conta? Entrar".
+ *
+ * O fundo é um vídeo (`VideoDeFundo`), e só aqui: as telas de formulário ficam no fundo liso.
+ * `isolate` cria o contexto de empilhamento que põe o vídeo, em `-z-10`, à frente da cor de
+ * fundo desta `div` e atrás do conteúdo.
  *
  * Os números vêm do catálogo e do quiz, nunca escritos à mão — o protótipo anunciava
  * "14 esportes mapeados" com 20 no banco e 18 na lista rolante da mesma tela.
@@ -37,7 +42,7 @@ export default function Home() {
   ]
 
   return (
-    <div className={cn(spaceGrotesk.variable, inter.variable, FUNDO_DE_ENTRADA)}>
+    <div className={cn(spaceGrotesk.variable, inter.variable, FUNDO_DE_ENTRADA, 'isolate')}>
       <main className={cn(COLUNA_DE_ENTRADA, 'min-h-dvh')}>
         <LogoDeEntrada />
 
@@ -73,6 +78,8 @@ export default function Home() {
           </dl>
         </div>
       </main>
+
+      <VideoDeFundo />
     </div>
   )
 }

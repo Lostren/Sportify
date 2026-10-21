@@ -1,0 +1,111 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+
+import { IconePausar, IconeTocar } from '@/components/ui/icones'
+
+/**
+ * O vídeo em tela cheia atrás da landing. Só a landing tem vídeo: em `/entrar` e
+ * `/cadastro` o movimento disputaria a atenção com o formulário.
+ *
+ * O servidor entrega só o `poster`, um quadro do próprio vídeo, e é ele que aparece primeiro.
+ * As fontes do vídeo entram depois da hidratação, e só para quem pode tocá-lo: quem pediu
+ * menos movimento ao sistema ou ativou a economia de dados fica com a imagem parada e não
+ * baixa o vídeo.
+ *
+ * O botão de pausar é a WCAG 2.2.2: movimento automático de mais de 5 s precisa de um jeito de
+ * parar. Vem depois do conteúdo no DOM, para ser a última parada do Tab, e não a primeira.
+ *
+ * `fixed`, e não `absolute`, pelo mesmo motivo do fundo do quiz: no computador a coluna é
+ * estreita, e o vídeo cobre a janela inteira.
+ *
+ * O vídeo em `public/landing/` é provisório: o "Silhouette of a runner in the city" do Mixkit
+ * (n.º 608, Mixkit License, uso comercial livre e sem crédito obrigatório), 8 s a partir do
+ * segundo 2, em 720p e sem áudio. Para trocar, basta substituir `fundo.webm`, `fundo.mp4` e
+ * `fundo-poster.jpg` (um quadro do próprio vídeo) mantendo os nomes.
+ */
+export function VideoDeFundo() {
+  const video = useRef<HTMLVideoElement>(null)
+  const [tocavel, setTocavel] = useState(false)
+  const [pausado, setPausado] = useState(false)
+
+  useEffect(() => {
+    const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const economia = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      ?.saveData
+    if (menosMovimento.matches || economia) return
+
+    setTocavel(true)
+
+    // Quem liga "reduzir movimento" com a página aberta vê o vídeo parar ali mesmo.
+    const aoMudar = (evento: MediaQueryListEvent) => {
+      if (!evento.matches) return
+      video.current?.pause()
+      setPausado(true)
+    }
+    menosMovimento.addEventListener('change', aoMudar)
+    return () => menosMovimento.removeEventListener('change', aoMudar)
+  }, [])
+
+  // Fontes acrescentadas depois da montagem não carregam sozinhas: é o `load()` que faz o
+  // elemento olhar para elas. O `muted` vai pela propriedade porque o React não o escreve
+  // como atributo, e sem ele o navegador recusa tocar sozinho.
+  useEffect(() => {
+    const elemento = video.current
+    if (!tocavel || !elemento) return
+    elemento.muted = true
+    elemento.load()
+    elemento.play().catch(() => setPausado(true))
+  }, [tocavel])
+
+  function alternar() {
+    const elemento = video.current
+    if (!elemento) return
+    if (elemento.paused) {
+      elemento.play().then(
+        () => setPausado(false),
+        () => setPausado(true),
+      )
+    } else {
+      elemento.pause()
+      setPausado(true)
+    }
+  }
+
+  return (
+    <>
+      <div aria-hidden="true" className="bg-auth-surface fixed inset-0 -z-10">
+        <video
+          ref={video}
+          poster="/landing/fundo-poster.jpg"
+          muted
+          loop
+          playsInline
+          preload="none"
+          className="size-full object-cover"
+        >
+          {tocavel && (
+            <>
+              <source src="/landing/fundo.webm" type="video/webm" />
+              <source src="/landing/fundo.mp4" type="video/mp4" />
+            </>
+          )}
+        </video>
+        {/* O escurecimento que segura o contraste do texto branco: mais forte embaixo, onde
+            ficam o botão e os números, e um pouco em cima, onde fica o logo. */}
+        <span className="from-scrim/60 via-scrim/50 to-scrim/80 absolute inset-0 bg-linear-to-b via-40%" />
+      </div>
+
+      {tocavel && (
+        <button
+          type="button"
+          onClick={alternar}
+          aria-label={pausado ? 'Tocar o vídeo de fundo' : 'Pausar o vídeo de fundo'}
+          className="bg-scrim/60 text-auth-text-1 fixed right-4 bottom-4 inline-flex size-11 items-center justify-center rounded-full"
+        >
+          {pausado ? <IconeTocar /> : <IconePausar />}
+        </button>
+      )}
+    </>
+  )
+}
