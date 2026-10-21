@@ -95,10 +95,7 @@ export function FormularioDeCadastro({ proximo }: Props) {
 
   return (
     <>
-      <CabecalhoDeEntrada
-        titulo="Criar conta"
-        frase="Três campos e você começa o quiz. No fim, os esportes que mais combinam com você, com a porcentagem de cada um."
-      >
+      <CabecalhoDeEntrada titulo="Criar conta" frase="Crie sua conta e descubra seu esporte">
         {vindoDeOutraTela ? (
           <LinhaDeLink pergunta="Já tem conta?">
             <Link href={linkDeEntrar} className={LINK_DE_ENTRADA}>
@@ -120,7 +117,7 @@ export function FormularioDeCadastro({ proximo }: Props) {
               .toLowerCase(),
           )
         }}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-3.5"
       >
         <input type="hidden" name="proximo" value={proximo ?? ''} />
 
@@ -135,7 +132,7 @@ export function FormularioDeCadastro({ proximo }: Props) {
                 {/* Leva o e-mail digitado e o destino guardado: a pessoa não redigita nada. */}
                 <Link
                   href={comEmail(linkDeEntrar, erro.valores?.email)}
-                  className={`${LINK_DE_ENTRADA} text-[13px] tracking-[0.06em] uppercase`}
+                  className={LINK_DE_ENTRADA}
                 >
                   Entrar
                 </Link>
@@ -184,18 +181,20 @@ export function FormularioDeCadastro({ proximo }: Props) {
           erro={estado.erros?.password}
         />
 
-        <div className="mt-2 flex flex-col gap-1">
-          <BotaoDeEntrada enviando={pendente} texto="Criar Conta" textoEnviando="Criando conta…" />
-
-          {vindoDeOutraTela ? null : (
-            <LinhaDeLink pergunta="Já tem conta?" centralizada>
-              <Link href={linkDeEntrar} className={`${LINK_DE_ENTRADA} px-1`}>
-                Entrar
-              </Link>
-            </LinhaDeLink>
-          )}
+        <div className="mt-2">
+          <BotaoDeEntrada enviando={pendente} texto="Criar conta" textoEnviando="Criando conta…" />
         </div>
       </form>
+
+      {/* Fora do formulário, como um bloco da tela: fica à distância que o layout dá entre os
+          blocos, e não grudado no botão como parte do envio. */}
+      {vindoDeOutraTela ? null : (
+        <LinhaDeLink pergunta="Já tem conta?" centralizada>
+          <Link href={linkDeEntrar} className={`${LINK_DE_ENTRADA} px-1`}>
+            Entrar
+          </Link>
+        </LinhaDeLink>
+      )}
     </>
   )
 }

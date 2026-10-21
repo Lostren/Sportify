@@ -11,8 +11,11 @@ import { cn } from '@/lib/cn'
  * - `escura`: ação secundária com peso, como "Tentar de novo".
  * - `contorno`: ação secundária leve, como "Refazer o quiz".
  * - `clara`: a escura invertida, para usar sobre fundo escuro ou foto.
+ * - `principal-clara`: a `principal` invertida, pílula branca com o mesmo círculo limão, em
+ *   60 px. É a ação principal das telas de entrada, que são escuras e onde a pílula escura
+ *   sumiria.
  */
-type Variante = 'principal' | 'escura' | 'contorno' | 'clara'
+type Variante = 'principal' | 'principal-clara' | 'escura' | 'contorno' | 'clara'
 
 const BASE = [
   'inline-flex items-center gap-2 rounded-pill font-medium',
@@ -23,6 +26,8 @@ const BASE = [
 const VARIANTES: Record<Variante, string> = {
   principal:
     'bg-surface-inverse text-text-inverse min-h-16 justify-between py-2 pr-2 pl-6.5 text-[17px] hover:bg-surface-inverse/90',
+  'principal-clara':
+    'bg-surface-card text-text-1 min-h-15 justify-between py-1.5 pr-1.5 pl-6.5 text-[17px] hover:bg-surface-card/90',
   escura:
     'bg-surface-inverse text-text-inverse h-12 justify-center px-5.5 text-[15px] hover:bg-surface-inverse/90',
   contorno:

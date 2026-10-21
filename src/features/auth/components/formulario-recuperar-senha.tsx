@@ -62,7 +62,7 @@ export function FormularioDeRecuperacao({ proximo, emailInicial }: Props) {
     <>
       <CabecalhoDeEntrada
         titulo="Recuperar senha"
-        frase="Informe seu e-mail e mandamos um link para definir uma nova senha."
+        frase="Informe seu e-mail e mandamos um link para definir uma nova senha"
       />
 
       <form action={acao} onSubmit={conferirAoEnviar} className="flex flex-col gap-4">

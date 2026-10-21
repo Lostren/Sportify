@@ -25,7 +25,7 @@ export default async function NovaSenhaPage({
 
   return (
     <>
-      <CabecalhoDeEntrada titulo="Nova senha" frase="Escolha uma senha nova para a sua conta." />
+      <CabecalhoDeEntrada titulo="Nova senha" frase="Escolha uma senha nova para a sua conta" />
 
       <FormularioDeNovaSenha proximo={caminhoSeguro(proximo)} />
     </>

@@ -27,7 +27,7 @@ export default async function EntrarPage({
 
   return (
     <>
-      <CabecalhoDeEntrada titulo="Entrar" frase={fraseDeApoio(destino)} />
+      <CabecalhoDeEntrada titulo="Olá de novo" frase={fraseDeApoio(destino)} />
 
       <FormularioDeEntrada
         proximo={destino}
@@ -41,16 +41,16 @@ export default async function EntrarPage({
 
 /**
  * Quem chega de um desvio (há destino guardado) tem uma dúvida só: perdi o que estava
- * fazendo? A linha de volta toma o lugar da frase do resultado guardado para responder isso
+ * fazendo? A linha de volta toma o lugar da frase de boas-vindas para responder isso
  * (D31). Quando o desvio foi o envio do quiz, ela fala das respostas, que estão guardadas no
  * navegador (D30).
  */
 function fraseDeApoio(destino: string | null): string {
-  if (destino === null) return 'Seu resultado do quiz fica na conta, não no navegador.'
+  if (destino === null) return 'Entre para ver seu resultado e seus esportes'
 
   if (destino === ROTA_DO_QUIZ || destino.startsWith(`${ROTA_DO_QUIZ}?`)) {
-    return 'Sua sessão expirou. Entre de novo para ver seu resultado; suas respostas estão guardadas.'
+    return 'Sua sessão expirou. Entre de novo: suas respostas estão guardadas'
   }
 
-  return 'Sua sessão expirou. Entre de novo e você volta para onde estava.'
+  return 'Sua sessão expirou. Entre de novo e volte de onde parou'
 }

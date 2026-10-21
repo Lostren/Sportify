@@ -117,6 +117,23 @@ export function IconeMais(props: Props) {
   )
 }
 
+export function IconePausar(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="M9 5v14" />
+      <path d="M15 5v14" />
+    </Icone>
+  )
+}
+
+export function IconeTocar(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="M7 4.5v15l12-7.5-12-7.5Z" />
+    </Icone>
+  )
+}
+
 /** O círculo que se abre em seta: "carregando" quando gira (`animate-girar`). */
 export function IconeCarregando(props: Props) {
   return (
